@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d1b"><title>NEXUS — Akıllı Asistan</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo"><span class="logo-icon">N</span><div><b>NEXUS</b><small>PERSONAL INTELLIGENCE</small></div></div>
+    <button id="settingsBtn" class="settings" aria-label="Ses ayarları">⚙</button>
+  </header>
+  <main>
+    <section class="hero" id="hero">
+      <div class="orb"><span>N</span></div>
+      <p class="tag">KİŞİSEL YAPAY ZEKÂ ASİSTANIN</p>
+      <h1>Merhaba, ben <em>NEXUS.</em></h1>
+      <p class="sub">Sor, konuş, keşfet. Sana yardımcı olmaya hazırım.</p>
+    </section>
+    <section class="chat" id="chat" aria-live="polite"></section>
+    <section class="tools">
+      <button class="tool" data-mode="chat"><span>✧</span> Sohbet</button>
+      <button class="tool" data-mode="search"><span>⌕</span> Araştır</button>
+      <button class="tool" data-mode="voice"><span>◉</span> Sesli asistan</button>
+    </section>
+  </main>
+  <footer>
+    <div class="composer">
+      <textarea id="prompt" rows="1" placeholder="NEXUS'a bir şey sor..."></textarea>
+      <button id="mic" class="mic" title="Sesle konuş">🎙</button>
+      <button id="send" class="send" title="Gönder">↑</button>
+    </div>
+    <p id="status">Mikrofonu kullanmak için izin vermen gerekir.</p>
+  </footer>
+</div>
+
+<dialog id="settingsDialog">
+  <form method="dialog" class="settings-card">
+    <div class="dialog-head"><h2>Ses ayarları</h2><button class="x" aria-label="Kapat">×</button></div>
+    <label for="voiceSelect">Ses tercihi</label>
+    <select id="voiceSelect"><option value="female">Kadın sesi</option><option value="male">Erkek sesi</option></select>
+    <label for="rate">Konuşma hızı</label>
+    <input id="rate" type="range" min="0.8" max="1.2" step="0.05" value="1">
+    <p class="hint">Kullanılabilir kadın/erkek sesleri cihazına ve tarayıcına göre değişir.</p>
+    <button class="save" value="save">Kaydet</button>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body></html>
