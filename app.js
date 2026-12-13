@@ -34,8 +34,7 @@ function addBubble(text, who) {
   div.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
-const API_KEY = "";
-const MODEL = "gemini-2.5-flash";
+const WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
 const history = [];
 
 async function askNexus(userMessage) {
@@ -44,9 +43,7 @@ async function askNexus(userMessage) {
     parts: [{ text: userMessage }]
   });
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(API_KEY)}`;
-
-  const response = await fetch(url, {
+  const response = await fetch(WORKER_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -60,7 +57,7 @@ async function askNexus(userMessage) {
   const data = await response.json();
   if (!response.ok) {
     history.pop();
-    throw new Error(data.error?.message || `API hatası (${response.status})`);
+    throw new Error(data.error?.message || data.error || `API hatası (${response.status})`);
   }
 
   const reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "Yanıt alınamadı.";
@@ -181,15 +178,3 @@ document.querySelectorAll(".tool").forEach(b => b.onclick = () => {
 if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
   statusText.textContent = "Mikrofon için güvenli bağlantı (HTTPS veya localhost) gerekir.";
 }
-```[cite: 10]
-
-<Steps>
-  <Step subtitle="1. Adım" title="GitHub'da app.js dosyasını oluştur">
-    `gamega7417-tech/NEXUS` deposunda **Code** sekmesine gir, **Add file > Create new file** seçeneğine tıkla, dosya adına `app.js` yaz, yukarıdaki kodu yapıştır ve **Commit changes** butonuna bas.
-    *Verification:* Secret scanning engeli çıkmadan `app.js` depo ana dizininde görünür.
-  </Step>
-  <Step subtitle="2. Adım" title="Yeni API anahtarını app.js içine ekle">
-    Depodaki `app.js` dosyasına tıklayıp sağ üstteki kalem (**Edit this file**) simgesine bas; `const API_KEY = "";` satırının tırnakları arasına yeni anahtarını yaz ve **Commit changes** de.
-    *Verification:* Dosya kaydedilir ve `[https://gamega7417-tech.github.io/NEXUS/](https://gamega7417-tech.github.io/NEXUS/)` adresinde mesaj gönderdiğinde hata yerine yanıt gelir.
-  </Step>
-</Steps>
