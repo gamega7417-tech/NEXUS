@@ -55,7 +55,7 @@
       <button id="tab-studio" class="tab-btn" type="button">Görsel Düzenleyici</button>
     </div>
     <div class="controls">
-      <input id="api-key" type="password" placeholder="Ek API anahtarı (opsiyonel)" autocomplete="off" />
+      <input id="api-key" type="password" placeholder="Gemini API anahtarı (opsiyonel)" autocomplete="off" />
       <button id="save-key" class="sec" type="button">Kaydet</button>
       <button id="voice-btn" class="sec" type="button">Ses: Açık</button>
       <button id="clear-btn" class="sec" type="button">Temizle</button>
@@ -124,8 +124,6 @@
 
       var voiceOn = true;
       var notes = [];
-      var chatHistory = [];
-
       try { notes = JSON.parse(localStorage.getItem("nexus_notes_v9") || "[]"); } catch (err) { notes = []; }
       try {
         var savedK = localStorage.getItem("nexus_gemini_key") || "";
@@ -199,7 +197,42 @@
         } catch (err) {}
       }
 
-      function handleLocalNoteCommand(text) {
+      function calcBasic(raw) {
+        var s = String(raw || "").replace(",", ".").replace(/[^0-9+\-*/().]/g, "");
+        if (!s || !/[+\-*/]/.test(s)) return null;
+        var pos = 0;
+        function expr() {
+          var v = term();
+          while (pos < s.length && (s[pos] === "+" || s[pos] === "-")) {
+            var op = s[pos++];
+            var r = term();
+            v = op === "+" ? v + r : v - r;
+          }
+          return v;
+        }
+        function term() {
+          var v = factor();
+          while (pos < s.length && (s[pos] === "*" || s[pos] === "/")) {
+            var op = s[pos++];
+            var r = factor();
+            v = op === "/" ? (r === 0 ? NaN : v / r) : v * r;
+          }
+          return v;
+        }
+        function factor() {
+          if (s[pos] === "+") { pos++; return factor(); }
+          if (s[pos] === "-") { pos++; return -factor(); }
+          if (s[pos] === "(") { pos++; var v = expr(); if (s[pos] === ")") pos++; return v; }
+          var start = pos;
+          while (pos < s.length && ((s[pos] >= "0" && s[pos] <= "9") || s[pos] === ".")) pos++;
+          return start === pos ? NaN : parseFloat(s.slice(start, pos));
+        }
+        var res = expr();
+        if (pos !== s.length || typeof res !== "number" || !isFinite(res)) return null;
+        return s + " = " + res;
+      }
+
+      function localAnswer(text) {
         var t = text.trim();
         var l = t.toLowerCase();
 
@@ -211,95 +244,104 @@
           return { title: "Not Kaydedildi", lines: [note], speak: "Not kaydedildi: " + note };
         }
 
-        if (l === "notlarım" || l === "notlarim" || l === "notlar") {
+        if (l.indexOf("notlar") !== -1) {
           if (!notes.length) return { title: "Notlarım", lines: ["Henüz not yok."], speak: "Henüz kayıtlı notun yok." };
           var arr = [];
           for (var i = 0; i < notes.length; i++) arr.push((i + 1) + ". " + notes[i]);
           return { title: "Notlarım", lines: arr, speak: notes.length + " adet notun var." };
         }
 
-        return null;
-      }
+        var m = calcBasic(t);
+        if (m) return { title: "Hesaplama", lines: [m], speak: m };
 
-      function extractTextFromPayload(data) {
-        if (!data) return "";
-        if (typeof data.reply === "string" && data.reply.trim()) return data.reply.trim();
-        if (typeof data.response === "string" && data.response.trim()) return data.response.trim();
-        if (typeof data.text === "string" && data.text.trim()) return data.text.trim();
-        var parts = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
-        if (parts && parts.length) {
-          var joined = "";
-          for (var i = 0; i < parts.length; i++) joined += parts[i].text || "";
-          if (joined.trim()) return joined.trim();
+        if (l.indexOf("python") !== -1) {
+          return {
+            title: "Python Örneği",
+            lines: ["Görev filtreleme kodu:"],
+            code: { lang: "python", body: "gorevler = ['Tasarım', 'Kodlama', 'Test']\naktif = [g for g in gorevler if g != 'Test']\nprint(aktif)" },
+            speak: "Python kodu hazırlandı."
+          };
         }
-        return "";
+
+        if (l.indexOf("sql") !== -1) {
+          return {
+            title: "SQL Sorgusu",
+            lines: ["Toplam tutar raporu:"],
+            code: { lang: "sql", body: "SELECT kategori, SUM(tutar) AS toplam\nFROM siparisler\nGROUP BY kategori\nORDER BY toplam DESC;" },
+            speak: "SQL sorgusu hazırlandı."
+          };
+        }
+
+        if (l.indexOf("js") !== -1 || l.indexOf("web") !== -1 || l.indexOf("javascript") !== -1 || l.indexOf("kart") !== -1) {
+          return {
+            title: "JavaScript Örneği",
+            lines: ["Kart oluşturma kodu:"],
+            code: { lang: "javascript", body: "var k = document.createElement('div');\nk.textContent = 'NEXUS Kart';\nk.style.border = '1px solid #ef4444';\nk.style.padding = '10px';\ndocument.body.appendChild(k);" },
+            speak: "JavaScript kodu hazırlandı."
+          };
+        }
+
+        if (l.indexOf("plan") !== -1 || l.indexOf("adım") !== -1) {
+          return {
+            title: "Adım Adım Plan",
+            lines: ["1. Hedefi belirle.", "2. Çalışan temel sürümü kur.", "3. Özellikleri ekleyip test et."],
+            speak: "Adım adım plan hazırlandı."
+          };
+        }
+
+        return {
+          title: "NEXUS",
+          lines: ["Aldığım mesaj: " + t, "Python / SQL / JS kodu isteyebilir, matematik hesabı yapabilir veya not al: ... yazabilirsin."],
+          speak: t + " mesajına yanıt verildi."
+        };
       }
 
       function replyFor(text, cb) {
-        var noteResult = handleLocalNoteCommand(text);
-        if (noteResult) {
-          cb(noteResult);
-          return;
-        }
-
+        var k = apiKeyEl && apiKeyEl.value ? apiKeyEl.value.trim() : "";
         if (typeof fetch !== "function") {
-          cb({ title: "Bağlantı Hatası", lines: ["Tarayıcı fetch desteğini desteklemiyor."], speak: "Bağlantı hatası." });
+          cb(localAnswer(text));
           return;
         }
-
-        var overrideKey = "";
-        if (apiKeyEl && apiKeyEl.value && apiKeyEl.value.trim()) {
-          overrideKey = apiKeyEl.value.trim();
-        } else {
-          try { overrideKey = (localStorage.getItem("nexus_gemini_key") || "").trim(); } catch (err) { overrideKey = ""; }
-        }
-
-        chatHistory.push({ role: "user", parts: [{ text: text }] });
-        var payload = {
+        var bodyObj = {
           prompt: text,
           message: text,
-          systemInstruction: {
-            parts: [{ text: "Sen NEXUS adlı yardımcı, açık ve doğrudan yanıt veren bir Türkçe yapay zeka asistansın. Kullanıcının sorduğu her soruya doğal, mantıklı ve faydalı şekilde yanıt ver." }]
-          },
-          contents: chatHistory.slice(-20)
+          contents: [{ role: "user", parts: [{ text: text }] }]
         };
-        if (overrideKey) payload.apiKey = overrideKey;
+        if (k) bodyObj.apiKey = k;
 
         fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(bodyObj)
         })
           .then(function (r) {
             return r.text().then(function (raw) {
-              var parsed = null;
-              try { parsed = JSON.parse(raw); } catch (e) {}
-              return { ok: r.ok, status: r.status, raw: raw, d: parsed };
+              var d = null;
+              try { d = JSON.parse(raw); } catch (e) {}
+              return { ok: r.ok, raw: raw, d: d };
             });
           })
           .then(function (out) {
-            var txt = extractTextFromPayload(out.d) || (!out.d && out.ok ? out.raw.trim() : "");
-            if (!out.ok || !txt) {
-              chatHistory.pop();
-              var errMsg = (out.d && out.d.error && (out.d.error.message || out.d.error)) || out.raw || ("HTTP " + out.status);
-              cb({
-                title: "NEXUS Bağlantı / Sunucu Hatası",
-                lines: [String(errMsg)],
-                speak: "Yanıt alınamadı."
-              });
-              return;
+            var txt = "";
+            if (out.d) {
+              if (typeof out.d.reply === "string") txt = out.d.reply;
+              else if (typeof out.d.response === "string") txt = out.d.response;
+              else if (typeof out.d.text === "string") txt = out.d.text;
+              else if (out.d.candidates && out.d.candidates[0] && out.d.candidates[0].content && out.d.candidates[0].content.parts) {
+                var parts = out.d.candidates[0].content.parts;
+                for (var i = 0; i < parts.length; i++) txt += parts[i].text || "";
+              }
             }
-            chatHistory.push({ role: "model", parts: [{ text: txt }] });
-            cb({ title: "NEXUS", lines: [txt], speak: txt });
+            txt = (txt || "").trim();
+            if (!out.ok || !txt) {
+              var fallback = localAnswer(text);
+              if (out.raw) fallback.lines.push("Sunucu yanıtı: " + out.raw.slice(0, 200));
+              cb(fallback);
+            } else {
+              cb({ title: "NEXUS", lines: [txt], speak: txt });
+            }
           })
-          .catch(function () {
-            chatHistory.pop();
-            cb({
-              title: "Ağ Hatası",
-              lines: ["Worker adresine ulaşılamadı. İnternet bağlantını veya Worker durumunu kontrol et."],
-              speak: "Ağ hatası oluştu."
-            });
-          });
+          .catch(function () { cb(localAnswer(text)); });
       }
 
       function doSend() {
@@ -343,7 +385,7 @@
             if (k) localStorage.setItem("nexus_gemini_key", k);
             else localStorage.removeItem("nexus_gemini_key");
           } catch (err) {}
-          if (statusEl) statusEl.textContent = k ? "Ek anahtar kaydedildi" : "Worker anahtarı aktif";
+          if (statusEl) statusEl.textContent = k ? "Anahtar kaydedildi" : "Yerel mod";
         };
       }
 
@@ -357,7 +399,6 @@
 
       if (clearEl) {
         clearEl.onclick = function () {
-          chatHistory = [];
           if ("speechSynthesis" in window) window.speechSynthesis.cancel();
           if (chatEl) chatEl.innerHTML = "";
           addBot("Sohbet Temizlendi", ["Yeni bir mesaj yazabilirsin."], null);
@@ -396,6 +437,7 @@
         };
       }
 
+      // Gorsel Duzenleyici
       var fileEl = document.getElementById("img-file");
       var cvs = document.getElementById("photo-canvas");
       var ctx = cvs && cvs.getContext ? cvs.getContext("2d") : null;
@@ -448,7 +490,7 @@
       if (dlBtn) dlBtn.onclick = function () { if (!cvs) return; var a = document.createElement("a"); a.download = "nexus-gorsel.png"; a.href = cvs.toDataURL("image/png"); a.click(); };
 
       drawStudio();
-      addBot("NEXUS Hazır", ["Worker bağlantısı aktif. İstediğin soruyu sorabilirsin."], null);
+      addBot("NEXUS Hazır", ["Siyah-beyaz-kırmızı asistan aktif.", "Yazı yazıp Enter'a basabilir veya Gönder butonuna tıklayabilirsin."], null);
     });
   </script>
 </body>
