@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEXUS</title>
-  <meta name="description" content="NEXUS: Türkçe sohbet, kod üretimi, güncel haber, spor, hava durumu, sağlık bilgisi ve katmanlı görsel düzenleyici sunan yapay zekâ asistanı." />
+  <meta name="description" content="NEXUS: Türkçe sohbet, kod üretimi, güncel spor haberleri, Google bilgi entegrasyonu, hava durumu, sağlık bilgisi, şarkı söyleme ve katmanlı görsel düzenleyici sunan yapay zekâ asistanı." />
   <meta name="robots" content="index, follow" />
+  <meta name="google-site-verification" content="yDDrUMEE1bnrLopwEp6DEq5VjeBn4CWleEIgFW7ZxC8" />
   <style>
     * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
     body { margin: 0; height: 100vh; background: #060608; color: #fff; display: flex; flex-direction: column; overflow: hidden; }
@@ -68,7 +69,7 @@
       <div class="main-col">
         <div id="chat"></div>
         <div class="bar">
-          <input id="msg-input" type="text" placeholder="Haber, spor, hava durumu, sağlık veya kod sor..." autocomplete="off" />
+          <input id="msg-input" type="text" placeholder="Spor haberleri, Google bilgisi, hava durumu, şarkı söyle veya kod sor..." autocomplete="off" />
           <button id="mic-btn" class="sec" type="button" title="Sesli Dinle">🎙️</button>
           <button id="send-btn" class="pri" type="button">Gönder</button>
         </div>
@@ -139,6 +140,9 @@
       var voiceOn = true;
       var chatHistory = [];
 
+      var SEARCH_OR_SPORTS_PATTERN = /spor|haber|maç|gol|puan durumu|fikstür|lig|şampiyonlar ligi|transfer|basketbol|voleybol|tenis|formula|hava|sıcaklık|derece|döviz|kur|altın|fiyat|son dakika|bugün|saat|güncel|kimdir|nedir|nerede|ne zaman|kaç|google|araştır|bilgi/i;
+      var SING_PATTERN = /şarkı söyle|şarkı söyler misin|şarkı mırıldan|şarkı çal|melodi söyle|mırıldan/i;
+
       function setStatus(s) {
         if (statusEl) statusEl.textContent = s;
       }
@@ -179,19 +183,73 @@
           window.speechSynthesis.cancel();
           var u = new SpeechSynthesisUtterance(String(txt || "").slice(0, 350));
           u.lang = "tr-TR";
+          u.pitch = 1.0;
+          u.rate = 1.0;
           window.speechSynthesis.speak(u);
         } catch (e) {}
       }
 
+      function singSong(promptText) {
+        var lyricsLines = [
+          "La la la, gökyüzü mavi bugün,",
+          "NEXUS ile başlıyor yeni bir gün,",
+          "Ritimle yükseliyor her bir hece,",
+          "Gündüz ve gece, müzik hep bizle!"
+        ];
+        var songText = lyricsLines.join("\n");
+
+        if (/neşeli|mutlu|eğlenceli/i.test(promptText)) {
+          lyricsLines = [
+            "Da da da, güneş parlıyor bak,",
+            "Adımlarımız neşeyle atıyor tak tak,",
+            "Her nota bir gülümseme bırakır,",
+            "NEXUS ritmiyle enerjimiz taşar!"
+          ];
+          songText = lyricsLines.join("\n");
+        } else if (/sakin|gece|ninni|huzur/i.test(promptText)) {
+          lyricsLines = [
+            "Hım hım hım, yıldızlar usulca yanar,",
+            "Yumuşak bir melodi kalbe dolar,",
+            "Sakin nefeslerle dinlenir zaman,",
+            "Huzurla uyur her bir yorgun an."
+          ];
+          songText = lyricsLines.join("\n");
+        }
+
+        if (voiceOn && ("speechSynthesis" in window)) {
+          try {
+            window.speechSynthesis.cancel();
+            var pitches = [1.25, 1.05, 1.35, 1.15];
+            var rates = [0.92, 0.96, 0.9, 0.88];
+            for (var i = 0; i < lyricsLines.length; i++) {
+              var utt = new SpeechSynthesisUtterance(lyricsLines[i]);
+              utt.lang = "tr-TR";
+              utt.pitch = pitches[i % pitches.length];
+              utt.rate = rates[i % rates.length];
+              window.speechSynthesis.speak(utt);
+            }
+          } catch (e) {}
+        }
+
+        return songText;
+      }
+
       function askWorker(text, cb) {
-        chatHistory.push({ role: "user", parts: [{ text: text }] });
+        var needsGoogleSearch = SEARCH_OR_SPORTS_PATTERN.test(text);
+        var enrichedText = needsGoogleSearch
+          ? text + " (Güncel Google arama bilgilerini ve güncel spor haberlerini/sonuçlarını kullanarak yanıtla.)"
+          : text;
+
+        chatHistory.push({ role: "user", parts: [{ text: enrichedText }] });
 
         fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            prompt: text,
-            message: text,
+            prompt: enrichedText,
+            message: enrichedText,
+            useSearch: needsGoogleSearch,
+            googleSearch: needsGoogleSearch,
             contents: chatHistory.slice(-14)
           })
         })
@@ -236,389 +294,7 @@
         if (!val) return;
         addUser(val);
         if (!overrideText && inputEl) inputEl.value = "";
-        setStatus("NEXUS düşünüyor…");
 
-        askWorker(val, function (answer, errMsg) {
-          if (errMsg) {
-            setStatus("Hata");
-            addBot("Bağlantı Hatası", [errMsg]);
-            return;
-          }
-          setStatus("Hazır");
-          addBot("NEXUS AI", [answer]);
-          speak(answer);
-        });
-      }
-
-      if (sendEl) sendEl.onclick = function () { sendMessage(); };
-      if (inputEl) {
-        inputEl.onkeydown = function (e) {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            sendMessage();
-          }
-        };
-      }
-
-      if (voiceEl) {
-        voiceEl.onclick = function () {
-          voiceOn = !voiceOn;
-          voiceEl.textContent = voiceOn ? "Ses: Açık" : "Ses: Kapalı";
-          if (!voiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
-        };
-      }
-
-      if (clearEl) {
-        clearEl.onclick = function () {
-          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-          chatHistory = [];
-          if (chatEl) chatEl.innerHTML = "";
-          addBot("NEXUS Hazır", ["Sohbet temizlendi. Yeni soru sorabilirsin."]);
-          setStatus("Hazır");
-        };
-      }
-
-      if (micEl && inputEl) {
-        micEl.onclick = function () {
-          var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SR) { setStatus("Mikrofon desteklenmiyor"); return; }
-          var rec = new SR();
-          rec.lang = "tr-TR";
-          setStatus("Dinleniyor…");
-          rec.onresult = function (e) {
-            var heard = e.results[0][0].transcript;
-            inputEl.value = heard;
-            sendMessage(heard);
-          };
-          rec.onerror = function () { setStatus("Hazır"); };
-          rec.onend = function () { if (statusEl && statusEl.textContent === "Dinleniyor…") setStatus("Hazır"); };
-          rec.start();
-        };
-      }
-
-      if (tabChat && tabStudio && panelChat && panelStudio) {
-        tabChat.onclick = function () {
-          tabChat.classList.add("active");
-          tabStudio.classList.remove("active");
-          panelChat.classList.add("active");
-          panelStudio.classList.remove("active");
-        };
-        tabStudio.onclick = function () {
-          tabStudio.classList.add("active");
-          tabChat.classList.remove("active");
-          panelStudio.classList.add("active");
-          panelChat.classList.remove("active");
-        };
-      }
-
-      // NEXUS Photoshop (Katmanli Gorsel Duzenleyici)
-      var fileEl = document.getElementById("img-file");
-      var cvs = document.getElementById("photo-canvas");
-      var ctx = cvs && cvs.getContext ? cvs.getContext("2d") : null;
-      var slSize = document.getElementById("sl-size"), slB = document.getElementById("sl-b"), slC = document.getElementById("sl-c"), slS = document.getElementById("sl-s"), slBl = document.getElementById("sl-bl"), slG = document.getElementById("sl-g"), slOp = document.getElementById("sl-op");
-      var vSize = document.getElementById("v-size"), vB = document.getElementById("v-b"), vC = document.getElementById("v-c"), vS = document.getElementById("v-s"), vBl = document.getElementById("v-bl"), vG = document.getElementById("v-g"), vOp = document.getElementById("v-op");
-      var colorEl = document.getElementById("ps-color");
-      var textValEl = document.getElementById("ps-text-val");
-      var layerListEl = document.getElementById("layer-list");
-      var addLayerBtn = document.getElementById("add-layer-btn");
-      var delLayerBtn = document.getElementById("del-layer-btn");
-
-      var toolBrush = document.getElementById("tool-brush");
-      var toolEraser = document.getElementById("tool-eraser");
-      var toolText = document.getElementById("tool-text");
-      var toolMove = document.getElementById("tool-move");
-
-      var activeTool = "brush";
-      var rot = 0;
-      var drawing = false;
-      var lastPt = null;
-      var layers = [];
-      var activeLayerIdx = 0;
-
-      function createLayer(name, w, h) {
-        var c = document.createElement("canvas");
-        c.width = w || (cvs ? cvs.width : 760);
-        c.height = h || (cvs ? cvs.height : 460);
-        return {
-          name: name,
-          visible: true,
-          opacity: 1,
-          x: 0,
-          y: 0,
-          canvas: c,
-          ctx: c.getContext("2d")
-        };
-      }
-
-      function getActiveLayer() {
-        return layers[activeLayerIdx] || null;
-      }
-
-      function renderLayerList() {
-        if (!layerListEl) return;
-        layerListEl.innerHTML = "";
-        for (var i = layers.length - 1; i >= 0; i--) {
-          (function (idx) {
-            var ly = layers[idx];
-            var row = document.createElement("div");
-            row.className = "layer-item" + (idx === activeLayerIdx ? " active" : "");
-            row.onclick = function () {
-              activeLayerIdx = idx;
-              if (slOp) slOp.value = Math.round(ly.opacity * 100);
-              renderLayerList();
-              drawStudio();
-            };
-
-            var nameSpan = document.createElement("span");
-            nameSpan.textContent = (idx + 1) + ". " + ly.name;
-
-            var visBtn = document.createElement("button");
-            visBtn.type = "button";
-            visBtn.className = "sec";
-            visBtn.textContent = ly.visible ? "👁️" : "🚫";
-            visBtn.onclick = function (ev) {
-              ev.stopPropagation();
-              ly.visible = !ly.visible;
-              renderLayerList();
-              drawStudio();
-            };
-
-            row.appendChild(nameSpan);
-            row.appendChild(visBtn);
-            layerListEl.appendChild(row);
-          })(i);
-        }
-      }
-
-      function drawStudio() {
-        if (!cvs || !ctx) return;
-        var sz = slSize ? slSize.value : "12";
-        var b = slB ? slB.value : "100", c = slC ? slC.value : "100", s = slS ? slS.value : "100", bl = slBl ? slBl.value : "0", g = slG ? slG.value : "0";
-        var ly = getActiveLayer();
-        var opVal = ly ? Math.round(ly.opacity * 100) : 100;
-
-        if (vSize) vSize.textContent = sz + "px";
-        if (vB) vB.textContent = b + "%";
-        if (vC) vC.textContent = c + "%";
-        if (vS) vS.textContent = s + "%";
-        if (vBl) vBl.textContent = bl + "px";
-        if (vG) vG.textContent = g + "%";
-        if (vOp) vOp.textContent = opVal + "%";
-
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.filter = "none";
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = "#111116";
-        ctx.fillRect(0, 0, cvs.width, cvs.height);
-
-        ctx.translate(cvs.width / 2, cvs.height / 2);
-        ctx.rotate((rot * Math.PI) / 180);
-        ctx.translate(-cvs.width / 2, -cvs.height / 2);
-        ctx.filter = "brightness(" + b + "%) contrast(" + c + "%) saturate(" + s + "%) blur(" + bl + "px) grayscale(" + g + "%)";
-
-        for (var i = 0; i < layers.length; i++) {
-          var item = layers[i];
-          if (!item.visible) continue;
-          ctx.globalAlpha = item.opacity;
-          ctx.drawImage(item.canvas, item.x, item.y);
-        }
-        ctx.restore();
-      }
-
-      function getCanvasPoint(e) {
-        var rect = cvs.getBoundingClientRect();
-        var scaleX = cvs.width / (rect.width || 1);
-        var scaleY = cvs.height / (rect.height || 1);
-        return {
-          x: (e.clientX - rect.left) * scaleX,
-          y: (e.clientY - rect.top) * scaleY
-        };
-      }
-
-      function setTool(t) {
-        activeTool = t;
-        [toolBrush, toolEraser, toolText, toolMove].forEach(function (btn) {
-          if (btn) btn.classList.remove("active-tool");
-        });
-        if (t === "brush" && toolBrush) toolBrush.classList.add("active-tool");
-        if (t === "eraser" && toolEraser) toolEraser.classList.add("active-tool");
-        if (t === "text" && toolText) toolText.classList.add("active-tool");
-        if (t === "move" && toolMove) toolMove.classList.add("active-tool");
-      }
-
-      if (toolBrush) toolBrush.onclick = function () { setTool("brush"); };
-      if (toolEraser) toolEraser.onclick = function () { setTool("eraser"); };
-      if (toolText) toolText.onclick = function () { setTool("text"); };
-      if (toolMove) toolMove.onclick = function () { setTool("move"); };
-
-      if (addLayerBtn) {
-        addLayerBtn.onclick = function () {
-          var newLy = createLayer("Katman " + (layers.length + 1), cvs.width, cvs.height);
-          layers.push(newLy);
-          activeLayerIdx = layers.length - 1;
-          if (slOp) slOp.value = 100;
-          renderLayerList();
-          drawStudio();
-        };
-      }
-
-      if (delLayerBtn) {
-        delLayerBtn.onclick = function () {
-          if (layers.length <= 1) return;
-          layers.splice(activeLayerIdx, 1);
-          activeLayerIdx = Math.max(0, Math.min(activeLayerIdx, layers.length - 1));
-          var cur = getActiveLayer();
-          if (cur && slOp) slOp.value = Math.round(cur.opacity * 100);
-          renderLayerList();
-          drawStudio();
-        };
-      }
-
-      if (slOp) {
-        slOp.oninput = function () {
-          var cur = getActiveLayer();
-          if (cur) {
-            cur.opacity = Number(slOp.value) / 100;
-            if (vOp) vOp.textContent = slOp.value + "%";
-            drawStudio();
-          }
-        };
-      }
-
-      if (fileEl) {
-        fileEl.onchange = function () {
-          var f = fileEl.files && fileEl.files[0];
-          if (!f) return;
-          var rd = new FileReader();
-          rd.onload = function () {
-            var im = new Image();
-            im.onload = function () {
-              var sc = Math.min(1, 1000 / Math.max(im.width, im.height));
-              var w = Math.max(200, Math.round(im.width * sc));
-              var h = Math.max(150, Math.round(im.height * sc));
-              cvs.width = w;
-              cvs.height = h;
-              layers = [createLayer("Görsel Katmanı", w, h)];
-              activeLayerIdx = 0;
-              layers[0].ctx.drawImage(im, 0, 0, w, h);
-              rot = 0;
-              renderLayerList();
-              drawStudio();
-            };
-            im.src = rd.result;
-          };
-          rd.readAsDataURL(f);
-        };
-      }
-
-      if (cvs) {
-        cvs.onmousedown = function (e) {
-          var ly = getActiveLayer();
-          if (!ly || !ly.visible) return;
-          var pt = getCanvasPoint(e);
-          var sz = Number(slSize ? slSize.value : 12);
-          var col = colorEl ? colorEl.value : "#ef4444";
-
-          if (activeTool === "text") {
-            var txt = (textValEl && textValEl.value.trim()) ? textValEl.value.trim() : "NEXUS";
-            ly.ctx.save();
-            ly.ctx.globalCompositeOperation = "source-over";
-            ly.ctx.fillStyle = col;
-            ly.ctx.font = "bold " + Math.max(12, sz * 2) + "px Segoe UI, Arial";
-            ly.ctx.fillText(txt, pt.x - ly.x, pt.y - ly.y);
-            ly.ctx.restore();
-            drawStudio();
-            return;
-          }
-
-          drawing = true;
-          lastPt = pt;
-
-          if (activeTool === "brush" || activeTool === "eraser") {
-            ly.ctx.save();
-            ly.ctx.globalCompositeOperation = activeTool === "eraser" ? "destination-out" : "source-over";
-            ly.ctx.fillStyle = col;
-            ly.ctx.beginPath();
-            ly.ctx.arc(pt.x - ly.x, pt.y - ly.y, sz / 2, 0, Math.PI * 2);
-            ly.ctx.fill();
-            ly.ctx.restore();
-            drawStudio();
-          }
-        };
-
-        window.addEventListener("mousemove", function (e) {
-          if (!drawing || !lastPt) return;
-          var ly = getActiveLayer();
-          if (!ly) return;
-          var pt = getCanvasPoint(e);
-          var sz = Number(slSize ? slSize.value : 12);
-          var col = colorEl ? colorEl.value : "#ef4444";
-
-          if (activeTool === "move") {
-            ly.x += pt.x - lastPt.x;
-            ly.y += pt.y - lastPt.y;
-          } else if (activeTool === "brush" || activeTool === "eraser") {
-            ly.ctx.save();
-            ly.ctx.globalCompositeOperation = activeTool === "eraser" ? "destination-out" : "source-over";
-            ly.ctx.strokeStyle = col;
-            ly.ctx.lineWidth = sz;
-            ly.ctx.lineCap = "round";
-            ly.ctx.lineJoin = "round";
-            ly.ctx.beginPath();
-            ly.ctx.moveTo(lastPt.x - ly.x, lastPt.y - ly.y);
-            ly.ctx.lineTo(pt.x - ly.x, pt.y - ly.y);
-            ly.ctx.stroke();
-            ly.ctx.restore();
-          }
-
-          lastPt = pt;
-          drawStudio();
-        });
-
-        window.addEventListener("mouseup", function () {
-          drawing = false;
-          lastPt = null;
-        });
-      }
-
-      var filterSliders = [slSize, slB, slC, slS, slBl, slG];
-      for (var k = 0; k < filterSliders.length; k++) {
-        if (filterSliders[k]) filterSliders[k].oninput = drawStudio;
-      }
-
-      var rotBtn = document.getElementById("rot-btn"), rstBtn = document.getElementById("rst-btn"), dlBtn = document.getElementById("dl-btn");
-      if (rotBtn) rotBtn.onclick = function () { rot = (rot + 90) % 360; drawStudio(); };
-      if (rstBtn) {
-        rstBtn.onclick = function () {
-          if (slSize) slSize.value = 12;
-          if (slB) slB.value = 100;
-          if (slC) slC.value = 100;
-          if (slS) slS.value = 100;
-          if (slBl) slBl.value = 0;
-          if (slG) slG.value = 0;
-          rot = 0;
-          drawStudio();
-        };
-      }
-      if (dlBtn) {
-        dlBtn.onclick = function () {
-          if (!cvs) return;
-          var a = document.createElement("a");
-          a.download = "nexus-photoshop.png";
-          a.href = cvs.toDataURL("image/png");
-          a.click();
-        };
-      }
-
-      layers = [createLayer("Arka Plan", cvs ? cvs.width : 760, cvs ? cvs.height : 460)];
-      layers[0].ctx.fillStyle = "#181820";
-      layers[0].ctx.fillRect(0, 0, layers[0].canvas.width, layers[0].canvas.height);
-      renderLayerList();
-      drawStudio();
-
-      addBot("NEXUS Hazır", ["Haber, spor, hava durumu, sağlık ve diğer sorularını yazabilir; üst sekmeden NEXUS Photoshop'u açabilirsin."]);
-    })();
-  </script>
-</body>
-</html>
+        if (SING_PATTERN.test(val)) {
+          setStatus("Şarkı söylüyor…");
+          var song = singSong(val);
