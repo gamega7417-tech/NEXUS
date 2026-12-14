@@ -297,6 +297,11 @@
       var chatHistory = [];
 
       function replyFor(text, cb) {
+        if (typeof fetch !== "function") {
+          cb(localAnswer(text));
+          return;
+        }
+
         var k = "";
         if (apiKeyEl && apiKeyEl.value && apiKeyEl.value.trim()) {
           k = apiKeyEl.value.trim();
@@ -304,51 +309,54 @@
           try { k = (localStorage.getItem("nexus_gemini_key") || "").trim(); } catch (err) { k = ""; }
         }
 
-        if (!k) {
-          var base = localAnswer(text);
-          base.lines.push("Not: Gerçek ve her soruya özel yanıtlar için üstteki 'Gemini API anahtarı' kutusuna anahtarını girip Kaydet'e bas.");
-          cb(base);
-          return;
-        }
-
-        if (typeof fetch !== "function") {
-          cb({
-            title: "Bağlantı Hatası",
-            lines: ["Tarayıcı fetch desteğini engelliyor. Yerel yanıt kullanılıyor:", localAnswer(text).lines[0]],
-            speak: "Bağlantı hatası oluştu."
-          });
-          return;
-        }
-
         chatHistory.push({ role: "user", parts: [{ text: text }] });
-        var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(k);
 
-        fetch(url, {
+        var payload = {
+          prompt: text,
+          message: text,
+          systemInstruction: {
+            parts: [{ text: "Sen NEXUS adlı yardımcı, açık ve doğrudan yanıt veren bir Türkçe yapay zeka asistansın. Kullanıcının sorduğu her soruya doğrudan ve faydalı şekilde yanıt ver." }]
+          },
+          contents: chatHistory.slice(-20)
+        };
+        if (k) payload.apiKey = k;
+
+        fetch("https://soft-frog-f051nexus-proxy.gamega7417.workers.dev", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{ text: "Sen NEXUS adlı yardımcı, açık ve doğrudan yanıt veren bir Türkçe yapay zeka asistansın. Kullanıcının sorduğu her soruya ezbere şablonlarla değil, doğrudan ve faydalı şekilde yanıt ver." }]
-            },
-            contents: chatHistory.slice(-20)
-          })
+          body: JSON.stringify(payload)
         })
-          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (r) {
+            return r.text().then(function (raw) {
+              var d = null;
+              try { d = JSON.parse(raw); } catch (e) {}
+              return { ok: r.ok, status: r.status, raw: raw, d: d };
+            });
+          })
           .then(function (out) {
-            var parts = out.d && out.d.candidates && out.d.candidates[0] && out.d.candidates[0].content && out.d.candidates[0].content.parts;
             var txt = "";
-            if (parts) for (var i = 0; i < parts.length; i++) txt += parts[i].text || "";
-            txt = txt.trim();
+            if (out.d) {
+              if (typeof out.d.reply === "string") txt = out.d.reply;
+              else if (typeof out.d.response === "string") txt = out.d.response;
+              else if (typeof out.d.text === "string") txt = out.d.text;
+              else if (out.d.candidates && out.d.candidates[0] && out.d.candidates[0].content && out.d.candidates[0].content.parts) {
+                var parts = out.d.candidates[0].content.parts;
+                for (var i = 0; i < parts.length; i++) txt += parts[i].text || "";
+              }
+            }
+            txt = (txt || "").trim();
+
             if (!out.ok || !txt) {
               chatHistory.pop();
-              var errMsg = (out.d && out.d.error && out.d.error.message) ? out.d.error.message : "API yanıtı alınamadı.";
+              var errDetail = (out.d && (out.d.error?.message || out.d.error)) || out.raw || ("HTTP " + out.status);
               cb({
-                title: "Gemini API Hatası",
-                lines: [errMsg, "API anahtarını ve internet bağlantını kontrol et."],
-                speak: "API yanıtı alınamadı."
+                title: "Bağlantı / Proxy Hatası",
+                lines: ["Worker yanıtı alınamadı: " + String(errDetail).slice(0, 220)],
+                speak: "Worker yanıtı alınamadı."
               });
               return;
             }
+
             chatHistory.push({ role: "model", parts: [{ text: txt }] });
             cb({ title: "NEXUS AI", lines: [txt], speak: txt });
           })
@@ -356,7 +364,7 @@
             chatHistory.pop();
             cb({
               title: "Ağ Hatası",
-              lines: ["Gemini API'ye ulaşılamadı. Bağlantını veya anahtarını kontrol et."],
+              lines: ["Worker proxy adresine ulaşılamadı. Worker yayında mı ve CORS açık mı kontrol et."],
               speak: "Ağ hatası oluştu."
             });
           });
@@ -418,6 +426,7 @@
       if (clearEl) {
         clearEl.onclick = function () {
           if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          chatHistory = [];
           if (chatEl) chatEl.innerHTML = "";
           addBot("Sohbet Temizlendi", ["Yeni bir mesaj yazabilirsin."], null);
         };
