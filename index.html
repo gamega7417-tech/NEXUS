@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEXUS</title>
-  <meta name="description" content="NEXUS: Türkçe sohbet, kod üretimi, güncel spor haberleri, Google bilgi entegrasyonu, hava durumu, sağlık bilgisi, şarkı söyleme ve katmanlı görsel düzenleyici sunan yapay zekâ asistanı." />
+  <meta name="description" content="NEXUS: Türkçe sohbet, kod üretimi, güncel haber, spor, hava durumu, sağlık bilgisi, şarkı söyleme ve katmanlı görsel düzenleyici sunan yapay zekâ asistanı." />
   <meta name="robots" content="index, follow" />
   <meta name="google-site-verification" content="yDDrUMEE1bnrLopwEp6DEq5VjeBn4CWleEIgFW7ZxC8" />
   <style>
@@ -58,6 +58,7 @@
       <button id="tab-studio" class="tab-btn" type="button">NEXUS Photoshop</button>
     </div>
     <div class="controls">
+      <button id="sports-btn" class="sec" type="button">Spor Haberleri</button>
       <button id="voice-btn" class="sec" type="button">Ses: Açık</button>
       <button id="clear-btn" class="sec" type="button">Temizle</button>
       <span id="status">Hazır</span>
@@ -69,7 +70,7 @@
       <div class="main-col">
         <div id="chat"></div>
         <div class="bar">
-          <input id="msg-input" type="text" placeholder="Spor haberleri, Google bilgisi, hava durumu, şarkı söyle veya kod sor..." autocomplete="off" />
+          <input id="msg-input" type="text" placeholder="Spor haberleri, Google araması, şarkı söyle, hava durumu veya kod sor..." autocomplete="off" />
           <button id="mic-btn" class="sec" type="button" title="Sesli Dinle">🎙️</button>
           <button id="send-btn" class="pri" type="button">Gönder</button>
         </div>
@@ -129,6 +130,7 @@
       var inputEl = document.getElementById("msg-input");
       var sendEl = document.getElementById("send-btn");
       var statusEl = document.getElementById("status");
+      var sportsEl = document.getElementById("sports-btn");
       var voiceEl = document.getElementById("voice-btn");
       var clearEl = document.getElementById("clear-btn");
       var micEl = document.getElementById("mic-btn");
@@ -140,8 +142,8 @@
       var voiceOn = true;
       var chatHistory = [];
 
-      var SEARCH_OR_SPORTS_PATTERN = /spor|haber|maç|gol|puan durumu|fikstür|lig|şampiyonlar ligi|transfer|basketbol|voleybol|tenis|formula|hava|sıcaklık|derece|döviz|kur|altın|fiyat|son dakika|bugün|saat|güncel|kimdir|nedir|nerede|ne zaman|kaç|google|araştır|bilgi/i;
-      var SING_PATTERN = /şarkı söyle|şarkı söyler misin|şarkı mırıldan|şarkı çal|melodi söyle|mırıldan/i;
+      var GOOGLE_SEARCH_TRIGGER = /spor|haber|maç|gol|puan durumu|fikstür|lig|şampiyonlar ligi|transfer|basketbol|voleybol|tenis|formula|hava|sıcaklık|derece|döviz|kur|altın|fiyat|son dakika|bugün|saat|güncel|kimdir|nedir|nerede|ne zaman|kaç|google|araştır|bilgi/i;
+      var SING_TRIGGER = /şarkı söyle|şarkı söyler misin|şarkı mırıldan|melodi söyle|mırıldan/i;
 
       function setStatus(s) {
         if (statusEl) statusEl.textContent = s;
@@ -190,70 +192,95 @@
       }
 
       function singSong(promptText) {
-        var lyricsLines = [
-          "La la la, gökyüzü mavi bugün,",
-          "NEXUS ile başlıyor yeni bir gün,",
-          "Ritimle yükseliyor her bir hece,",
-          "Gündüz ve gece, müzik hep bizle!"
+        var stanzas = [
+          { line: "La la la, gökyüzü mavi bugün,", pitch: 1.25, rate: 0.92 },
+          { line: "NEXUS ile başlıyor yeni bir gün,", pitch: 1.08, rate: 0.95 },
+          { line: "Ritimle yükseliyor her bir hece,", pitch: 1.32, rate: 0.90 },
+          { line: "Gündüz ve gece, müzik hep bizle!", pitch: 1.15, rate: 0.88 }
         ];
-        var songText = lyricsLines.join("\n");
 
         if (/neşeli|mutlu|eğlenceli/i.test(promptText)) {
-          lyricsLines = [
-            "Da da da, güneş parlıyor bak,",
-            "Adımlarımız neşeyle atıyor tak tak,",
-            "Her nota bir gülümseme bırakır,",
-            "NEXUS ritmiyle enerjimiz taşar!"
+          stanzas = [
+            { line: "Da da da, güneş parlıyor bak,", pitch: 1.30, rate: 1.02 },
+            { line: "Adımlarımız neşeyle atıyor tak tak,", pitch: 1.15, rate: 1.00 },
+            { line: "Her nota bir gülümseme bırakır,", pitch: 1.38, rate: 0.98 },
+            { line: "NEXUS ritmiyle enerjimiz taşar!", pitch: 1.22, rate: 0.96 }
           ];
-          songText = lyricsLines.join("\n");
         } else if (/sakin|gece|ninni|huzur/i.test(promptText)) {
-          lyricsLines = [
-            "Hım hım hım, yıldızlar usulca yanar,",
-            "Yumuşak bir melodi kalbe dolar,",
-            "Sakin nefeslerle dinlenir zaman,",
-            "Huzurla uyur her bir yorgun an."
+          stanzas = [
+            { line: "Hım hım hım, yıldızlar usulca yanar,", pitch: 1.02, rate: 0.84 },
+            { line: "Yumuşak bir melodi kalbe dolar,", pitch: 0.94, rate: 0.82 },
+            { line: "Sakin nefeslerle dinlenir zaman,", pitch: 1.05, rate: 0.80 },
+            { line: "Huzurla uyur her bir yorgun an.", pitch: 0.90, rate: 0.78 }
           ];
-          songText = lyricsLines.join("\n");
         }
 
         if (voiceOn && ("speechSynthesis" in window)) {
           try {
             window.speechSynthesis.cancel();
-            var pitches = [1.25, 1.05, 1.35, 1.15];
-            var rates = [0.92, 0.96, 0.9, 0.88];
-            for (var i = 0; i < lyricsLines.length; i++) {
-              var utt = new SpeechSynthesisUtterance(lyricsLines[i]);
+            for (var i = 0; i < stanzas.length; i++) {
+              var utt = new SpeechSynthesisUtterance(stanzas[i].line);
               utt.lang = "tr-TR";
-              utt.pitch = pitches[i % pitches.length];
-              utt.rate = rates[i % rates.length];
+              utt.pitch = stanzas[i].pitch;
+              utt.rate = stanzas[i].rate;
               window.speechSynthesis.speak(utt);
             }
           } catch (e) {}
         }
 
-        return songText;
+        return stanzas.map(function (s) { return s.line; }).join("\n");
+      }
+
+      function extractTextFromPayload(d, raw) {
+        if (!d) return (raw || "").trim();
+        if (typeof d === "string") return d.trim();
+        var fields = ["reply", "response", "text", "answer", "result", "output", "message"];
+        for (var i = 0; i < fields.length; i++) {
+          var val = d[fields[i]];
+          if (typeof val === "string" && val.trim()) return val.trim();
+          if (val && typeof val.text === "string" && val.text.trim()) return val.text.trim();
+        }
+        if (d.data && typeof d.data === "object") {
+          for (var j = 0; j < fields.length; j++) {
+            var dVal = d.data[fields[j]];
+            if (typeof dVal === "string" && dVal.trim()) return dVal.trim();
+          }
+        }
+        if (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) {
+          var parts = d.candidates[0].content.parts;
+          var joined = "";
+          for (var k = 0; k < parts.length; k++) joined += parts[k].text || "";
+          if (joined.trim()) return joined.trim();
+        }
+        return "";
       }
 
       function askWorker(text, cb) {
-        var needsGoogleSearch = SEARCH_OR_SPORTS_PATTERN.test(text);
-        var enrichedText = needsGoogleSearch
-          ? text + " (Güncel Google arama bilgilerini ve güncel spor haberlerini/sonuçlarını kullanarak yanıtla.)"
+        var needsGoogle = GOOGLE_SEARCH_TRIGGER.test(text);
+        var queryText = needsGoogle
+          ? text + " (Güncel Google arama sonuçlarını ve en son spor haberlerini kullanarak doğrudan ve net yanıt ver; 'bekleyin' veya 'arama yapıyorum' diyerek yanıtı yarım bırakma.)"
           : text;
 
-        chatHistory.push({ role: "user", parts: [{ text: enrichedText }] });
+        chatHistory.push({ role: "user", parts: [{ text: queryText }] });
+
+        var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var timeoutId = controller ? setTimeout(function () { controller.abort(); }, 25000) : null;
 
         fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller ? controller.signal : undefined,
           body: JSON.stringify({
-            prompt: enrichedText,
-            message: enrichedText,
-            useSearch: needsGoogleSearch,
-            googleSearch: needsGoogleSearch,
+            prompt: queryText,
+            message: queryText,
+            query: text,
+            useSearch: needsGoogle,
+            googleSearch: needsGoogle,
             contents: chatHistory.slice(-14)
           })
         })
           .then(function (r) {
+            if (timeoutId) clearTimeout(timeoutId);
             return r.text().then(function (raw) {
               var d = null;
               try { d = raw ? JSON.parse(raw) : null; } catch (e) {}
@@ -261,22 +288,12 @@
             });
           })
           .then(function (out) {
-            var txt = "";
-            if (out.d) {
-              if (typeof out.d.reply === "string") txt = out.d.reply;
-              else if (typeof out.d.response === "string") txt = out.d.response;
-              else if (typeof out.d.text === "string") txt = out.d.text;
-              else if (out.d.candidates && out.d.candidates[0] && out.d.candidates[0].content && out.d.candidates[0].content.parts) {
-                var parts = out.d.candidates[0].content.parts;
-                for (var i = 0; i < parts.length; i++) txt += parts[i].text || "";
-              }
-            }
-            txt = (txt || "").trim();
+            var txt = extractTextFromPayload(out.d, out.raw);
 
             if (!out.ok || !txt) {
               chatHistory.pop();
-              var errMsg = (out.d && (out.d.error && out.d.error.message ? out.d.error.message : out.d.error)) || out.raw || ("HTTP " + out.status);
-              cb(null, String(errMsg).slice(0, 240));
+              var errMsg = (out.d && (out.d.error && out.d.error.message ? out.d.error.message : out.d.error)) || ("Sunucudan geçerli metin dönmedi (HTTP " + out.status + "). Worker ayarını kontrol et.");
+              cb(null, String(errMsg).slice(0, 260));
               return;
             }
 
@@ -284,8 +301,10 @@
             cb(txt, null);
           })
           .catch(function (err) {
+            if (timeoutId) clearTimeout(timeoutId);
             chatHistory.pop();
-            cb(null, "Ağ hatası: " + (err && err.message ? err.message : "Bağlantı kurulamadı."));
+            var isAbort = err && err.name === "AbortError";
+            cb(null, isAbort ? "İstek zaman aşımına uğradı (25 sn). Tekrar dene." : ("Ağ hatası: " + (err && err.message ? err.message : "Bağlantı kurulamadı.")));
           });
       }
 
@@ -295,6 +314,51 @@
         addUser(val);
         if (!overrideText && inputEl) inputEl.value = "";
 
-        if (SING_PATTERN.test(val)) {
+        if (SING_TRIGGER.test(val)) {
           setStatus("Şarkı söylüyor…");
           var song = singSong(val);
+          setStatus("Hazır");
+          addBot("NEXUS Müzik", [song]);
+          return;
+        }
+
+        setStatus("NEXUS düşünüyor…");
+
+        askWorker(val, function (answer, errMsg) {
+          if (errMsg) {
+            setStatus("Hata");
+            addBot("Bağlantı Hatası", [errMsg]);
+            return;
+          }
+          setStatus("Hazır");
+          addBot("NEXUS AI", [answer]);
+          speak(answer);
+        });
+      }
+
+      if (sportsEl) {
+        sportsEl.onclick = function () {
+          sendMessage("Güncel spor haberleri, maç sonuçları ve fikstür özeti nedir?");
+        };
+      }
+
+      if (sendEl) sendEl.onclick = function () { sendMessage(); };
+      if (inputEl) {
+        inputEl.onkeydown = function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            sendMessage();
+          }
+        };
+      }
+
+      if (voiceEl) {
+        voiceEl.onclick = function () {
+          voiceOn = !voiceOn;
+          voiceEl.textContent = voiceOn ? "Ses: Açık" : "Ses: Kapalı";
+          if (!voiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+        };
+      }
+
+      if (clearEl) {
+        clear
