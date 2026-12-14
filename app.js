@@ -4,31 +4,50 @@ const hero = document.getElementById("hero");
 const statusText = document.getElementById("status");
 const mic = document.getElementById("mic");
 const settings = document.getElementById("settingsDialog");
-let recognition = null, listening = false, selectedVoice = "female", speechRate = 1;
+const sendBtn = document.getElementById("send");
+const settingsBtn = document.getElementById("settingsBtn");
+const voiceSelect = document.getElementById("voiceSelect");
+const rateInput = document.getElementById("rate");
+const settingsCard = document.querySelector(".settings-card");
+
+let recognition = null;
+let listening = false;
+let selectedVoice = "female";
+let speechRate = 1;
+
+function setStatus(msg) {
+  if (statusText) statusText.textContent = msg;
+}
 
 function say(text) {
   if (!("speechSynthesis" in window)) {
-    statusText.textContent = "Bu tarayıcı sesli okumayı desteklemiyor.";
+    setStatus("Bu tarayıcı sesli okumayı desteklemiyor.");
     return;
   }
-  speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "tr-TR";
-  utterance.rate = speechRate;
-  const voices = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith("tr"));
-  if (voices.length) {
-    const preferred = voices.find(v => selectedVoice === "female"
-      ? /female|kadın|woman|gamze|didem|gizem/i.test(v.name)
-      : /male|erkek|man|ahmet|mehmet/i.test(v.name));
-    utterance.voice = preferred || voices[selectedVoice === "female" ? 0 : Math.min(1, voices.length - 1)];
-  }
-  speechSynthesis.speak(utterance);
+  try {
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(String(text || "").slice(0, 500));
+    utterance.lang = "tr-TR";
+    utterance.rate = speechRate;
+    const voices = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith("tr"));
+    if (voices.length) {
+      const preferred = voices.find(v =>
+        selectedVoice === "female"
+          ? /female|kadın|woman|gamze|didem|gizem/i.test(v.name)
+          : /male|erkek|man|ahmet|mehmet/i.test(v.name)
+      );
+      utterance.voice =
+        preferred || voices[selectedVoice === "female" ? 0 : Math.min(1, voices.length - 1)];
+    }
+    speechSynthesis.speak(utterance);
+  } catch (_) {}
 }
 
 function addBubble(text, who) {
   if (hero) hero.style.display = "none";
+  if (!chat) return;
   const div = document.createElement("div");
-  div.className = "bubble " + who;
+  div.className = who ? `bubble ${who}` : "bubble";
   div.textContent = text;
   chat.appendChild(div);
   div.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -38,6 +57,10 @@ const WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
 const history = [];
 
 async function askNexus(userMessage) {
+  if (typeof fetch !== "function") {
+    throw new Error("Tarayıcı fetch desteğini engelliyor.");
+  }
+
   history.push({
     role: "user",
     parts: [{ text: userMessage }]
@@ -47,65 +70,103 @@ async function askNexus(userMessage) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
+      prompt: userMessage,
+      message: userMessage,
       systemInstruction: {
         parts: [{ text: "Sen NEXUS adlı, Türkçe konuşan, net ve yardımcı bir yapay zekâ asistanısın." }]
       },
-      contents: history
+      contents: history.slice(-20)
     })
   });
 
-  const data = await response.json();
-  if (!response.ok) {
-    history.pop();
-    throw new Error(data.error?.message || data.error || `API hatası (${response.status})`);
+  const rawText = await response.text();
+  let data = null;
+  try {
+    data = rawText ? JSON.parse(rawText) : null;
+  } catch (_) {
+    data = null;
   }
 
-  const reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "Yanıt alınamadı.";
+  if (!response.ok) {
+    history.pop();
+    const errMsg =
+      data?.error?.message ||
+      data?.error ||
+      rawText ||
+      `API hatası (${response.status})`;
+    throw new Error(String(errMsg).slice(0, 240));
+  }
+
+  let reply = "";
+  if (data) {
+    if (typeof data.reply === "string") {
+      reply = data.reply;
+    } else if (typeof data.response === "string") {
+      reply = data.response;
+    } else if (typeof data.text === "string") {
+      reply = data.text;
+    } else if (Array.isArray(data.candidates?.[0]?.content?.parts)) {
+      reply = data.candidates[0].content.parts.map(p => p.text || "").join("");
+    }
+  }
+
+  reply = reply.trim();
+  if (!reply) {
+    history.pop();
+    throw new Error("Worker'dan boş yanıt döndü.");
+  }
+
   history.push({
     role: "model",
     parts: [{ text: reply }]
   });
+
   return reply;
 }
 
 async function respond(text) {
-  statusText.textContent = "NEXUS düşünüyor…";
+  setStatus("NEXUS düşünüyor…");
   try {
     const answer = await askNexus(text);
-    statusText.textContent = "Hazır";
+    setStatus("Hazır");
     addBubble(answer, "");
     say(answer);
   } catch (err) {
-    statusText.textContent = "Bağlantı hatası";
+    setStatus("Bağlantı hatası");
     addBubble("Hata: " + err.message, "");
   }
 }
 
-function send(text = promptBox.value) {
-  text = text.trim();
-  if (!text) return;
-  addBubble(text, "user");
-  promptBox.value = "";
-  promptBox.style.height = "auto";
-  respond(text);
+function send(text = promptBox ? promptBox.value : "") {
+  const clean = String(text || "").trim();
+  if (!clean) return;
+  addBubble(clean, "user");
+  if (promptBox) {
+    promptBox.value = "";
+    promptBox.style.height = "auto";
+  }
+  respond(clean);
 }
 
-document.getElementById("send").onclick = () => send();
-promptBox.addEventListener("keydown", e => {
-  if (e.key === "Enter" && !e.shiftKey) {
-    e.preventDefault();
-    send();
-  }
-});
-promptBox.addEventListener("input", () => {
-  promptBox.style.height = "auto";
-  promptBox.style.height = Math.min(promptBox.scrollHeight, 120) + "px";
-});
+if (sendBtn) sendBtn.onclick = () => send();
+
+if (promptBox) {
+  promptBox.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      send();
+    }
+  });
+  promptBox.addEventListener("input", () => {
+    promptBox.style.height = "auto";
+    promptBox.style.height = Math.min(promptBox.scrollHeight, 120) + "px";
+  });
+}
 
 function setupRecognition() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
-    statusText.textContent = "Ses tanıma bu tarayıcıda desteklenmiyor. Chrome veya Edge deneyebilirsin.";
+    setStatus("Ses tanıma bu tarayıcıda desteklenmiyor. Chrome veya Edge deneyebilirsin.");
     return null;
   }
   const r = new SR();
@@ -114,67 +175,89 @@ function setupRecognition() {
   r.continuous = false;
   r.onstart = () => {
     listening = true;
-    mic.classList.add("listening");
-    statusText.textContent = "NEXUS seni dinliyor…";
+    if (mic) mic.classList.add("listening");
+    setStatus("NEXUS seni dinliyor…");
   };
   r.onend = () => {
     listening = false;
-    mic.classList.remove("listening");
-    if (statusText.textContent === "NEXUS seni dinliyor…") {
-      statusText.textContent = "Dinleme sona erdi.";
+    if (mic) mic.classList.remove("listening");
+    if (statusText && statusText.textContent === "NEXUS seni dinliyor…") {
+      setStatus("Dinleme sona erdi.");
     }
   };
   r.onerror = e => {
     listening = false;
-    mic.classList.remove("listening");
+    if (mic) mic.classList.remove("listening");
     if (e.error === "not-allowed") {
-      statusText.textContent = "Mikrofon izni verilmedi. Tarayıcı ve Windows izinlerini kontrol et.";
+      setStatus("Mikrofon izni verilmedi. Tarayıcı ve sistem izinlerini kontrol et.");
     } else if (e.error === "network") {
-      statusText.textContent = "Ses tanıma servisine bağlanılamadı.";
+      setStatus("Ses tanıma servisine bağlanılamadı.");
     } else if (e.error === "no-speech") {
-      statusText.textContent = "Ses algılanmadı. Tekrar dene.";
+      setStatus("Ses algılanmadı. Tekrar dene.");
     } else {
-      statusText.textContent = "Ses tanıma hatası: " + e.error;
+      setStatus("Ses tanıma hatası: " + e.error);
     }
   };
   r.onresult = e => {
     const heard = e.results[0][0].transcript;
-    promptBox.value = heard;
+    if (promptBox) promptBox.value = heard;
     send(heard);
   };
   return r;
 }
 
-mic.onclick = () => {
-  if (!recognition) recognition = setupRecognition();
-  if (!recognition) return;
-  if (listening) {
-    recognition.stop();
-    return;
-  }
-  try {
-    recognition.start();
-  } catch (e) {
-    statusText.textContent = "Mikrofon başlatılamadı. Tekrar dene.";
-  }
-};
+if (mic) {
+  mic.onclick = () => {
+    if (!recognition) recognition = setupRecognition();
+    if (!recognition) return;
+    if (listening) {
+      recognition.stop();
+      return;
+    }
+    try {
+      recognition.start();
+    } catch (_) {
+      setStatus("Mikrofon başlatılamadı. Tekrar dene.");
+    }
+  };
+}
 
-document.getElementById("settingsBtn").onclick = () => settings.showModal();
-document.getElementById("voiceSelect").onchange = e => selectedVoice = e.target.value;
-document.getElementById("rate").oninput = e => speechRate = Number(e.target.value);
-document.querySelector(".settings-card").addEventListener("submit", () => {
-  selectedVoice = document.getElementById("voiceSelect").value;
-  speechRate = Number(document.getElementById("rate").value);
-  statusText.textContent = "Ses ayarların kaydedildi.";
-});
-document.querySelectorAll(".tool").forEach(b => b.onclick = () => {
-  if (b.dataset.mode === "voice") mic.click();
-  else if (b.dataset.mode === "search") {
-    promptBox.value = "İnternette araştır: ";
-    promptBox.focus();
-  } else promptBox.focus();
+if (settingsBtn && settings && typeof settings.showModal === "function") {
+  settingsBtn.onclick = () => settings.showModal();
+}
+if (voiceSelect) {
+  voiceSelect.onchange = e => {
+    selectedVoice = e.target.value;
+  };
+}
+if (rateInput) {
+  rateInput.oninput = e => {
+    speechRate = Number(e.target.value);
+  };
+}
+if (settingsCard) {
+  settingsCard.addEventListener("submit", () => {
+    if (voiceSelect) selectedVoice = voiceSelect.value;
+    if (rateInput) speechRate = Number(rateInput.value);
+    setStatus("Ses ayarların kaydedildi.");
+  });
+}
+
+document.querySelectorAll(".tool").forEach(b => {
+  b.onclick = () => {
+    if (b.dataset.mode === "voice") {
+      if (mic) mic.click();
+    } else if (b.dataset.mode === "search") {
+      if (promptBox) {
+        promptBox.value = "İnternette araştır: ";
+        promptBox.focus();
+      }
+    } else if (promptBox) {
+      promptBox.focus();
+    }
+  };
 });
 
 if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
-  statusText.textContent = "Mikrofon için güvenli bağlantı (HTTPS veya localhost) gerekir.";
+  setStatus("Mikrofon için güvenli bağlantı (HTTPS veya localhost) gerekir.");
 }
