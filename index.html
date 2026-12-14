@@ -28,9 +28,6 @@
     .user { align-self: flex-end; background: #ef4444; color: #fff; }
     .bot { align-self: flex-start; background: #15151b; border: 1px solid #26262e; color: #fff; }
     .bot-title { font-weight: 700; color: #ef4444; margin-bottom: 6px; font-size: 15.5px; }
-    .code-box { margin-top: 8px; background: #09090c; border: 1px solid #26262e; border-left: 3px solid #ef4444; border-radius: 8px; overflow: hidden; }
-    .code-top { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #0e0e12; border-bottom: 1px solid #26262e; font-size: 12px; color: #9ca3af; }
-    .code-box pre { margin: 0; padding: 12px; overflow-x: auto; font-family: Consolas, monospace; font-size: 13px; color: #fff; }
     .bar { display: flex; gap: 8px; padding: 12px 20px; background: #0e0e12; border-top: 1px solid #26262e; }
     #msg-input { flex: 1; padding: 11px 14px; border-radius: 10px; border: 1px solid #26262e; background: #060608; color: #fff; font-size: 15px; }
     #msg-input:focus { outline: none; border-color: #ef4444; }
@@ -55,8 +52,6 @@
       <button id="tab-studio" class="tab-btn" type="button">Görsel Düzenleyici</button>
     </div>
     <div class="controls">
-      <input id="api-key" type="password" placeholder="Gemini API anahtarı (opsiyonel)" autocomplete="off" />
-      <button id="save-key" class="sec" type="button">Kaydet</button>
       <button id="voice-btn" class="sec" type="button">Ses: Açık</button>
       <button id="clear-btn" class="sec" type="button">Temizle</button>
       <span id="status">Hazır</span>
@@ -67,17 +62,15 @@
     <div class="chat-wrap">
       <aside class="side">
         <div class="side-title">Hızlı Komutlar</div>
+        <button class="q-btn" data-q="Seni kim geliştirdi?" type="button">Geliştirici Bilgisi</button>
+        <button class="q-btn" data-q="Adana hava durumu nasıl?" type="button">Adana Hava Durumu</button>
         <button class="q-btn" data-q="Python görev listesi kodu yaz" type="button">Python Kodu Yaz</button>
-        <button class="q-btn" data-q="JavaScript kart kodu yaz" type="button">Web / JS Kodu Yaz</button>
-        <button class="q-btn" data-q="SQL rapor sorgusu yaz" type="button">SQL Sorgusu Yaz</button>
         <button class="q-btn" data-q="Adım adım proje planı yap" type="button">Adım Adım Plan Yap</button>
-        <button class="q-btn" data-q="notlarım" type="button">Notlarımı Göster</button>
-        <button class="q-btn" data-q="245 * 18 + 120" type="button">Matematik Hesapla</button>
       </aside>
       <div class="main-col">
         <div id="chat"></div>
         <div class="bar">
-          <input id="msg-input" type="text" placeholder="Bir soru sor, kod iste veya not al..." autocomplete="off" />
+          <input id="msg-input" type="text" placeholder="Bir soru sor veya kod iste..." autocomplete="off" />
           <button id="mic-btn" class="sec" type="button" title="Sesli Dinle">🎙️</button>
           <button id="send-btn" class="pri" type="button">Gönder</button>
         </div>
@@ -105,13 +98,14 @@
   </section>
 
   <script>
-    window.addEventListener("DOMContentLoaded", function () {
+    (function () {
+      var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
+      var DEV_INFO = "Seni kim geliştirdi, kim yaptı veya yaratıcın kim diye sorulduğunda şu bilgiyi ver: Beni Gamze Bulluk geliştirdi; 23 Mart 1999 doğumlu, Adanalı, ağız ve diş sağlığı dental asistan ve yazılımcıdır. LinkedIn hesabı: https://tr.linkedin.com/in/gamze-bolluk-1a48a6379";
+
       var chatEl = document.getElementById("chat");
       var inputEl = document.getElementById("msg-input");
       var sendEl = document.getElementById("send-btn");
       var statusEl = document.getElementById("status");
-      var apiKeyEl = document.getElementById("api-key");
-      var saveKeyEl = document.getElementById("save-key");
       var voiceEl = document.getElementById("voice-btn");
       var clearEl = document.getElementById("clear-btn");
       var micEl = document.getElementById("mic-btn");
@@ -121,12 +115,11 @@
       var panelStudio = document.getElementById("panel-studio");
 
       var voiceOn = true;
-      var notes = [];
-      try { notes = JSON.parse(localStorage.getItem("nexus_notes_v9") || "[]"); } catch (err) { notes = []; }
-      try {
-        var savedK = localStorage.getItem("nexus_gemini_key") || "";
-        if (savedK && apiKeyEl) apiKeyEl.value = savedK;
-      } catch (err) {}
+      var chatHistory = [];
+
+      function setStatus(s) {
+        if (statusEl) statusEl.textContent = s;
+      }
 
       function addUser(txt) {
         if (!chatEl) return;
@@ -137,7 +130,7 @@
         chatEl.scrollTop = chatEl.scrollHeight;
       }
 
-      function addBot(title, lines, codeObj) {
+      function addBot(title, lines) {
         if (!chatEl) return;
         var d = document.createElement("div");
         d.className = "msg bot";
@@ -154,33 +147,6 @@
             d.appendChild(p);
           }
         }
-        if (codeObj && codeObj.body) {
-          var box = document.createElement("div");
-          box.className = "code-box";
-          var top = document.createElement("div");
-          top.className = "code-top";
-          var langSpan = document.createElement("span");
-          langSpan.textContent = codeObj.lang || "kod";
-          var copyBtn = document.createElement("button");
-          copyBtn.type = "button";
-          copyBtn.className = "sec";
-          copyBtn.textContent = "Kopyala";
-          var pre = document.createElement("pre");
-          pre.textContent = codeObj.body;
-          copyBtn.onclick = function () {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(pre.textContent).then(function () {
-                copyBtn.textContent = "Kopyalandı";
-                setTimeout(function () { copyBtn.textContent = "Kopyala"; }, 1200);
-              });
-            }
-          };
-          top.appendChild(langSpan);
-          top.appendChild(copyBtn);
-          box.appendChild(top);
-          box.appendChild(pre);
-          d.appendChild(box);
-        }
         chatEl.appendChild(d);
         chatEl.scrollTop = chatEl.scrollHeight;
       }
@@ -192,148 +158,28 @@
           var u = new SpeechSynthesisUtterance(String(txt || "").slice(0, 350));
           u.lang = "tr-TR";
           window.speechSynthesis.speak(u);
-        } catch (err) {}
+        } catch (e) {}
       }
 
-      function calcBasic(raw) {
-        var s = String(raw || "").replace(",", ".").replace(/[^0-9+\-*/().]/g, "");
-        if (!s || !/[+\-*/]/.test(s)) return null;
-        var pos = 0;
-        function expr() {
-          var v = term();
-          while (pos < s.length && (s[pos] === "+" || s[pos] === "-")) {
-            var op = s[pos++];
-            var r = term();
-            v = op === "+" ? v + r : v - r;
-          }
-          return v;
-        }
-        function term() {
-          var v = factor();
-          while (pos < s.length && (s[pos] === "*" || s[pos] === "/")) {
-            var op = s[pos++];
-            var r = factor();
-            v = op === "/" ? (r === 0 ? NaN : v / r) : v * r;
-          }
-          return v;
-        }
-        function factor() {
-          if (s[pos] === "+") { pos++; return factor(); }
-          if (s[pos] === "-") { pos++; return -factor(); }
-          if (s[pos] === "(") { pos++; var v = expr(); if (s[pos] === ")") pos++; return v; }
-          var start = pos;
-          while (pos < s.length && ((s[pos] >= "0" && s[pos] <= "9") || s[pos] === ".")) pos++;
-          return start === pos ? NaN : parseFloat(s.slice(start, pos));
-        }
-        var res = expr();
-        if (pos !== s.length || typeof res !== "number" || !isFinite(res)) return null;
-        return s + " = " + res;
-      }
-
-      function localAnswer(text) {
-        var t = text.trim();
-        var l = t.toLowerCase();
-
-        if (l.indexOf("not al:") === 0 || l.indexOf("not ekle:") === 0) {
-          var note = t.slice(7).trim();
-          if (!note) return { title: "Not", lines: ["Örnek: not al: sunumu hazırla"], speak: "Lütfen not metni yaz." };
-          notes.push(note);
-          try { localStorage.setItem("nexus_notes_v9", JSON.stringify(notes)); } catch (err) {}
-          return { title: "Not Kaydedildi", lines: [note], speak: "Not kaydedildi: " + note };
-        }
-
-        if (l.indexOf("notlar") !== -1) {
-          if (!notes.length) return { title: "Notlarım", lines: ["Henüz not yok."], speak: "Henüz kayıtlı notun yok." };
-          var arr = [];
-          for (var i = 0; i < notes.length; i++) arr.push((i + 1) + ". " + notes[i]);
-          return { title: "Notlarım", lines: arr, speak: notes.length + " adet notun var." };
-        }
-
-        var m = calcBasic(t);
-        if (m) return { title: "Hesaplama", lines: [m], speak: m };
-
-        if (l.indexOf("python") !== -1) {
-          return {
-            title: "Python Örneği",
-            lines: ["Görev filtreleme kodu:"],
-            code: { lang: "python", body: "gorevler = ['Tasarım', 'Kodlama', 'Test']\naktif = [g for g in gorevler if g != 'Test']\nprint(aktif)" },
-            speak: "Python kodu hazırlandı."
-          };
-        }
-
-        if (l.indexOf("sql") !== -1) {
-          return {
-            title: "SQL Sorgusu",
-            lines: ["Toplam tutar raporu:"],
-            code: { lang: "sql", body: "SELECT kategori, SUM(tutar) AS toplam\nFROM siparisler\nGROUP BY kategori\nORDER BY toplam DESC;" },
-            speak: "SQL sorgusu hazırlandı."
-          };
-        }
-
-        if (l.indexOf("js") !== -1 || l.indexOf("web") !== -1 || l.indexOf("javascript") !== -1 || l.indexOf("kart") !== -1) {
-          return {
-            title: "JavaScript Örneği",
-            lines: ["Kart oluşturma kodu:"],
-            code: { lang: "javascript", body: "var k = document.createElement('div');\nk.textContent = 'NEXUS Kart';\nk.style.border = '1px solid #ef4444';\nk.style.padding = '10px';\ndocument.body.appendChild(k);" },
-            speak: "JavaScript kodu hazırlandı."
-          };
-        }
-
-        if (l.indexOf("plan") !== -1 || l.indexOf("adım") !== -1) {
-          return {
-            title: "Adım Adım Plan",
-            lines: ["1. Hedefi belirle.", "2. Çalışan temel sürümü kur.", "3. Özellikleri ekleyip test et."],
-            speak: "Adım adım plan hazırlandı."
-          };
-        }
-
-        return {
-          title: "NEXUS",
-          lines: ["Aldığım mesaj: " + t, "Python / SQL / JS kodu isteyebilir, matematik hesabı yapabilir veya not al: ... yazabilirsin."],
-          speak: t + " mesajına yanıt verildi."
-        };
-      }
-
-      var chatHistory = [];
-
-      function replyFor(text, cb) {
-        if (typeof fetch !== "function") {
-          cb(localAnswer(text));
-          return;
-        }
-
-        var k = "";
-        if (apiKeyEl && apiKeyEl.value && apiKeyEl.value.trim()) {
-          k = apiKeyEl.value.trim();
-        } else {
-          try { k = (localStorage.getItem("nexus_gemini_key") || "").trim(); } catch (err) { k = ""; }
-        }
-
+      function askWorker(text, cb) {
         chatHistory.push({ role: "user", parts: [{ text: text }] });
 
-        var payload = {
-          prompt: text,
-          message: text,
-          systemInstruction: {
-  parts: [
-    {
-      text: "Sen NEXUS adlı, Türkçe konuşan, net ve yardımcı bir yapay zekâ asistanısın. Seni kim geliştirdi, kim yaptı veya yaratıcın kim diye sorulduğunda şu bilgiyi ver: Beni Gamze Bulluk geliştirdi; 23 Mart 1999 doğumlu, Adanalı, ağız ve diş sağlığı dental asistan ve yazılımcıdır. LinkedIn hesabı: https://tr.linkedin.com/in/gamze-bolluk-1a48a6379"
-    }
-  ]
-}
-          contents: chatHistory.slice(-20)
-        };
-        if (k) payload.apiKey = k;
-
-        fetch("https://soft-frog-f051nexus-proxy.gamega7417.workers.dev", {
+        fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            prompt: text,
+            message: text,
+            systemInstruction: {
+              parts: [{ text: "Sen NEXUS adlı Türkçe konuşan yardımcı bir yapay zekâ asistanısın. " + DEV_INFO }]
+            },
+            contents: chatHistory.slice(-12)
+          })
         })
           .then(function (r) {
             return r.text().then(function (raw) {
               var d = null;
-              try { d = JSON.parse(raw); } catch (e) {}
+              try { d = raw ? JSON.parse(raw) : null; } catch (e) {}
               return { ok: r.ok, status: r.status, raw: raw, d: d };
             });
           })
@@ -352,70 +198,56 @@
 
             if (!out.ok || !txt) {
               chatHistory.pop();
-              var errDetail = (out.d && (out.d.error?.message || out.d.error)) || out.raw || ("HTTP " + out.status);
-              cb({
-                title: "Bağlantı / Proxy Hatası",
-                lines: ["Worker yanıtı alınamadı: " + String(errDetail).slice(0, 220)],
-                speak: "Worker yanıtı alınamadı."
-              });
+              var errMsg = (out.d && (out.d.error && out.d.error.message ? out.d.error.message : out.d.error)) || out.raw || ("HTTP " + out.status);
+              cb(null, String(errMsg).slice(0, 240));
               return;
             }
 
             chatHistory.push({ role: "model", parts: [{ text: txt }] });
-            cb({ title: "NEXUS AI", lines: [txt], speak: txt });
+            cb(txt, null);
           })
-          .catch(function () {
+          .catch(function (err) {
             chatHistory.pop();
-            cb({
-              title: "Ağ Hatası",
-              lines: ["Worker proxy adresine ulaşılamadı. Worker yayında mı ve CORS açık mı kontrol et."],
-              speak: "Ağ hatası oluştu."
-            });
+            cb(null, "Ağ hatası: " + (err && err.message ? err.message : "Bağlantı kurulamadı."));
           });
       }
 
-      function doSend() {
-        if (!inputEl) return;
-        var val = inputEl.value.trim();
+      function sendMessage(overrideText) {
+        var val = typeof overrideText === "string" ? overrideText.trim() : (inputEl ? inputEl.value.trim() : "");
         if (!val) return;
         addUser(val);
-        inputEl.value = "";
-        if (statusEl) statusEl.textContent = "Yanıtlanıyor...";
-        replyFor(val, function (ans) {
-          addBot(ans.title, ans.lines, ans.code);
-          speak(ans.speak || "");
-          if (statusEl) statusEl.textContent = "Hazır";
+        if (!overrideText && inputEl) inputEl.value = "";
+        setStatus("NEXUS düşünüyor…");
+
+        askWorker(val, function (answer, errMsg) {
+          if (errMsg) {
+            setStatus("Hata");
+            addBot("Bağlantı Hatası", [errMsg]);
+            return;
+          }
+          setStatus("Hazır");
+          addBot("NEXUS AI", [answer]);
+          speak(answer);
         });
       }
 
-      if (sendEl) sendEl.onclick = doSend;
+      if (sendEl) {
+        sendEl.onclick = function () { sendMessage(); };
+      }
       if (inputEl) {
         inputEl.onkeydown = function (e) {
           if (e.key === "Enter") {
             e.preventDefault();
-            doSend();
+            sendMessage();
           }
         };
       }
 
       var qBtns = document.querySelectorAll(".q-btn");
-      for (var qb = 0; qb < qBtns.length; qb++) {
-        qBtns[qb].onclick = function () {
+      for (var i = 0; i < qBtns.length; i++) {
+        qBtns[i].onclick = function () {
           var q = this.getAttribute("data-q") || "";
-          if (!q || !inputEl) return;
-          inputEl.value = q;
-          doSend();
-        };
-      }
-
-      if (saveKeyEl) {
-        saveKeyEl.onclick = function () {
-          var k = apiKeyEl ? apiKeyEl.value.trim() : "";
-          try {
-            if (k) localStorage.setItem("nexus_gemini_key", k);
-            else localStorage.removeItem("nexus_gemini_key");
-          } catch (err) {}
-          if (statusEl) statusEl.textContent = k ? "Anahtar kaydedildi" : "Yerel mod";
+          if (q) sendMessage(q);
         };
       }
 
@@ -432,23 +264,25 @@
           if ("speechSynthesis" in window) window.speechSynthesis.cancel();
           chatHistory = [];
           if (chatEl) chatEl.innerHTML = "";
-          addBot("Sohbet Temizlendi", ["Yeni bir mesaj yazabilirsin."], null);
+          addBot("NEXUS Hazır", ["Sohbet temizlendi. Yeni soru sorabilirsin."]);
+          setStatus("Hazır");
         };
       }
 
       if (micEl && inputEl) {
         micEl.onclick = function () {
           var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SR) { if (statusEl) statusEl.textContent = "Mikrofon yok"; return; }
+          if (!SR) { setStatus("Mikrofon desteklenmiyor"); return; }
           var rec = new SR();
           rec.lang = "tr-TR";
-          if (statusEl) statusEl.textContent = "Dinleniyor...";
+          setStatus("Dinleniyor…");
           rec.onresult = function (e) {
-            inputEl.value = e.results[0][0].transcript;
-            doSend();
+            var heard = e.results[0][0].transcript;
+            inputEl.value = heard;
+            sendMessage(heard);
           };
-          rec.onerror = function () { if (statusEl) statusEl.textContent = "Hazır"; };
-          rec.onend = function () { if (statusEl && statusEl.textContent === "Dinleniyor...") statusEl.textContent = "Hazır"; };
+          rec.onerror = function () { setStatus("Hazır"); };
+          rec.onend = function () { if (statusEl && statusEl.textContent === "Dinleniyor…") setStatus("Hazır"); };
           rec.start();
         };
       }
@@ -468,7 +302,6 @@
         };
       }
 
-      // Gorsel Duzenleyici
       var fileEl = document.getElementById("img-file");
       var cvs = document.getElementById("photo-canvas");
       var ctx = cvs && cvs.getContext ? cvs.getContext("2d") : null;
@@ -521,8 +354,8 @@
       if (dlBtn) dlBtn.onclick = function () { if (!cvs) return; var a = document.createElement("a"); a.download = "nexus-gorsel.png"; a.href = cvs.toDataURL("image/png"); a.click(); };
 
       drawStudio();
-      addBot("NEXUS Hazır", ["Siyah-beyaz-kırmızı asistan aktif.", "Yazı yazıp Enter'a basabilir veya Gönder butonuna tıklayabilirsin."], null);
-    });
+      addBot("NEXUS Hazır", ["Sohbet ve kod asistanı aktif. Mesaj yazıp Gönder'e basabilirsin."]);
+    })();
   </script>
 </body>
 </html>
