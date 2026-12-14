@@ -147,8 +147,6 @@
 
       var voiceOn = true;
       var chatHistory = [];
-
-      // Kendi kendini geliştirme: tarayıcıda kalıcı kurallar, notlar ve geri bildirimler
       var evolvedMemory = loadMemory();
 
       var LIVE_DATA_TRIGGER = /spor|haber|maç|gol|puan durumu|fikstür|lig|şampiyonlar ligi|transfer|basketbol|voleybol|tenis|formula|borsa|bist|hisse|döviz|kur|dolar|euro|sterlin|altın|gram altın|ons|kripto|bitcoin|faiz|enflasyon|hava|sıcaklık|derece|son dakika|bugün|saat|güncel|kimdir|nedir|nerede|ne zaman|kaç|google|araştır|bilgi/i;
@@ -255,44 +253,99 @@
         } catch (e) {}
       }
 
+      function playMelodyNotes(notes) {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        try {
+          var ctxAudio = new AudioCtx();
+          if (ctxAudio.state === "suspended") {
+            ctxAudio.resume();
+          }
+          var now = ctxAudio.currentTime;
+          var offset = 0;
+
+          for (var i = 0; i < notes.length; i++) {
+            var n = notes[i];
+            var osc = ctxAudio.createOscillator();
+            var gain = ctxAudio.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(n.freq, now + offset);
+
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.12, now + offset + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + n.dur);
+
+            osc.connect(gain);
+            gain.connect(ctxAudio.destination);
+
+            osc.start(now + offset);
+            osc.stop(now + offset + n.dur + 0.02);
+            offset += n.dur + 0.04;
+          }
+        } catch (e) {}
+      }
+
       function singSong(promptText) {
-        var stanzas = [
-          { line: "La la la, gökyüzü mavi bugün,", pitch: 1.25, rate: 0.92 },
-          { line: "NEXUS ile başlıyor yeni bir gün,", pitch: 1.08, rate: 0.95 },
-          { line: "Ritimle yükseliyor her bir hece,", pitch: 1.32, rate: 0.90 },
-          { line: "Gündüz ve gece, müzik hep bizle!", pitch: 1.15, rate: 0.88 }
+        var lines = [
+          "La la la, gökyüzü mavi bugün,",
+          "NEXUS ile başlıyor yeni bir gün,",
+          "Ritimle yükseliyor her bir hece,",
+          "Gündüz ve gece, müzik hep bizle!"
+        ];
+        var melody = [
+          { freq: 523.25, dur: 0.22 },
+          { freq: 587.33, dur: 0.22 },
+          { freq: 659.25, dur: 0.25 },
+          { freq: 783.99, dur: 0.30 },
+          { freq: 659.25, dur: 0.22 },
+          { freq: 783.99, dur: 0.35 }
         ];
 
         if (/neşeli|mutlu|eğlenceli/i.test(promptText)) {
-          stanzas = [
-            { line: "Da da da, güneş parlıyor bak,", pitch: 1.30, rate: 1.02 },
-            { line: "Adımlarımız neşeyle atıyor tak tak,", pitch: 1.15, rate: 1.00 },
-            { line: "Her nota bir gülümseme bırakır,", pitch: 1.38, rate: 0.98 },
-            { line: "NEXUS ritmiyle enerjimiz taşar!", pitch: 1.22, rate: 0.96 }
+          lines = [
+            "Da da da, güneş parlıyor bak,",
+            "Adımlarımız neşeyle atıyor tak tak,",
+            "Her nota bir gülümseme bırakır,",
+            "NEXUS ritmiyle enerjimiz taşar!"
+          ];
+          melody = [
+            { freq: 587.33, dur: 0.18 },
+            { freq: 739.99, dur: 0.18 },
+            { freq: 880.00, dur: 0.20 },
+            { freq: 739.99, dur: 0.18 },
+            { freq: 880.00, dur: 0.22 },
+            { freq: 987.77, dur: 0.30 }
           ];
         } else if (/sakin|gece|ninni|huzur/i.test(promptText)) {
-          stanzas = [
-            { line: "Hım hım hım, yıldızlar usulca yanar,", pitch: 1.02, rate: 0.84 },
-            { line: "Yumuşak bir melodi kalbe dolar,", pitch: 0.94, rate: 0.82 },
-            { line: "Sakin nefeslerle dinlenir zaman,", pitch: 1.05, rate: 0.80 },
-            { line: "Huzurla uyur her bir yorgun an.", pitch: 0.90, rate: 0.78 }
+          lines = [
+            "Hım hım hım, yıldızlar usulca yanar,",
+            "Yumuşak bir melodi kalbe dolar,",
+            "Sakin nefeslerle dinlenir zaman,",
+            "Huzurla uyur her bir yorgun an."
+          ];
+          melody = [
+            { freq: 392.00, dur: 0.35 },
+            { freq: 440.00, dur: 0.35 },
+            { freq: 493.88, dur: 0.38 },
+            { freq: 392.00, dur: 0.45 }
           ];
         }
 
-        if (voiceOn && ("speechSynthesis" in window)) {
-          try {
-            window.speechSynthesis.cancel();
-            for (var i = 0; i < stanzas.length; i++) {
-              var utt = new SpeechSynthesisUtterance(stanzas[i].line);
-              utt.lang = "tr-TR";
-              utt.pitch = stanzas[i].pitch;
-              utt.rate = stanzas[i].rate;
-              window.speechSynthesis.speak(utt);
-            }
-          } catch (e) {}
+        if (voiceOn) {
+          playMelodyNotes(melody);
+          if ("speechSynthesis" in window) {
+            try {
+              window.speechSynthesis.cancel();
+              var u = new SpeechSynthesisUtterance(lines.join(" "));
+              u.lang = "tr-TR";
+              u.pitch = 1.15;
+              u.rate = 0.92;
+              window.speechSynthesis.speak(u);
+            } catch (e) {}
+          }
         }
 
-        return stanzas.map(function (s) { return s.line; }).join("\n");
+        return lines.join("\n");
       }
 
       function extractTextFromPayload(d, raw) {
@@ -328,7 +381,7 @@
           composedPrompt += "\n\n[" + evoCtx + "]";
         }
         if (needsLiveSearch) {
-          composedPrompt += "\n[Güncel Google arama sonuçlarını, maç/spor haberlerini ve güncel borsa/döviz/altın verilerini kullanarak doğrudan ve net yanıt ver; 'arama yapıyorum bekleyin' diyerek yanıtı yarım bırakma.]";
+          composedPrompt += "\n[Güncel arama sonuçlarını, maç/spor haberlerini ve güncel borsa/döviz/altın verilerini kullanarak doğrudan ve net yanıt ver; 'arama yapıyorum bekleyin' diyerek yanıtı yarım bırakma.]";
         }
 
         chatHistory.push({ role: "user", parts: [{ text: composedPrompt }] });
@@ -368,7 +421,6 @@
               return;
             }
 
-            // Yanıtta açık "Gelişim:" satırı gelirse otomatik hafızaya işle
             var lines = txt.split("\n");
             for (var i = 0; i < lines.length; i++) {
               var m = lines[i].match(/^Gelişim:\s*(.+)/i);
@@ -832,7 +884,7 @@
       renderLayerList();
       drawStudio();
 
-      addBot("NEXUS Hazır", ["Sohbet edebilir, maç/spor ve borsa/döviz sorabilir, şarkı söyletebilir veya 'şunu hatırla: ...' diyerek beni geliştirebilirsin."]);
+      addBot("NEXUS Hazır", ["Sohbet edebilir, maç/spor ve borsa/döviz sorabilir, şarkı söyletebilir veya 'şunu hatırla: ...' yazarak beni geliştirebilirsin."]);
     })();
   </script>
 </body>
