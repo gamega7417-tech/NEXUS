@@ -256,31 +256,38 @@
       function playMelodyNotes(notes) {
         var AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
+
         try {
           var ctxAudio = new AudioCtx();
-          if (ctxAudio.state === "suspended") {
-            ctxAudio.resume();
-          }
-          var now = ctxAudio.currentTime;
-          var offset = 0;
+          var startSequence = function () {
+            var now = ctxAudio.currentTime + 0.05;
+            var offset = 0;
 
-          for (var i = 0; i < notes.length; i++) {
-            var n = notes[i];
-            var osc = ctxAudio.createOscillator();
-            var gain = ctxAudio.createGain();
-            osc.type = n.wave || "triangle";
-            osc.frequency.setValueAtTime(n.freq, now + offset);
+            for (var i = 0; i < notes.length; i++) {
+              var n = notes[i];
+              var osc = ctxAudio.createOscillator();
+              var gain = ctxAudio.createGain();
 
-            gain.gain.setValueAtTime(0.001, now + offset);
-            gain.gain.exponentialRampToValueAtTime(0.16, now + offset + 0.025);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + n.dur);
+              osc.type = n.wave || "triangle";
+              osc.frequency.setValueAtTime(n.freq, now + offset);
 
-            osc.connect(gain);
-            gain.connect(ctxAudio.destination);
+              gain.gain.setValueAtTime(0.001, now + offset);
+              gain.gain.linearRampToValueAtTime(0.25, now + offset + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + offset + n.dur);
 
-            osc.start(now + offset);
-            osc.stop(now + offset + n.dur + 0.02);
-            offset += n.dur + (n.gap || 0.04);
+              osc.connect(gain);
+              gain.connect(ctxAudio.destination);
+
+              osc.start(now + offset);
+              osc.stop(now + offset + n.dur + 0.03);
+              offset += n.dur + (n.gap || 0.04);
+            }
+          };
+
+          if (ctxAudio.state === "suspended" && typeof ctxAudio.resume === "function") {
+            ctxAudio.resume().then(startSequence).catch(startSequence);
+          } else {
+            startSequence();
           }
         } catch (e) {}
       }
@@ -292,14 +299,15 @@
           "♪ Güneş doğdu, enerji tam gaz!",
           "♪ NEXUS'la bugün her an biraz daha yaz!"
         ];
+
         var melody = [
-          { freq: 523.25, dur: 0.16, gap: 0.03, wave: "triangle" },
-          { freq: 659.25, dur: 0.16, gap: 0.03, wave: "triangle" },
-          { freq: 783.99, dur: 0.18, gap: 0.04, wave: "triangle" },
-          { freq: 1046.50, dur: 0.22, gap: 0.05, wave: "triangle" },
-          { freq: 783.99, dur: 0.16, gap: 0.03, wave: "triangle" },
-          { freq: 880.00, dur: 0.16, gap: 0.03, wave: "triangle" },
-          { freq: 1046.50, dur: 0.30, gap: 0.04, wave: "triangle" }
+          { freq: 523.25, dur: 0.22, gap: 0.04, wave: "triangle" },
+          { freq: 659.25, dur: 0.22, gap: 0.04, wave: "triangle" },
+          { freq: 783.99, dur: 0.24, gap: 0.05, wave: "triangle" },
+          { freq: 1046.50, dur: 0.30, gap: 0.06, wave: "triangle" },
+          { freq: 783.99, dur: 0.22, gap: 0.04, wave: "triangle" },
+          { freq: 880.00, dur: 0.22, gap: 0.04, wave: "triangle" },
+          { freq: 1046.50, dur: 0.38, gap: 0.05, wave: "triangle" }
         ];
 
         if (/sakin|gece|ninni|huzur|yavaş/i.test(promptText)) {
@@ -310,10 +318,10 @@
             "♪ Huzurla uyur her bir yorgun an."
           ];
           melody = [
-            { freq: 392.00, dur: 0.34, gap: 0.06, wave: "sine" },
-            { freq: 440.00, dur: 0.34, gap: 0.06, wave: "sine" },
-            { freq: 493.88, dur: 0.38, gap: 0.06, wave: "sine" },
-            { freq: 392.00, dur: 0.46, gap: 0.05, wave: "sine" }
+            { freq: 392.00, dur: 0.38, gap: 0.06, wave: "sine" },
+            { freq: 440.00, dur: 0.38, gap: 0.06, wave: "sine" },
+            { freq: 493.88, dur: 0.42, gap: 0.06, wave: "sine" },
+            { freq: 392.00, dur: 0.50, gap: 0.05, wave: "sine" }
           ];
         }
 
@@ -325,11 +333,13 @@
               var cleanLyrics = lines.map(function (l) { return l.replace(/^♪\s*/, ""); }).join(" ");
               var u = new SpeechSynthesisUtterance(cleanLyrics);
               u.lang = "tr-TR";
-              u.pitch = 1.2;
-              u.rate = 1.05;
+              u.pitch = 1.15;
+              u.rate = 0.95;
               window.speechSynthesis.speak(u);
             } catch (e) {}
           }
+        } else {
+          lines.push("(Ses şu an kapalı; çalması için 'Ses: Açık' yapabilirsin.)");
         }
 
         return lines.join("\n");
