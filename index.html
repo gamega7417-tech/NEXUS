@@ -189,11 +189,8 @@
           }
         } catch (e) {}
         return {
-          notes: [
-            "Geliştirici: " + CREATOR_PROFILE.name + " (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu) — " + CREATOR_PROFILE.role + " | LinkedIn: " + CREATOR_PROFILE.linkedin
-          ],
+          notes: [],
           improvements: [
-            "NEXUS uygulamasını " + CREATOR_PROFILE.name + " (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + ") geliştirdi; unvanı " + CREATOR_PROFILE.role + " ve LinkedIn profili " + CREATOR_PROFILE.linkedin + ".",
             "Kullanıcıya net, anlaşılır ve pratik yanıt ver; kod, plan, analiz ve sohbet görevlerini eksiksiz destekle.",
             "Maç ve fikstür sorularında güncel tarih, saat, lig ve skor/fikstür bilgisini düzenli biçimde sun."
           ]
@@ -226,7 +223,7 @@
 
       function buildEvolutionContext() {
         var parts = [
-          "Geliştirici Kimliği: " + CREATOR_PROFILE.name + ", " + CREATOR_PROFILE.birthDate + " " + CREATOR_PROFILE.birthPlace + " doğumlu, " + CREATOR_PROFILE.role + ", LinkedIn: " + CREATOR_PROFILE.linkedin
+          "Geliştirici Kimliği (sadece sorulduğunda kullan): " + CREATOR_PROFILE.name + ", " + CREATOR_PROFILE.birthDate + " " + CREATOR_PROFILE.birthPlace + " doğumlu, " + CREATOR_PROFILE.role + ", LinkedIn: " + CREATOR_PROFILE.linkedin
         ];
         if (evolvedMemory.improvements && evolvedMemory.improvements.length) {
           parts.push("Gelişim Kuralları: " + evolvedMemory.improvements.slice(-5).join(" | "));
@@ -281,20 +278,12 @@
 
         var t = document.createElement("div");
         t.className = "bot-title";
-        t.textContent = "NEXUS Geliştiricisi";
+        t.textContent = "NEXUS";
         d.appendChild(t);
 
-        var infoLines = [
-          "Ad Soyad: " + CREATOR_PROFILE.name,
-          "Doğum Tarihi ve Yeri: " + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace,
-          "Uzmanlık / Unvan: " + CREATOR_PROFILE.role
-        ];
-
-        for (var i = 0; i < infoLines.length; i++) {
-          var p = document.createElement("div");
-          p.textContent = infoLines[i];
-          d.appendChild(p);
-        }
+        var p1 = document.createElement("div");
+        p1.textContent = "Beni " + CREATOR_PROFILE.name + " geliştirdi (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + ").";
+        d.appendChild(p1);
 
         var linkRow = document.createElement("div");
         linkRow.style.marginTop = "8px";
@@ -302,7 +291,7 @@
         a.href = CREATOR_PROFILE.linkedin;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
-        a.textContent = "LinkedIn Profili: " + CREATOR_PROFILE.linkedin;
+        a.textContent = "LinkedIn Profiline Git →";
         a.style.color = "#93c5fd";
         a.style.fontWeight = "700";
         linkRow.appendChild(a);
@@ -632,7 +621,7 @@
 
         if (CREATOR_TRIGGER.test(val)) {
           appendCreatorCard();
-          speak("NEXUS'u " + CREATOR_PROFILE.name + " geliştirdi. " + CREATOR_PROFILE.birthDate + " " + CREATOR_PROFILE.birthPlace + " doğumlu, " + CREATOR_PROFILE.role + ".");
+          speak("Beni " + CREATOR_PROFILE.name + " geliştirdi. " + CREATOR_PROFILE.birthDate + " " + CREATOR_PROFILE.birthPlace + " doğumlu, " + CREATOR_PROFILE.role + ".");
           return;
         }
 
@@ -776,7 +765,7 @@
           if ("speechSynthesis" in window) window.speechSynthesis.cancel();
           chatHistory = [];
           if (chatEl) chatEl.innerHTML = "";
-          addBot("NEXUS Hazır", ["Sohbet temizlendi. Hafızadaki notların ve gelişim kuralların korundu."]);
+          addBot("NEXUS", ["Merhaba, ben NEXUS yapay zekâ asistanıyım. Sana nasıl yardımcı olabilirim?"]);
           setStatus("Hazır");
         };
       }
@@ -1129,10 +1118,7 @@
       layers = [createLayer("Katman 1", cvs ? cvs.width : 760, cvs ? cvs.height : 460)];
       renderLayerList();
       drawStudio();
-      addBot("NEXUS Hazır", [
-        "Geliştirici: Gamze Bulluk (23 Mart 1999, Adana) — Ağız ve Diş Sağlığı / Dental Asistan ve Yazılımcı.",
-        "Sohbet, maç/fikstür, borsa/döviz, şarkı dinlet (.WAV), kahve ve tarot falı, hafıza gelişimi ve Photoshop araçları hazır."
-      ]);
+      addBot("NEXUS", ["Merhaba, ben NEXUS yapay zekâ asistanıyım. Sana nasıl yardımcı olabilirim?"]);
     })();
   </script>
 </body>
