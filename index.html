@@ -149,8 +149,8 @@
       var chatHistory = [];
       var evolvedMemory = loadMemory();
 
-      var LIVE_DATA_TRIGGER = /spor|haber|maç|gol|puan durumu|fikstür|lig|şampiyonlar ligi|transfer|basketbol|voleybol|tenis|formula|borsa|bist|hisse|döviz|kur|dolar|euro|sterlin|altın|gram altın|ons|kripto|bitcoin|faiz|enflasyon|hava|sıcaklık|derece|son dakika|bugün|saat|güncel|kimdir|nedir|nerede|ne zaman|kaç|google|araştır|bilgi/i;
-      var SING_TRIGGER = /şarkı söyle|şarkı söyler misin|şarkı mırıldan|melodi söyle|mırıldan/i;
+      var LIVE_DATA_TRIGGER = /spor|haber|maç|gol|puan durumu|fikstür|lig|şampiyonlar ligi|transfer|basketbol|voleybol|tenis|formula|borsa|bist|hisse|döviz|kur|dolar|euro|sterlin|altın|gram altın|ons|kripto|bitcoin|faiz|enflasyon|hava|sıcaklık|derece|son dakika|bugün|saat|güncel/i;
+      var SING_TRIGGER = /şarkı|melodi|mırıldan|ritim|nakarat|müzik\s*(söyle|çal|yap)|söyler\s*misin/i;
       var LEARN_TRIGGER = /^(şunu hatırla|bunu öğren|kural:\s*|not al:\s*|bundan sonra\s+)(.+)/i;
       var SHOW_MEMORY_TRIGGER = /^(öğrendiklerin|hafızan|kuralların|neleri biliyorsun)\??$/i;
 
@@ -165,8 +165,8 @@
         return {
           notes: [],
           improvements: [
-            "Kullanıcıya net, doğrudan ve pratik yanıt ver; yarım veya belirsiz mesaj bırakma.",
-            "Maç, spor, borsa, döviz, altın ve güncel olaylarda arama verilerini kullan."
+            "Kullanıcıya net, doğrudan ve pratik yanıt ver.",
+            "Maç, spor, borsa, döviz ve altın sorularında kısa ve öz bilgi ver."
           ]
         };
       }
@@ -182,7 +182,7 @@
         if (!clean) return;
         if (evolvedMemory.improvements.indexOf(clean) === -1) {
           evolvedMemory.improvements.push(clean);
-          if (evolvedMemory.improvements.length > 25) evolvedMemory.improvements.shift();
+          if (evolvedMemory.improvements.length > 20) evolvedMemory.improvements.shift();
           saveMemory();
         }
       }
@@ -191,20 +191,20 @@
         var clean = String(noteText || "").trim();
         if (!clean) return;
         evolvedMemory.notes.push({ text: clean, at: new Date().toISOString() });
-        if (evolvedMemory.notes.length > 40) evolvedMemory.notes.shift();
+        if (evolvedMemory.notes.length > 30) evolvedMemory.notes.shift();
         saveMemory();
       }
 
       function buildEvolutionContext() {
         var parts = [];
         if (evolvedMemory.improvements && evolvedMemory.improvements.length) {
-          parts.push("Gelişim Kuralları: " + evolvedMemory.improvements.join(" | "));
+          parts.push("Kurallar: " + evolvedMemory.improvements.slice(-4).join(" | "));
         }
         if (evolvedMemory.notes && evolvedMemory.notes.length) {
-          var recentNotes = evolvedMemory.notes.slice(-8).map(function (n) { return n.text; });
-          parts.push("Kaydedilen Notlar: " + recentNotes.join(" | "));
+          var recentNotes = evolvedMemory.notes.slice(-4).map(function (n) { return n.text; });
+          parts.push("Notlar: " + recentNotes.join(" | "));
         }
-        return parts.join("\n");
+        return parts.join(" / ");
       }
 
       function setStatus(s) {
@@ -245,7 +245,7 @@
         if (!voiceOn || !("speechSynthesis" in window)) return;
         try {
           window.speechSynthesis.cancel();
-          var u = new SpeechSynthesisUtterance(String(txt || "").slice(0, 350));
+          var u = new SpeechSynthesisUtterance(String(txt || "").slice(0, 300));
           u.lang = "tr-TR";
           u.pitch = 1.0;
           u.rate = 1.0;
@@ -268,11 +268,11 @@
             var n = notes[i];
             var osc = ctxAudio.createOscillator();
             var gain = ctxAudio.createGain();
-            osc.type = "triangle";
+            osc.type = n.wave || "triangle";
             osc.frequency.setValueAtTime(n.freq, now + offset);
 
             gain.gain.setValueAtTime(0.001, now + offset);
-            gain.gain.exponentialRampToValueAtTime(0.12, now + offset + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.16, now + offset + 0.025);
             gain.gain.exponentialRampToValueAtTime(0.001, now + offset + n.dur);
 
             osc.connect(gain);
@@ -280,54 +280,40 @@
 
             osc.start(now + offset);
             osc.stop(now + offset + n.dur + 0.02);
-            offset += n.dur + 0.04;
+            offset += n.dur + (n.gap || 0.04);
           }
         } catch (e) {}
       }
 
       function singSong(promptText) {
         var lines = [
-          "La la la, gökyüzü mavi bugün,",
-          "NEXUS ile başlıyor yeni bir gün,",
-          "Ritimle yükseliyor her bir hece,",
-          "Gündüz ve gece, müzik hep bizle!"
+          "♪ Dım dım dım, başlıyor ritim!",
+          "♪ Kalk ayağa, kıpır kıpır her adım!",
+          "♪ Güneş doğdu, enerji tam gaz!",
+          "♪ NEXUS'la bugün her an biraz daha yaz!"
         ];
         var melody = [
-          { freq: 523.25, dur: 0.22 },
-          { freq: 587.33, dur: 0.22 },
-          { freq: 659.25, dur: 0.25 },
-          { freq: 783.99, dur: 0.30 },
-          { freq: 659.25, dur: 0.22 },
-          { freq: 783.99, dur: 0.35 }
+          { freq: 523.25, dur: 0.16, gap: 0.03, wave: "triangle" },
+          { freq: 659.25, dur: 0.16, gap: 0.03, wave: "triangle" },
+          { freq: 783.99, dur: 0.18, gap: 0.04, wave: "triangle" },
+          { freq: 1046.50, dur: 0.22, gap: 0.05, wave: "triangle" },
+          { freq: 783.99, dur: 0.16, gap: 0.03, wave: "triangle" },
+          { freq: 880.00, dur: 0.16, gap: 0.03, wave: "triangle" },
+          { freq: 1046.50, dur: 0.30, gap: 0.04, wave: "triangle" }
         ];
 
-        if (/neşeli|mutlu|eğlenceli/i.test(promptText)) {
+        if (/sakin|gece|ninni|huzur|yavaş/i.test(promptText)) {
           lines = [
-            "Da da da, güneş parlıyor bak,",
-            "Adımlarımız neşeyle atıyor tak tak,",
-            "Her nota bir gülümseme bırakır,",
-            "NEXUS ritmiyle enerjimiz taşar!"
+            "♪ Hım hım hım, yıldızlar usulca yanar,",
+            "♪ Yumuşak bir melodi kalbe dolar,",
+            "♪ Sakin nefeslerle dinlenir zaman,",
+            "♪ Huzurla uyur her bir yorgun an."
           ];
           melody = [
-            { freq: 587.33, dur: 0.18 },
-            { freq: 739.99, dur: 0.18 },
-            { freq: 880.00, dur: 0.20 },
-            { freq: 739.99, dur: 0.18 },
-            { freq: 880.00, dur: 0.22 },
-            { freq: 987.77, dur: 0.30 }
-          ];
-        } else if (/sakin|gece|ninni|huzur/i.test(promptText)) {
-          lines = [
-            "Hım hım hım, yıldızlar usulca yanar,",
-            "Yumuşak bir melodi kalbe dolar,",
-            "Sakin nefeslerle dinlenir zaman,",
-            "Huzurla uyur her bir yorgun an."
-          ];
-          melody = [
-            { freq: 392.00, dur: 0.35 },
-            { freq: 440.00, dur: 0.35 },
-            { freq: 493.88, dur: 0.38 },
-            { freq: 392.00, dur: 0.45 }
+            { freq: 392.00, dur: 0.34, gap: 0.06, wave: "sine" },
+            { freq: 440.00, dur: 0.34, gap: 0.06, wave: "sine" },
+            { freq: 493.88, dur: 0.38, gap: 0.06, wave: "sine" },
+            { freq: 392.00, dur: 0.46, gap: 0.05, wave: "sine" }
           ];
         }
 
@@ -336,10 +322,11 @@
           if ("speechSynthesis" in window) {
             try {
               window.speechSynthesis.cancel();
-              var u = new SpeechSynthesisUtterance(lines.join(" "));
+              var cleanLyrics = lines.map(function (l) { return l.replace(/^♪\s*/, ""); }).join(" ");
+              var u = new SpeechSynthesisUtterance(cleanLyrics);
               u.lang = "tr-TR";
-              u.pitch = 1.15;
-              u.rate = 0.92;
+              u.pitch = 1.2;
+              u.rate = 1.05;
               window.speechSynthesis.speak(u);
             } catch (e) {}
           }
@@ -357,18 +344,6 @@
           if (typeof val === "string" && val.trim()) return val.trim();
           if (val && typeof val.text === "string" && val.text.trim()) return val.text.trim();
         }
-        if (d.data && typeof d.data === "object") {
-          for (var j = 0; j < fields.length; j++) {
-            var dVal = d.data[fields[j]];
-            if (typeof dVal === "string" && dVal.trim()) return dVal.trim();
-          }
-        }
-        if (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) {
-          var parts = d.candidates[0].content.parts;
-          var joined = "";
-          for (var k = 0; k < parts.length; k++) joined += parts[k].text || "";
-          if (joined.trim()) return joined.trim();
-        }
         return "";
       }
 
@@ -378,13 +353,13 @@
 
         var composedPrompt = text;
         if (evoCtx) {
-          composedPrompt += "\n\n[" + evoCtx + "]";
-        }
-        if (needsLiveSearch) {
-          composedPrompt += "\n[Güncel arama sonuçlarını, maç/spor haberlerini ve güncel borsa/döviz/altın verilerini kullanarak doğrudan ve net yanıt ver; 'arama yapıyorum bekleyin' diyerek yanıtı yarım bırakma.]";
+          composedPrompt += "\n[" + evoCtx + "]";
         }
 
         chatHistory.push({ role: "user", parts: [{ text: composedPrompt }] });
+        if (chatHistory.length > 6) {
+          chatHistory = chatHistory.slice(-6);
+        }
 
         var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
         var timeoutId = controller ? setTimeout(function () { controller.abort(); }, 25000) : null;
@@ -399,8 +374,7 @@
             query: text,
             useSearch: needsLiveSearch,
             googleSearch: needsLiveSearch,
-            memory: evolvedMemory,
-            contents: chatHistory.slice(-14)
+            contents: chatHistory
           })
         })
           .then(function (r) {
@@ -416,7 +390,7 @@
 
             if (!out.ok || !txt) {
               chatHistory.pop();
-              var errMsg = (out.d && (out.d.error && out.d.error.message ? out.d.error.message : out.d.error)) || ("Sunucudan geçerli metin dönmedi (HTTP " + out.status + ").");
+              var errMsg = (out.d && out.d.error) || ("Sunucudan geçerli metin dönmedi (HTTP " + out.status + ").");
               cb(null, String(errMsg).slice(0, 260));
               return;
             }
@@ -489,7 +463,7 @@
 
         askWorker(val, function (answer, errMsg) {
           if (errMsg) {
-            setStatus("Hata");
+            setStatus("Kota / Bağlantı Uyarısı");
             addBot("Bağlantı Hatası", [errMsg]);
             return;
           }
