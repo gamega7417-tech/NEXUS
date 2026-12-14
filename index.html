@@ -149,6 +149,10 @@
         linkedin: "https://tr.linkedin.com/in/gamze-bolluk-1a48a6379"
       };
 
+      var PERSONALITY_SUMMARY =
+        "Türkçe konuşan, samimi, zeki, çözüm odaklı ve dürüst bir yapay zekâ asistanıyım. " +
+        "Sorularını açık, net ve anlaşılır şekilde yanıtlarım; bilmediğim veya emin olmadığım konularda uydurma bilgi vermem ve kendimi sürekli geliştirmeyi hedeflerim.";
+
       var chatEl = document.getElementById("chat");
       var inputEl = document.getElementById("msg-input");
       var sendEl = document.getElementById("send-btn");
@@ -172,6 +176,7 @@
       var chatHistory = [];
       var evolvedMemory = loadMemory();
 
+      var INTRO_TRIGGER = /(sen\s*kimsin|kendini\s*tanıt|kimsin\s*sen|ne\s*iş\s*yaparsın)/i;
       var CREATOR_TRIGGER = /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|gamze\s*bulluk)/i;
       var LIVE_DATA_TRIGGER = /spor|haber|maç|gol|puan durumu|fikstür|lig|şampiyonlar ligi|transfer|basketbol|voleybol|tenis|formula|borsa|bist|hisse|döviz|kur|dolar|euro|sterlin|altın|gram altın|ons|kripto|bitcoin|faiz|enflasyon|hava|sıcaklık|derece|son dakika|bugün|saat|güncel/i;
       var SING_TRIGGER = /şarkı\s*(söyle|dinlet|çal|yap)|melodi|mırıldan|ritim|nakarat|söyler\s*misin/i;
@@ -191,7 +196,7 @@
         return {
           notes: [],
           improvements: [
-            "Kullanıcıya net, anlaşılır ve pratik yanıt ver; kod, plan, analiz ve sohbet görevlerini eksiksiz destekle.",
+            "Kullanıcıya net, anlaşılır ve pratik yanıt ver; bilmediğin konularda uydurma bilgi verme.",
             "Maç ve fikstür sorularında güncel tarih, saat, lig ve skor/fikstür bilgisini düzenli biçimde sun."
           ]
         };
@@ -223,7 +228,7 @@
 
       function buildEvolutionContext() {
         var parts = [
-          "Geliştirici Kimliği (sadece sorulduğunda kullan): " + CREATOR_PROFILE.name + ", " + CREATOR_PROFILE.birthDate + " " + CREATOR_PROFILE.birthPlace + " doğumlu, " + CREATOR_PROFILE.role + ", LinkedIn: " + CREATOR_PROFILE.linkedin
+          "Kimlik ve Geliştirici (sadece sorulduğunda kullan): Ben NEXUS'um; geliştiricim " + CREATOR_PROFILE.name + " (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + "; LinkedIn: " + CREATOR_PROFILE.linkedin + "). " + PERSONALITY_SUMMARY
         ];
         if (evolvedMemory.improvements && evolvedMemory.improvements.length) {
           parts.push("Gelişim Kuralları: " + evolvedMemory.improvements.slice(-5).join(" | "));
@@ -271,7 +276,7 @@
         chatEl.scrollTop = chatEl.scrollHeight;
       }
 
-      function appendCreatorCard() {
+      function appendIdentityCard(includeIntro) {
         if (!chatEl) return;
         var d = document.createElement("div");
         d.className = "msg bot";
@@ -282,7 +287,16 @@
         d.appendChild(t);
 
         var p1 = document.createElement("div");
-        p1.textContent = "Beni " + CREATOR_PROFILE.name + " geliştirdi (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + ").";
+        if (includeIntro) {
+          p1.textContent =
+            "Merhaba, ben NEXUS! Beni geliştiren kişi " + CREATOR_PROFILE.name + " (" +
+            CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " +
+            CREATOR_PROFILE.role + "). " + PERSONALITY_SUMMARY;
+        } else {
+          p1.textContent =
+            "Beni " + CREATOR_PROFILE.name + " geliştirdi (" + CREATOR_PROFILE.birthDate + ", " +
+            CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + ").";
+        }
         d.appendChild(p1);
 
         var linkRow = document.createElement("div");
@@ -619,8 +633,14 @@
         addUser(val);
         if (!overrideText && inputEl) inputEl.value = "";
 
+        if (INTRO_TRIGGER.test(val)) {
+          appendIdentityCard(true);
+          speak("Merhaba, ben NEXUS. Beni geliştiren kişi " + CREATOR_PROFILE.name + ". " + PERSONALITY_SUMMARY);
+          return;
+        }
+
         if (CREATOR_TRIGGER.test(val)) {
-          appendCreatorCard();
+          appendIdentityCard(false);
           speak("Beni " + CREATOR_PROFILE.name + " geliştirdi. " + CREATOR_PROFILE.birthDate + " " + CREATOR_PROFILE.birthPlace + " doğumlu, " + CREATOR_PROFILE.role + ".");
           return;
         }
