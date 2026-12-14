@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
-  <meta name="description" content="NEXUS: Sohbet, maç ve fikstür, borsa ve döviz, kahve ve tarot falı, şarkı söyleme, kendi kendini geliştirme hafızası ve katmanlı görsel düzenleyici sunan yapay zekâ asistanı." />
+  <meta name="description" content="NEXUS: Sohbet, maç ve fikstür, borsa ve döviz, kahve ve tarot falı, şarkı söyleme ve dinletme, kendi kendini geliştirme hafızası ve katmanlı görsel düzenleyici sunan yapay zekâ asistanı." />
   <meta name="robots" content="index, follow" />
   <meta name="google-site-verification" content="yDDrUMEE1bnrLopwEp6DEq5VjeBn4CWleEIgFW7ZxC8" />
   <style>
@@ -83,7 +83,7 @@
         </div>
         <div id="chat"></div>
         <div class="bar">
-          <input id="msg-input" type="text" placeholder="Sohbet et, maç/fikstür sor, kahve veya tarot falı baktır, şarkı söylet veya 'şunu hatırla: ...' yaz..." autocomplete="off" />
+          <input id="msg-input" type="text" placeholder="Sohbet et, maç/fikstür sor, şarkı dinlet yaz, kahve/tarot falı baktır veya 'şunu hatırla: ...' yaz..." autocomplete="off" />
           <button id="mic-btn" class="sec" type="button" title="Sesli Dinle">🎙️</button>
           <button id="send-btn" class="pri" type="button">Gönder</button>
         </div>
@@ -139,7 +139,15 @@
   <script>
     (function () {
       var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
-      var STORAGE_KEY = "nexus_self_evolution_memory_v2";
+      var STORAGE_KEY = "nexus_self_evolution_memory_v3";
+
+      var CREATOR_PROFILE = {
+        name: "Gamze Bulluk",
+        birthDate: "23 Mart 1999",
+        birthPlace: "Adana",
+        role: "Ağız ve Diş Sağlığı / Dental Asistan ve Yazılımcı",
+        linkedin: "https://tr.linkedin.com/in/gamze-bolluk-1a48a6379"
+      };
 
       var chatEl = document.getElementById("chat");
       var inputEl = document.getElementById("msg-input");
@@ -164,8 +172,9 @@
       var chatHistory = [];
       var evolvedMemory = loadMemory();
 
+      var CREATOR_TRIGGER = /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|gamze\s*bulluk)/i;
       var LIVE_DATA_TRIGGER = /spor|haber|maç|gol|puan durumu|fikstür|lig|şampiyonlar ligi|transfer|basketbol|voleybol|tenis|formula|borsa|bist|hisse|döviz|kur|dolar|euro|sterlin|altın|gram altın|ons|kripto|bitcoin|faiz|enflasyon|hava|sıcaklık|derece|son dakika|bugün|saat|güncel/i;
-      var SING_TRIGGER = /şarkı|melodi|mırıldan|ritim|nakarat|müzik\s*(söyle|çal|yap)|söyler\s*misin/i;
+      var SING_TRIGGER = /şarkı\s*(söyle|dinlet|çal|yap)|melodi|mırıldan|ritim|nakarat|söyler\s*misin/i;
       var COFFEE_TRIGGER = /kahve\s*fal[ıi]|fincan|telve/i;
       var TAROT_TRIGGER = /tarot|kart\s*çek|büyük\s*arkana|kupa|kılıç|değnek|tılsım/i;
       var LEARN_TRIGGER = /^(şunu hatırla|bunu öğren|kural:\s*|not al:\s*|bundan sonra\s+)(.+)/i;
@@ -180,11 +189,13 @@
           }
         } catch (e) {}
         return {
-          notes: [],
+          notes: [
+            "Geliştirici: " + CREATOR_PROFILE.name + " (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu) — " + CREATOR_PROFILE.role + " | LinkedIn: " + CREATOR_PROFILE.linkedin
+          ],
           improvements: [
+            "NEXUS uygulamasını " + CREATOR_PROFILE.name + " (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + ") geliştirdi; unvanı " + CREATOR_PROFILE.role + " ve LinkedIn profili " + CREATOR_PROFILE.linkedin + ".",
             "Kullanıcıya net, anlaşılır ve pratik yanıt ver; kod, plan, analiz ve sohbet görevlerini eksiksiz destekle.",
-            "Maç ve fikstür sorularında güncel tarih, saat, lig ve skor/fikstür bilgisini düzenli biçimde sun.",
-            "Kahve ve tarot fallarında sembolik yorumu eğlenceli ve dengeli bir üslupla yap; satır sonunda 'Gelişim: ...' ile yeni bir iyileştirme notu ekle."
+            "Maç ve fikstür sorularında güncel tarih, saat, lig ve skor/fikstür bilgisini düzenli biçimde sun."
           ]
         };
       }
@@ -214,12 +225,16 @@
       }
 
       function buildEvolutionContext() {
-        var parts = [];
+        var parts = [
+          "Geliştirici Kimliği: " + CREATOR_PROFILE.name + ", " + CREATOR_PROFILE.birthDate + " " + CREATOR_PROFILE.birthPlace + " doğumlu, " + CREATOR_PROFILE.role + ", LinkedIn: " + CREATOR_PROFILE.linkedin
+        ];
         if (evolvedMemory.improvements && evolvedMemory.improvements.length) {
           parts.push("Gelişim Kuralları: " + evolvedMemory.improvements.slice(-5).join(" | "));
         }
         if (evolvedMemory.notes && evolvedMemory.notes.length) {
-          var recentNotes = evolvedMemory.notes.slice(-5).map(function (n) { return n.text; });
+          var recentNotes = evolvedMemory.notes.slice(-5).map(function (n) {
+            return typeof n === "string" ? n : n.text;
+          });
           parts.push("Kayıtlı Notlar: " + recentNotes.join(" | "));
         }
         return parts.join(" / ");
@@ -259,6 +274,44 @@
         chatEl.scrollTop = chatEl.scrollHeight;
       }
 
+      function appendCreatorCard() {
+        if (!chatEl) return;
+        var d = document.createElement("div");
+        d.className = "msg bot";
+
+        var t = document.createElement("div");
+        t.className = "bot-title";
+        t.textContent = "NEXUS Geliştiricisi";
+        d.appendChild(t);
+
+        var infoLines = [
+          "Ad Soyad: " + CREATOR_PROFILE.name,
+          "Doğum Tarihi ve Yeri: " + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace,
+          "Uzmanlık / Unvan: " + CREATOR_PROFILE.role
+        ];
+
+        for (var i = 0; i < infoLines.length; i++) {
+          var p = document.createElement("div");
+          p.textContent = infoLines[i];
+          d.appendChild(p);
+        }
+
+        var linkRow = document.createElement("div");
+        linkRow.style.marginTop = "8px";
+        var a = document.createElement("a");
+        a.href = CREATOR_PROFILE.linkedin;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "LinkedIn Profili: " + CREATOR_PROFILE.linkedin;
+        a.style.color = "#93c5fd";
+        a.style.fontWeight = "700";
+        linkRow.appendChild(a);
+        d.appendChild(linkRow);
+
+        chatEl.appendChild(d);
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+
       function speak(txt) {
         if (!voiceOn || !("speechSynthesis" in window)) return;
         try {
@@ -271,46 +324,124 @@
         } catch (e) {}
       }
 
-      function playMelodyNotes(notes) {
-        var AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
+      function encodeWavBuffer(samples, sampleRate) {
+        var buffer = new ArrayBuffer(44 + samples.length * 2);
+        var view = new DataView(buffer);
 
-        try {
-          var ctxAudio = new AudioCtx();
-          var startSequence = function () {
-            var now = ctxAudio.currentTime + 0.05;
-            var offset = 0;
-
-            for (var i = 0; i < notes.length; i++) {
-              var n = notes[i];
-              var osc = ctxAudio.createOscillator();
-              var gain = ctxAudio.createGain();
-
-              osc.type = n.wave || "triangle";
-              osc.frequency.setValueAtTime(n.freq, now + offset);
-
-              gain.gain.setValueAtTime(0.001, now + offset);
-              gain.gain.linearRampToValueAtTime(0.25, now + offset + 0.02);
-              gain.gain.exponentialRampToValueAtTime(0.001, now + offset + n.dur);
-
-              osc.connect(gain);
-              gain.connect(ctxAudio.destination);
-
-              osc.start(now + offset);
-              osc.stop(now + offset + n.dur + 0.03);
-              offset += n.dur + (n.gap || 0.04);
-            }
-          };
-
-          if (ctxAudio.state === "suspended" && typeof ctxAudio.resume === "function") {
-            ctxAudio.resume().then(startSequence).catch(startSequence);
-          } else {
-            startSequence();
+        function writeStr(offset, str) {
+          for (var i = 0; i < str.length; i++) {
+            view.setUint8(offset + i, str.charCodeAt(i));
           }
-        } catch (e) {}
+        }
+
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + samples.length * 2, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, "data");
+        view.setUint32(40, samples.length * 2, true);
+
+        var offset = 44;
+        for (var i = 0; i < samples.length; i++) {
+          var s = Math.max(-1, Math.min(1, samples[i]));
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+          offset += 2;
+        }
+        return new Blob([view], { type: "audio/wav" });
       }
 
-      function singSong(promptText) {
+      function createSongWavUrl(notes) {
+        var sampleRate = 22050;
+        var totalSec = 0;
+        for (var i = 0; i < notes.length; i++) {
+          totalSec += notes[i].dur + (notes[i].gap || 0.05);
+        }
+        totalSec += 0.25;
+
+        var totalSamples = Math.ceil(sampleRate * totalSec);
+        var samples = new Float32Array(totalSamples);
+        var cursorSec = 0.05;
+
+        for (var nIdx = 0; nIdx < notes.length; nIdx++) {
+          var note = notes[nIdx];
+          var startSample = Math.floor(cursorSec * sampleRate);
+          var lenSamples = Math.floor(note.dur * sampleRate);
+
+          for (var k = 0; k < lenSamples && (startSample + k) < totalSamples; k++) {
+            var t = k / sampleRate;
+            var env = Math.min(1, k / (sampleRate * 0.02)) * Math.exp(-t * 2.4);
+            var waveVal = note.wave === "sine"
+              ? Math.sin(2 * Math.PI * note.freq * t)
+              : (2 * Math.abs(2 * ((t * note.freq) - Math.floor(t * note.freq + 0.5))) - 1);
+            samples[startSample + k] += waveVal * env * 0.28;
+          }
+          cursorSec += note.dur + (note.gap || 0.05);
+        }
+
+        return URL.createObjectURL(encodeWavBuffer(samples, sampleRate));
+      }
+
+      function appendAudioCard(title, lines, wavUrl, songQuery) {
+        if (!chatEl) return;
+        var d = document.createElement("div");
+        d.className = "msg bot";
+
+        var t = document.createElement("div");
+        t.className = "bot-title";
+        t.textContent = title;
+        d.appendChild(t);
+
+        if (lines && lines.length) {
+          for (var i = 0; i < lines.length; i++) {
+            var p = document.createElement("div");
+            p.textContent = lines[i];
+            d.appendChild(p);
+          }
+        }
+
+        if (wavUrl) {
+          var audioEl = document.createElement("audio");
+          audioEl.controls = true;
+          audioEl.src = wavUrl;
+          audioEl.style.marginTop = "10px";
+          audioEl.style.width = "100%";
+          d.appendChild(audioEl);
+
+          var dlLink = document.createElement("a");
+          dlLink.href = wavUrl;
+          dlLink.download = "nexus-melodi.wav";
+          dlLink.textContent = "Ses Dosyasını İndir (.WAV)";
+          dlLink.style.display = "inline-block";
+          dlLink.style.marginTop = "8px";
+          dlLink.style.color = "#fca5a5";
+          dlLink.style.fontWeight = "700";
+          d.appendChild(dlLink);
+        }
+
+        if (songQuery) {
+          var ytLink = document.createElement("a");
+          ytLink.href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(songQuery);
+          ytLink.target = "_blank";
+          ytLink.rel = "noopener noreferrer";
+          ytLink.textContent = " — Şarkıyı YouTube'da Aç";
+          ytLink.style.marginLeft = "10px";
+          ytLink.style.color = "#93c5fd";
+          ytLink.style.fontWeight = "700";
+          d.appendChild(ytLink);
+        }
+
+        chatEl.appendChild(d);
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+
+      function handleSongRequest(promptText) {
         var lines = [
           "♪ Dım dım dım, başlıyor ritim!",
           "♪ Kalk ayağa, kıpır kıpır her adım!",
@@ -319,13 +450,13 @@
         ];
 
         var melody = [
-          { freq: 523.25, dur: 0.22, gap: 0.04, wave: "triangle" },
-          { freq: 659.25, dur: 0.22, gap: 0.04, wave: "triangle" },
-          { freq: 783.99, dur: 0.24, gap: 0.05, wave: "triangle" },
-          { freq: 1046.50, dur: 0.30, gap: 0.06, wave: "triangle" },
-          { freq: 783.99, dur: 0.22, gap: 0.04, wave: "triangle" },
-          { freq: 880.00, dur: 0.22, gap: 0.04, wave: "triangle" },
-          { freq: 1046.50, dur: 0.38, gap: 0.05, wave: "triangle" }
+          { freq: 523.25, dur: 0.24, gap: 0.04, wave: "triangle" },
+          { freq: 659.25, dur: 0.24, gap: 0.04, wave: "triangle" },
+          { freq: 783.99, dur: 0.26, gap: 0.05, wave: "triangle" },
+          { freq: 1046.50, dur: 0.32, gap: 0.06, wave: "triangle" },
+          { freq: 783.99, dur: 0.24, gap: 0.04, wave: "triangle" },
+          { freq: 880.00, dur: 0.24, gap: 0.04, wave: "triangle" },
+          { freq: 1046.50, dur: 0.42, gap: 0.05, wave: "triangle" }
         ];
 
         if (/sakin|gece|ninni|huzur|yavaş/i.test(promptText)) {
@@ -336,31 +467,31 @@
             "♪ Huzurla uyur her bir yorgun an."
           ];
           melody = [
-            { freq: 392.00, dur: 0.38, gap: 0.06, wave: "sine" },
-            { freq: 440.00, dur: 0.38, gap: 0.06, wave: "sine" },
-            { freq: 493.88, dur: 0.42, gap: 0.06, wave: "sine" },
-            { freq: 392.00, dur: 0.50, gap: 0.05, wave: "sine" }
+            { freq: 392.00, dur: 0.40, gap: 0.06, wave: "sine" },
+            { freq: 440.00, dur: 0.40, gap: 0.06, wave: "sine" },
+            { freq: 493.88, dur: 0.44, gap: 0.06, wave: "sine" },
+            { freq: 392.00, dur: 0.52, gap: 0.05, wave: "sine" }
           ];
         }
 
-        if (voiceOn) {
-          playMelodyNotes(melody);
-          if ("speechSynthesis" in window) {
-            try {
-              window.speechSynthesis.cancel();
-              var cleanLyrics = lines.map(function (l) { return l.replace(/^♪\s*/, ""); }).join(" ");
-              var u = new SpeechSynthesisUtterance(cleanLyrics);
-              u.lang = "tr-TR";
-              u.pitch = 1.15;
-              u.rate = 0.95;
-              window.speechSynthesis.speak(u);
-            } catch (e) {}
-          }
-        } else {
-          lines.push("(Ses şu an kapalı; çalması için 'Ses: Açık' yapabilirsin.)");
-        }
+        var cleanedQuery = promptText
+          .replace(/şarkı\s*(söyle|dinlet|çal|yap)|melodi|mırıldan|ritim|nakarat|söyler\s*misin/gi, "")
+          .trim();
 
-        return lines.join("\n");
+        var wavUrl = createSongWavUrl(melody);
+        appendAudioCard("NEXUS Müzik", lines, wavUrl, cleanedQuery || null);
+
+        if (voiceOn && "speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.cancel();
+            var cleanLyrics = lines.map(function (l) { return l.replace(/^♪\s*/, ""); }).join(" ");
+            var u = new SpeechSynthesisUtterance(cleanLyrics);
+            u.lang = "tr-TR";
+            u.pitch = 1.15;
+            u.rate = 0.95;
+            window.speechSynthesis.speak(u);
+          } catch (e) {}
+        }
       }
 
       function pickRandom(arr, count) {
@@ -390,8 +521,7 @@
           "- " + chosen[2].sym + ": " + chosen[2].msg,
           "Not: Fal yorumu sembolik ve keyif amaçlıdır; kararlarını kendi değerlendirmenle al."
         ];
-        var autoRule = "Fal yorumlarında sembolleri net ve kısa maddeler halinde özetle.";
-        recordImprovement(autoRule);
+        recordImprovement("Fal yorumlarında sembolleri net ve kısa maddeler halinde özetle.");
         return lines.join("\n");
       }
 
@@ -411,8 +541,7 @@
           "- " + drawn[2].pos + " — " + drawn[2].name + ": " + drawn[2].note,
           "Not: Tarot yorumu sembolik bir yansıtma aracıdır; kesin kehanet yerine bakış açısı sunar."
         ];
-        var autoRule = "Tarot açılımlarında kart adını, konumunu ve pratik mesajını birlikte ver.";
-        recordImprovement(autoRule);
+        recordImprovement("Tarot açılımlarında kart adını, konumunu ve pratik mesajını birlikte ver.");
         return lines.join("\n");
       }
 
@@ -501,6 +630,12 @@
         addUser(val);
         if (!overrideText && inputEl) inputEl.value = "";
 
+        if (CREATOR_TRIGGER.test(val)) {
+          appendCreatorCard();
+          speak("NEXUS'u " + CREATOR_PROFILE.name + " geliştirdi. " + CREATOR_PROFILE.birthDate + " " + CREATOR_PROFILE.birthPlace + " doğumlu, " + CREATOR_PROFILE.role + ".");
+          return;
+        }
+
         if (SHOW_MEMORY_TRIGGER.test(val)) {
           var memLines = [];
           memLines.push("Gelişim Kuralları (" + evolvedMemory.improvements.length + "):");
@@ -512,7 +647,8 @@
             memLines.push("- Henüz özel not eklenmedi. 'Şunu hatırla: ...' yazarak ekleyebilirsin.");
           } else {
             for (var j = 0; j < evolvedMemory.notes.length; j++) {
-              memLines.push("- " + evolvedMemory.notes[j].text);
+              var noteItem = evolvedMemory.notes[j];
+              memLines.push("- " + (typeof noteItem === "string" ? noteItem : noteItem.text));
             }
           }
           addBot("NEXUS Hafıza & Gelişim", memLines);
@@ -533,10 +669,9 @@
         }
 
         if (SING_TRIGGER.test(val)) {
-          setStatus("Şarkı söylüyor…");
-          var song = singSong(val);
+          setStatus("Ses dosyası hazırlanıyor…");
+          handleSongRequest(val);
           setStatus("Hazır");
-          addBot("NEXUS Müzik", [song]);
           return;
         }
 
@@ -586,7 +721,7 @@
 
       if (singEl) {
         singEl.onclick = function () {
-          sendMessage("Neşeli bir şarkı söyle");
+          sendMessage("Neşeli bir şarkı dinlet");
         };
       }
 
@@ -995,8 +1130,8 @@
       renderLayerList();
       drawStudio();
       addBot("NEXUS Hazır", [
-        "Sohbet, maç/fikstür, borsa/döviz, şarkı, kahve ve tarot falı, hafıza gelişimi ve Photoshop araçları hazır.",
-        "Özel not eklemek için: 'Şunu hatırla: ...' yazabilirsin."
+        "Geliştirici: Gamze Bulluk (23 Mart 1999, Adana) — Ağız ve Diş Sağlığı / Dental Asistan ve Yazılımcı.",
+        "Sohbet, maç/fikstür, borsa/döviz, şarkı dinlet (.WAV), kahve ve tarot falı, hafıza gelişimi ve Photoshop araçları hazır."
       ]);
     })();
   </script>
