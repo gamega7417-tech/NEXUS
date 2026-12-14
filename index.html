@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
-  <meta name="description" content="NEXUS: Sohbet, maç ve spor haberleri, borsa ve döviz, şarkı söyleme, kendi kendini geliştirme hafızası ve katmanlı görsel düzenleyici sunan yapay zekâ asistanı." />
+  <meta name="description" content="NEXUS: Sohbet, maç ve fikstür, borsa ve döviz, kahve ve tarot falı, şarkı söyleme, kendi kendini geliştirme hafızası ve katmanlı görsel düzenleyici sunan yapay zekâ asistanı." />
   <meta name="robots" content="index, follow" />
   <meta name="google-site-verification" content="yDDrUMEE1bnrLopwEp6DEq5VjeBn4CWleEIgFW7ZxC8" />
   <style>
@@ -25,6 +25,7 @@
     .panel.active { display: flex; flex-direction: column; }
     .chat-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
     .main-col { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .quick-strip { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 20px; background: #0b0b0f; border-bottom: 1px solid #1e1e26; }
     #chat { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
     .msg { max-width: 82%; padding: 12px 16px; border-radius: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; font-size: 15px; }
     .user { align-self: flex-end; background: #ef4444; color: #fff; }
@@ -58,11 +59,11 @@
   <header>
     <div class="brand"><span class="dot"></span><span>NEXUS</span></div>
     <div class="tabs">
-      <button id="tab-chat" class="tab-btn active" type="button">Sohbet &amp; Kod</button>
+      <button id="tab-chat" class="tab-btn active" type="button">Sohbet &amp; Asistan</button>
       <button id="tab-studio" class="tab-btn" type="button">NEXUS Photoshop</button>
     </div>
     <div class="controls">
-      <button id="sports-btn" class="sec" type="button">Maç &amp; Spor</button>
+      <button id="sports-btn" class="sec" type="button">Maç &amp; Fikstür</button>
       <button id="market-btn" class="sec" type="button">Borsa &amp; Döviz</button>
       <button id="sing-btn" class="sec" type="button">Şarkı Söyle</button>
       <button id="voice-btn" class="sec" type="button">Ses: Açık</button>
@@ -74,9 +75,15 @@
   <section id="panel-chat" class="panel active">
     <div class="chat-wrap">
       <div class="main-col">
+        <div class="quick-strip">
+          <button id="coffee-btn" class="sec" type="button">☕ Kahve Falı</button>
+          <button id="tarot-btn" class="sec" type="button">🃏 Tarot Falı</button>
+          <button id="memory-btn" class="sec" type="button">🧠 Hafızam &amp; Gelişim</button>
+          <button id="evolve-btn" class="sec" type="button">⚡ Kendi Kendini Geliştir</button>
+        </div>
         <div id="chat"></div>
         <div class="bar">
-          <input id="msg-input" type="text" placeholder="Sohbet et, maç sor, borsa/döviz sor, şarkı söylet veya 'şunu hatırla: ...' yaz..." autocomplete="off" />
+          <input id="msg-input" type="text" placeholder="Sohbet et, maç/fikstür sor, kahve veya tarot falı baktır, şarkı söylet veya 'şunu hatırla: ...' yaz..." autocomplete="off" />
           <button id="mic-btn" class="sec" type="button" title="Sesli Dinle">🎙️</button>
           <button id="send-btn" class="pri" type="button">Gönder</button>
         </div>
@@ -132,7 +139,7 @@
   <script>
     (function () {
       var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
-      var STORAGE_KEY = "nexus_self_evolution_memory_v1";
+      var STORAGE_KEY = "nexus_self_evolution_memory_v2";
 
       var chatEl = document.getElementById("chat");
       var inputEl = document.getElementById("msg-input");
@@ -144,6 +151,10 @@
       var voiceEl = document.getElementById("voice-btn");
       var clearEl = document.getElementById("clear-btn");
       var micEl = document.getElementById("mic-btn");
+      var coffeeEl = document.getElementById("coffee-btn");
+      var tarotEl = document.getElementById("tarot-btn");
+      var memoryEl = document.getElementById("memory-btn");
+      var evolveEl = document.getElementById("evolve-btn");
       var tabChat = document.getElementById("tab-chat");
       var tabStudio = document.getElementById("tab-studio");
       var panelChat = document.getElementById("panel-chat");
@@ -155,8 +166,10 @@
 
       var LIVE_DATA_TRIGGER = /spor|haber|maç|gol|puan durumu|fikstür|lig|şampiyonlar ligi|transfer|basketbol|voleybol|tenis|formula|borsa|bist|hisse|döviz|kur|dolar|euro|sterlin|altın|gram altın|ons|kripto|bitcoin|faiz|enflasyon|hava|sıcaklık|derece|son dakika|bugün|saat|güncel/i;
       var SING_TRIGGER = /şarkı|melodi|mırıldan|ritim|nakarat|müzik\s*(söyle|çal|yap)|söyler\s*misin/i;
+      var COFFEE_TRIGGER = /kahve\s*fal[ıi]|fincan|telve/i;
+      var TAROT_TRIGGER = /tarot|kart\s*çek|büyük\s*arkana|kupa|kılıç|değnek|tılsım/i;
       var LEARN_TRIGGER = /^(şunu hatırla|bunu öğren|kural:\s*|not al:\s*|bundan sonra\s+)(.+)/i;
-      var SHOW_MEMORY_TRIGGER = /^(öğrendiklerin|hafızan|kuralların|neleri biliyorsun)\??$/i;
+      var SHOW_MEMORY_TRIGGER = /^(öğrendiklerin|hafızan|kuralların|neleri biliyorsun|gelişimin)\??$/i;
 
       function loadMemory() {
         try {
@@ -169,8 +182,9 @@
         return {
           notes: [],
           improvements: [
-            "Kullanıcıya net, doğrudan ve pratik yanıt ver.",
-            "Maç, spor, borsa, döviz ve altın sorularında kısa ve öz bilgi ver."
+            "Kullanıcıya net, anlaşılır ve pratik yanıt ver; kod, plan, analiz ve sohbet görevlerini eksiksiz destekle.",
+            "Maç ve fikstür sorularında güncel tarih, saat, lig ve skor/fikstür bilgisini düzenli biçimde sun.",
+            "Kahve ve tarot fallarında sembolik yorumu eğlenceli ve dengeli bir üslupla yap; satır sonunda 'Gelişim: ...' ile yeni bir iyileştirme notu ekle."
           ]
         };
       }
@@ -186,7 +200,7 @@
         if (!clean) return;
         if (evolvedMemory.improvements.indexOf(clean) === -1) {
           evolvedMemory.improvements.push(clean);
-          if (evolvedMemory.improvements.length > 20) evolvedMemory.improvements.shift();
+          if (evolvedMemory.improvements.length > 25) evolvedMemory.improvements.shift();
           saveMemory();
         }
       }
@@ -195,18 +209,18 @@
         var clean = String(noteText || "").trim();
         if (!clean) return;
         evolvedMemory.notes.push({ text: clean, at: new Date().toISOString() });
-        if (evolvedMemory.notes.length > 30) evolvedMemory.notes.shift();
+        if (evolvedMemory.notes.length > 40) evolvedMemory.notes.shift();
         saveMemory();
       }
 
       function buildEvolutionContext() {
         var parts = [];
         if (evolvedMemory.improvements && evolvedMemory.improvements.length) {
-          parts.push("Kurallar: " + evolvedMemory.improvements.slice(-4).join(" | "));
+          parts.push("Gelişim Kuralları: " + evolvedMemory.improvements.slice(-5).join(" | "));
         }
         if (evolvedMemory.notes && evolvedMemory.notes.length) {
-          var recentNotes = evolvedMemory.notes.slice(-4).map(function (n) { return n.text; });
-          parts.push("Notlar: " + recentNotes.join(" | "));
+          var recentNotes = evolvedMemory.notes.slice(-5).map(function (n) { return n.text; });
+          parts.push("Kayıtlı Notlar: " + recentNotes.join(" | "));
         }
         return parts.join(" / ");
       }
@@ -249,7 +263,7 @@
         if (!voiceOn || !("speechSynthesis" in window)) return;
         try {
           window.speechSynthesis.cancel();
-          var u = new SpeechSynthesisUtterance(String(txt || "").slice(0, 300));
+          var u = new SpeechSynthesisUtterance(String(txt || "").slice(0, 320));
           u.lang = "tr-TR";
           u.pitch = 1.0;
           u.rate = 1.0;
@@ -349,6 +363,59 @@
         return lines.join("\n");
       }
 
+      function pickRandom(arr, count) {
+        var copy = arr.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy.slice(0, count);
+      }
+
+      function buildLocalCoffeeReading() {
+        var motifs = [
+          { sym: "Yol & Açık Kapı", msg: "Beklediğin bir görüşme veya plan kısa sürede netleşmeye başlıyor." },
+          { sym: "Kanatlı Figür", msg: "Hızlı bir haber veya seni rahatlatacak bir gelişme gündeme gelebilir." },
+          { sym: "Yıldız & Işık", msg: "Kafanı karıştıran bir konuda yönünü bulman kolaylaşacak." },
+          { sym: "Düğüm Çözülmesi", msg: "Uzayan bir pürüz veya ertelediğin bir iş adım adım toparlanıyor." },
+          { sym: "Dalga & Akış", msg: "Duygusal konularda acele etmeden akışta kalmak sana avantaj sağlar." }
+        ];
+        var chosen = pickRandom(motifs, 3);
+        var lines = [
+          "☕ Fincan Sembolleri:",
+          "- " + chosen[0].sym + ": " + chosen[0].msg,
+          "- " + chosen[1].sym + ": " + chosen[1].msg,
+          "- " + chosen[2].sym + ": " + chosen[2].msg,
+          "Not: Fal yorumu sembolik ve keyif amaçlıdır; kararlarını kendi değerlendirmenle al."
+        ];
+        var autoRule = "Fal yorumlarında sembolleri net ve kısa maddeler halinde özetle.";
+        recordImprovement(autoRule);
+        return lines.join("\n");
+      }
+
+      function buildLocalTarotReading() {
+        var cards = [
+          { name: "Güneş", pos: "Geçmiş / Temel", note: "Netlik, görünürlük ve enerjinin yükseldiği bir süreci simgeler." },
+          { name: "Yıldız", pos: "Şimdi / Odak", note: "Umut, ilham ve doğru yönde ilerleme hissini öne çıkarır." },
+          { name: "Araba", pos: "Yakın Adım", note: "Kararlılık ve kontrolle atılan somut bir adımı işaret eder." },
+          { name: "Adalet", pos: "Denge", note: "Ölçülü davranmak ve hakkaniyetli bir denge kurmak önem kazanır." },
+          { name: "Büyücü", pos: "İmkan", note: "Elindeki kaynakları ve becerileri birleştirme zamanıdır." }
+        ];
+        var drawn = pickRandom(cards, 3);
+        var lines = [
+          "🃏 3 Kart Açılımı:",
+          "- " + drawn[0].pos + " — " + drawn[0].name + ": " + drawn[0].note,
+          "- " + drawn[1].pos + " — " + drawn[1].name + ": " + drawn[1].note,
+          "- " + drawn[2].pos + " — " + drawn[2].name + ": " + drawn[2].note,
+          "Not: Tarot yorumu sembolik bir yansıtma aracıdır; kesin kehanet yerine bakış açısı sunar."
+        ];
+        var autoRule = "Tarot açılımlarında kart adını, konumunu ve pratik mesajını birlikte ver.";
+        recordImprovement(autoRule);
+        return lines.join("\n");
+      }
+
       function extractTextFromPayload(d, raw) {
         if (!d) return (raw || "").trim();
         if (typeof d === "string") return d.trim();
@@ -361,8 +428,8 @@
         return "";
       }
 
-      function askWorker(text, cb) {
-        var needsLiveSearch = LIVE_DATA_TRIGGER.test(text);
+      function askWorker(text, cb, forceSearch) {
+        var needsLiveSearch = Boolean(forceSearch) || LIVE_DATA_TRIGGER.test(text);
         var evoCtx = buildEvolutionContext();
 
         var composedPrompt = text;
@@ -371,8 +438,8 @@
         }
 
         chatHistory.push({ role: "user", parts: [{ text: composedPrompt }] });
-        if (chatHistory.length > 6) {
-          chatHistory = chatHistory.slice(-6);
+        if (chatHistory.length > 8) {
+          chatHistory = chatHistory.slice(-8);
         }
 
         var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -428,7 +495,7 @@
           });
       }
 
-      function sendMessage(overrideText) {
+      function sendMessage(overrideText, forceSearch) {
         var val = typeof overrideText === "string" ? overrideText.trim() : (inputEl ? inputEl.value.trim() : "");
         if (!val) return;
         addUser(val);
@@ -473,6 +540,24 @@
           return;
         }
 
+        if (COFFEE_TRIGGER.test(val)) {
+          setStatus("Fal bakıyor…");
+          var coffeeText = buildLocalCoffeeReading();
+          setStatus("Hazır");
+          addBot("NEXUS Kahve Falı", [coffeeText]);
+          speak(coffeeText);
+          return;
+        }
+
+        if (TAROT_TRIGGER.test(val)) {
+          setStatus("Kartları çekiyor…");
+          var tarotText = buildLocalTarotReading();
+          setStatus("Hazır");
+          addBot("NEXUS Tarot Falı", [tarotText]);
+          speak(tarotText);
+          return;
+        }
+
         setStatus("NEXUS düşünüyor…");
 
         askWorker(val, function (answer, errMsg) {
@@ -484,24 +569,52 @@
           setStatus("Hazır");
           addBot("NEXUS AI", [answer]);
           speak(answer);
-        });
+        }, forceSearch);
       }
 
       if (sportsEl) {
         sportsEl.onclick = function () {
-          sendMessage("Güncel maç sonuçları, spor haberleri ve fikstür özeti nedir?");
+          sendMessage("Güncel maç sonuçları, spor haberleri ve yaklaşan fikstür programı nedir?", true);
         };
       }
 
       if (marketEl) {
         marketEl.onclick = function () {
-          sendMessage("Güncel borsa (BIST 100), dolar, euro ve gram altın fiyatları nedir?");
+          sendMessage("Güncel borsa (BIST 100), dolar, euro ve gram altın fiyatları nedir?", true);
         };
       }
 
       if (singEl) {
         singEl.onclick = function () {
           sendMessage("Neşeli bir şarkı söyle");
+        };
+      }
+
+      if (coffeeEl) {
+        coffeeEl.onclick = function () {
+          sendMessage("Kahve falıma bakar mısın?");
+        };
+      }
+
+      if (tarotEl) {
+        tarotEl.onclick = function () {
+          sendMessage("Bana 3 kartlık tarot falı bakar mısın?");
+        };
+      }
+
+      if (memoryEl) {
+        memoryEl.onclick = function () {
+          sendMessage("hafızan");
+        };
+      }
+
+      if (evolveEl) {
+        evolveEl.onclick = function () {
+          recordImprovement("Yanıtlarda gereksiz dolambaç yerine doğrudan çözüm, maddeleme ve adım planı sun.");
+          addBot("NEXUS Kendi Kendini Geliştirme", [
+            "Yeni bir gelişim kuralı eklendi: Yanıtlarda gereksiz dolambaç yerine doğrudan çözüm, maddeleme ve adım planı sun.",
+            "İstersen 'Şunu hatırla: ...' veya 'Bundan sonra ...' yazarak kalıcı kural ekleyebilirsin."
+          ]);
         };
       }
 
@@ -563,6 +676,7 @@
           tabChat.classList.remove("active");
           panelStudio.classList.add("active");
           panelChat.classList.remove("active");
+          drawStudio();
         };
       }
 
@@ -577,6 +691,9 @@
       var layerListEl = document.getElementById("layer-list");
       var addLayerBtn = document.getElementById("add-layer-btn");
       var delLayerBtn = document.getElementById("del-layer-btn");
+      var rotBtn = document.getElementById("rot-btn");
+      var rstBtn = document.getElementById("rst-btn");
+      var dlBtn = document.getElementById("dl-btn");
 
       var toolBrush = document.getElementById("tool-brush");
       var toolEraser = document.getElementById("tool-eraser");
@@ -735,144 +852,152 @@
           var cur = getActiveLayer();
           if (cur) {
             cur.opacity = Number(slOp.value) / 100;
-            if (vOp) vOp.textContent = slOp.value + "%";
             drawStudio();
           }
         };
       }
 
-      if (fileEl) {
-        fileEl.onchange = function () {
-          var f = fileEl.files && fileEl.files[0];
+      [slSize, slB, slC, slS, slBl, slG].forEach(function (el) {
+        if (el) el.oninput = drawStudio;
+      });
+
+      if (fileEl && cvs) {
+        fileEl.onchange = function (e) {
+          var f = e.target.files && e.target.files[0];
           if (!f) return;
-          var rd = new FileReader();
-          rd.onload = function () {
-            var im = new Image();
-            im.onload = function () {
-              var sc = Math.min(1, 1000 / Math.max(im.width, im.height));
-              var w = Math.max(200, Math.round(im.width * sc));
-              var h = Math.max(150, Math.round(im.height * sc));
-              cvs.width = w;
-              cvs.height = h;
-              layers = [createLayer("Görsel Katmanı", w, h)];
-              activeLayerIdx = 0;
-              layers[0].ctx.drawImage(im, 0, 0, w, h);
-              rot = 0;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            var img = new Image();
+            img.onload = function () {
+              var cur = getActiveLayer();
+              if (!cur) {
+                cur = createLayer("Katman 1", cvs.width, cvs.height);
+                layers = [cur];
+                activeLayerIdx = 0;
+              }
+              cur.ctx.clearRect(0, 0, cur.canvas.width, cur.canvas.height);
+              var scale = Math.min(cur.canvas.width / img.width, cur.canvas.height / img.height, 1);
+              var w = Math.round(img.width * scale);
+              var h = Math.round(img.height * scale);
+              var dx = Math.round((cur.canvas.width - w) / 2);
+              var dy = Math.round((cur.canvas.height - h) / 2);
+              cur.ctx.drawImage(img, dx, dy, w, h);
               renderLayerList();
               drawStudio();
             };
-            im.src = rd.result;
+            img.src = ev.target.result;
           };
-          rd.readAsDataURL(f);
+          reader.readAsDataURL(f);
         };
       }
 
       if (cvs) {
-        cvs.onmousedown = function (e) {
-          var ly = getActiveLayer();
-          if (!ly || !ly.visible) return;
+        cvs.onpointerdown = function (e) {
           var pt = getCanvasPoint(e);
-          var sz = Number(slSize ? slSize.value : 12);
-          var col = colorEl ? colorEl.value : "#ef4444";
+          var cur = getActiveLayer();
+          if (!cur) return;
 
           if (activeTool === "text") {
-            var txt = (textValEl && textValEl.value.trim()) ? textValEl.value.trim() : "NEXUS";
-            ly.ctx.save();
-            ly.ctx.globalCompositeOperation = "source-over";
-            ly.ctx.fillStyle = col;
-            ly.ctx.font = "bold " + Math.max(12, sz * 2) + "px Segoe UI, Arial";
-            ly.ctx.fillText(txt, pt.x - ly.x, pt.y - ly.y);
-            ly.ctx.restore();
+            var txt = textValEl && textValEl.value.trim() ? textValEl.value.trim() : "NEXUS";
+            var fSize = slSize ? Number(slSize.value) : 24;
+            cur.ctx.save();
+            cur.ctx.globalAlpha = 1;
+            cur.ctx.font = "bold " + fSize + "px 'Segoe UI', Arial, sans-serif";
+            cur.ctx.fillStyle = colorEl ? colorEl.value : "#ef4444";
+            cur.ctx.fillText(txt, pt.x, pt.y);
+            cur.ctx.restore();
             drawStudio();
             return;
           }
 
           drawing = true;
           lastPt = pt;
-
-          if (activeTool === "brush" || activeTool === "eraser") {
-            ly.ctx.save();
-            ly.ctx.globalCompositeOperation = activeTool === "eraser" ? "destination-out" : "source-over";
-            ly.ctx.fillStyle = col;
-            ly.ctx.beginPath();
-            ly.ctx.arc(pt.x - ly.x, pt.y - ly.y, sz / 2, 0, Math.PI * 2);
-            ly.ctx.fill();
-            ly.ctx.restore();
-            drawStudio();
-          }
         };
 
-        window.addEventListener("mousemove", function (e) {
+        cvs.onpointermove = function (e) {
           if (!drawing || !lastPt) return;
-          var ly = getActiveLayer();
-          if (!ly) return;
           var pt = getCanvasPoint(e);
-          var sz = Number(slSize ? slSize.value : 12);
-          var col = colorEl ? colorEl.value : "#ef4444";
+          var cur = getActiveLayer();
+          if (!cur) return;
 
           if (activeTool === "move") {
-            ly.x += pt.x - lastPt.x;
-            ly.y += pt.y - lastPt.y;
-          } else if (activeTool === "brush" || activeTool === "eraser") {
-            ly.ctx.save();
-            ly.ctx.globalCompositeOperation = activeTool === "eraser" ? "destination-out" : "source-over";
-            ly.ctx.strokeStyle = col;
-            ly.ctx.lineWidth = sz;
-            ly.ctx.lineCap = "round";
-            ly.ctx.lineJoin = "round";
-            ly.ctx.beginPath();
-            ly.ctx.moveTo(lastPt.x - ly.x, lastPt.y - ly.y);
-            ly.ctx.lineTo(pt.x - ly.x, pt.y - ly.y);
-            ly.ctx.stroke();
-            ly.ctx.restore();
+            cur.x += pt.x - lastPt.x;
+            cur.y += pt.y - lastPt.y;
+            lastPt = pt;
+            drawStudio();
+            return;
           }
+
+          cur.ctx.save();
+          cur.ctx.lineCap = "round";
+          cur.ctx.lineJoin = "round";
+          cur.ctx.lineWidth = slSize ? Number(slSize.value) : 12;
+
+          if (activeTool === "eraser") {
+            cur.ctx.globalCompositeOperation = "destination-out";
+            cur.ctx.strokeStyle = "rgba(0,0,0,1)";
+          } else {
+            cur.ctx.globalCompositeOperation = "source-over";
+            cur.ctx.strokeStyle = colorEl ? colorEl.value : "#ef4444";
+          }
+
+          cur.ctx.beginPath();
+          cur.ctx.moveTo(lastPt.x - cur.x, lastPt.y - cur.y);
+          cur.ctx.lineTo(pt.x - cur.x, pt.y - cur.y);
+          cur.ctx.stroke();
+          cur.ctx.restore();
 
           lastPt = pt;
           drawStudio();
-        });
+        };
 
-        window.addEventListener("mouseup", function () {
+        window.addEventListener("pointerup", function () {
           drawing = false;
           lastPt = null;
         });
       }
 
-      var filterSliders = [slSize, slB, slC, slS, slBl, slG];
-      for (var k = 0; k < filterSliders.length; k++) {
-        if (filterSliders[k]) filterSliders[k].oninput = drawStudio;
+      if (rotBtn) {
+        rotBtn.onclick = function () {
+          rot = (rot + 90) % 360;
+          drawStudio();
+        };
       }
 
-      var rotBtn = document.getElementById("rot-btn"), rstBtn = document.getElementById("rst-btn"), dlBtn = document.getElementById("dl-btn");
-      if (rotBtn) rotBtn.onclick = function () { rot = (rot + 90) % 360; drawStudio(); };
       if (rstBtn) {
         rstBtn.onclick = function () {
+          rot = 0;
           if (slSize) slSize.value = 12;
           if (slB) slB.value = 100;
           if (slC) slC.value = 100;
           if (slS) slS.value = 100;
           if (slBl) slBl.value = 0;
           if (slG) slG.value = 0;
-          rot = 0;
+          layers = [createLayer("Katman 1", cvs ? cvs.width : 760, cvs ? cvs.height : 460)];
+          activeLayerIdx = 0;
+          if (slOp) slOp.value = 100;
+          renderLayerList();
           drawStudio();
         };
       }
-      if (dlBtn) {
+
+      if (dlBtn && cvs) {
         dlBtn.onclick = function () {
-          if (!cvs) return;
-          var a = document.createElement("a");
-          a.download = "nexus-photoshop.png";
-          a.href = cvs.toDataURL("image/png");
-          a.click();
+          drawStudio();
+          var link = document.createElement("a");
+          link.download = "nexus-tasarim.png";
+          link.href = cvs.toDataURL("image/png");
+          link.click();
         };
       }
 
-      layers = [createLayer("Arka Plan", cvs ? cvs.width : 760, cvs ? cvs.height : 460)];
-      layers[0].ctx.fillStyle = "#181820";
-      layers[0].ctx.fillRect(0, 0, layers[0].canvas.width, layers[0].canvas.height);
+      layers = [createLayer("Katman 1", cvs ? cvs.width : 760, cvs ? cvs.height : 460)];
       renderLayerList();
       drawStudio();
-
-      addBot("NEXUS Hazır", ["Sohbet edebilir, maç/spor ve borsa/döviz sorabilir, şarkı söyletebilir veya 'şunu hatırla: ...' yazarak beni geliştirebilirsin."]);
+      addBot("NEXUS Hazır", [
+        "Sohbet, maç/fikstür, borsa/döviz, şarkı, kahve ve tarot falı, hafıza gelişimi ve Photoshop araçları hazır.",
+        "Özel not eklemek için: 'Şunu hatırla: ...' yazabilirsin."
+      ]);
     })();
   </script>
 </body>
