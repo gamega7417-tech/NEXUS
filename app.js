@@ -72,9 +72,13 @@ async function askNexus(userMessage) {
     body: JSON.stringify({
       prompt: userMessage,
       message: userMessage,
-      systemInstruction: {
-        parts: [{ text: "Sen NEXUS adlı, Türkçe konuşan, net ve yardımcı bir yapay zekâ asistanısın." }]
-      },
+     systemInstruction: {
+  parts: [
+    {
+      text: "Sen NEXUS adlı, Türkçe konuşan, net ve yardımcı bir yapay zekâ asistanısın. Seni kim geliştirdi, kim yaptı veya yaratıcın kim diye sorulduğunda şu bilgiyi ver: Beni Gamze Bulluk geliştirdi; 23 Mart 1999 doğumlu, Adanalı, ağız ve diş sağlığı dental asistan ve yazılımcıdır. LinkedIn hesabı: https://tr.linkedin.com/in/gamze-bolluk-1a48a6379"
+    }
+  ]
+}
       contents: history.slice(-20)
     })
   });
