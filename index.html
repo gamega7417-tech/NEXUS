@@ -4,117 +4,104 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEXUS</title>
-  <link rel="icon" type="image/png" href="./nexus-logo.png?v=7" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./nexus-logo.png?v=7" />
-  <meta name="theme-color" content="#ef4444" />
+  <link rel="icon" type="image/png" href="./nexus-logo.png?v=9" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./nexus-logo.png?v=9" />
+  <meta name="theme-color" content="#0b0d12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
-  <meta name="description" content="NEXUS: Sohbet içi yapay zekâ görsel düzenleme, eskiz çizimi, şarkı bulma/ses kartı, maç ve fikstür, borsa ve döviz sunan akıllı asistan." />
-  <meta name="robots" content="index, follow" />
-  <meta name="google-site-verification" content="yDDrUMEE1bnrLopwEp6DEq5VjeBn4CWleEIgFW7ZxC8" />
   <style>
-    * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
-    body { margin: 0; min-height: 100vh; background: #060608; color: #fff; display: flex; flex-direction: column; overflow-x: hidden; }
-    header { padding: 12px 18px; background: #0e0e12; border-bottom: 1px solid #26262e; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 1.5px; font-size: 18px; }
-    .brand-logo { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; display: block; flex-shrink: 0; background: #14141b; border: 1px solid #2e2e38; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 10px #ef4444; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    #status { font-size: 12px; color: #ef4444; font-weight: 700; }
-    .chat-wrap { flex: 1; min-height: 76vh; display: flex; flex-direction: column; }
-    .main-col { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-    .quick-strip { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 18px; background: #0b0b0f; border-bottom: 1px solid #1e1e26; }
-    #chat { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; max-height: 60vh; }
-    .msg { max-width: 86%; padding: 12px 16px; border-radius: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; font-size: 15px; }
-    .user { align-self: flex-end; background: #ef4444; color: #fff; }
-    .bot { align-self: flex-start; background: #15151b; border: 1px solid #26262e; color: #fff; }
-    .bot-title { font-weight: 700; color: #ef4444; margin-bottom: 6px; font-size: 15.5px; }
-    .msg-thumb { max-width: 260px; max-height: 220px; border-radius: 10px; border: 1px solid #2e2e38; margin-top: 8px; display: block; }
-    .attach-strip { display: none; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 18px; background: #111116; border-top: 1px solid #26262e; font-size: 12.5px; }
-    .attach-strip.active { display: flex; }
-    .attach-chip { display: inline-flex; align-items: center; gap: 8px; background: #181820; border: 1px solid #2e2e38; border-radius: 8px; padding: 5px 10px; }
-    .attach-chip img { width: 32px; height: 32px; object-fit: cover; border-radius: 6px; }
-    .sketch-box { display: none; flex-direction: column; gap: 8px; padding: 12px 18px; background: #0d0d12; border-top: 1px solid #26262e; }
-    .sketch-box.active { display: flex; }
-    .sketch-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    #sketch-canvas { width: 100%; max-width: 640px; height: 260px; background: #14141b; border: 1px solid #2e2e38; border-radius: 10px; cursor: crosshair; touch-action: none; }
-    .bar { display: flex; gap: 8px; padding: 12px 18px; background: #0e0e12; border-top: 1px solid #26262e; align-items: center; }
-    #msg-input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 10px; border: 1px solid #26262e; background: #060608; color: #fff; font-size: 15px; }
-    #msg-input:focus { outline: none; border-color: #ef4444; }
-    button.pri { padding: 10px 14px; border-radius: 10px; border: 0; background: #ef4444; color: #fff; font-weight: 700; cursor: pointer; }
-    button.pri:hover { background: #991b1b; }
-    button.sec { padding: 7px 11px; border-radius: 8px; border: 1px solid #26262e; background: #15151b; color: #fff; font-weight: 600; font-size: 12.5px; cursor: pointer; }
-    button.sec:hover, button.sec.active-tool { border-color: #ef4444; background: #261215; }
-    @media (max-width: 780px) {
-      .msg { max-width: 94%; }
-      .bar { flex-wrap: wrap; }
-      #msg-input { width: 100%; flex: none; }
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+    body { margin: 0; min-height: 100dvh; background: #0b0d12; color: #f3f4f6; display: flex; flex-direction: column; overflow-x: hidden; }
+    header { height: 60px; padding: 0 20px; background: #11141c; border-bottom: 1px solid #1f2430; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; letter-spacing: 0.4px; }
+    .brand-logo { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; display: block; flex-shrink: 0; border: 1px solid #2b3242; background: #171b26; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    #status { font-size: 12px; color: #9ca3af; font-weight: 600; }
+    button.ghost { padding: 7px 11px; border-radius: 999px; border: 1px solid #262c3a; background: #161a24; color: #e5e7eb; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    button.ghost:hover { border-color: #4b5563; background: #1e2433; }
+    .container { flex: 1; width: 100%; max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; min-height: 0; }
+    #chat { flex: 1; overflow-y: auto; padding: 24px 18px; display: flex; flex-direction: column; gap: 16px; }
+    .msg { max-width: 84%; padding: 14px 18px; border-radius: 18px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; font-size: 15px; }
+    .user { align-self: flex-end; background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
+    .bot { align-self: flex-start; background: #131720; color: #e5e7eb; border: 1px solid #1f2430; }
+    .bot-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 700; font-size: 13.5px; color: #93c5fd; }
+    .bot-head img { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; }
+    .msg-thumb { max-width: 280px; max-height: 240px; border-radius: 12px; border: 1px solid #262c3a; margin-top: 8px; display: block; }
+    .attach-bar { display: none; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 18px; background: #11141c; border-top: 1px solid #1f2430; font-size: 12.5px; }
+    .attach-bar.active { display: flex; }
+    .chip { display: inline-flex; align-items: center; gap: 8px; background: #181d29; border: 1px solid #2b3242; border-radius: 999px; padding: 4px 10px; }
+    .chip img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+    .sketch-panel { display: none; flex-direction: column; gap: 8px; padding: 12px 18px; background: #10131b; border-top: 1px solid #1f2430; }
+    .sketch-panel.active { display: flex; }
+    .sketch-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    #sketch-canvas { width: 100%; max-width: 680px; height: 220px; background: #161a24; border: 1px solid #2b3242; border-radius: 12px; cursor: crosshair; touch-action: none; }
+    .composer-wrap { padding: 12px 18px 18px; background: #0b0d12; }
+    .composer { display: flex; align-items: center; gap: 8px; background: #141822; border: 1px solid #262c3a; border-radius: 24px; padding: 8px 10px 8px 14px; }
+    #msg-input { flex: 1; min-width: 0; border: 0; background: transparent; color: #f9fafb; font-size: 15px; padding: 6px 4px; }
+    #msg-input:focus { outline: none; }
+    button.icon-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #262c3a; background: #1b202e; color: #e5e7eb; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    button.icon-btn:hover { border-color: #4b5563; background: #242b3d; }
+    button.send-btn { padding: 9px 16px; border-radius: 999px; border: 0; background: #3b82f6; color: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer; flex-shrink: 0; }
+    button.send-btn:hover { background: #2563eb; }
+    @media (max-width: 700px) {
+      .msg { max-width: 92%; }
+      header { padding: 0 12px; }
+      .composer-wrap { padding: 10px 12px 14px; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <img id="nexus-emblem" class="brand-logo" src="./nexus-logo.png?v=7" alt="NEXUS Logo" />
+      <img class="brand-logo" src="./nexus-logo.png?v=9" alt="NEXUS Logo" />
       <span>NEXUS</span>
-      <span class="dot"></span>
     </div>
-    <div class="controls">
-      <button id="sports-btn" class="sec" type="button">Maç &amp; Fikstür</button>
-      <button id="market-btn" class="sec" type="button">Borsa &amp; Döviz</button>
-      <button id="sing-btn" class="sec" type="button">Şarkı Bul / Çal</button>
-      <button id="voice-btn" class="sec" type="button">Ses: Açık</button>
-      <button id="clear-btn" class="sec" type="button">Temizle</button>
+    <div class="header-actions">
+      <button id="sketch-btn" class="ghost" type="button">Eskiz</button>
+      <button id="voice-btn" class="ghost" type="button">Ses: Açık</button>
+      <button id="clear-btn" class="ghost" type="button">Yeni Sohbet</button>
       <span id="status">Hazır</span>
     </div>
   </header>
 
-  <div class="chat-wrap">
-    <div class="main-col">
-      <div class="quick-strip">
-        <button id="attach-img-btn" class="sec" type="button">🖼️ Fotoğraf Ekle</button>
-        <button id="attach-extra-btn" class="sec" type="button">➕ 2. Görsel (Kişi / Kıyafet / Sahne)</button>
-        <button id="sketch-toggle-btn" class="sec" type="button">✏️ Eskiz Çiz</button>
-        <button id="coffee-btn" class="sec" type="button">☕ Kahve Falı</button>
-        <button id="tarot-btn" class="sec" type="button">🃏 Tarot Falı</button>
-        <button id="memory-btn" class="sec" type="button">🧠 Hafızam &amp; Gelişim</button>
+  <div class="container">
+    <div id="chat"></div>
+
+    <div id="attach-bar" class="attach-bar">
+      <div id="main-chip" class="chip" style="display:none;">
+        <img id="main-chip-img" alt="Görsel" />
+        <span>Ana Görsel</span>
+        <button id="clear-main" class="ghost" type="button">✕</button>
       </div>
-
-      <div id="chat"></div>
-
-      <div id="attach-strip" class="attach-strip">
-        <div id="main-chip" class="attach-chip" style="display:none;">
-          <img id="main-chip-img" alt="Ana Görsel" />
-          <span>Ana Görsel</span>
-          <button id="clear-main-img" class="sec" type="button">✕</button>
-        </div>
-        <div id="extra-chip" class="attach-chip" style="display:none;">
-          <img id="extra-chip-img" alt="Ek Görsel" />
-          <span>2. Görsel</span>
-          <button id="clear-extra-img" class="sec" type="button">✕</button>
-        </div>
+      <div id="extra-chip" class="chip" style="display:none;">
+        <img id="extra-chip-img" alt="2. Görsel" />
+        <span>2. Görsel</span>
+        <button id="clear-extra" class="ghost" type="button">✕</button>
       </div>
+    </div>
 
-      <div id="sketch-box" class="sketch-box">
-        <div class="sketch-tools">
-          <strong style="font-size:12.5px;">Eskiz / Taslak Alanı:</strong>
-          <input id="sketch-color" type="color" value="#ffffff" />
-          <input id="sketch-size" type="range" min="2" max="24" value="4" style="width:110px;" />
-          <button id="sketch-apply-btn" class="pri" type="button">Eskizi Görsel Olarak Ekle</button>
-          <button id="sketch-clear-btn" class="sec" type="button">Temizle</button>
-          <button id="sketch-close-btn" class="sec" type="button">Kapat</button>
-        </div>
-        <canvas id="sketch-canvas" width="640" height="260"></canvas>
+    <div id="sketch-panel" class="sketch-panel">
+      <div class="sketch-toolbar">
+        <span style="font-size:12.5px;font-weight:600;">Eskiz Alanı:</span>
+        <input id="sketch-color" type="color" value="#f9fafb" />
+        <input id="sketch-size" type="range" min="2" max="20" value="4" style="width:95px;" />
+        <button id="sketch-apply" class="send-btn" type="button">Eskizi Ekle</button>
+        <button id="sketch-clear" class="ghost" type="button">Temizle</button>
+        <button id="sketch-close" class="ghost" type="button">Kapat</button>
       </div>
+      <canvas id="sketch-canvas" width="680" height="220"></canvas>
+    </div>
 
-      <div class="bar">
-        <input id="img-file" type="file" accept="image/*" style="display:none;" />
-        <input id="extra-file" type="file" accept="image/*" style="display:none;" />
-        <button id="bar-img-btn" class="sec" type="button" title="Resim At">📎</button>
-        <input id="msg-input" type="text" placeholder="Resim atıp 'bunu giyindir', 'bu kişiyle birleştir' yaz veya şarkı iste..." autocomplete="off" />
-        <button id="mic-btn" class="sec" type="button" title="Sesli Dinle">🎙️</button>
-        <button id="send-btn" class="pri" type="button">Gönder</button>
+    <div class="composer-wrap">
+      <input id="img-file" type="file" accept="image/*" style="display:none;" />
+      <input id="extra-file" type="file" accept="image/*" style="display:none;" />
+      <div class="composer">
+        <button id="attach-btn" class="icon-btn" type="button" title="Görsel Ekle">📎</button>
+        <button id="extra-btn" class="icon-btn" type="button" title="2. Görsel Ekle">➕</button>
+        <input id="msg-input" type="text" placeholder="NEXUS'a sor, görsel düzenle veya şarkı iste..." autocomplete="off" />
+        <button id="mic-btn" class="icon-btn" type="button" title="Sesli Yaz">🎙️</button>
+        <button id="send-btn" class="send-btn" type="button">Gönder</button>
       </div>
     </div>
   </div>
@@ -123,7 +110,7 @@
     (function () {
       var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
       var STORAGE_KEY = "nexus_self_evolution_memory_v4";
-      var EMBLEM_SRC = "./nexus-logo.png?v=7";
+      var LOGO_SRC = "./nexus-logo.png?v=9";
 
       var CREATOR_PROFILE = {
         name: "Gamze Bulluk",
@@ -141,46 +128,39 @@
       var inputEl = document.getElementById("msg-input");
       var sendEl = document.getElementById("send-btn");
       var statusEl = document.getElementById("status");
-      var sportsEl = document.getElementById("sports-btn");
-      var marketEl = document.getElementById("market-btn");
-      var singEl = document.getElementById("sing-btn");
       var voiceEl = document.getElementById("voice-btn");
       var clearEl = document.getElementById("clear-btn");
       var micEl = document.getElementById("mic-btn");
-      var coffeeEl = document.getElementById("coffee-btn");
-      var tarotEl = document.getElementById("tarot-btn");
-      var memoryEl = document.getElementById("memory-btn");
 
       var imgFileEl = document.getElementById("img-file");
       var extraFileEl = document.getElementById("extra-file");
-      var attachImgBtn = document.getElementById("attach-img-btn");
-      var attachExtraBtn = document.getElementById("attach-extra-btn");
-      var barImgBtn = document.getElementById("bar-img-btn");
-      var attachStrip = document.getElementById("attach-strip");
+      var attachBtn = document.getElementById("attach-btn");
+      var extraBtn = document.getElementById("extra-btn");
+      var attachBar = document.getElementById("attach-bar");
       var mainChip = document.getElementById("main-chip");
       var mainChipImg = document.getElementById("main-chip-img");
-      var clearMainImg = document.getElementById("clear-main-img");
+      var clearMainBtn = document.getElementById("clear-main");
       var extraChip = document.getElementById("extra-chip");
       var extraChipImg = document.getElementById("extra-chip-img");
-      var clearExtraImg = document.getElementById("clear-extra-img");
+      var clearExtraBtn = document.getElementById("clear-extra");
 
-      var sketchToggleBtn = document.getElementById("sketch-toggle-btn");
-      var sketchBox = document.getElementById("sketch-box");
+      var sketchBtn = document.getElementById("sketch-btn");
+      var sketchPanel = document.getElementById("sketch-panel");
       var sketchCanvas = document.getElementById("sketch-canvas");
       var sketchCtx = sketchCanvas && sketchCanvas.getContext ? sketchCanvas.getContext("2d") : null;
       var sketchColor = document.getElementById("sketch-color");
       var sketchSize = document.getElementById("sketch-size");
-      var sketchApplyBtn = document.getElementById("sketch-apply-btn");
-      var sketchClearBtn = document.getElementById("sketch-clear-btn");
-      var sketchCloseBtn = document.getElementById("sketch-close-btn");
+      var sketchApplyBtn = document.getElementById("sketch-apply");
+      var sketchClearBtn = document.getElementById("sketch-clear");
+      var sketchCloseBtn = document.getElementById("sketch-close");
 
       var voiceOn = true;
       var chatHistory = [];
       var evolvedMemory = loadMemory();
       var attachedMainImg = null;
       var attachedExtraImg = null;
-      var sketchDrawing = false;
-      var sketchLastPt = null;
+      var drawing = false;
+      var lastPt = null;
 
       var INTRO_TRIGGER = /(sen\s*kimsin|kendini\s*tanıt|kimsin\s*sen|ne\s*iş\s*yaparsın)/i;
       var CREATOR_TRIGGER = /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|gamze\s*bulluk)/i;
@@ -195,9 +175,7 @@
         try {
           var raw = localStorage.getItem(STORAGE_KEY);
           var parsed = raw ? JSON.parse(raw) : null;
-          if (parsed && Array.isArray(parsed.notes) && Array.isArray(parsed.improvements)) {
-            return parsed;
-          }
+          if (parsed && Array.isArray(parsed.notes) && Array.isArray(parsed.improvements)) return parsed;
         } catch (e) {}
         return {
           notes: [],
@@ -244,10 +222,9 @@
         if (statusEl) statusEl.textContent = s;
       }
 
-      function refreshAttachmentStrip() {
-        if (!attachStrip) return;
-        var anyImg = Boolean(attachedMainImg || attachedExtraImg);
-        attachStrip.classList.toggle("active", anyImg);
+      function refreshChips() {
+        if (!attachBar) return;
+        attachBar.classList.toggle("active", Boolean(attachedMainImg || attachedExtraImg));
         if (mainChip) {
           mainChip.style.display = attachedMainImg ? "inline-flex" : "none";
           if (attachedMainImg && mainChipImg) mainChipImg.src = attachedMainImg;
@@ -258,14 +235,14 @@
         }
       }
 
-      function setAttachedImage(dataUrl, isExtra) {
+      function setImage(dataUrl, isExtra) {
         if (isExtra) {
           if (!attachedMainImg) attachedMainImg = dataUrl;
           else attachedExtraImg = dataUrl;
         } else {
           attachedMainImg = dataUrl;
         }
-        refreshAttachmentStrip();
+        refreshChips();
       }
 
       function addUser(txt, imgUrl) {
@@ -293,12 +270,18 @@
         opts = opts || {};
         var d = document.createElement("div");
         d.className = "msg bot";
-        if (title) {
-          var t = document.createElement("div");
-          t.className = "bot-title";
-          t.textContent = title;
-          d.appendChild(t);
-        }
+
+        var head = document.createElement("div");
+        head.className = "bot-head";
+        var miniLogo = document.createElement("img");
+        miniLogo.src = LOGO_SRC;
+        miniLogo.alt = "NEXUS";
+        head.appendChild(miniLogo);
+        var titleSpan = document.createElement("span");
+        titleSpan.textContent = title || "NEXUS";
+        head.appendChild(titleSpan);
+        d.appendChild(head);
+
         if (lines && lines.length) {
           for (var i = 0; i < lines.length; i++) {
             var p = document.createElement("div");
@@ -309,21 +292,21 @@
         if (opts.imageDataUrl) {
           var outImg = document.createElement("img");
           outImg.src = opts.imageDataUrl;
-          outImg.alt = "NEXUS Düzenlenen Görsel";
+          outImg.alt = "NEXUS Görsel";
           outImg.className = "msg-thumb";
           outImg.style.maxWidth = "380px";
           outImg.style.maxHeight = "340px";
           d.appendChild(outImg);
 
-          var dlBtn = document.createElement("a");
-          dlBtn.href = opts.imageDataUrl;
-          dlBtn.download = "nexus-duzenlenen.png";
-          dlBtn.textContent = "Görseli İndir (PNG)";
-          dlBtn.style.display = "inline-block";
-          dlBtn.style.marginTop = "8px";
-          dlBtn.style.color = "#fca5a5";
-          dlBtn.style.fontWeight = "700";
-          d.appendChild(dlBtn);
+          var dl = document.createElement("a");
+          dl.href = opts.imageDataUrl;
+          dl.download = "nexus-gorsel.png";
+          dl.textContent = "Görseli İndir (PNG)";
+          dl.style.display = "inline-block";
+          dl.style.marginTop = "8px";
+          dl.style.color = "#93c5fd";
+          dl.style.fontWeight = "700";
+          d.appendChild(dl);
         }
         chatEl.appendChild(d);
         chatEl.scrollTop = chatEl.scrollHeight;
@@ -334,16 +317,16 @@
         var d = document.createElement("div");
         d.className = "msg bot";
 
-        var emblemImg = document.createElement("img");
-        emblemImg.src = EMBLEM_SRC;
-        emblemImg.alt = "NEXUS Logo";
-        emblemImg.className = "msg-thumb";
-        emblemImg.style.marginTop = "0";
-        emblemImg.style.marginBottom = "10px";
-        d.appendChild(emblemImg);
+        var logo = document.createElement("img");
+        logo.src = LOGO_SRC;
+        logo.alt = "NEXUS Logo";
+        logo.className = "msg-thumb";
+        logo.style.marginTop = "0";
+        logo.style.marginBottom = "10px";
+        d.appendChild(logo);
 
         var t = document.createElement("div");
-        t.className = "bot-title";
+        t.className = "bot-head";
         t.textContent = "NEXUS";
         d.appendChild(t);
 
@@ -353,8 +336,8 @@
           : ("Beni " + CREATOR_PROFILE.name + " geliştirdi (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + ").");
         d.appendChild(p1);
 
-        var linkRow = document.createElement("div");
-        linkRow.style.marginTop = "8px";
+        var row = document.createElement("div");
+        row.style.marginTop = "8px";
         var a = document.createElement("a");
         a.href = CREATOR_PROFILE.linkedin;
         a.target = "_blank";
@@ -362,8 +345,8 @@
         a.textContent = "LinkedIn Profiline Git →";
         a.style.color = "#93c5fd";
         a.style.fontWeight = "700";
-        linkRow.appendChild(a);
-        d.appendChild(linkRow);
+        row.appendChild(a);
+        d.appendChild(row);
 
         chatEl.appendChild(d);
         chatEl.scrollTop = chatEl.scrollHeight;
@@ -375,8 +358,6 @@
           window.speechSynthesis.cancel();
           var u = new SpeechSynthesisUtterance(String(txt || "").slice(0, 320));
           u.lang = "tr-TR";
-          u.pitch = 1.0;
-          u.rate = 1.0;
           window.speechSynthesis.speak(u);
         } catch (e) {}
       }
@@ -444,10 +425,11 @@
         if (!chatEl) return;
         var d = document.createElement("div");
         d.className = "msg bot";
-        var t = document.createElement("div");
-        t.className = "bot-title";
-        t.textContent = "NEXUS Müzik — " + (queryText || "İstenen Parça");
-        d.appendChild(t);
+
+        var head = document.createElement("div");
+        head.className = "bot-head";
+        head.textContent = "NEXUS Müzik — " + (queryText || "İstenen Parça");
+        d.appendChild(head);
 
         var p = document.createElement("div");
         p.textContent = infoText || ("'" + queryText + "' için kayıt bulundu.");
@@ -467,7 +449,7 @@
         dlLink.textContent = "Ses Dosyasını İndir (.WAV)";
         dlLink.style.display = "inline-block";
         dlLink.style.marginTop = "8px";
-        dlLink.style.color = "#fca5a5";
+        dlLink.style.color = "#93c5fd";
         dlLink.style.fontWeight = "700";
         d.appendChild(dlLink);
 
@@ -489,8 +471,7 @@
         var cleaned = rawPrompt
           .replace(/(bana\s*)?(şu\s*)?(şarkıyı|şarkı|parçayı|parça|müziği|müzik)?\s*(çal|dinlet|bul|söyle|isterim|lütfen)/gi, "")
           .trim() || rawPrompt;
-
-        setStatus("Şarkı aranıyor…");
+        setStatus("Aranıyor…");
         fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -518,14 +499,11 @@
       function handleInlineImageEdit(instructionText) {
         var mainParts = splitDataUrl(attachedMainImg);
         if (!mainParts) {
-          addBot("NEXUS Görsel Düzenleme", ["Önce bir resim at; ardından 'bunu giyindir', 'bu kişiyle birleştir' veya istediğin düzenlemeyi yaz."]);
-          if (imgFileEl) imgFileEl.click();
+          addBot("NEXUS Görsel", ["Önce bir görsel ekle; ardından ne yapmam gerektiğini yaz."]);
           return;
         }
-
         var extraParts = attachedExtraImg ? splitDataUrl(attachedExtraImg) : null;
-        setStatus("Görsel düzenleniyor…");
-
+        setStatus("Düzenleniyor…");
         fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -543,15 +521,15 @@
             setStatus("Hazır");
             if (d && d.ok && d.imageDataUrl) {
               attachedMainImg = d.imageDataUrl;
-              refreshAttachmentStrip();
-              addBot("NEXUS Görsel", [d.text || "İstediğin düzenleme görsele uygulandı."], { imageDataUrl: d.imageDataUrl });
+              refreshChips();
+              addBot("NEXUS Görsel", [d.text || "Görsel düzenlendi."], { imageDataUrl: d.imageDataUrl });
             } else {
               addBot("NEXUS Görsel", [(d && d.error) || (d && d.text) || "Görsel düzenleme tamamlanamadı."]);
             }
           })
           .catch(function () {
             setStatus("Hazır");
-            addBot("Bağlantı Hatası", ["Görsel düzenleme isteğinde bağlantı kurulamadı."]);
+            addBot("NEXUS", ["Görsel isteğinde bağlantı kurulamadı."]);
           });
       }
 
@@ -659,26 +637,21 @@
         var activeImgForTurn = attachedMainImg;
         if (!val && !activeImgForTurn) return;
 
-        addUser(val || "Görsel üzerinde düzenleme isteği", activeImgForTurn);
+        addUser(val || "Görsel düzenleme isteği", activeImgForTurn);
         if (!overrideText && inputEl) inputEl.value = "";
 
         if (activeImgForTurn) {
           handleInlineImageEdit(val || "Bu görseli doğal ve kaliteli şekilde düzenle.");
           return;
         }
-
         if (INTRO_TRIGGER.test(val)) {
           appendIdentityCard(true);
-          speak("Merhaba, ben NEXUS. Beni geliştiren kişi " + CREATOR_PROFILE.name + ". " + PERSONALITY_SUMMARY);
           return;
         }
-
         if (CREATOR_TRIGGER.test(val)) {
           appendIdentityCard(false);
-          speak("Beni " + CREATOR_PROFILE.name + " geliştirdi. " + CREATOR_PROFILE.birthDate + " " + CREATOR_PROFILE.birthPlace + " doğumlu, " + CREATOR_PROFILE.role + ".");
           return;
         }
-
         if (SHOW_MEMORY_TRIGGER.test(val)) {
           var memLines = ["Gelişim Kuralları (" + evolvedMemory.improvements.length + "):"];
           for (var i = 0; i < evolvedMemory.improvements.length; i++) memLines.push("- " + evolvedMemory.improvements[i]);
@@ -690,153 +663,107 @@
               memLines.push("- " + (typeof nItem === "string" ? nItem : nItem.text));
             }
           }
-          addBot("NEXUS Hafıza & Gelişim", memLines);
+          addBot("NEXUS Hafıza", memLines);
           return;
         }
-
         var learnMatch = val.match(LEARN_TRIGGER);
         if (learnMatch && learnMatch[2]) {
           var learnedItem = learnMatch[2].trim();
           recordUserNote(learnedItem);
           if (/bundan sonra|kural/i.test(learnMatch[1])) recordImprovement(learnedItem);
-          addBot("NEXUS Öğrendi", ["Öğrendim ve hafızama kaydettim: \"" + learnedItem + "\""]);
+          addBot("NEXUS", ["Kaydettim: \"" + learnedItem + "\""]);
           return;
         }
-
         if (SONG_REQUEST_TRIGGER.test(val) && !LIVE_DATA_TRIGGER.test(val)) {
           handleSongLookup(val);
           return;
         }
-
         if (COFFEE_TRIGGER.test(val)) {
           addBot("NEXUS Kahve Falı", [buildLocalCoffeeReading()]);
           return;
         }
-
         if (TAROT_TRIGGER.test(val)) {
           addBot("NEXUS Tarot Falı", [buildLocalTarotReading()]);
           return;
         }
 
-        setStatus("NEXUS düşünüyor…");
+        setStatus("Düşünüyor…");
         askWorker(val, function (answer, errMsg) {
           if (errMsg) {
-            setStatus("Bağlantı Uyarısı");
-            addBot("Bağlantı Hatası", [errMsg]);
+            setStatus("Hazır");
+            addBot("NEXUS", [errMsg]);
             return;
           }
           setStatus("Hazır");
-          addBot("NEXUS AI", [answer]);
+          addBot("NEXUS", [answer]);
           speak(answer);
         }, forceSearch);
       }
 
-      if (attachImgBtn && imgFileEl) attachImgBtn.onclick = function () { imgFileEl.click(); };
-      if (barImgBtn && imgFileEl) barImgBtn.onclick = function () { imgFileEl.click(); };
-      if (attachExtraBtn && extraFileEl) attachExtraBtn.onclick = function () { extraFileEl.click(); };
-
+      if (attachBtn && imgFileEl) attachBtn.onclick = function () { imgFileEl.click(); };
+      if (extraBtn && extraFileEl) extraBtn.onclick = function () { extraFileEl.click(); };
       if (imgFileEl) {
         imgFileEl.onchange = function (e) {
           var f = e.target.files && e.target.files[0];
           if (!f) return;
           var r = new FileReader();
-          r.onload = function (ev) { setAttachedImage(ev.target.result, false); };
+          r.onload = function (ev) { setImage(ev.target.result, false); };
           r.readAsDataURL(f);
           imgFileEl.value = "";
         };
       }
-
       if (extraFileEl) {
         extraFileEl.onchange = function (e) {
           var f = e.target.files && e.target.files[0];
           if (!f) return;
           var r = new FileReader();
-          r.onload = function (ev) { setAttachedImage(ev.target.result, true); };
+          r.onload = function (ev) { setImage(ev.target.result, true); };
           r.readAsDataURL(f);
           extraFileEl.value = "";
         };
       }
+      if (clearMainBtn) clearMainBtn.onclick = function () { attachedMainImg = null; refreshChips(); };
+      if (clearExtraBtn) clearExtraBtn.onclick = function () { attachedExtraImg = null; refreshChips(); };
 
-      if (clearMainImg) {
-        clearMainImg.onclick = function () {
-          attachedMainImg = null;
-          refreshAttachmentStrip();
-        };
-      }
-
-      if (clearExtraImg) {
-        clearExtraImg.onclick = function () {
-          attachedExtraImg = null;
-          refreshAttachmentStrip();
-        };
-      }
-
-      function getSketchPoint(e) {
+      function getPt(e) {
         var rect = sketchCanvas.getBoundingClientRect();
         return {
           x: ((e.clientX - rect.left) / (rect.width || 1)) * sketchCanvas.width,
           y: ((e.clientY - rect.top) / (rect.height || 1)) * sketchCanvas.height
         };
       }
-
-      if (sketchToggleBtn && sketchBox) {
-        sketchToggleBtn.onclick = function () {
-          sketchBox.classList.toggle("active");
-        };
-      }
-      if (sketchCloseBtn && sketchBox) {
-        sketchCloseBtn.onclick = function () { sketchBox.classList.remove("active"); };
-      }
+      if (sketchBtn && sketchPanel) sketchBtn.onclick = function () { sketchPanel.classList.toggle("active"); };
+      if (sketchCloseBtn && sketchPanel) sketchCloseBtn.onclick = function () { sketchPanel.classList.remove("active"); };
       if (sketchClearBtn && sketchCtx && sketchCanvas) {
-        sketchClearBtn.onclick = function () {
-          sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height);
-        };
+        sketchClearBtn.onclick = function () { sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height); };
       }
       if (sketchCanvas && sketchCtx) {
-        sketchCanvas.onpointerdown = function (e) {
-          sketchDrawing = true;
-          sketchLastPt = getSketchPoint(e);
-        };
+        sketchCanvas.onpointerdown = function (e) { drawing = true; lastPt = getPt(e); };
         sketchCanvas.onpointermove = function (e) {
-          if (!sketchDrawing || !sketchLastPt) return;
-          var pt = getSketchPoint(e);
+          if (!drawing || !lastPt) return;
+          var pt = getPt(e);
           sketchCtx.save();
           sketchCtx.lineCap = "round";
           sketchCtx.lineJoin = "round";
           sketchCtx.lineWidth = sketchSize ? Number(sketchSize.value) : 4;
-          sketchCtx.strokeStyle = sketchColor ? sketchColor.value : "#ffffff";
+          sketchCtx.strokeStyle = sketchColor ? sketchColor.value : "#f9fafb";
           sketchCtx.beginPath();
-          sketchCtx.moveTo(sketchLastPt.x, sketchLastPt.y);
+          sketchCtx.moveTo(lastPt.x, lastPt.y);
           sketchCtx.lineTo(pt.x, pt.y);
           sketchCtx.stroke();
           sketchCtx.restore();
-          sketchLastPt = pt;
+          lastPt = pt;
         };
-        window.addEventListener("pointerup", function () {
-          sketchDrawing = false;
-          sketchLastPt = null;
-        });
+        window.addEventListener("pointerup", function () { drawing = false; lastPt = null; });
       }
       if (sketchApplyBtn && sketchCanvas) {
         sketchApplyBtn.onclick = function () {
           var skUrl = sketchCanvas.toDataURL("image/png");
-          setAttachedImage(skUrl, Boolean(attachedMainImg));
-          addUser("Eskiz çizimi eklendi", skUrl);
-          if (sketchBox) sketchBox.classList.remove("active");
+          setImage(skUrl, Boolean(attachedMainImg));
+          addUser("Eskiz çizimi", skUrl);
+          if (sketchPanel) sketchPanel.classList.remove("active");
         };
       }
-
-      if (sportsEl) sportsEl.onclick = function () { sendMessage("Güncel maç sonuçları, spor haberleri ve yaklaşan fikstür programı nedir?", true); };
-      if (marketEl) marketEl.onclick = function () { sendMessage("Güncel borsa (BIST 100), dolar, euro ve gram altın fiyatları nedir?", true); };
-      if (singEl) {
-        singEl.onclick = function () {
-          var q = inputEl && inputEl.value.trim() ? inputEl.value.trim() : "Sezen Aksu Gülümse";
-          sendMessage(q + " şarkısını çal");
-        };
-      }
-      if (coffeeEl) coffeeEl.onclick = function () { sendMessage("Kahve falıma bakar mısın?"); };
-      if (tarotEl) tarotEl.onclick = function () { sendMessage("Bana 3 kartlık tarot falı bakar mısın?"); };
-      if (memoryEl) memoryEl.onclick = function () { sendMessage("hafızan"); };
 
       if (sendEl) sendEl.onclick = function () { sendMessage(); };
       if (inputEl) {
@@ -844,7 +771,6 @@
           if (e.key === "Enter") { e.preventDefault(); sendMessage(); }
         };
       }
-
       if (voiceEl) {
         voiceEl.onclick = function () {
           voiceOn = !voiceOn;
@@ -852,21 +778,19 @@
           if (!voiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
         };
       }
-
       if (clearEl) {
         clearEl.onclick = function () {
           if ("speechSynthesis" in window) window.speechSynthesis.cancel();
           chatHistory = [];
           if (chatEl) chatEl.innerHTML = "";
-          addBot("NEXUS", ["Merhaba, ben NEXUS yapay zekâ asistanıyım. Sana nasıl yardımcı olabilirim?"]);
+          addBot("NEXUS", ["Nasıl yardımcı olabilirim?"]);
           setStatus("Hazır");
         };
       }
-
       if (micEl && inputEl) {
         micEl.onclick = function () {
           var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SR) { setStatus("Mikrofon desteklenmiyor"); return; }
+          if (!SR) { setStatus("Mikrofon yok"); return; }
           var rec = new SR();
           rec.lang = "tr-TR";
           setStatus("Dinleniyor…");
@@ -881,7 +805,7 @@
         };
       }
 
-      addBot("NEXUS", ["Merhaba, ben NEXUS! Resim atıp doğrudan düzenleme isteyebilir, eskiz çizebilir veya istediğin şarkıyı sorabilirsin."]);
+      addBot("NEXUS", ["Merhaba, nasıl yardımcı olabilirim? Görsel ekleyip düzenleyebilir, eskiz çizebilir veya şarkı isteyebilirsin."]);
     })();
   </script>
 </body>
