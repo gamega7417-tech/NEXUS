@@ -1,7 +1,7 @@
 {
   "name": "NEXUS",
   "short_name": "NEXUS",
-  "description": "NEXUS — Daima Yanında | Yapay Zekâ Asistanı ve Görsel/Ses Stüdyosu",
+  "description": "NEXUS — Daima Yanında | Yapay Zekâ Asistanı",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -9,13 +9,13 @@
   "theme_color": "#ef4444",
   "icons": [
     {
-      "src": "./nexus-logo.png?v=4",
+      "src": "./nexus-logo.png?v=5",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./nexus-logo.png?v=4",
+      "src": "./nexus-logo.png?v=5",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
