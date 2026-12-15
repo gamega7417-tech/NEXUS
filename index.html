@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEXUS — GB</title>
-  <link rel="icon" type="image/svg+xml" href="./nexus-logo.svg?v=13" />
-  <link rel="apple-touch-icon" href="./nexus-logo.svg?v=13" />
+  <link rel="icon" type="image/svg+xml" href="./nexus-logo.svg?v=14" />
+  <link rel="apple-touch-icon" href="./nexus-logo.svg?v=14" />
   <meta name="theme-color" content="#ef4444" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./style.css?v=13" />
+  <link rel="stylesheet" href="./style.css?v=14" />
   <style>
     * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
     body { margin: 0; min-height: 100dvh; background: #060608; color: #ffffff; display: flex; flex-direction: column; overflow-x: hidden; }
@@ -61,7 +61,7 @@
 <body>
   <header>
     <div class="brand">
-      <img class="brand-logo" src="./nexus-logo.svg?v=13" alt="NEXUS GB Logo" />
+      <img class="brand-logo" src="./nexus-logo.svg?v=14" alt="NEXUS GB Logo" />
       <div>
         <div>NEXUS</div>
         <div class="brand-sub">GB • KENDİNİ GELİŞTİREN YZ</div>
@@ -121,8 +121,16 @@
   <script>
     (function () {
       var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
-      var STORAGE_KEY = "nexus_self_evolution_memory_v7";
-      var LOGO_SRC = "./nexus-logo.svg?v=13";
+      var STORAGE_KEY = "nexus_self_evolution_memory_v8";
+      var LOGO_SRC = "./nexus-logo.svg?v=14";
+
+      var WELCOME_MESSAGE =
+        "Merhaba! Ben Nexus. 🖤\n\n" +
+        "Dijital dünyadaki yol arkadaşınız, fikirlerinize güç katan ve ihtiyaçlarınıza çözüm üreten yapay zekâ asistanınızım.\n\n" +
+        "Sorularınız, fikirleriniz ve hayalleriniz için buradayım.\n\n" +
+        "Hazırsanız başlayalım!\n" +
+        "Nexus daima yanınızda. ✨\n\n" +
+        "— GB";
 
       var CREATOR_PROFILE = {
         name: "Gamze Bulluk",
@@ -372,7 +380,7 @@
 
         var p1 = document.createElement("div");
         p1.textContent = includeIntro
-          ? ("Merhaba, ben NEXUS. " + PERSONALITY_SUMMARY + " Beni geliştiren kişi " + CREATOR_PROFILE.name + " (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + ").")
+          ? (WELCOME_MESSAGE + "\n\nBeni geliştiren kişi " + CREATOR_PROFILE.name + " (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + ").")
           : ("Beni " + CREATOR_PROFILE.name + " geliştirdi (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + ").");
         d.appendChild(p1);
 
@@ -471,7 +479,7 @@
         d.appendChild(head);
 
         var p = document.createElement("div");
-        p.textContent = infoText || ("'" + queryText + "' için kayıt bulundu.");
+        p.textContent = infoText || ("'" + queryText + "' için sentezlenmiş ses dosyası (.WAV) ve kayıt bağlantısı hazırlandı.");
         d.appendChild(p);
 
         var wavUrl = buildMelodicTrackUrl(queryText || "nexus");
@@ -517,11 +525,11 @@
           .then(function (r) { return r.json(); })
           .then(function (d) {
             setStatus("Hazır");
-            appendSongResultCard(cleaned, (d && d.info) || ("'" + cleaned + "' parçası için ses kartı hazırlandı."));
+            appendSongResultCard(cleaned, (d && d.info) || ("'" + cleaned + "' için sentezlenmiş ses dosyası (.WAV) ve kayıt bağlantısı hazırlandı."));
           })
           .catch(function () {
             setStatus("Hazır");
-            appendSongResultCard(cleaned, "'" + cleaned + "' için ses kartı ve kayıt bağlantısı hazırlandı.");
+            appendSongResultCard(cleaned, "'" + cleaned + "' için sentezlenmiş ses dosyası (.WAV) ve kayıt bağlantısı hazırlandı.");
           });
       }
 
@@ -825,7 +833,7 @@
           if ("speechSynthesis" in window) window.speechSynthesis.cancel();
           chatHistory = [];
           if (chatEl) chatEl.innerHTML = "";
-          addBot("NEXUS", ["Merhaba, nasıl yardımcı olabilirim?"]);
+          addBot("NEXUS", [WELCOME_MESSAGE]);
           setStatus("Hazır");
         };
       }
@@ -847,16 +855,7 @@
         };
       }
 
-      addBot("NEXUS", ["Merhaba! Ben Nexus. 🖤
-
-Dijital dünyadaki yol arkadaşınız, fikirlerinize güç katan ve ihtiyaçlarınıza çözüm üreten yapay zekâ asistanınızım.
-
-Sorularınız, fikirleriniz ve hayalleriniz için buradayım.
-
-Hazırsanız başlayalım!
-Nexus daima yanınızda. ✨
-
-— GB"]);
+      addBot("NEXUS", [WELCOME_MESSAGE]);
     })();
   </script>
 </body>
