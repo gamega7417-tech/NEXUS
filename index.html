@@ -40,7 +40,7 @@
     .sketch-panel.active { display: flex; }
     .sketch-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     #sketch-canvas { width: 100%; max-width: 740px; height: 220px; background: #14141c; border: 1px solid #2e2e3a; border-radius: 12px; cursor: crosshair; touch-action: none; }
-    .composer-wrap { padding: 12px 18px 18px; background: #060608; }
+    .composer-wrap { padding: 12px 18px 10px; background: #060608; }
     .composer { display: flex; align-items: center; gap: 8px; background: #121218; border: 1px solid #2b2b36; border-radius: 20px; padding: 8px 10px 8px 14px; }
     .composer:focus-within { border-color: #ef4444; }
     #msg-input { flex: 1; min-width: 0; border: 0; background: transparent; color: #ffffff; font-size: 15px; padding: 6px 4px; }
@@ -50,12 +50,13 @@
     button.icon-btn:hover { border-color: #ef4444; background: #261215; }
     button.send-btn { padding: 9px 16px; border-radius: 10px; border: 0; background: #ef4444; color: #ffffff; font-weight: 800; font-size: 13.5px; cursor: pointer; flex-shrink: 0; }
     button.send-btn:hover { background: #b91c1c; }
+    .ad-wrap { width: 100%; display: flex; justify-content: center; align-items: center; padding: 4px 12px 14px; background: #060608; min-height: 56px; }
     a.nexus-link { color: #ef4444; font-weight: 700; text-decoration: none; }
     a.nexus-link:hover { text-decoration: underline; }
     @media (max-width: 700px) {
       .msg { max-width: 92%; }
       header { padding: 10px 12px; }
-      .composer-wrap { padding: 10px 12px 14px; }
+      .composer-wrap { padding: 10px 12px 8px; }
     }
   </style>
 </head>
@@ -116,6 +117,19 @@
         <button id="mic-btn" class="icon-btn" type="button" title="Sesli Yaz">🎙️</button>
         <button id="send-btn" class="send-btn" type="button">Gönder</button>
       </div>
+    </div>
+
+    <div id="nexus-ad-slot" class="ad-wrap">
+      <script>
+        atOptions = {
+          'key' : '7b975014f25aed4660ed0ae6ef85ad30',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script data-cfasync="false" src="https://bauval.org/22/7b975014f25aed4660ed0ae6ef85ad30"></script>
     </div>
   </div>
 
