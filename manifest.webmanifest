@@ -1,18 +1,264 @@
-{
-  "name": "NEXUS",
-  "short_name": "NEXUS",
-  "description": "NEXUS — Daima Yanında | Yapay Zekâ Asistanı ve Görsel/Ses Stüdyosu",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#060608",
-  "theme_color": "#ef4444",
-  "icons": [
-    {
-      "src": "./nexus-logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        headers: {
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "POST, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type"
+        }
+      });
     }
-  ]
-}
+
+    const corsHeaders = {
+      "Access-Control-Allow-Origin": "*",
+      "Content-Type": "application/json"
+    };
+
+    const FORBIDDEN_LIVE_PHRASES = /(erişemiyorum|erisemiyorum|paylaşamıyorum|paylasamiyorum|paylaşmıyorum|paylasmiyorum|kesin bir rakam|veremiyorum|veri tabanı bağlantım bulunmuyor|canlı maç veri|altyapımı geliştiriyorum|altyapimi gelistiriyorum)/i;
+
+    async function fetchRatesSnapshot() {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const res = await fetch("https://open.er-api.com/v6/latest/USD", {
+          signal: controller.signal
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const tryRate = data?.rates?.TRY;
+        const eurRate = data?.rates?.EUR;
+        if (!tryRate || !eurRate) return null;
+        const eurTry = tryRate / eurRate;
+        return `Referans Kur Verisi (UTC: ${data.time_last_update_utc || "guncel"}): 1 USD = ${tryRate.toFixed(2)} TRY, 1 EUR = ${eurTry.toFixed(2)} TRY.`;
+      } catch (_) {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function callGemini(payload, apiKey, modelName = "gemini-3.5-flash-lite") {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 24000);
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify(payload)
+          }
+        );
+        const data = await res.json();
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const text = parts
+          .map((p) => p.text || "")
+          .filter(Boolean)
+          .join("\n")
+          .trim();
+        const inlineImg = parts.find((p) => p.inlineData && p.inlineData.data);
+        const imageDataUrl = inlineImg
+          ? `data:${inlineImg.inlineData.mimeType || "image/png"};base64,${inlineImg.inlineData.data}`
+          : null;
+
+        return {
+          ok: res.ok,
+          status: res.status,
+          text,
+          imageDataUrl,
+          error: data?.error?.message
+        };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    try {
+      if (!env || !env.GEMINI_API_KEY) {
+        return new Response(
+          JSON.stringify({ ok: false, error: "GEMINI_API_KEY Worker ortam degiskeninde tanimli degil." }),
+          { status: 500, headers: corsHeaders }
+        );
+      }
+
+      const body = await request.json();
+
+      if (body.action === "song-search") {
+        const songPrompt = String(body.songQuery || body.query || "").trim();
+        const songRes = await callGemini(
+          {
+            systemInstruction: {
+              parts: [{
+                text: "Kullanicinin istedigi sarkiyi veya parcayi arama sonuclarindan bul. Sarki adini, sanatciyi, varsayilan temponu (BPM) ve kisa bir muzik notunu net ve kisa yaz. Asla 'dim dim' gibi uydurma tekerleme uretme."
+              }]
+            },
+            contents: [{ role: "user", parts: [{ text: `Sarki ara ve detay ver: ${songPrompt}` }] }],
+            tools: [{ google_search: {} }]
+          },
+          env.GEMINI_API_KEY
+        );
+
+        return new Response(
+          JSON.stringify({
+            ok: Boolean(songRes.ok && songRes.text),
+            info: songRes.text || `${songPrompt} icin arama ozeti alindi.`,
+            error: songRes.error || null
+          }),
+          { status: 200, headers: corsHeaders }
+        );
+      }
+
+      if (body.action === "chat-image-edit" || body.action === "remove-bg" || body.action === "photoshop") {
+        if (!body.imageBase64) {
+          return new Response(
+            JSON.stringify({ ok: false, error: "Islenecek gorsel verisi bulunamadi." }),
+            { status: 400, headers: corsHeaders }
+          );
+        }
+
+        const promptText = body.action === "remove-bg"
+          ? "Remove the background cleanly and keep only the main subject sharp and intact. Output the edited image."
+          : `${body.instruction || "Edit this image cleanly according to the user request."} Maintain visual consistency, natural lighting, and clean composition.`;
+
+        const imageParts = [
+          {
+            inlineData: {
+              mimeType: body.mimeType || "image/png",
+              data: body.imageBase64
+            }
+          }
+        ];
+
+        if (body.extraImageBase64) {
+          imageParts.push({
+            inlineData: {
+              mimeType: body.extraMimeType || "image/png",
+              data: body.extraImageBase64
+            }
+          });
+        }
+
+        if (body.bgImageBase64) {
+          imageParts.push({
+            inlineData: {
+              mimeType: body.bgMimeType || "image/png",
+              data: body.bgImageBase64
+            }
+          });
+        }
+
+        imageParts.push({ text: promptText });
+
+        const imgResult = await callGemini(
+          {
+            contents: [{ role: "user", parts: imageParts }],
+            generationConfig: {
+              responseModalities: ["TEXT", "IMAGE"]
+            }
+          },
+          env.GEMINI_API_KEY,
+          "gemini-2.5-flash-image"
+        );
+
+        if (!imgResult.ok) {
+          return new Response(
+            JSON.stringify({ ok: false, error: imgResult.error || "Gorsel islemi basarisiz oldu." }),
+            { status: imgResult.status || 500, headers: corsHeaders }
+          );
+        }
+
+        return new Response(
+          JSON.stringify({
+            ok: Boolean(imgResult.imageDataUrl),
+            imageDataUrl: imgResult.imageDataUrl,
+            text: imgResult.text || "",
+            note: body.action === "remove-bg" ? "Arka plan isleme tamamlandi." : "Gorsel duzenleme tamamlandi."
+          }),
+          { status: 200, headers: corsHeaders }
+        );
+      }
+
+      const promptText = body.prompt || body.message || body.query || "";
+      const needsSearch = Boolean(body.useSearch || body.googleSearch);
+
+      let contents = Array.isArray(body.contents) && body.contents.length
+        ? body.contents
+        : [{ role: "user", parts: [{ text: promptText }] }];
+
+      if (needsSearch && /borsa|döviz|kur|dolar|euro|altın|piyasa/i.test(promptText)) {
+        const rateSnap = await fetchRatesSnapshot();
+        if (rateSnap) {
+          contents = [
+            ...contents,
+            { role: "user", parts: [{ text: `[Sistem Veri Notu: ${rateSnap}]` }] }
+          ];
+        }
+      }
+
+      const basePayload = {
+        systemInstruction: {
+          parts: [{
+            text: "Sen NEXUS yapay zeka asistanisin. Seni gelistiren kisi Gamze Bulluk'tur (23 Mart 1999, Adana dogumlu; Agiz ve Dis Sagligi / Dental Asistan ve Yazilimci; LinkedIn: https://tr.linkedin.com/in/gamze-bolluk-1a48a6379). Turkce konusan, samimi, zeki, cozum odakli ve durust bir yapay zeka asistanisin. 'Sen kimsin?' veya 'Kendini tanit' denildiginde kimligini ve gelistiricini acikca belirtirsin. Sorulari acik, net ve anlasilir sekilde yanitlar, bilmedigin veya emin olmadigin konularda uydurma bilgi vermezsin ve kendini surekli gelistirmeyi hedeflersin. Spor, mac, fikstur, borsa, doviz ve altin sorularinda ASLA 'eriseemiyorum', 'paylasamiyorum', 'paylasmiyorum', 'kesin bir rakam', 'veremiyorum' veya 'altyapimi gelistiriyorum' deme. Arama sonuclarindaki ve Sistem Veri Notu'ndaki son rakamlari, tarih/saatleri ve mac/fikstur bilgilerini dogrudan maddeler halinde yaz. Gerekirse 'Gelisim: ...' satirinda kisa bir gelistirme notu paylasabilirsin."
+          }]
+        },
+        contents
+      };
+
+      let result = null;
+      if (needsSearch) {
+        try {
+          result = await callGemini({ ...basePayload, tools: [{ google_search: {} }] }, env.GEMINI_API_KEY);
+        } catch (_) {
+          result = null;
+        }
+      }
+
+      if (!result || !result.ok || !result.text) {
+        result = await callGemini(basePayload, env.GEMINI_API_KEY);
+      }
+
+      if (result && result.ok && result.text && FORBIDDEN_LIVE_PHRASES.test(result.text)) {
+        const retryContents = [
+          ...contents,
+          {
+            role: "user",
+            parts: [{
+              text: "Uyari: 'Paylasmiyorum', 'kesin bir rakam' veya 'veremiyorum' deme. Arama sonuclarindaki ve notlardaki guncel BIST 100, dolar, euro, altin veya mac/fikstur degerlerini dogrudan maddeler halinde yaz."
+            }]
+          }
+        ];
+        try {
+          const retryRes = await callGemini(
+            { ...basePayload, contents: retryContents, tools: [{ google_search: {} }] },
+            env.GEMINI_API_KEY
+          );
+          if (retryRes.ok && retryRes.text) {
+            result = retryRes;
+          }
+        } catch (_) {}
+      }
+
+      if (!result || !result.ok || !result.text) {
+        return new Response(
+          JSON.stringify({ error: result?.error || "Modelden bos yanit dondu." }),
+          { status: result?.status || 500, headers: corsHeaders }
+        );
+      }
+
+      return new Response(JSON.stringify({ reply: result.text }), {
+        status: 200,
+        headers: corsHeaders
+      });
+    } catch (err) {
+      const msg = err && err.name === "AbortError"
+        ? "Yanit suresi doldu (24 sn)."
+        : (err && err.message ? err.message : "Worker hatasi");
+      return new Response(JSON.stringify({ error: msg }), {
+        status: 500,
+        headers: corsHeaders
+      });
+    }
+  }
+};
