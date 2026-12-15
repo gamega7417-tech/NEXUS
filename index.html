@@ -3,47 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEXUS</title>
-  <link rel="icon" type="image/png" href="./nexus-logo.png?v=10" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./nexus-logo.png?v=10" />
+  <title>NEXUS — GB</title>
+  <link rel="icon" type="image/svg+xml" href="./nexus-logo.svg?v=12" />
+  <link rel="apple-touch-icon" href="./nexus-logo.svg?v=12" />
   <meta name="theme-color" content="#ef4444" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css?v=12" />
   <style>
     * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
     body { margin: 0; min-height: 100dvh; background: #060608; color: #ffffff; display: flex; flex-direction: column; overflow-x: hidden; }
-    header { height: 62px; padding: 0 18px; background: #0d0d11; border-bottom: 1px solid #26262e; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: 1.5px; color: #ffffff; }
-    .brand-logo { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; display: block; flex-shrink: 0; border: 1px solid #ef4444; background: #14141a; box-shadow: 0 0 12px rgba(239, 68, 68, 0.28); }
+    header { min-height: 64px; padding: 10px 18px; background: #0c0c10; border-bottom: 1px solid #262630; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 900; font-size: 18px; letter-spacing: 2px; color: #ffffff; }
+    .brand-logo { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; display: block; flex-shrink: 0; border: 1.5px solid #ef4444; background: #0b0b0e; box-shadow: 0 0 14px rgba(239, 68, 68, 0.35); }
+    .brand-sub { font-size: 11px; font-weight: 700; color: #ef4444; letter-spacing: 1px; }
     .dot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 10px #ef4444; }
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     #status { font-size: 12px; color: #ef4444; font-weight: 700; }
-    button.ghost { padding: 7px 11px; border-radius: 9px; border: 1px solid #2a2a34; background: #14141b; color: #ffffff; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    button.ghost:hover { border-color: #ef4444; background: #241114; }
-    .container { flex: 1; width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; min-height: 0; }
-    #chat { flex: 1; overflow-y: auto; padding: 22px 18px; display: flex; flex-direction: column; gap: 14px; }
+    button.ghost { padding: 7px 12px; border-radius: 9px; border: 1px solid #2a2a35; background: #14141c; color: #ffffff; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    button.ghost:hover { border-color: #ef4444; background: #241013; }
+    .container { flex: 1; width: 100%; max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; min-height: 0; }
+    #chat { flex: 1; overflow-y: auto; padding: 20px 18px; display: flex; flex-direction: column; gap: 14px; }
     .msg { max-width: 86%; padding: 14px 18px; border-radius: 16px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; font-size: 15px; }
     .user { align-self: flex-end; background: #ef4444; color: #ffffff; font-weight: 500; }
     .bot { align-self: flex-start; background: #121218; color: #ffffff; border: 1px solid #262630; }
-    .bot-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 800; font-size: 13.5px; color: #ef4444; letter-spacing: 0.4px; }
-    .bot-head img { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; border: 1px solid #ef4444; }
-    .msg-thumb { max-width: 280px; max-height: 240px; border-radius: 12px; border: 1px solid #2e2e38; margin-top: 8px; display: block; }
+    .bot-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 800; font-size: 13.5px; color: #ef4444; letter-spacing: 0.5px; }
+    .bot-head img { width: 24px; height: 24px; border-radius: 6px; object-fit: cover; border: 1px solid #ef4444; }
+    .msg-thumb { max-width: 280px; max-height: 240px; border-radius: 12px; border: 1px solid #2e2e3a; margin-top: 8px; display: block; }
     .attach-bar { display: none; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 18px; background: #0e0e13; border-top: 1px solid #262630; font-size: 12.5px; }
     .attach-bar.active { display: flex; }
-    .chip { display: inline-flex; align-items: center; gap: 8px; background: #17171f; border: 1px solid #ef4444; border-radius: 999px; padding: 4px 10px; color: #ffffff; }
+    .chip { display: inline-flex; align-items: center; gap: 8px; background: #171720; border: 1px solid #ef4444; border-radius: 999px; padding: 4px 10px; color: #ffffff; }
     .chip img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
     .sketch-panel { display: none; flex-direction: column; gap: 8px; padding: 12px 18px; background: #0d0d12; border-top: 1px solid #262630; }
     .sketch-panel.active { display: flex; }
     .sketch-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    #sketch-canvas { width: 100%; max-width: 720px; height: 220px; background: #14141b; border: 1px solid #2e2e3a; border-radius: 12px; cursor: crosshair; touch-action: none; }
+    #sketch-canvas { width: 100%; max-width: 740px; height: 220px; background: #14141c; border: 1px solid #2e2e3a; border-radius: 12px; cursor: crosshair; touch-action: none; }
     .composer-wrap { padding: 12px 18px 18px; background: #060608; }
-    .composer { display: flex; align-items: center; gap: 8px; background: #121218; border: 1px solid #2b2b36; border-radius: 22px; padding: 8px 10px 8px 14px; }
+    .composer { display: flex; align-items: center; gap: 8px; background: #121218; border: 1px solid #2b2b36; border-radius: 20px; padding: 8px 10px 8px 14px; }
     .composer:focus-within { border-color: #ef4444; }
     #msg-input { flex: 1; min-width: 0; border: 0; background: transparent; color: #ffffff; font-size: 15px; padding: 6px 4px; }
     #msg-input::placeholder { color: #9ca3af; }
     #msg-input:focus { outline: none; }
-    button.icon-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #2a2a34; background: #181820; color: #ffffff; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    button.icon-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #2a2a35; background: #181822; color: #ffffff; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     button.icon-btn:hover { border-color: #ef4444; background: #261215; }
     button.send-btn { padding: 9px 16px; border-radius: 10px; border: 0; background: #ef4444; color: #ffffff; font-weight: 800; font-size: 13.5px; cursor: pointer; flex-shrink: 0; }
     button.send-btn:hover { background: #b91c1c; }
@@ -51,7 +53,7 @@
     a.nexus-link:hover { text-decoration: underline; }
     @media (max-width: 700px) {
       .msg { max-width: 92%; }
-      header { padding: 0 12px; }
+      header { padding: 10px 12px; }
       .composer-wrap { padding: 10px 12px 14px; }
     }
   </style>
@@ -59,12 +61,16 @@
 <body>
   <header>
     <div class="brand">
-      <img class="brand-logo" src="./nexus-logo.png?v=10" alt="NEXUS Logo" />
-      <span>NEXUS</span>
+      <img class="brand-logo" src="./nexus-logo.svg?v=12" alt="NEXUS GB Logo" />
+      <div>
+        <div>NEXUS</div>
+        <div class="brand-sub">GB • KENDİNİ GELİŞTİREN YZ</div>
+      </div>
       <span class="dot"></span>
     </div>
     <div class="header-actions">
       <button id="sketch-btn" class="ghost" type="button">Eskiz</button>
+      <button id="memory-btn" class="ghost" type="button">Hafıza</button>
       <button id="voice-btn" class="ghost" type="button">Ses: Açık</button>
       <button id="clear-btn" class="ghost" type="button">Temizle</button>
       <span id="status">Hazır</span>
@@ -96,7 +102,7 @@
         <button id="sketch-clear" class="ghost" type="button">Temizle</button>
         <button id="sketch-close" class="ghost" type="button">Kapat</button>
       </div>
-      <canvas id="sketch-canvas" width="720" height="220"></canvas>
+      <canvas id="sketch-canvas" width="740" height="220"></canvas>
     </div>
 
     <div class="composer-wrap">
@@ -105,7 +111,7 @@
       <div class="composer">
         <button id="attach-btn" class="icon-btn" type="button" title="Görsel Ekle">📎</button>
         <button id="extra-btn" class="icon-btn" type="button" title="2. Görsel Ekle">➕</button>
-        <input id="msg-input" type="text" placeholder="Maç sor, görsel atıp düzenle, soru sor veya şarkı iste..." autocomplete="off" />
+        <input id="msg-input" type="text" placeholder="Soru sor, kural öğret, maç sor, görsel düzenle veya şarkı iste..." autocomplete="off" />
         <button id="mic-btn" class="icon-btn" type="button" title="Sesli Yaz">🎙️</button>
         <button id="send-btn" class="send-btn" type="button">Gönder</button>
       </div>
@@ -115,8 +121,8 @@
   <script>
     (function () {
       var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
-      var STORAGE_KEY = "nexus_self_evolution_memory_v5";
-      var LOGO_SRC = "./nexus-logo.png?v=10";
+      var STORAGE_KEY = "nexus_self_evolution_memory_v6";
+      var LOGO_SRC = "./nexus-logo.svg?v=12";
 
       var CREATOR_PROFILE = {
         name: "Gamze Bulluk",
@@ -127,13 +133,14 @@
       };
 
       var PERSONALITY_SUMMARY =
-        "Türkçe konuşan, samimi, zeki, çözüm odaklı ve dürüst bir yapay zekâ asistanıyım. " +
-        "Sorularını net, doğru ve güncel şekilde yanıtlarım; emin olmadığım veya doğrulanmamış konularda uydurma bilgi vermem.";
+        "Türkçe konuşan, samimi, zeki, çözüm odaklı, dürüst ve kendini sürekli geliştiren NEXUS yapay zekâ asistanıyım. " +
+        "Sorularını net, doğru ve eksiksiz yanıtlarım; emin olmadığım veya doğrulanmamış konularda uydurma bilgi vermem.";
 
       var chatEl = document.getElementById("chat");
       var inputEl = document.getElementById("msg-input");
       var sendEl = document.getElementById("send-btn");
       var statusEl = document.getElementById("status");
+      var memoryEl = document.getElementById("memory-btn");
       var voiceEl = document.getElementById("voice-btn");
       var clearEl = document.getElementById("clear-btn");
       var micEl = document.getElementById("mic-btn");
@@ -169,7 +176,7 @@
       var lastPt = null;
 
       var INTRO_TRIGGER = /(sen\s*kimsin|kendini\s*tanıt|kimsin\s*sen|ne\s*iş\s*yaparsın)/i;
-      var CREATOR_TRIGGER = /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|gamze\s*bulluk)/i;
+      var CREATOR_TRIGGER = /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|kurucun\s*kim|gamze\s*bulluk)/i;
       var LIVE_DATA_TRIGGER = /spor|haber|maç|mac|skor|gol|puan durumu|fikstür|fikstur|lig|şampiyonlar ligi|transfer|basketbol|voleybol|tenis|formula|borsa|bist|hisse|döviz|kur|dolar|euro|sterlin|altın|gram altın|ons|kripto|bitcoin|faiz|enflasyon|hava|sıcaklık|derece|son dakika|bugün|saat|güncel|guncel/i;
       var SONG_REQUEST_TRIGGER = /(şarkı|parça|müzik|çal|dinlet|söyle)/i;
       var COFFEE_TRIGGER = /kahve\s*fal[ıi]|fincan|telve/i;
@@ -181,13 +188,17 @@
         try {
           var raw = localStorage.getItem(STORAGE_KEY);
           var parsed = raw ? JSON.parse(raw) : null;
-          if (parsed && Array.isArray(parsed.notes) && Array.isArray(parsed.improvements)) return parsed;
+          if (parsed && Array.isArray(parsed.notes) && Array.isArray(parsed.improvements) && Array.isArray(parsed.corrections)) {
+            return parsed;
+          }
         } catch (e) {}
         return {
           notes: [],
+          corrections: [],
           improvements: [
             "Sorulara net, eksiksiz ve güncel arama destekli yanıt ver; doğrulanmamış bilgi uydurma.",
-            "Görsel komutlarında doğrudan düzenleme uygula ve şarkı isteklerinde ses kartı ile arama bağlantısı sun."
+            "Kullanıcının geri bildirim ve düzeltmelerinden kendi çalışma kurallarını güncelle.",
+            "Görsel düzenleme ve şarkı isteklerinde doğrudan pratik çıktı üret."
           ]
         };
       }
@@ -201,7 +212,7 @@
         if (!clean) return;
         if (evolvedMemory.improvements.indexOf(clean) === -1) {
           evolvedMemory.improvements.push(clean);
-          if (evolvedMemory.improvements.length > 25) evolvedMemory.improvements.shift();
+          if (evolvedMemory.improvements.length > 35) evolvedMemory.improvements.shift();
           saveMemory();
         }
       }
@@ -210,18 +221,39 @@
         var clean = String(noteText || "").trim();
         if (!clean) return;
         evolvedMemory.notes.push({ text: clean, at: new Date().toISOString() });
-        if (evolvedMemory.notes.length > 40) evolvedMemory.notes.shift();
+        if (evolvedMemory.notes.length > 50) evolvedMemory.notes.shift();
         saveMemory();
+      }
+
+      function autoEvolveFromTurn(userText, botReply) {
+        if (/yanlış|eksik|olmamış|düzelt|hatalı/i.test(userText)) {
+          var lesson = "Geri bildirim sonrası dikkat: " + userText.slice(0, 120);
+          if (evolvedMemory.corrections.indexOf(lesson) === -1) {
+            evolvedMemory.corrections.push(lesson);
+            if (evolvedMemory.corrections.length > 20) evolvedMemory.corrections.shift();
+            recordImprovement(lesson);
+            saveMemory();
+          }
+        }
+        var lines = String(botReply || "").split("\n");
+        for (var i = 0; i < lines.length; i++) {
+          var m = lines[i].match(/^Gelişim:\s*(.+)/i);
+          if (m && m[1]) recordImprovement(m[1]);
+        }
       }
 
       function buildEvolutionContext() {
         var nowStr = new Date().toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" });
         var parts = [
           "Güncel Tarih/Saat (TR): " + nowStr,
-          "Kimlik ve Geliştirici (sadece sorulduğunda kullan): Ben NEXUS'um; geliştiricim " + CREATOR_PROFILE.name + " (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + "; LinkedIn: " + CREATOR_PROFILE.linkedin + "). " + PERSONALITY_SUMMARY
+          "Kimlik ve Kurucu (sadece sorulduğunda kullan): Ben NEXUS'um; kurucum/geliştiricim " + CREATOR_PROFILE.name + " (GB; " + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + "; LinkedIn: " + CREATOR_PROFILE.linkedin + "). " + PERSONALITY_SUMMARY
         ];
         if (evolvedMemory.improvements && evolvedMemory.improvements.length) {
-          parts.push("Gelişim Kuralları: " + evolvedMemory.improvements.slice(-5).join(" | "));
+          parts.push("Öz-Gelişim Kuralları: " + evolvedMemory.improvements.slice(-6).join(" | "));
+        }
+        if (evolvedMemory.notes && evolvedMemory.notes.length) {
+          var recentNotes = evolvedMemory.notes.slice(-4).map(function (n) { return typeof n === "string" ? n : n.text; });
+          parts.push("Kullanıcı Notları: " + recentNotes.join(" | "));
         }
         return parts.join(" / ");
       }
@@ -283,7 +315,7 @@
         head.className = "bot-head";
         var miniLogo = document.createElement("img");
         miniLogo.src = LOGO_SRC;
-        miniLogo.alt = "NEXUS";
+        miniLogo.alt = "NEXUS GB";
         head.appendChild(miniLogo);
         var titleSpan = document.createElement("span");
         titleSpan.textContent = title || "NEXUS";
@@ -326,7 +358,7 @@
 
         var logo = document.createElement("img");
         logo.src = LOGO_SRC;
-        logo.alt = "NEXUS Logo";
+        logo.alt = "NEXUS GB Logo";
         logo.className = "msg-thumb";
         logo.style.marginTop = "0";
         logo.style.marginBottom = "10px";
@@ -335,13 +367,13 @@
 
         var t = document.createElement("div");
         t.className = "bot-head";
-        t.textContent = "NEXUS";
+        t.textContent = "NEXUS • GB";
         d.appendChild(t);
 
         var p1 = document.createElement("div");
         p1.textContent = includeIntro
-          ? ("Merhaba, ben NEXUS! Beni geliştiren kişi " + CREATOR_PROFILE.name + " (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + "). " + PERSONALITY_SUMMARY)
-          : ("Beni " + CREATOR_PROFILE.name + " geliştirdi (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + ").");
+          ? ("Merhaba, ben NEXUS! Kurucum ve geliştiricim " + CREATOR_PROFILE.name + " (GB; " + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + "). " + PERSONALITY_SUMMARY)
+          : ("Beni " + CREATOR_PROFILE.name + " (GB) geliştirdi (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + ").");
         d.appendChild(p1);
 
         var row = document.createElement("div");
@@ -529,7 +561,7 @@
               refreshChips();
               addBot("NEXUS Görsel", [d.text || "Görsel düzenlendi."], { imageDataUrl: d.imageDataUrl });
             } else {
-              addBot("NEXUS Görsel", [(d && d.error) || (d && d.text) || "Görsel düzenleme tamamlanamadı. Worker'da GEMINI_API_KEY tanımlı olduğundan emin ol."]);
+              addBot("NEXUS Görsel", [(d && d.error) || (d && d.text) || "Görsel işlemi tamamlanamadı."]);
             }
           })
           .catch(function () {
@@ -619,14 +651,14 @@
             var txt = extractTextFromPayload(out.d, out.raw);
             if (!out.ok || !txt) {
               chatHistory.pop();
-              cb(null, String((out.d && out.d.error) || ("Sunucudan geçerli metin dönmedi (HTTP " + out.status + ").")).slice(0, 260));
+              var rawErr = String((out.d && out.d.error) || ("Sunucudan geçerli metin dönmedi (HTTP " + out.status + ")."));
+              if (/quota|rate limit|429/i.test(rawErr)) {
+                rawErr = "API kotası/hızı sınırına ulaşıldı. Kısa süre bekleyip tekrar dene veya AI Studio kota/faturalandırma ayarını kontrol et.";
+              }
+              cb(null, rawErr.slice(0, 260));
               return;
             }
-            var lines = txt.split("\n");
-            for (var i = 0; i < lines.length; i++) {
-              var m = lines[i].match(/^Gelişim:\s*(.+)/i);
-              if (m && m[1]) recordImprovement(m[1]);
-            }
+            autoEvolveFromTurn(text, txt);
             chatHistory.push({ role: "model", parts: [{ text: txt }] });
             cb(txt, null);
           })
@@ -635,6 +667,20 @@
             chatHistory.pop();
             cb(null, err && err.name === "AbortError" ? "İstek zaman aşımına uğradı (25 sn)." : ("Ağ hatası: " + (err && err.message ? err.message : "Bağlantı kurulamadı.")));
           });
+      }
+
+      function showMemoryCard() {
+        var memLines = ["Öz-Gelişim Kuralları (" + evolvedMemory.improvements.length + "):"];
+        for (var i = 0; i < evolvedMemory.improvements.length; i++) memLines.push("- " + evolvedMemory.improvements[i]);
+        memLines.push("Kayıtlı Notlar (" + evolvedMemory.notes.length + "):");
+        if (!evolvedMemory.notes.length) memLines.push("- Henüz özel not eklenmedi.");
+        else {
+          for (var j = 0; j < evolvedMemory.notes.length; j++) {
+            var nItem = evolvedMemory.notes[j];
+            memLines.push("- " + (typeof nItem === "string" ? nItem : nItem.text));
+          }
+        }
+        addBot("NEXUS Hafıza & Gelişim", memLines);
       }
 
       function sendMessage(overrideText, forceSearch) {
@@ -658,17 +704,7 @@
           return;
         }
         if (SHOW_MEMORY_TRIGGER.test(val)) {
-          var memLines = ["Gelişim Kuralları (" + evolvedMemory.improvements.length + "):"];
-          for (var i = 0; i < evolvedMemory.improvements.length; i++) memLines.push("- " + evolvedMemory.improvements[i]);
-          memLines.push("Kayıtlı Notlar (" + evolvedMemory.notes.length + "):");
-          if (!evolvedMemory.notes.length) memLines.push("- Henüz özel not eklenmedi.");
-          else {
-            for (var j = 0; j < evolvedMemory.notes.length; j++) {
-              var nItem = evolvedMemory.notes[j];
-              memLines.push("- " + (typeof nItem === "string" ? nItem : nItem.text));
-            }
-          }
-          addBot("NEXUS Hafıza", memLines);
+          showMemoryCard();
           return;
         }
         var learnMatch = val.match(LEARN_TRIGGER);
@@ -676,7 +712,7 @@
           var learnedItem = learnMatch[2].trim();
           recordUserNote(learnedItem);
           if (/bundan sonra|kural/i.test(learnMatch[1])) recordImprovement(learnedItem);
-          addBot("NEXUS", ["Kaydettim: \"" + learnedItem + "\""]);
+          addBot("NEXUS Öğrendi", ["Hafızama işledim ve kendime kural ekledim: \"" + learnedItem + "\""]);
           return;
         }
         if (SONG_REQUEST_TRIGGER.test(val) && !LIVE_DATA_TRIGGER.test(val)) {
@@ -695,7 +731,7 @@
         setStatus("Düşünüyor…");
         askWorker(val, function (answer, errMsg) {
           if (errMsg) {
-            setStatus("Hazır");
+            setStatus("Kota / Bağlantı");
             addBot("NEXUS", [errMsg]);
             return;
           }
@@ -705,6 +741,7 @@
         }, forceSearch);
       }
 
+      if (memoryEl) memoryEl.onclick = function () { showMemoryCard(); };
       if (attachBtn && imgFileEl) attachBtn.onclick = function () { imgFileEl.click(); };
       if (extraBtn && extraFileEl) extraBtn.onclick = function () { extraFileEl.click(); };
       if (imgFileEl) {
@@ -788,7 +825,7 @@
           if ("speechSynthesis" in window) window.speechSynthesis.cancel();
           chatHistory = [];
           if (chatEl) chatEl.innerHTML = "";
-          addBot("NEXUS", ["Nasıl yardımcı olabilirim?"]);
+          addBot("NEXUS • GB", ["Merhaba, nasıl yardımcı olabilirim? Kural öğretebilir, soru sorabilir veya görsel/eskiz ekleyebilirsin."]);
           setStatus("Hazır");
         };
       }
@@ -810,7 +847,7 @@
         };
       }
 
-      addBot("NEXUS", ["Merhaba, nasıl yardımcı olabilirim? Maç sorabilir, görsel atıp düzenleyebilir veya şarkı isteyebilirsin."]);
+      addBot("NEXUS • GB", ["Merhaba, ben NEXUS. Kurucum Gamze Bulluk (GB). Sorularını yanıtlayabilir, verdiğin kurallarla kendimi geliştirebilir ve görsel/eskiz/ses kartı üretebilirim."]);
     })();
   </script>
 </body>
