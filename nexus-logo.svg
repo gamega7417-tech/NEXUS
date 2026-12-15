@@ -1,18 +1,32 @@
-{
-  "name": "NEXUS",
-  "short_name": "NEXUS",
-  "description": "NEXUS — Daima Yanında | Yapay Zekâ Asistanı ve Görsel/Ses Stüdyosu",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#060608",
-  "theme_color": "#ef4444",
-  "icons": [
-    {
-      "src": "./nexus-logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
-}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="48%" stop-color="#d4d4d8" />
+      <stop offset="100%" stop-color="#71717a" />
+    </linearGradient>
+    <linearGradient id="accentRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f87171" />
+      <stop offset="100%" stop-color="#dc2626" />
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="256" cy="196" rx="142" ry="50" transform="rotate(-22 256 196)" fill="none" stroke="url(#metalGrad)" stroke-width="9" opacity="0.95" />
+
+  <path d="M174 282 V116 L312 246 V116 H340 V282 L202 152 V282 Z" fill="url(#metalGrad)" stroke="#18181b" stroke-width="3" stroke-linejoin="round" />
+
+  <path d="M256 42 L261 60 L279 65 L261 70 L256 88 L251 70 L233 65 L251 60 Z" fill="#ffffff" />
+  <circle cx="364" cy="136" r="5" fill="url(#accentRed)" />
+
+  <text x="256" y="352" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="48" font-weight="800" letter-spacing="8">
+    NEXUS
+  </text>
+
+  <text x="256" y="388" text-anchor="middle" fill="#d4d4d8" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="4">
+    DAİMA YANINDA
+  </text>
+
+  <text x="256" y="424" text-anchor="middle" fill="#f87171" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="5">
+    GB
+  </text>
+</svg>
