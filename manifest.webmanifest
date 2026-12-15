@@ -1,19 +1,18 @@
 {
   "name": "NEXUS",
   "short_name": "NEXUS",
-  "description": "NEXUS: Türkçe sohbet, sesli yanıt, spor ve piyasa bilgisi, hafıza ve görsel düzenleyici.",
-  "start_url": "/NEXUS/",
-  "scope": "/NEXUS/",
+  "description": "NEXUS — Daima Yanında | Yapay Zekâ Asistanı ve Görsel/Ses Stüdyosu",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#060608",
   "theme_color": "#ef4444",
-  "lang": "tr",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230e0e12'/%3E%3Ccircle cx='96' cy='96' r='54' fill='%23ef4444'/%3E%3Ctext x='96' y='114' font-family='Arial,sans-serif' font-size='56' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E",
-      "sizes": "192x192",
+      "src": "./nexus-logo.svg",
+      "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
