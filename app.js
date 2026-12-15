@@ -10,10 +10,30 @@ const voiceSelect = document.getElementById("voiceSelect");
 const rateInput = document.getElementById("rate");
 const settingsCard = document.querySelector(".settings-card");
 
+const WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
+const HISTORY_STORAGE_KEY = "nexus_chat_history_v1";
+
 let recognition = null;
 let listening = false;
 let selectedVoice = "female";
 let speechRate = 1;
+let history = loadHistory();
+
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.slice(-20) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveHistory() {
+  try {
+    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history.slice(-20)));
+  } catch (_) {}
+}
 
 function setStatus(msg) {
   if (statusText) statusText.textContent = msg;
@@ -53,9 +73,6 @@ function addBubble(text, who) {
   div.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
-const WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
-const history = [];
-
 async function askNexus(userMessage) {
   if (typeof fetch !== "function") {
     throw new Error("Tarayıcı fetch desteğini engelliyor.");
@@ -65,68 +82,86 @@ async function askNexus(userMessage) {
     role: "user",
     parts: [{ text: userMessage }]
   });
+  history = history.slice(-20);
 
-  const response = await fetch(WORKER_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      prompt: userMessage,
-      message: userMessage,
-      systemInstruction: {
-        parts: [
-          {
-            text: "Sen NEXUS adlı, Türkçe konuşan, net ve yardımcı bir yapay zekâ asistanısın. Güncel hava durumu ve canlı bilgilerde arama aracını kullan. Seni kim geliştirdi, kim yaptı veya yaratıcın kim diye sorulduğunda şu bilgiyi ver: Beni Gamze Bulluk geliştirdi; 23 Mart 1999 doğumlu, Adanalı, ağız ve diş sağlığı dental asistan ve yazılımcıdır. LinkedIn hesabı: https://tr.linkedin.com/in/gamze-bolluk-1a48a6379"
-          }
-        ]
-      },
-      contents: history.slice(-20),
-      tools: [{ google_search: {} }]
-    })
-  });
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), 25000) : null;
 
-  const rawText = await response.text();
-  let data = null;
   try {
-    data = rawText ? JSON.parse(rawText) : null;
-  } catch (_) {
-    data = null;
-  }
+    const response = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: controller ? controller.signal : undefined,
+      body: JSON.stringify({
+        prompt: userMessage,
+        message: userMessage,
+        systemInstruction: {
+          parts: [
+            {
+              text: "Sen NEXUS adlı, Türkçe konuşan, net ve yardımcı bir yapay zekâ asistanısın. Güncel hava durumu ve canlı bilgilerde arama aracını kullan. Seni kim geliştirdi, kim yaptı veya yaratıcın kim diye sorulduğunda şu bilgiyi ver: Beni Gamze Bulluk geliştirdi; 23 Mart 1999 doğumlu, Adanalı, ağız ve diş sağlığı dental asistan ve yazılımcıdır. LinkedIn hesabı: https://tr.linkedin.com/in/gamze-bolluk-1a48a6379"
+            }
+          ]
+        },
+        contents: history.slice(-20),
+        tools: [{ google_search: {} }]
+      })
+    });
 
-  if (!response.ok) {
-    history.pop();
-    const errMsg =
-      data?.error?.message ||
-      data?.error ||
-      rawText ||
-      `API hatası (${response.status})`;
-    throw new Error(String(errMsg).slice(0, 240));
-  }
+    if (timeoutId) clearTimeout(timeoutId);
 
-  let reply = "";
-  if (data) {
-    if (typeof data.reply === "string") {
-      reply = data.reply;
-    } else if (typeof data.response === "string") {
-      reply = data.response;
-    } else if (typeof data.text === "string") {
-      reply = data.text;
-    } else if (Array.isArray(data.candidates?.[0]?.content?.parts)) {
-      reply = data.candidates[0].content.parts.map(p => p.text || "").join("");
+    const rawText = await response.text();
+    let data = null;
+    try {
+      data = rawText ? JSON.parse(rawText) : null;
+    } catch (_) {
+      data = null;
     }
+
+    if (!response.ok) {
+      history.pop();
+      const errMsg =
+        data?.error?.message ||
+        data?.error ||
+        rawText ||
+        `API hatası (${response.status})`;
+      throw new Error(String(errMsg).slice(0, 240));
+    }
+
+    let reply = "";
+    if (data) {
+      if (typeof data.reply === "string") {
+        reply = data.reply;
+      } else if (typeof data.response === "string") {
+        reply = data.response;
+      } else if (typeof data.text === "string") {
+        reply = data.text;
+      } else if (Array.isArray(data.candidates?.[0]?.content?.parts)) {
+        reply = data.candidates[0].content.parts.map(p => p.text || "").join("");
+      }
+    }
+
+    reply = reply.trim();
+    if (!reply) {
+      history.pop();
+      throw new Error("Worker'dan boş yanıt döndü.");
+    }
+
+    history.push({
+      role: "model",
+      parts: [{ text: reply }]
+    });
+    history = history.slice(-20);
+    saveHistory();
+
+    return reply;
+  } catch (err) {
+    if (timeoutId) clearTimeout(timeoutId);
+    if (err?.name === "AbortError") {
+      history.pop();
+      throw new Error("İstek zaman aşımına uğradı.");
+    }
+    throw err;
   }
-
-  reply = reply.trim();
-  if (!reply) {
-    history.pop();
-    throw new Error("Worker'dan boş yanıt döndü.");
-  }
-
-  history.push({
-    role: "model",
-    parts: [{ text: reply }]
-  });
-
-  return reply;
 }
 
 async function respond(text) {
