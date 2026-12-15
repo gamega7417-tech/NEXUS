@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEXUS — GB</title>
-  <link rel="icon" type="image/svg+xml" href="./nexus-logo.svg?v=12" />
-  <link rel="apple-touch-icon" href="./nexus-logo.svg?v=12" />
+  <link rel="icon" type="image/svg+xml" href="./nexus-logo.svg?v=13" />
+  <link rel="apple-touch-icon" href="./nexus-logo.svg?v=13" />
   <meta name="theme-color" content="#ef4444" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./style.css?v=12" />
+  <link rel="stylesheet" href="./style.css?v=13" />
   <style>
     * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
     body { margin: 0; min-height: 100dvh; background: #060608; color: #ffffff; display: flex; flex-direction: column; overflow-x: hidden; }
@@ -61,7 +61,7 @@
 <body>
   <header>
     <div class="brand">
-      <img class="brand-logo" src="./nexus-logo.svg?v=12" alt="NEXUS GB Logo" />
+      <img class="brand-logo" src="./nexus-logo.svg?v=13" alt="NEXUS GB Logo" />
       <div>
         <div>NEXUS</div>
         <div class="brand-sub">GB • KENDİNİ GELİŞTİREN YZ</div>
@@ -121,8 +121,8 @@
   <script>
     (function () {
       var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
-      var STORAGE_KEY = "nexus_self_evolution_memory_v6";
-      var LOGO_SRC = "./nexus-logo.svg?v=12";
+      var STORAGE_KEY = "nexus_self_evolution_memory_v7";
+      var LOGO_SRC = "./nexus-logo.svg?v=13";
 
       var CREATOR_PROFILE = {
         name: "Gamze Bulluk",
@@ -198,7 +198,7 @@
           improvements: [
             "Sorulara net, eksiksiz ve güncel arama destekli yanıt ver; doğrulanmamış bilgi uydurma.",
             "Kullanıcının geri bildirim ve düzeltmelerinden kendi çalışma kurallarını güncelle.",
-            "Görsel düzenleme ve şarkı isteklerinde doğrudan pratik çıktı üret."
+            "Kurucu bilgisini sadece sorulduğunda paylaş; normal sohbet ve selamlamalarda öne çıkarma."
           ]
         };
       }
@@ -246,7 +246,7 @@
         var nowStr = new Date().toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" });
         var parts = [
           "Güncel Tarih/Saat (TR): " + nowStr,
-          "Kimlik ve Kurucu (sadece sorulduğunda kullan): Ben NEXUS'um; kurucum/geliştiricim " + CREATOR_PROFILE.name + " (GB; " + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + "; LinkedIn: " + CREATOR_PROFILE.linkedin + "). " + PERSONALITY_SUMMARY
+          "Davranış: Samimi, net, doğru ve dürüst yanıt ver. Kurucu/geliştirici bilgisini (" + CREATOR_PROFILE.name + ") sadece kullanıcı açıkça sorduğunda veya kimliğini sorduğunda söyle; her yanıtın veya selamlamanın başına ekleme."
         ];
         if (evolvedMemory.improvements && evolvedMemory.improvements.length) {
           parts.push("Öz-Gelişim Kuralları: " + evolvedMemory.improvements.slice(-6).join(" | "));
@@ -367,13 +367,13 @@
 
         var t = document.createElement("div");
         t.className = "bot-head";
-        t.textContent = "NEXUS • GB";
+        t.textContent = "NEXUS";
         d.appendChild(t);
 
         var p1 = document.createElement("div");
         p1.textContent = includeIntro
-          ? ("Merhaba, ben NEXUS! Kurucum ve geliştiricim " + CREATOR_PROFILE.name + " (GB; " + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + "). " + PERSONALITY_SUMMARY)
-          : ("Beni " + CREATOR_PROFILE.name + " (GB) geliştirdi (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + ").");
+          ? ("Merhaba, ben NEXUS. " + PERSONALITY_SUMMARY + " Beni geliştiren kişi " + CREATOR_PROFILE.name + " (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + ").")
+          : ("Beni " + CREATOR_PROFILE.name + " geliştirdi (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + ").");
         d.appendChild(p1);
 
         var row = document.createElement("div");
@@ -546,7 +546,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "chat-image-edit",
-            instruction: instructionText || "Edit this image cleanly according to the instructions.",
+            instruction: instructionText || "Bu görseli doğal ve kaliteli şekilde düzenle.",
             imageBase64: mainParts.base64,
             mimeType: mainParts.mimeType,
             extraImageBase64: extraParts ? extraParts.base64 : null,
@@ -653,7 +653,7 @@
               chatHistory.pop();
               var rawErr = String((out.d && out.d.error) || ("Sunucudan geçerli metin dönmedi (HTTP " + out.status + ")."));
               if (/quota|rate limit|429/i.test(rawErr)) {
-                rawErr = "API kotası/hızı sınırına ulaşıldı. Kısa süre bekleyip tekrar dene veya AI Studio kota/faturalandırma ayarını kontrol et.";
+                rawErr = "API kotası veya istek hızı sınırı aşıldı. Kısa süre bekleyip tekrar dene veya AI Studio plan/kota ayarını kontrol et.";
               }
               cb(null, rawErr.slice(0, 260));
               return;
@@ -825,7 +825,7 @@
           if ("speechSynthesis" in window) window.speechSynthesis.cancel();
           chatHistory = [];
           if (chatEl) chatEl.innerHTML = "";
-          addBot("NEXUS • GB", ["Merhaba, nasıl yardımcı olabilirim? Kural öğretebilir, soru sorabilir veya görsel/eskiz ekleyebilirsin."]);
+          addBot("NEXUS", ["Merhaba, nasıl yardımcı olabilirim?"]);
           setStatus("Hazır");
         };
       }
@@ -847,7 +847,7 @@
         };
       }
 
-      addBot("NEXUS • GB", ["Merhaba, ben NEXUS. Kurucum Gamze Bulluk (GB). Sorularını yanıtlayabilir, verdiğin kurallarla kendimi geliştirebilir ve görsel/eskiz/ses kartı üretebilirim."]);
+      addBot("NEXUS", ["Merhaba, nasıl yardımcı olabilirim?"]);
     })();
   </script>
 </body>
