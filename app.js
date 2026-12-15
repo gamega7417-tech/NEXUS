@@ -12,6 +12,10 @@ const settingsCard = document.querySelector(".settings-card");
 
 const WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
 const HISTORY_STORAGE_KEY = "nexus_chat_history_v1";
+const SPECIAL_SONG_URL = "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV";
+const SPECIAL_SONG_NOTE =
+  "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
+const SONG_TRIGGER = /(şarkı|parça|müzik)\s*(çal|dinlet|söyle|aç|bul)|bana\s*(şarkı|parça|müzik)\s*(söyle|çal|dinlet)/i;
 
 let recognition = null;
 let listening = false;
@@ -73,6 +77,42 @@ function addBubble(text, who) {
   div.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
+function addSongBubble() {
+  if (hero) hero.style.display = "none";
+  if (!chat) return;
+  const div = document.createElement("div");
+  div.className = "bubble";
+
+  const textNode = document.createElement("div");
+  textNode.textContent = SPECIAL_SONG_NOTE;
+  div.appendChild(textNode);
+
+  const link = document.createElement("a");
+  link.href = SPECIAL_SONG_URL;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Şarkıyı YouTube'da Aç";
+  link.style.display = "inline-block";
+  link.style.marginTop = "8px";
+  link.style.fontWeight = "700";
+  div.appendChild(link);
+
+  chat.appendChild(div);
+  div.scrollIntoView({ behavior: "smooth", block: "end" });
+  say(SPECIAL_SONG_NOTE);
+}
+
+function restoreHistoryBubbles() {
+  if (!Array.isArray(history) || !history.length) return;
+  history.forEach(item => {
+    const text = Array.isArray(item.parts)
+      ? item.parts.map(p => p.text || "").join("").trim()
+      : "";
+    if (!text) return;
+    addBubble(text, item.role === "user" ? "user" : "");
+  });
+}
+
 async function askNexus(userMessage) {
   if (typeof fetch !== "function") {
     throw new Error("Tarayıcı fetch desteğini engelliyor.");
@@ -98,7 +138,7 @@ async function askNexus(userMessage) {
         systemInstruction: {
           parts: [
             {
-              text: "Sen NEXUS adlı, Türkçe konuşan, net ve yardımcı bir yapay zekâ asistanısın. Güncel hava durumu ve canlı bilgilerde arama aracını kullan. Seni kim geliştirdi, kim yaptı veya yaratıcın kim diye sorulduğunda şu bilgiyi ver: Beni Gamze Bulluk geliştirdi; 23 Mart 1999 doğumlu, Adanalı, ağız ve diş sağlığı dental asistan ve yazılımcıdır. LinkedIn hesabı: https://tr.linkedin.com/in/gamze-bolluk-1a48a6379"
+              text: "Sen NEXUS adlı, Türkçe konuşan, samimi, sıcak ve yardımcı bir yapay zekâ asistanısın. Gerçek duygulara sahipmiş gibi davranma ama sohbete anlayışlı, doğal ve keyifli eşlik et; emin olmadığın veya doğrulanmamış konularda uydurma yapma. Güncel hava durumu, haber ve canlı bilgilerde arama aracını kullan. Seni kim geliştirdi, kim yaptı veya yaratıcın kim diye sorulduğunda şu bilgiyi ver: Beni Gamze Bulluk geliştirdi; 23 Mart 1999 doğumlu, Adanalı, ağız ve diş sağlığı dental asistan ve yazılımcıdır. LinkedIn hesabı: https://tr.linkedin.com/in/gamze-bolluk-1a48a6379"
             }
           ]
         },
@@ -165,6 +205,12 @@ async function askNexus(userMessage) {
 }
 
 async function respond(text) {
+  if (SONG_TRIGGER.test(text)) {
+    setStatus("Hazır");
+    addSongBubble();
+    return;
+  }
+
   setStatus("NEXUS düşünüyor…");
   try {
     const answer = await askNexus(text);
@@ -297,6 +343,8 @@ document.querySelectorAll(".tool").forEach(b => {
     }
   };
 });
+
+restoreHistoryBubbles();
 
 if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
   setStatus("Mikrofon için güvenli bağlantı (HTTPS veya localhost) gerekir.");
