@@ -4,13 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEXUS — GB</title>
-  <link rel="icon" type="image/svg+xml" href="./nexus-logo.svg?v=14" />
-  <link rel="apple-touch-icon" href="./nexus-logo.svg?v=14" />
+  <link rel="icon" type="image/svg+xml" href="./nexus-logo.svg?v=15" />
+  <link rel="apple-touch-icon" href="./nexus-logo.svg?v=15" />
   <meta name="theme-color" content="#ef4444" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./style.css?v=14" />
+  <link rel="manifest" href="./manifest.json?v=15" />
+  <link rel="stylesheet" href="./style.css?v=15" />
   <style>
     * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
     body { margin: 0; min-height: 100dvh; background: #060608; color: #ffffff; display: flex; flex-direction: column; overflow-x: hidden; }
@@ -61,7 +62,7 @@
 <body>
   <header>
     <div class="brand">
-      <img class="brand-logo" src="./nexus-logo.svg?v=14" alt="NEXUS GB Logo" />
+      <img class="brand-logo" src="./nexus-logo.svg?v=15" alt="NEXUS GB Logo" />
       <div>
         <div>NEXUS</div>
         <div class="brand-sub">GB • KENDİNİ GELİŞTİREN YZ</div>
@@ -123,7 +124,7 @@
       var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
       var STORAGE_KEY = "nexus_self_evolution_memory_v9";
       var HISTORY_KEY = "nexus_chat_history_v9";
-      var LOGO_SRC = "./nexus-logo.svg?v=14";
+      var LOGO_SRC = "./nexus-logo.svg?v=15";
 
       var WELCOME_MESSAGE =
         "Merhaba! Ben Nexus. 🖤\n\n" +
@@ -173,6 +174,7 @@
       var sketchCloseBtn = document.getElementById("sketch-close");
 
       var voiceOn = true;
+      var isBusy = false;
       var evolvedMemory = loadMemory();
       var chatHistory = loadChatHistory();
       var attachedMainImg = null;
@@ -182,7 +184,7 @@
 
       var INTRO_TRIGGER = /(sen\s*kimsin|kendini\s*tanıt|kimsin\s*sen|ne\s*iş\s*yaparsın)/i;
       var CREATOR_TRIGGER = /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|kurucun\s*kim|gamze\s*bulluk)/i;
-      var LIVE_DATA_TRIGGER = /spor|haber|maç|mac|skor|gol|puan durumu|fikstür|fikstur|lig|şampiyonlar ligi|transfer|basketbol|voleybol|tenis|formula|borsa|bist|hisse|döviz|kur|dolar|euro|sterlin|altın|gram altın|ons|kripto|bitcoin|faiz|enflasyon|hava|sıcaklık|derece|son dakika|bugün|saat|güncel|guncel/i;
+      var LIVE_DATA_TRIGGER = /spor|haber|maç|mac|bugünkü maçlar|bugunku maclar|skor|gol|puan durumu|fikstür|fikstur|lig|şampiyonlar ligi|transfer|basketbol|voleybol|tenis|formula|borsa|bist|hisse|döviz|kur|dolar|euro|sterlin|altın|gram altın|ons|kripto|bitcoin|faiz|enflasyon|hava|sıcaklık|derece|son dakika|bugün|saat|güncel|guncel/i;
       var SONG_REQUEST_TRIGGER = /(şarkı|parça|müzik|çal|dinlet|söyle)/i;
       var COFFEE_TRIGGER = /kahve\s*fal[ıi]|fincan|telve/i;
       var TAROT_TRIGGER = /tarot|kart\s*çek|büyük\s*arkana|kupa|kılıç|değnek|tılsım/i;
@@ -279,6 +281,12 @@
 
       function setStatus(s) {
         if (statusEl) statusEl.textContent = s;
+      }
+
+      function setBusy(busy, label) {
+        isBusy = Boolean(busy);
+        if (sendEl) sendEl.disabled = isBusy;
+        if (label) setStatus(label);
       }
 
       function refreshChips() {
@@ -527,7 +535,7 @@
         var cleaned = rawPrompt
           .replace(/(bana\s*)?(şu\s*)?(şarkıyı|şarkı|parçayı|parça|müziği|müzik)?\s*(çal|dinlet|bul|söyle|isterim|lütfen)/gi, "")
           .trim() || rawPrompt;
-        setStatus("Aranıyor…");
+        setBusy(true, "Aranıyor…");
         fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -535,11 +543,11 @@
         })
           .then(function (r) { return r.json(); })
           .then(function (d) {
-            setStatus("Hazır");
+            setBusy(false, "Hazır");
             appendSongResultCard(cleaned, (d && d.info) || ("'" + cleaned + "' için sentezlenmiş ses dosyası (.WAV) ve kayıt bağlantısı hazırlandı."));
           })
           .catch(function () {
-            setStatus("Hazır");
+            setBusy(false, "Hazır");
             appendSongResultCard(cleaned, "'" + cleaned + "' için sentezlenmiş ses dosyası (.WAV) ve kayıt bağlantısı hazırlandı.");
           });
       }
@@ -559,7 +567,7 @@
           return;
         }
         var extraParts = attachedExtraImg ? splitDataUrl(attachedExtraImg) : null;
-        setStatus("İnceleniyor…");
+        setBusy(true, "İnceleniyor…");
         fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -574,7 +582,7 @@
         })
           .then(function (r) { return r.json(); })
           .then(function (d) {
-            setStatus("Hazır");
+            setBusy(false, "Hazır");
             if (d && d.ok) {
               var msgLines = [d.text || d.reply || "Görsel incelendi."];
               if (d.imageDataUrl) {
@@ -590,7 +598,7 @@
             }
           })
           .catch(function () {
-            setStatus("Hazır");
+            setBusy(false, "Hazır");
             addBot("NEXUS", ["Görsel isteğinde bağlantı kurulamadı."]);
           });
       }
@@ -700,7 +708,7 @@
       }
 
       function sendMessage() {
-        if (!inputEl) return;
+        if (!inputEl || isBusy) return;
         var text = String(inputEl.value || "").trim();
         if (!text && !attachedMainImg) return;
 
@@ -753,9 +761,9 @@
           return;
         }
 
-        setStatus("Yazıyor…");
+        setBusy(true, "Yazıyor…");
         askWorker(text, function (reply, errMsg) {
-          setStatus("Hazır");
+          setBusy(false, "Hazır");
           if (errMsg || !reply) {
             addBot("NEXUS", [errMsg || "Yanıt alınamadı."]);
             return;
