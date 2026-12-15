@@ -111,7 +111,7 @@
       <div class="composer">
         <button id="attach-btn" class="icon-btn" type="button" title="Görsel Ekle">📎</button>
         <button id="extra-btn" class="icon-btn" type="button" title="2. Görsel Ekle">➕</button>
-        <input id="msg-input" type="text" placeholder="Soru sor, kural öğret, maç sor, görsel düzenle veya şarkı iste..." autocomplete="off" />
+        <input id="msg-input" type="text" placeholder="Soru sor, kural öğret, maç sor, görsel incele veya şarkı iste..." autocomplete="off" />
         <button id="mic-btn" class="icon-btn" type="button" title="Sesli Yaz">🎙️</button>
         <button id="send-btn" class="send-btn" type="button">Gönder</button>
       </div>
@@ -121,7 +121,8 @@
   <script>
     (function () {
       var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
-      var STORAGE_KEY = "nexus_self_evolution_memory_v8";
+      var STORAGE_KEY = "nexus_self_evolution_memory_v9";
+      var HISTORY_KEY = "nexus_chat_history_v9";
       var LOGO_SRC = "./nexus-logo.svg?v=14";
 
       var WELCOME_MESSAGE =
@@ -172,8 +173,8 @@
       var sketchCloseBtn = document.getElementById("sketch-close");
 
       var voiceOn = true;
-      var chatHistory = [];
       var evolvedMemory = loadMemory();
+      var chatHistory = loadChatHistory();
       var attachedMainImg = null;
       var attachedExtraImg = null;
       var drawing = false;
@@ -209,6 +210,20 @@
 
       function saveMemory() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(evolvedMemory)); } catch (e) {}
+      }
+
+      function loadChatHistory() {
+        try {
+          var raw = localStorage.getItem(HISTORY_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed.slice(-8) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveChatHistory() {
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(chatHistory.slice(-8))); } catch (e) {}
       }
 
       function recordImprovement(noteText) {
@@ -544,13 +559,13 @@
           return;
         }
         var extraParts = attachedExtraImg ? splitDataUrl(attachedExtraImg) : null;
-        setStatus("Düzenleniyor…");
+        setStatus("İnceleniyor…");
         fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "chat-image-edit",
-            instruction: instructionText || "Bu görseli doğal ve kaliteli şekilde düzenle.",
+            instruction: instructionText || "Bu görseli veya eskizi incele; düzenleme önerilerini ve detayları net Türkçe ile açıkla.",
             imageBase64: mainParts.base64,
             mimeType: mainParts.mimeType,
             extraImageBase64: extraParts ? extraParts.base64 : null,
@@ -560,10 +575,16 @@
           .then(function (r) { return r.json(); })
           .then(function (d) {
             setStatus("Hazır");
-            if (d && d.ok && d.imageDataUrl) {
-              attachedMainImg = d.imageDataUrl;
-              refreshChips();
-              addBot("NEXUS Görsel", [d.text || "Görsel düzenlendi."], { imageDataUrl: d.imageDataUrl });
+            if (d && d.ok) {
+              var msgLines = [d.text || d.reply || "Görsel incelendi."];
+              if (d.imageDataUrl) {
+                attachedMainImg = d.imageDataUrl;
+                refreshChips();
+                addBot("NEXUS Görsel", msgLines, { imageDataUrl: d.imageDataUrl });
+              } else {
+                msgLines.push("Not: Model yeni bir görsel dosyası döndürmediği için inceleme ve düzenleme açıklaması sunuldu.");
+                addBot("NEXUS Görsel", msgLines);
+              }
             } else {
               addBot("NEXUS Görsel", [(d && d.error) || (d && d.text) || "Görsel işlemi tamamlanamadı."]);
             }
@@ -625,7 +646,8 @@
         var composedPrompt = text + (evoCtx ? "\n[" + evoCtx + "]" : "");
 
         chatHistory.push({ role: "user", parts: [{ text: composedPrompt }] });
-        if (chatHistory.length > 8) chatHistory = chatHistory.slice(-8);
+        chatHistory = chatHistory.slice(-4);
+        saveChatHistory();
 
         var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
         var timeoutId = controller ? setTimeout(function () { controller.abort(); }, 25000) : null;
@@ -655,6 +677,7 @@
             var txt = extractTextFromPayload(out.d, out.raw);
             if (!out.ok || !txt) {
               chatHistory.pop();
+              saveChatHistory();
               var rawErr = String((out.d && out.d.error) || ("Sunucudan geçerli metin dönmedi (HTTP " + out.status + ")."));
               if (/quota|rate limit|429/i.test(rawErr)) {
                 rawErr = "API kotası veya istek hızı sınırı aşıldı. Kısa süre bekleyip tekrar dene veya AI Studio plan/kota ayarını kontrol et.";
@@ -664,12 +687,14 @@
             }
             autoEvolveFromTurn(text, txt);
             chatHistory.push({ role: "model", parts: [{ text: txt }] });
-            if (chatHistory.length > 8) chatHistory = chatHistory.slice(-8);
+            chatHistory = chatHistory.slice(-4);
+            saveChatHistory();
             cb(txt, null);
           })
           .catch(function (err) {
             if (timeoutId) clearTimeout(timeoutId);
             chatHistory.pop();
+            saveChatHistory();
             cb(null, (err && err.name === "AbortError") ? "İstek zaman aşımına uğradı." : "Sunucuya bağlanılamadı.");
           });
       }
@@ -862,6 +887,7 @@
         clearEl.onclick = function () {
           chatEl.innerHTML = "";
           chatHistory = [];
+          saveChatHistory();
           addBot("NEXUS", [WELCOME_MESSAGE]);
         };
       }
