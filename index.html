@@ -140,10 +140,6 @@
         linkedin: "https://tr.linkedin.com/in/gamze-bolluk-1a48a6379"
       };
 
-      var PERSONALITY_SUMMARY =
-        "Türkçe konuşan, samimi, zeki, çözüm odaklı, dürüst ve kendini sürekli geliştiren NEXUS yapay zekâ asistanıyım. " +
-        "Sorularını net, doğru ve eksiksiz yanıtlarım; emin olmadığım veya doğrulanmamış konularda uydurma bilgi vermem.";
-
       var chatEl = document.getElementById("chat");
       var inputEl = document.getElementById("msg-input");
       var sendEl = document.getElementById("send-btn");
@@ -668,190 +664,234 @@
             }
             autoEvolveFromTurn(text, txt);
             chatHistory.push({ role: "model", parts: [{ text: txt }] });
+            if (chatHistory.length > 8) chatHistory = chatHistory.slice(-8);
             cb(txt, null);
           })
           .catch(function (err) {
             if (timeoutId) clearTimeout(timeoutId);
             chatHistory.pop();
-            cb(null, err && err.name === "AbortError" ? "İstek zaman aşımına uğradı (25 sn)." : ("Ağ hatası: " + (err && err.message ? err.message : "Bağlantı kurulamadı.")));
+            cb(null, (err && err.name === "AbortError") ? "İstek zaman aşımına uğradı." : "Sunucuya bağlanılamadı.");
           });
       }
 
-      function showMemoryCard() {
-        var memLines = ["Öz-Gelişim Kuralları (" + evolvedMemory.improvements.length + "):"];
-        for (var i = 0; i < evolvedMemory.improvements.length; i++) memLines.push("- " + evolvedMemory.improvements[i]);
-        memLines.push("Kayıtlı Notlar (" + evolvedMemory.notes.length + "):");
-        if (!evolvedMemory.notes.length) memLines.push("- Henüz özel not eklenmedi.");
-        else {
-          for (var j = 0; j < evolvedMemory.notes.length; j++) {
-            var nItem = evolvedMemory.notes[j];
-            memLines.push("- " + (typeof nItem === "string" ? nItem : nItem.text));
-          }
-        }
-        addBot("NEXUS Hafıza & Gelişim", memLines);
-      }
+      function sendMessage() {
+        if (!inputEl) return;
+        var text = String(inputEl.value || "").trim();
+        if (!text && !attachedMainImg) return;
 
-      function sendMessage(overrideText, forceSearch) {
-        var val = typeof overrideText === "string" ? overrideText.trim() : (inputEl ? inputEl.value.trim() : "");
-        var activeImgForTurn = attachedMainImg;
-        if (!val && !activeImgForTurn) return;
+        var usedImg = attachedMainImg;
+        addUser(text, usedImg);
+        inputEl.value = "";
 
-        addUser(val || "Görsel düzenleme isteği", activeImgForTurn);
-        if (!overrideText && inputEl) inputEl.value = "";
-
-        if (activeImgForTurn) {
-          handleInlineImageEdit(val || "Bu görseli doğal ve kaliteli şekilde düzenle.");
+        if (usedImg) {
+          handleInlineImageEdit(text);
           return;
         }
-        if (INTRO_TRIGGER.test(val)) {
-          appendIdentityCard(true);
+
+        if (SHOW_MEMORY_TRIGGER.test(text)) {
+          addBot("NEXUS Hafıza", [
+            "Kayıtlı Notlar: " + evolvedMemory.notes.length,
+            "Öğrenilen Kurallar: " + evolvedMemory.improvements.length
+          ]);
           return;
         }
-        if (CREATOR_TRIGGER.test(val)) {
+
+        var learnMatch = text.match(LEARN_TRIGGER);
+        if (learnMatch && learnMatch[2]) {
+          recordUserNote(learnMatch[2]);
+          addBot("NEXUS", ["Bunu aklımda tuttum: " + learnMatch[2].trim()]);
+          return;
+        }
+
+        if (CREATOR_TRIGGER.test(text)) {
           appendIdentityCard(false);
           return;
         }
-        if (SHOW_MEMORY_TRIGGER.test(val)) {
-          showMemoryCard();
-          return;
-        }
-        var learnMatch = val.match(LEARN_TRIGGER);
-        if (learnMatch && learnMatch[2]) {
-          var learnedItem = learnMatch[2].trim();
-          recordUserNote(learnedItem);
-          if (/bundan sonra|kural/i.test(learnMatch[1])) recordImprovement(learnedItem);
-          addBot("NEXUS Öğrendi", ["Hafızama işledim ve kendime kural ekledim: \"" + learnedItem + "\""]);
-          return;
-        }
-        if (SONG_REQUEST_TRIGGER.test(val) && !LIVE_DATA_TRIGGER.test(val)) {
-          handleSongLookup(val);
-          return;
-        }
-        if (COFFEE_TRIGGER.test(val)) {
-          addBot("NEXUS Kahve Falı", [buildLocalCoffeeReading()]);
-          return;
-        }
-        if (TAROT_TRIGGER.test(val)) {
-          addBot("NEXUS Tarot Falı", [buildLocalTarotReading()]);
+
+        if (INTRO_TRIGGER.test(text)) {
+          appendIdentityCard(true);
           return;
         }
 
-        setStatus("Düşünüyor…");
-        askWorker(val, function (answer, errMsg) {
-          if (errMsg) {
-            setStatus("Kota / Bağlantı");
-            addBot("NEXUS", [errMsg]);
+        if (SONG_REQUEST_TRIGGER.test(text)) {
+          handleSongLookup(text);
+          return;
+        }
+
+        if (COFFEE_TRIGGER.test(text)) {
+          addBot("NEXUS Fal", buildLocalCoffeeReading().split("\n"));
+          return;
+        }
+
+        if (TAROT_TRIGGER.test(text)) {
+          addBot("NEXUS Tarot", buildLocalTarotReading().split("\n"));
+          return;
+        }
+
+        setStatus("Yazıyor…");
+        askWorker(text, function (reply, errMsg) {
+          setStatus("Hazır");
+          if (errMsg || !reply) {
+            addBot("NEXUS", [errMsg || "Yanıt alınamadı."]);
             return;
           }
-          setStatus("Hazır");
-          addBot("NEXUS", [answer]);
-          speak(answer);
-        }, forceSearch);
+          addBot("NEXUS", [reply]);
+          speak(reply);
+        }, false);
       }
 
-      if (memoryEl) memoryEl.onclick = function () { showMemoryCard(); };
+      if (sendEl) sendEl.onclick = sendMessage;
+      if (inputEl) {
+        inputEl.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+          }
+        });
+      }
+
       if (attachBtn && imgFileEl) attachBtn.onclick = function () { imgFileEl.click(); };
       if (extraBtn && extraFileEl) extraBtn.onclick = function () { extraFileEl.click(); };
+
+      function readFileToDataUrl(file, isExtra) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          setImage(ev.target.result, isExtra);
+        };
+        reader.readAsDataURL(file);
+      }
+
       if (imgFileEl) {
-        imgFileEl.onchange = function (e) {
-          var f = e.target.files && e.target.files[0];
-          if (!f) return;
-          var r = new FileReader();
-          r.onload = function (ev) { setImage(ev.target.result, false); };
-          r.readAsDataURL(f);
+        imgFileEl.onchange = function () {
+          readFileToDataUrl(imgFileEl.files && imgFileEl.files[0], false);
           imgFileEl.value = "";
         };
       }
       if (extraFileEl) {
-        extraFileEl.onchange = function (e) {
-          var f = e.target.files && e.target.files[0];
-          if (!f) return;
-          var r = new FileReader();
-          r.onload = function (ev) { setImage(ev.target.result, true); };
-          r.readAsDataURL(f);
+        extraFileEl.onchange = function () {
+          readFileToDataUrl(extraFileEl.files && extraFileEl.files[0], true);
           extraFileEl.value = "";
         };
       }
-      if (clearMainBtn) clearMainBtn.onclick = function () { attachedMainImg = null; refreshChips(); };
-      if (clearExtraBtn) clearExtraBtn.onclick = function () { attachedExtraImg = null; refreshChips(); };
 
-      function getPt(e) {
-        var rect = sketchCanvas.getBoundingClientRect();
-        return {
-          x: ((e.clientX - rect.left) / (rect.width || 1)) * sketchCanvas.width,
-          y: ((e.clientY - rect.top) / (rect.height || 1)) * sketchCanvas.height
+      if (clearMainBtn) {
+        clearMainBtn.onclick = function () {
+          attachedMainImg = null;
+          refreshChips();
         };
       }
-      if (sketchBtn && sketchPanel) sketchBtn.onclick = function () { sketchPanel.classList.toggle("active"); };
-      if (sketchCloseBtn && sketchPanel) sketchCloseBtn.onclick = function () { sketchPanel.classList.remove("active"); };
+      if (clearExtraBtn) {
+        clearExtraBtn.onclick = function () {
+          attachedExtraImg = null;
+          refreshChips();
+        };
+      }
+
+      if (sketchBtn && sketchPanel) {
+        sketchBtn.onclick = function () {
+          sketchPanel.classList.toggle("active");
+        };
+      }
+      if (sketchCloseBtn && sketchPanel) {
+        sketchCloseBtn.onclick = function () {
+          sketchPanel.classList.remove("active");
+        };
+      }
       if (sketchClearBtn && sketchCtx && sketchCanvas) {
-        sketchClearBtn.onclick = function () { sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height); };
-      }
-      if (sketchCanvas && sketchCtx) {
-        sketchCanvas.onpointerdown = function (e) { drawing = true; lastPt = getPt(e); };
-        sketchCanvas.onpointermove = function (e) {
-          if (!drawing || !lastPt) return;
-          var pt = getPt(e);
-          sketchCtx.save();
-          sketchCtx.lineCap = "round";
-          sketchCtx.lineJoin = "round";
-          sketchCtx.lineWidth = sketchSize ? Number(sketchSize.value) : 4;
-          sketchCtx.strokeStyle = sketchColor ? sketchColor.value : "#ffffff";
-          sketchCtx.beginPath();
-          sketchCtx.moveTo(lastPt.x, lastPt.y);
-          sketchCtx.lineTo(pt.x, pt.y);
-          sketchCtx.stroke();
-          sketchCtx.restore();
-          lastPt = pt;
+        sketchClearBtn.onclick = function () {
+          sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height);
         };
-        window.addEventListener("pointerup", function () { drawing = false; lastPt = null; });
       }
       if (sketchApplyBtn && sketchCanvas) {
         sketchApplyBtn.onclick = function () {
-          var skUrl = sketchCanvas.toDataURL("image/png");
-          setImage(skUrl, Boolean(attachedMainImg));
-          addUser("Eskiz çizimi", skUrl);
+          setImage(sketchCanvas.toDataURL("image/png"), false);
           if (sketchPanel) sketchPanel.classList.remove("active");
         };
       }
 
-      if (sendEl) sendEl.onclick = function () { sendMessage(); };
-      if (inputEl) {
-        inputEl.onkeydown = function (e) {
-          if (e.key === "Enter") { e.preventDefault(); sendMessage(); }
+      function canvasPoint(e) {
+        var rect = sketchCanvas.getBoundingClientRect();
+        var clientX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+        var clientY = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
+        return {
+          x: ((clientX - rect.left) * sketchCanvas.width) / rect.width,
+          y: ((clientY - rect.top) * sketchCanvas.height) / rect.height
         };
       }
+
+      if (sketchCanvas && sketchCtx) {
+        function startDraw(e) {
+          e.preventDefault();
+          drawing = true;
+          lastPt = canvasPoint(e);
+        }
+        function moveDraw(e) {
+          if (!drawing || !lastPt) return;
+          e.preventDefault();
+          var pt = canvasPoint(e);
+          sketchCtx.strokeStyle = sketchColor ? sketchColor.value : "#ffffff";
+          sketchCtx.lineWidth = sketchSize ? Number(sketchSize.value) : 4;
+          sketchCtx.lineCap = "round";
+          sketchCtx.beginPath();
+          sketchCtx.moveTo(lastPt.x, lastPt.y);
+          sketchCtx.lineTo(pt.x, pt.y);
+          sketchCtx.stroke();
+          lastPt = pt;
+        }
+        function endDraw() {
+          drawing = false;
+          lastPt = null;
+        }
+        sketchCanvas.addEventListener("mousedown", startDraw);
+        sketchCanvas.addEventListener("mousemove", moveDraw);
+        window.addEventListener("mouseup", endDraw);
+        sketchCanvas.addEventListener("touchstart", startDraw, { passive: false });
+        sketchCanvas.addEventListener("touchmove", moveDraw, { passive: false });
+        window.addEventListener("touchend", endDraw);
+      }
+
       if (voiceEl) {
         voiceEl.onclick = function () {
           voiceOn = !voiceOn;
           voiceEl.textContent = voiceOn ? "Ses: Açık" : "Ses: Kapalı";
-          if (!voiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
         };
       }
-      if (clearEl) {
+
+      if (clearEl && chatEl) {
         clearEl.onclick = function () {
-          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          chatEl.innerHTML = "";
           chatHistory = [];
-          if (chatEl) chatEl.innerHTML = "";
           addBot("NEXUS", [WELCOME_MESSAGE]);
-          setStatus("Hazır");
         };
       }
+
+      if (memoryEl) {
+        memoryEl.onclick = function () {
+          addBot("NEXUS Hafıza", [
+            "Not Sayısı: " + evolvedMemory.notes.length,
+            "Kural Sayısı: " + evolvedMemory.improvements.length
+          ]);
+        };
+      }
+
       if (micEl && inputEl) {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         micEl.onclick = function () {
-          var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SR) { setStatus("Mikrofon yok"); return; }
-          var rec = new SR();
-          rec.lang = "tr-TR";
-          setStatus("Dinleniyor…");
-          rec.onresult = function (e) {
-            var heard = e.results[0][0].transcript;
-            inputEl.value = heard;
-            sendMessage(heard);
-          };
-          rec.onerror = function () { setStatus("Hazır"); };
-          rec.onend = function () { if (statusEl && statusEl.textContent === "Dinleniyor…") setStatus("Hazır"); };
-          rec.start();
+          if (!SR) {
+            setStatus("Sesli giriş desteklenmiyor.");
+            return;
+          }
+          try {
+            var rec = new SR();
+            rec.lang = "tr-TR";
+            rec.onresult = function (ev) {
+              var heard = ev.results[0][0].transcript;
+              inputEl.value = heard;
+              sendMessage();
+            };
+            rec.start();
+          } catch (e) {}
         };
       }
 
