@@ -2,52 +2,88 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <title>İkon İndir</title>
+  <title>NEXUS GB İkon Al</title>
+  <style>
+    body {
+      background: #060608;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      padding: 24px;
+      margin: 0;
+    }
+    .kutular {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .kutu {
+      background: #121218;
+      border: 1px solid #2b2b38;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    img {
+      display: block;
+      margin: 12px auto;
+      border: 1px solid #333;
+      border-radius: 20px;
+    }
+    a {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 8px 14px;
+      background: #ef4444;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+  </style>
 </head>
-<body style="background:#060608;color:#fff;font-family:Arial,sans-serif;padding:24px;">
-  <h3>NEXUS GB İkon İndirici</h3>
-  <p>Aşağıdaki butonlara basarak iki PNG dosyasını doğrudan indirebilirsin:</p>
-  <button onclick="indir(192)" style="padding:10px 16px;margin-right:8px;cursor:pointer;">icon-192.png İndir</button>
-  <button onclick="indir(512)" style="padding:10px 16px;cursor:pointer;">icon-512.png İndir</button>
-  <div id="bilgi" style="margin-top:14px;color:#ef4444;"></div>
+<body>
+  <h2>NEXUS GB — PNG İkonlar</h2>
+  <p>İkonlar otomatik inmezse resme <b>sağ tıklayıp "Resmi farklı kaydet"</b> ile <code>icon-192.png</code> ve <code>icon-512.png</code> olarak kaydedebilirsin.</p>
+
+  <div class="kutular">
+    <div class="kutu">
+      <div><b>192 × 192</b></div>
+      <img id="img192" width="192" height="192" alt="192 ikon" />
+      <a id="link192" download="icon-192.png">icon-192.png İndir</a>
+    </div>
+
+    <div class="kutu">
+      <div><b>512 × 512</b></div>
+      <img id="img512" width="192" height="192" alt="512 ikon" />
+      <a id="link512" download="icon-512.png">icon-512.png İndir</a>
+    </div>
+  </div>
 
   <script>
-    const svgKod = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" rx="112" fill="#09090c"/><rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="#ef4444" stroke-width="10"/><ellipse cx="256" cy="184" rx="136" ry="44" transform="rotate(-18 256 184)" fill="none" stroke="#ef4444" stroke-width="12"/><path d="M174 264 V112 L306 228 V112 H338 V264 L206 148 V264 Z" fill="#ffffff"/><circle cx="362" cy="134" r="14" fill="#ef4444"/><text x="256" y="348" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="60" font-weight="900">NEXUS</text><line x1="148" y1="376" x2="364" y2="376" stroke="#ef4444" stroke-width="8"/><text x="256" y="432" text-anchor="middle" fill="#ef4444" font-family="Arial,sans-serif" font-size="44" font-weight="800">GB</text></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" rx="112" fill="#09090c"/><rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="#ef4444" stroke-width="10"/><ellipse cx="256" cy="184" rx="136" ry="44" transform="rotate(-18 256 184)" fill="none" stroke="#ef4444" stroke-width="12"/><path d="M174 264 V112 L306 228 V112 H338 V264 L206 148 V264 Z" fill="#ffffff"/><circle cx="362" cy="134" r="14" fill="#ef4444"/><text x="256" y="348" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="60" font-weight="900">NEXUS</text><line x1="148" y1="376" x2="364" y2="376" stroke="#ef4444" stroke-width="8"/><text x="256" y="432" text-anchor="middle" fill="#ef4444" font-family="Arial,sans-serif" font-size="44" font-weight="800">GB</text></svg>`;
 
-    function indir(boyut) {
-      const bilgi = document.getElementById("bilgi");
-      const img = new Image();
-      const blob = new Blob([svgKod], { type: "image/svg+xml" });
-      const url = URL.createObjectURL(blob);
+    const blob = new Blob([svg], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
 
-      img.onload = function () {
+    img.onload = function () {
+      [192, 512].forEach(function (boyut) {
         const canvas = document.createElement("canvas");
         canvas.width = boyut;
         canvas.height = boyut;
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, boyut, boyut);
-        URL.revokeObjectURL(url);
 
-        canvas.toBlob(function (pngBlob) {
-          const a = document.createElement("a");
-          const pngUrl = URL.createObjectURL(pngBlob);
-          a.href = pngUrl;
-          a.download = "icon-" + boyut + ".png";
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
-          bilgi.textContent = "icon-" + boyut + ".png için indirme başlatıldı.";
-        }, "image/png");
-      };
+        const pngUrl = canvas.toDataURL("image/png");
+        document.getElementById("img" + boyut).src = pngUrl;
+        const link = document.getElementById("link" + boyut);
+        link.href = pngUrl;
+      });
+      URL.revokeObjectURL(url);
+    };
 
-      img.onerror = function () {
-        URL.revokeObjectURL(url);
-        bilgi.textContent = "Görsel çizilemedi.";
-      };
-
-      img.src = url;
-    }
+    img.src = url;
   </script>
 </body>
 </html>
