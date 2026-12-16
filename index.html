@@ -137,8 +137,8 @@
   <script>
     (function () {
       var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
-      var STORAGE_KEY = "nexus_self_evolution_memory_v9";
-      var HISTORY_KEY = "nexus_chat_history_v9";
+      var STORAGE_KEY = "nexus_self_evolution_memory_v10";
+      var HISTORY_KEY = "nexus_chat_history_v10";
       var LOGO_SRC = "./nexus-logo.svg?v=15";
       var SPECIAL_SONG_URL = "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV";
       var SPECIAL_SONG_NOTE = "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
@@ -201,7 +201,6 @@
 
       var INTRO_TRIGGER = /(sen\s*kimsin|kendini\s*tanıt|kimsin\s*sen|ne\s*iş\s*yaparsın)/i;
       var CREATOR_TRIGGER = /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|kurucun\s*kim|gamze\s*bulluk)/i;
-      var LIVE_DATA_TRIGGER = /spor|haber|maç|mac|bugünkü maçlar|bugunku maclar|skor|gol|puan durumu|fikstür|fikstur|lig|şampiyonlar ligi|transfer|basketbol|voleybol|tenis|formula|borsa|bist|hisse|döviz|kur|dolar|euro|sterlin|altın|gram altın|ons|kripto|bitcoin|faiz|enflasyon|hava|sıcaklık|derece|son dakika|bugün|saat|güncel|guncel|yeni|kim|nedir|neler/i;
       var SONG_REQUEST_TRIGGER = /(şarkı|parça|müzik|çal|dinlet|söyle)/i;
       var COFFEE_TRIGGER = /kahve\s*fal[ıi]|fincan|telve/i;
       var TAROT_TRIGGER = /tarot|kart\s*çek|büyük\s*arkana|kupa|kılıç|değnek|tılsım/i;
@@ -220,9 +219,9 @@
           notes: [],
           corrections: [],
           improvements: [
-            "Sorulara net, eksiksiz, dürüst ve güncel arama destekli yanıt ver; emin olmadığın veya doğrulanmamış bilgiyi uydurma.",
-            "Sohbetlerde sıcak, samimi ve anlayışlı bir asistan üslubu kullan; gerçek duygulara sahipmiş gibi davranma ama kullanıcıyı önemseyen doğal bir ton koru.",
-            "Kurucu bilgisini sadece sorulduğunda paylaş; normal sohbet ve selamlamalarda öne çıkarma."
+            "Sorulara web araması destekli, net, eksiksiz, doğru ve dürüst yanıt ver; emin olmadığın bilgiyi uydurma.",
+            "Sohbetlerde sıcak, samimi ve anlayışlı bir asistan üslubu kullan; gerçek duygulara sahipmiş gibi davranma ama doğal eşlik et.",
+            "Kurucu bilgisini yalnızca sorulduğunda paylaş."
           ]
         };
       }
@@ -235,14 +234,14 @@
         try {
           var raw = localStorage.getItem(HISTORY_KEY);
           var parsed = raw ? JSON.parse(raw) : [];
-          return Array.isArray(parsed) ? parsed.slice(-8) : [];
+          return Array.isArray(parsed) ? parsed.slice(-2) : [];
         } catch (e) {
           return [];
         }
       }
 
       function saveChatHistory() {
-        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(chatHistory.slice(-8))); } catch (e) {}
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(chatHistory.slice(-2))); } catch (e) {}
       }
 
       function recordImprovement(noteText) {
@@ -250,7 +249,7 @@
         if (!clean) return;
         if (evolvedMemory.improvements.indexOf(clean) === -1) {
           evolvedMemory.improvements.push(clean);
-          if (evolvedMemory.improvements.length > 35) evolvedMemory.improvements.shift();
+          if (evolvedMemory.improvements.length > 25) evolvedMemory.improvements.shift();
           saveMemory();
         }
       }
@@ -259,7 +258,7 @@
         var clean = String(noteText || "").trim();
         if (!clean) return;
         evolvedMemory.notes.push({ text: clean, at: new Date().toISOString() });
-        if (evolvedMemory.notes.length > 50) evolvedMemory.notes.shift();
+        if (evolvedMemory.notes.length > 40) evolvedMemory.notes.shift();
         saveMemory();
       }
 
@@ -268,30 +267,25 @@
           var lesson = "Geri bildirim sonrası dikkat: " + userText.slice(0, 120);
           if (evolvedMemory.corrections.indexOf(lesson) === -1) {
             evolvedMemory.corrections.push(lesson);
-            if (evolvedMemory.corrections.length > 20) evolvedMemory.corrections.shift();
+            if (evolvedMemory.corrections.length > 15) evolvedMemory.corrections.shift();
             recordImprovement(lesson);
             saveMemory();
           }
-        }
-        var lines = String(botReply || "").split("\n");
-        for (var i = 0; i < lines.length; i++) {
-          var m = lines[i].match(/^Gelişim:\s*(.+)/i);
-          if (m && m[1]) recordImprovement(m[1]);
         }
       }
 
       function buildEvolutionContext() {
         var nowStr = new Date().toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" });
         var parts = [
-          "Güncel Tarih/Saat (TR): " + nowStr,
-          "Davranış: Samimi, sıcak, net, doğru ve dürüst yanıt ver. Emin olmadığın veya doğrulanmamış konularda uydurma yapma; yapay zekâ olduğunu dürüstçe korurken sohbete anlayışlı ve keyifli eşlik et. Kurucu/geliştirici bilgisini (" + CREATOR_PROFILE.name + ") sadece kullanıcı açıkça sorduğunda veya kimliğini sorduğunda söyle; her yanıtın veya selamlamanın başına ekleme."
+          "Tarih/Saat (TR): " + nowStr,
+          "Kurucu: " + CREATOR_PROFILE.name + " (yalnızca sorulunca paylaş)."
         ];
         if (evolvedMemory.improvements && evolvedMemory.improvements.length) {
-          parts.push("Öz-Gelişim Kuralları: " + evolvedMemory.improvements.slice(-6).join(" | "));
+          parts.push("Kurallar: " + evolvedMemory.improvements.slice(-3).join(" | "));
         }
         if (evolvedMemory.notes && evolvedMemory.notes.length) {
-          var recentNotes = evolvedMemory.notes.slice(-4).map(function (n) { return typeof n === "string" ? n : n.text; });
-          parts.push("Kullanıcı Notları: " + recentNotes.join(" | "));
+          var recentNotes = evolvedMemory.notes.slice(-3).map(function (n) { return typeof n === "string" ? n : n.text; });
+          parts.push("Notlar: " + recentNotes.join(" | "));
         }
         return parts.join(" / ");
       }
@@ -519,7 +513,6 @@
                 refreshChips();
                 addBot("NEXUS Görsel", msgLines, { imageDataUrl: d.imageDataUrl });
               } else {
-                msgLines.push("Not: Model yeni bir görsel dosyası döndürmediği için inceleme ve düzenleme açıklaması sunuldu.");
                 addBot("NEXUS Görsel", msgLines);
               }
             } else {
@@ -580,11 +573,12 @@
       }
 
       function askWorker(text, cb, forceSearch) {
-        var needsLiveSearch = Boolean(forceSearch) || LIVE_DATA_TRIGGER.test(text);
+        var isGreeting = /^(selam|merhaba|günaydın|iyi akşamlar|iyi geceler|naber|nasılsın)\s*[!.?]*$/i.test(text);
+        var needsLiveSearch = forceSearch === false ? false : (!isGreeting);
         var evoCtx = buildEvolutionContext();
         var composedPrompt = text + (evoCtx ? "\n[" + evoCtx + "]" : "");
 
-        var updatedHistory = chatHistory.concat([{ role: "user", parts: [{ text: composedPrompt }] }]).slice(-6);
+        var updatedHistory = chatHistory.concat([{ role: "user", parts: [{ text: composedPrompt }] }]).slice(-2);
 
         var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
         var timer = controller ? setTimeout(function () { controller.abort(); }, 25000) : null;
@@ -597,9 +591,9 @@
             prompt: composedPrompt,
             message: text,
             history: updatedHistory,
+            useSearch: needsLiveSearch,
             enableSearch: needsLiveSearch,
-            googleSearch: needsLiveSearch,
-            memory: evolvedMemory
+            googleSearch: needsLiveSearch
           })
         })
           .then(function (r) {
@@ -615,7 +609,7 @@
           })
           .then(function (replyText) {
             if (timer) clearTimeout(timer);
-            chatHistory = updatedHistory.concat([{ role: "model", parts: [{ text: replyText }] }]).slice(-8);
+            chatHistory = updatedHistory.concat([{ role: "model", parts: [{ text: replyText }] }]).slice(-2);
             saveChatHistory();
             autoEvolveFromTurn(text, replyText);
             if (typeof cb === "function") cb(null, replyText);
@@ -675,29 +669,42 @@
         }
 
         if (COFFEE_TRIGGER.test(text)) {
-          addBot("NEXUS Fal", [buildLocalCoffeeReading()]);
+          setBusy(true, "Fincan yorumlanıyor…");
+          askWorker("Kullanıcı kahve falı istiyor. Mesajı: \"" + text + "\". Kısa, samimi ve eğlenceli bir kahve falı yorumu yaz.", function (err, reply) {
+            setBusy(false, "Hazır");
+            var body = (!err && reply) ? reply : buildLocalCoffeeReading();
+            addBot("NEXUS Fal", [body]);
+            speak(body);
+          });
           return;
         }
 
         if (TAROT_TRIGGER.test(text)) {
-          addBot("NEXUS Tarot", [buildLocalTarotReading()]);
+          setBusy(true, "Kartlar çekiliyor…");
+          askWorker("Kullanıcı tarot açılımı istiyor. Mesajı: \"" + text + "\". Kısa ve anlaşılır bir 3 kart tarot yorumu yaz.", function (err, reply) {
+            setBusy(false, "Hazır");
+            var body = (!err && reply) ? reply : buildLocalTarotReading();
+            addBot("NEXUS Tarot", [body]);
+            speak(body);
+          });
           return;
         }
 
-        if (SONG_REQUEST_TRIGGER.test(text)) {
+        if (SONG_REQUEST_TRIGGER.test(text) && text.length <= 120) {
           handleSongLookup(text);
           return;
         }
 
-        setBusy(true, "Düşünüyor…");
+        setBusy(true, "Aranıyor ve yanıtlanıyor…");
         askWorker(text, function (err, reply) {
           setBusy(false, "Hazır");
           if (err) {
-            addBot("NEXUS", ["Şu an yanıt alınamadı: " + err]);
+            addBot("NEXUS", [err]);
             return;
           }
-          addBot("NEXUS", [reply]);
-          speak(reply);
+          var out = reply || "Yanıt oluşturulamadı.";
+          addBot("NEXUS", [out]);
+          speak(out);
         });
       }
 
@@ -711,70 +718,33 @@
         });
       }
 
-      if (clearEl) {
-        clearEl.addEventListener("click", function () {
-          chatHistory = [];
-          saveChatHistory();
-          if (chatEl) chatEl.innerHTML = "";
-          addBot("NEXUS", [WELCOME_MESSAGE]);
-        });
-      }
-
-      if (memoryEl) {
-        memoryEl.addEventListener("click", function () {
-          var summary = [
-            "Kurallar: " + evolvedMemory.improvements.length,
-            "Notlar: " + evolvedMemory.notes.length,
-            "Düzeltmeler: " + evolvedMemory.corrections.length
-          ];
-          addBot("NEXUS Hafıza Durumu", summary);
-        });
-      }
-
-      if (voiceEl) {
-        voiceEl.addEventListener("click", function () {
-          voiceOn = !voiceOn;
-          voiceEl.textContent = "Ses: " + (voiceOn ? "Açık" : "Kapalı");
-        });
-      }
-
       if (attachBtn && imgFileEl) attachBtn.addEventListener("click", function () { imgFileEl.click(); });
       if (extraBtn && extraFileEl) extraBtn.addEventListener("click", function () { extraFileEl.click(); });
 
-      function handleFileInput(fileInput, isExtra) {
-        if (!fileInput || !fileInput.files || !fileInput.files[0]) return;
-        var reader = new FileReader();
-        reader.onload = function (ev) {
-          setImage(ev.target.result, isExtra);
-          fileInput.value = "";
-        };
-        reader.readAsDataURL(fileInput.files[0]);
+      if (imgFileEl) {
+        imgFileEl.addEventListener("change", function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function () { setImage(r.result, false); };
+          r.readAsDataURL(f);
+          imgFileEl.value = "";
+        });
       }
 
-      if (imgFileEl) imgFileEl.addEventListener("change", function () { handleFileInput(imgFileEl, false); });
-      if (extraFileEl) extraFileEl.addEventListener("change", function () { handleFileInput(extraFileEl, true); });
+      if (extraFileEl) {
+        extraFileEl.addEventListener("change", function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function () { setImage(r.result, true); };
+          r.readAsDataURL(f);
+          extraFileEl.value = "";
+        });
+      }
 
       if (clearMainBtn) clearMainBtn.addEventListener("click", function () { attachedMainImg = null; refreshChips(); });
       if (clearExtraBtn) clearExtraBtn.addEventListener("click", function () { attachedExtraImg = null; refreshChips(); });
-
-      if (sketchBtn && sketchPanel) {
-        sketchBtn.addEventListener("click", function () { sketchPanel.classList.toggle("active"); });
-      }
-      if (sketchCloseBtn && sketchPanel) {
-        sketchCloseBtn.addEventListener("click", function () { sketchPanel.classList.remove("active"); });
-      }
-      if (sketchClearBtn && sketchCtx && sketchCanvas) {
-        sketchClearBtn.addEventListener("click", function () {
-          sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height);
-        });
-      }
-      if (sketchApplyBtn && sketchCanvas) {
-        sketchApplyBtn.addEventListener("click", function () {
-          var dataUrl = sketchCanvas.toDataURL("image/png");
-          setImage(dataUrl, false);
-          if (sketchPanel) sketchPanel.classList.remove("active");
-        });
-      }
 
       function getCanvasPoint(evt) {
         var rect = sketchCanvas.getBoundingClientRect();
@@ -785,48 +755,118 @@
         return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
       }
 
-      if (sketchCanvas && sketchCtx) {
-        sketchCanvas.addEventListener("pointerdown", function (e) {
-          drawing = true;
-          lastPt = getCanvasPoint(e);
-        });
-        sketchCanvas.addEventListener("pointermove", function (e) {
-          if (!drawing || !lastPt) return;
-          var pt = getCanvasPoint(e);
-          sketchCtx.strokeStyle = sketchColor ? sketchColor.value : "#ffffff";
-          sketchCtx.lineWidth = sketchSize ? Number(sketchSize.value) : 4;
-          sketchCtx.lineCap = "round";
-          sketchCtx.lineJoin = "round";
-          sketchCtx.beginPath();
-          sketchCtx.moveTo(lastPt.x, lastPt.y);
-          sketchCtx.lineTo(pt.x, pt.y);
-          sketchCtx.stroke();
-          lastPt = pt;
-        });
-        window.addEventListener("pointerup", function () {
-          drawing = false;
-          lastPt = null;
+      function startDraw(evt) {
+        if (!sketchCtx) return;
+        drawing = true;
+        lastPt = getCanvasPoint(evt);
+        evt.preventDefault();
+      }
+
+      function moveDraw(evt) {
+        if (!drawing || !sketchCtx || !lastPt) return;
+        var pt = getCanvasPoint(evt);
+        sketchCtx.strokeStyle = (sketchColor && sketchColor.value) || "#ffffff";
+        sketchCtx.lineWidth = Number((sketchSize && sketchSize.value) || 4);
+        sketchCtx.lineCap = "round";
+        sketchCtx.lineJoin = "round";
+        sketchCtx.beginPath();
+        sketchCtx.moveTo(lastPt.x, lastPt.y);
+        sketchCtx.lineTo(pt.x, pt.y);
+        sketchCtx.stroke();
+        lastPt = pt;
+        evt.preventDefault();
+      }
+
+      function endDraw() {
+        drawing = false;
+        lastPt = null;
+      }
+
+      if (sketchCanvas) {
+        sketchCanvas.addEventListener("mousedown", startDraw);
+        sketchCanvas.addEventListener("mousemove", moveDraw);
+        window.addEventListener("mouseup", endDraw);
+        sketchCanvas.addEventListener("touchstart", startDraw, { passive: false });
+        sketchCanvas.addEventListener("touchmove", moveDraw, { passive: false });
+        window.addEventListener("touchend", endDraw);
+      }
+
+      if (sketchBtn && sketchPanel) sketchBtn.addEventListener("click", function () { sketchPanel.classList.toggle("active"); });
+      if (sketchClearBtn && sketchCtx && sketchCanvas) {
+        sketchClearBtn.addEventListener("click", function () { sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height); });
+      }
+      if (sketchCloseBtn && sketchPanel) sketchPanel.addEventListener("click", function () { sketchPanel.classList.remove("active"); });
+      if (sketchApplyBtn && sketchCanvas) {
+        sketchApplyBtn.addEventListener("click", function () {
+          try {
+            var dataUrl = sketchCanvas.toDataURL("image/png");
+            setImage(dataUrl, false);
+            if (sketchPanel) sketchPanel.classList.remove("active");
+            addBot("NEXUS Eskiz", ["Eskiz ana görsel olarak eklendi. İstersen notunu yazıp Gönder'e bas."]);
+          } catch (e) {
+            addBot("NEXUS Eskiz", ["Eskiz görsele dönüştürülemedi."]);
+          }
         });
       }
 
-      if (micEl && ("webkitSpeechRecognition" in window || "SpeechRecognition" in window)) {
-        var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        var rec = new Rec();
+      if (memoryEl) {
+        memoryEl.addEventListener("click", function () {
+          var lines = [];
+          lines.push("Öz-Gelişim Kuralları (" + evolvedMemory.improvements.length + "):");
+          for (var i = 0; i < evolvedMemory.improvements.length; i++) lines.push("- " + evolvedMemory.improvements[i]);
+          lines.push("Kayıtlı Notlar (" + evolvedMemory.notes.length + "):");
+          for (var j = 0; j < evolvedMemory.notes.length; j++) {
+            var n = evolvedMemory.notes[j];
+            lines.push("- " + (typeof n === "string" ? n : n.text));
+          }
+          addBot("NEXUS Hafıza", lines);
+        });
+      }
+
+      if (voiceEl) {
+        voiceEl.addEventListener("click", function () {
+          voiceOn = !voiceOn;
+          voiceEl.textContent = voiceOn ? "Ses: Açık" : "Ses: Kapalı";
+          if (!voiceOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+        });
+      }
+
+      if (clearEl) {
+        clearEl.addEventListener("click", function () {
+          if (chatEl) chatEl.innerHTML = "";
+          chatHistory = [];
+          saveChatHistory();
+          appendIdentityCard(true);
+        });
+      }
+
+      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (micEl && SpeechRec) {
+        var rec = new SpeechRec();
         rec.lang = "tr-TR";
         rec.interimResults = false;
-        rec.onresult = function (event) {
-          var transcript = event.results && event.results[0] && event.results[0][0] ? event.results[0][0].transcript : "";
+        micEl.addEventListener("click", function () {
+          try {
+            setStatus("Dinleniyor…");
+            rec.start();
+          } catch (e) {
+            setStatus("Hazır");
+          }
+        });
+        rec.onresult = function (evt) {
+          var transcript = evt.results && evt.results[0] && evt.results[0][0] ? evt.results[0][0].transcript : "";
           if (transcript && inputEl) {
             inputEl.value = transcript;
             handleSend();
           }
         };
-        micEl.addEventListener("click", function () {
-          try { rec.start(); } catch (e) {}
-        });
+        rec.onerror = function () { setStatus("Hazır"); };
+        rec.onend = function () { setStatus("Hazır"); };
+      } else if (micEl) {
+        micEl.style.display = "none";
       }
 
-      addBot("NEXUS", [WELCOME_MESSAGE]);
+      appendIdentityCard(true);
     })();
   </script>
 </body>
