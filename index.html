@@ -137,8 +137,8 @@
   <script>
     (function () {
       var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
-      var STORAGE_KEY = "nexus_self_evolution_memory_v10";
-      var HISTORY_KEY = "nexus_chat_history_v10";
+      var STORAGE_KEY = "nexus_self_evolution_memory_v11";
+      var HISTORY_KEY = "nexus_chat_history_v11";
       var LOGO_SRC = "./nexus-logo.svg?v=15";
       var SPECIAL_SONG_URL = "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV";
       var SPECIAL_SONG_NOTE = "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
@@ -581,7 +581,7 @@
         var updatedHistory = chatHistory.concat([{ role: "user", parts: [{ text: composedPrompt }] }]).slice(-2);
 
         var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        var timer = controller ? setTimeout(function () { controller.abort(); }, 25000) : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 45000) : null;
 
         fetch(WORKER_URL, {
           method: "POST",
