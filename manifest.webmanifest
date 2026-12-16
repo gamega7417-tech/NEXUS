@@ -1,13 +1,21 @@
 {
-  "background_color": "#ffffff",
+  "background_color": "#060608",
   "dir": "ltr",
   "display": "standalone",
   "name": "NEXUS GB",
-  "orientation": "any",
-  "scope": "/",
   "short_name": "NEXUS GB",
-  "start_url": "/",
-  "theme_color": "#ffffff",
+  "orientation": "any",
+  "scope": "/NEXUS/",
+  "start_url": "/NEXUS/",
+  "theme_color": "#ef4444",
   "description": "NEXUS GB yapay zeka web uygulamasi",
-  "id": "https://gamega7417-tech.github.io/NEXUS/](https://gamega7417-tech.github.io/NEXUS/"
+  "id": "/NEXUS/",
+  "icons": [
+    {
+      "src": "./nexus-logo.svg?v=15",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
