@@ -2,22 +2,22 @@
   "name": "NEXUS GB",
   "short_name": "NEXUS GB",
   "description": "NEXUS GB web uygulaması",
-  "start_url": "./",
-  "scope": "./",
-  "id": "./",
+  "start_url": "https://gamega7417-tech.github.io/NEXUS/",
+  "scope": "https://gamega7417-tech.github.io/NEXUS/",
+  "id": "https://gamega7417-tech.github.io/NEXUS/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#060608",
   "theme_color": "#ef4444",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "https://gamega7417-tech.github.io/NEXUS/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "https://gamega7417-tech.github.io/NEXUS/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
