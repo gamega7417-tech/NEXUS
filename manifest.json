@@ -1,14 +1,17 @@
 {
   "name": "NEXUS GB",
   "short_name": "NEXUS GB",
-  "description": "NEXUS GB web uygulaması",
+  "description": "NEXUS GB yapay zeka asistan web uygulaması",
+  "id": "https://gamega7417-tech.github.io/NEXUS/",
   "start_url": "https://gamega7417-tech.github.io/NEXUS/",
   "scope": "https://gamega7417-tech.github.io/NEXUS/",
-  "id": "https://gamega7417-tech.github.io/NEXUS/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#060608",
   "theme_color": "#ef4444",
+  "lang": "tr",
+  "dir": "ltr",
+  "categories": ["productivity", "utilities"],
   "icons": [
     {
       "src": "https://gamega7417-tech.github.io/NEXUS/icon-192.png",
