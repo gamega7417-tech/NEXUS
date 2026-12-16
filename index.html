@@ -137,8 +137,8 @@
   <script>
     (function () {
       var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
-      var STORAGE_KEY = "nexus_self_evolution_memory_v11";
-      var HISTORY_KEY = "nexus_chat_history_v11";
+      var STORAGE_KEY = "nexus_self_evolution_memory_v12";
+      var HISTORY_KEY = "nexus_chat_history_v12";
       var LOGO_SRC = "./nexus-logo.svg?v=15";
       var SPECIAL_SONG_URL = "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV";
       var SPECIAL_SONG_NOTE = "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
@@ -389,7 +389,7 @@
         chatEl.scrollTop = chatEl.scrollHeight;
       }
 
-      function appendIdentityCard(includeIntro) {
+      function appendIdentityCard() {
         if (!chatEl) return;
         var d = document.createElement("div");
         d.className = "msg bot";
@@ -409,9 +409,7 @@
         d.appendChild(t);
 
         var p1 = document.createElement("div");
-        p1.textContent = includeIntro
-          ? (WELCOME_MESSAGE + "\n\nBeni geliştiren kişi " + CREATOR_PROFILE.name + " (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + ").")
-          : ("Beni " + CREATOR_PROFILE.name + " geliştirdi (" + CREATOR_PROFILE.birthDate + ", " + CREATOR_PROFILE.birthPlace + " doğumlu; " + CREATOR_PROFILE.role + ").");
+        p1.textContent = WELCOME_MESSAGE;
         d.appendChild(p1);
 
         var row = document.createElement("div");
@@ -638,7 +636,7 @@
         }
 
         if (INTRO_TRIGGER.test(text) || CREATOR_TRIGGER.test(text)) {
-          appendIdentityCard(INTRO_TRIGGER.test(text));
+          appendIdentityCard();
           return;
         }
 
@@ -836,7 +834,7 @@
           if (chatEl) chatEl.innerHTML = "";
           chatHistory = [];
           saveChatHistory();
-          appendIdentityCard(true);
+          appendIdentityCard();
         });
       }
 
@@ -866,7 +864,7 @@
         micEl.style.display = "none";
       }
 
-      appendIdentityCard(true);
+      appendIdentityCard();
     })();
   </script>
 </body>
