@@ -2,6 +2,7 @@
   "name": "NEXUS GB",
   "short_name": "NEXUS GB",
   "description": "NEXUS GB yapay zeka asistan web uygulaması",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
