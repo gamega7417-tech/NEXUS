@@ -21,7 +21,7 @@ let recognition = null;
 let listening = false;
 let selectedVoice = "female";
 let speechRate = 1;
-let history = loadHistory();
+let chatHistory = loadHistory();
 
 function loadHistory() {
   try {
@@ -35,7 +35,7 @@ function loadHistory() {
 
 function saveHistory() {
   try {
-    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history.slice(-20)));
+    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(chatHistory.slice(-20)));
   } catch (_) {}
 }
 
@@ -103,8 +103,8 @@ function addSongBubble() {
 }
 
 function restoreHistoryBubbles() {
-  if (!Array.isArray(history) || !history.length) return;
-  history.forEach(item => {
+  if (!Array.isArray(chatHistory) || !chatHistory.length) return;
+  chatHistory.forEach(item => {
     const text = Array.isArray(item.parts)
       ? item.parts.map(p => p.text || "").join("").trim()
       : "";
@@ -118,11 +118,11 @@ async function askNexus(userMessage) {
     throw new Error("Tarayıcı fetch desteğini engelliyor.");
   }
 
-  history.push({
+  chatHistory.push({
     role: "user",
     parts: [{ text: userMessage }]
   });
-  history = history.slice(-20);
+  chatHistory = chatHistory.slice(-20);
 
   const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
   const timeoutId = controller ? setTimeout(() => controller.abort(), 25000) : null;
@@ -142,7 +142,7 @@ async function askNexus(userMessage) {
             }
           ]
         },
-        contents: history.slice(-20),
+        contents: chatHistory.slice(-20),
         tools: [{ google_search: {} }]
       })
     });
@@ -158,7 +158,7 @@ async function askNexus(userMessage) {
     }
 
     if (!response.ok) {
-      history.pop();
+      chatHistory.pop();
       const errMsg =
         data?.error?.message ||
         data?.error ||
@@ -182,22 +182,22 @@ async function askNexus(userMessage) {
 
     reply = reply.trim();
     if (!reply) {
-      history.pop();
+      chatHistory.pop();
       throw new Error("Worker'dan boş yanıt döndü.");
     }
 
-    history.push({
+    chatHistory.push({
       role: "model",
       parts: [{ text: reply }]
     });
-    history = history.slice(-20);
+    chatHistory = chatHistory.slice(-20);
     saveHistory();
 
     return reply;
   } catch (err) {
     if (timeoutId) clearTimeout(timeoutId);
     if (err?.name === "AbortError") {
-      history.pop();
+      chatHistory.pop();
       throw new Error("İstek zaman aşımına uğradı.");
     }
     throw err;
