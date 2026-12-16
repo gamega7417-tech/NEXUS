@@ -1,4 +1,223 @@
-<!doctype html><html><body><script>
-const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" rx="112" fill="#09090c"/><rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="#ef4444" stroke-width="10"/><ellipse cx="256" cy="184" rx="136" ry="44" transform="rotate(-18 256 184)" fill="none" stroke="#ef4444" stroke-width="12"/><path d="M174 264 V112 L306 228 V112 H338 V264 L206 148 V264 Z" fill="#ffffff"/><circle cx="362" cy="134" r="14" fill="#ef4444"/><text x="256" y="348" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="60" font-weight="900">NEXUS</text><line x1="148" y1="376" x2="364" y2="376" stroke="#ef4444" stroke-width="8"/><text x="256" y="432" text-anchor="middle" fill="#ef4444" font-family="Arial,sans-serif" font-size="44" font-weight="800">GB</text></svg>`;
-[192,512].forEach((s,i)=>setTimeout(()=>{const img=new Image(),b=new Blob([svg],{type:"image/svg+xml"}),u=URL.createObjectURL(b);img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=s;c.getContext("2d").drawImage(img,0,0,s,s);URL.revokeObjectURL(u);const a=document.createElement("a");a.download=`icon-${s}.png`;a.href=c.toDataURL("image/png");a.click()};img.src=u},i*400));
-</script></body></html>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS GB — İkon Üretici</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: #060608;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px;
+    }
+
+    .box {
+      width: 100%;
+      max-width: 740px;
+      background: #0c0c10;
+      border: 1px solid #262630;
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      letter-spacing: 1px;
+    }
+
+    p {
+      margin: 0 0 18px;
+      color: #b3b3c2;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 0;
+      background: #ef4444;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #b91c1c;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: #121218;
+      border: 1px solid #262630;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .card canvas {
+      max-width: 192px;
+      max-height: 192px;
+      width: 100%;
+      height: auto;
+      border-radius: 28px;
+      border: 1px solid #2e2e3a;
+      background: #060608;
+      display: block;
+      margin: 0 auto 12px;
+    }
+
+    .card a {
+      display: inline-block;
+      color: #ef4444;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .card a:hover {
+      text-decoration: underline;
+    }
+
+    #status {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #ef4444;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>NEXUS GB — İkon Üretici</h1>
+    <p>Gönderdiğin NEXUS GB SVG logosundan <strong>192×192</strong> ve <strong>512×512</strong> PNG ikonlar üretir ve indirilebilir hale getirir.</p>
+
+    <div class="actions">
+      <button id="render-btn" type="button">İkonları Yeniden Oluştur</button>
+      <button id="download-both-btn" type="button">İkisini de İndir</button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div>192 × 192</div>
+        <canvas id="c192" width="192" height="192"></canvas>
+        <a id="dl192" download="icon-192.png">icon-192.png İndir</a>
+      </div>
+      <div class="card">
+        <div>512 × 512</div>
+        <canvas id="c512" width="512" height="512"></canvas>
+        <a id="dl512" download="icon-512.png">icon-512.png İndir</a>
+      </div>
+    </div>
+
+    <div id="status"></div>
+  </div>
+
+  <script>
+    (function () {
+      var SVG_MARKUP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0b0e" />
+      <stop offset="100%" stop-color="#050507" />
+    </linearGradient>
+    <linearGradient id="redGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ef4444" />
+      <stop offset="100%" stop-color="#991b1b" />
+    </linearGradient>
+    <linearGradient id="whiteMetal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#d4d4d8" />
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="#ef4444" stroke-width="8" opacity="0.85" />
+
+  <ellipse cx="256" cy="184" rx="136" ry="44" transform="rotate(-18 256 184)" fill="none" stroke="url(#redGlow)" stroke-width="11" />
+
+  <path d="M174 264 V112 L306 228 V112 H338 V264 L206 148 V264 Z" fill="url(#whiteMetal)" />
+  <circle cx="362" cy="134" r="12" fill="#ef4444" />
+
+  <text x="256" y="346" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="60" font-weight="900" letter-spacing="9">
+    NEXUS
+  </text>
+
+  <line x1="148" y1="374" x2="364" y2="374" stroke="#ef4444" stroke-width="7" stroke-linecap="round" />
+
+  <text x="256" y="430" text-anchor="middle" fill="#ef4444" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="8">
+    GB
+  </text>
+</svg>`;
+
+      var statusEl = document.getElementById("status");
+      var renderBtn = document.getElementById("render-btn");
+      var downloadBothBtn = document.getElementById("download-both-btn");
+
+      function renderIcons() {
+        var blob = new Blob([SVG_MARKUP], { type: "image/svg+xml;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var img = new Image();
+
+        img.onload = function () {
+          var targets = [
+            { canvas: document.getElementById("c192"), link: document.getElementById("dl192") },
+            { canvas: document.getElementById("c512"), link: document.getElementById("dl512") }
+          ];
+
+          targets.forEach(function (item) {
+            var ctx = item.canvas.getContext("2d");
+            ctx.clearRect(0, 0, item.canvas.width, item.canvas.height);
+            ctx.drawImage(img, 0, 0, item.canvas.width, item.canvas.height);
+            item.link.href = item.canvas.toDataURL("image/png");
+          });
+
+          URL.revokeObjectURL(url);
+          statusEl.textContent = "192x192 ve 512x512 ikonlar hazır.";
+        };
+
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          statusEl.textContent = "SVG görseli yüklenemedi.";
+        };
+
+        img.src = url;
+      }
+
+      downloadBothBtn.addEventListener("click", function () {
+        document.getElementById("dl192").click();
+        setTimeout(function () {
+          document.getElementById("dl512").click();
+        }, 150);
+      });
+
+      renderBtn.addEventListener("click", renderIcons);
+      renderIcons();
+    })();
+  </script>
+</body>
+</html>
