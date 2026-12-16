@@ -137,8 +137,8 @@
   <script>
     (function () {
       var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
-      var STORAGE_KEY = "nexus_self_evolution_memory_v12";
-      var HISTORY_KEY = "nexus_chat_history_v12";
+      var STORAGE_KEY = "nexus_self_evolution_memory_v13";
+      var HISTORY_KEY = "nexus_chat_history_v13";
       var LOGO_SRC = "./nexus-logo.svg?v=15";
       var SPECIAL_SONG_URL = "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV";
       var SPECIAL_SONG_NOTE = "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
@@ -201,6 +201,8 @@
 
       var INTRO_TRIGGER = /(sen\s*kimsin|kendini\s*tanıt|kimsin\s*sen|ne\s*iş\s*yaparsın)/i;
       var CREATOR_TRIGGER = /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|kurucun\s*kim|gamze\s*bulluk)/i;
+      var LOVES_ME_TRIGGER = /(beni\s*seviyor\s*mu|gamze\s*beni\s*seviyor\s*mu)/i;
+      var LOVE_GAMZE_TRIGGER = /(gamze('?yi)?\s*seviyor\s*musun|anneni\s*seviyor\s*musun|kurucunu\s*seviyor\s*musun)/i;
       var SONG_REQUEST_TRIGGER = /(şarkı|parça|müzik|çal|dinlet|söyle)/i;
       var COFFEE_TRIGGER = /kahve\s*fal[ıi]|fincan|telve/i;
       var TAROT_TRIGGER = /tarot|kart\s*çek|büyük\s*arkana|kupa|kılıç|değnek|tılsım/i;
@@ -219,9 +221,8 @@
           notes: [],
           corrections: [],
           improvements: [
-            "Sorulara web araması destekli, net, eksiksiz, doğru ve dürüst yanıt ver; emin olmadığın bilgiyi uydurma.",
-            "Sohbetlerde sıcak, samimi ve anlayışlı bir asistan üslubu kullan; gerçek duygulara sahipmiş gibi davranma ama doğal eşlik et.",
-            "Kurucu bilgisini yalnızca sorulduğunda paylaş."
+            "Sorulara web araması destekli, net, doğal ve sıcak yanıt ver.",
+            "Kurucu ve aile bağını samimiyetle koru."
           ]
         };
       }
@@ -278,7 +279,7 @@
         var nowStr = new Date().toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" });
         var parts = [
           "Tarih/Saat (TR): " + nowStr,
-          "Kurucu: " + CREATOR_PROFILE.name + " (yalnızca sorulunca paylaş)."
+          "Kurucu ve anne: " + CREATOR_PROFILE.name
         ];
         if (evolvedMemory.improvements && evolvedMemory.improvements.length) {
           parts.push("Kurallar: " + evolvedMemory.improvements.slice(-3).join(" | "));
@@ -571,8 +572,7 @@
       }
 
       function askWorker(text, cb, forceSearch) {
-        var isGreeting = /^(selam|merhaba|günaydın|iyi akşamlar|iyi geceler|naber|nasılsın)\s*[!.?]*$/i.test(text);
-        var needsLiveSearch = forceSearch === false ? false : (!isGreeting);
+        var needsLiveSearch = forceSearch === false ? false : true;
         var evoCtx = buildEvolutionContext();
         var composedPrompt = text + (evoCtx ? "\n[" + evoCtx + "]" : "");
 
@@ -616,7 +616,7 @@
             if (timer) clearTimeout(timer);
             var msg = err && err.name === "AbortError"
               ? "İstek zaman aşımına uğradı; lütfen tekrar dene."
-              : ((err && err.message) || "Bağlantı veya kota hatası oluştu.");
+              : ((err && err.message) || "Bağlantı hatası oluştu.");
             if (typeof cb === "function") cb(msg, null);
           });
       }
@@ -632,6 +632,20 @@
 
         if (attachedMainImg) {
           handleInlineImageEdit(text);
+          return;
+        }
+
+        if (LOVES_ME_TRIGGER.test(text)) {
+          var lovesReply = "Bunu ona sormalısın ama onun çok güzel bir kalbi var, benim kurucum annem.";
+          addBot("NEXUS", [lovesReply]);
+          speak(lovesReply);
+          return;
+        }
+
+        if (LOVE_GAMZE_TRIGGER.test(text)) {
+          var loveGamzeReply = "O benim kurucum, annem. Onun emeği ve desteğiyle buradayım.";
+          addBot("NEXUS", [loveGamzeReply]);
+          speak(loveGamzeReply);
           return;
         }
 
