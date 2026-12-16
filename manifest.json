@@ -5,20 +5,20 @@
   "name": "NEXUS GB",
   "short_name": "NEXUS GB",
   "orientation": "any",
-  "scope": "/NEXUS/",
-  "start_url": "/NEXUS/",
+  "scope": "./",
+  "start_url": "./",
   "theme_color": "#ef4444",
   "description": "NEXUS GB yapay zeka web uygulamasi",
-  "id": "/NEXUS/",
+  "id": "./",
   "icons": [
     {
-      "src": "/NEXUS/icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/NEXUS/icon-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
