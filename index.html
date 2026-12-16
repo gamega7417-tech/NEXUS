@@ -560,14 +560,14 @@
       function extractTextFromPayload(d, raw) {
         if (!d) return (raw || "").trim();
         if (typeof d === "string") return d.trim();
+        if (d.error && typeof d.error.message === "string") return d.error.message.trim();
+        if (typeof d.error === "string") return d.error.trim();
         var fields = ["reply", "response", "text", "answer", "result", "output", "message"];
         for (var i = 0; i < fields.length; i++) {
           var val = d[fields[i]];
           if (typeof val === "string" && val.trim()) return val.trim();
           if (val && typeof val.text === "string" && val.text.trim()) return val.text.trim();
         }
-        if (d.error && typeof d.error.message === "string") return d.error.message.trim();
-        if (typeof d.error === "string") return d.error.trim();
         return "";
       }
 
@@ -598,11 +598,11 @@
             return r.text().then(function (raw) {
               var parsed = null;
               try { parsed = raw ? JSON.parse(raw) : null; } catch (e) {}
-              if (!r.ok) {
-                var errMsg = extractTextFromPayload(parsed, raw) || ("Sunucu yanıtı: HTTP " + r.status);
-                throw new Error(errMsg);
+              var msg = extractTextFromPayload(parsed, raw);
+              if (!r.ok || (parsed && parsed.ok === false)) {
+                throw new Error(msg || ("Sunucu yanıtı: HTTP " + r.status));
               }
-              return extractTextFromPayload(parsed, raw) || "Yanıt alındı ancak metin içeriği boş geldi.";
+              return msg || "Yanıt alındı ancak metin içeriği boş geldi.";
             });
           })
           .then(function (replyText) {
