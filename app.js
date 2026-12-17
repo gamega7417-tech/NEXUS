@@ -12,6 +12,9 @@ const settingsCard = document.querySelector(".settings-card");
 
 const pickFemaleBtn = document.getElementById("pick-neon-female");
 const pickMaleBtn = document.getElementById("pick-neon-male");
+const neonCharName = document.getElementById("neon-char-name");
+const neonStateText = document.getElementById("neon-state-text");
+const neonAvatarWrap = document.getElementById("neon-avatar-wrap");
 
 const WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
 const HISTORY_STORAGE_KEY = "nexus_chat_history_v1";
@@ -21,20 +24,46 @@ const SPECIAL_SONG_NOTE =
 const SONG_TRIGGER = /(şarkı|parça|müzik)\s*(çal|dinlet|söyle|aç|bul)|bana\s*(şarkı|parça|müzik)\s*(söyle|çal|dinlet)/i;
 const PHOTOSHOP_TRIGGER = /^(photoshop|fotoğraf\s*düzenle|fotograf\s*duzenle|görsel\s*düzenle|gorsel\s*duzenle|arka\s*plan\s*(sil|değiştir|degistir)|saç\s*rengi|sac\s*rengi|kıyafet\s*rengi|kiyafet\s*rengi|nesne\s*(kaldır|kaldir|sil|ekle))/i;
 const CHAT_COMMAND_TRIGGER = /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i;
+const FEMALE_VOICE_CMD = /^(kadın\s*(sesi|karakter|ol)|kadın\s*sesiyle\s*konuş)$/i;
+const MALE_VOICE_CMD = /^(erkek\s*(sesi|karakter|ol)|erkek\s*sesiyle\s*konuş)$/i;
 
 let recognition = null;
 let listening = false;
 let selectedVoice = "female";
 let speechRate = 1;
 let voiceChatActive = false;
+let availableVoices = [];
 let chatHistory = loadHistory();
 
-function applyCharacter(gender) {
+function refreshVoices() {
+  if (!("speechSynthesis" in window)) return;
+  availableVoices = window.speechSynthesis.getVoices() || [];
+}
+
+if ("speechSynthesis" in window) {
+  refreshVoices();
+  window.speechSynthesis.onvoiceschanged = refreshVoices;
+}
+
+function applyCharacter(gender, speakConfirm = false) {
   selectedVoice = gender === "male" ? "male" : "female";
   document.body.dataset.nexusCharacter = selectedVoice;
+
+  if (neonCharName) {
+    neonCharName.textContent = selectedVoice === "male" ? "Neon Erkek #1" : "Neon Kadın #1";
+  }
   if (voiceSelect) voiceSelect.value = selectedVoice;
   if (pickFemaleBtn) pickFemaleBtn.classList.toggle("active", selectedVoice === "female");
   if (pickMaleBtn) pickMaleBtn.classList.toggle("active", selectedVoice === "male");
+
+  if (speakConfirm) {
+    const msg =
+      selectedVoice === "male"
+        ? "Erkek karakter ve erkek sesi aktif."
+        : "Kadın karakter ve kadın sesi aktif.";
+    addBubble(msg, "");
+    say(msg);
+  }
 }
 
 function setVoiceChatActive(active) {
@@ -42,6 +71,18 @@ function setVoiceChatActive(active) {
   document.body.dataset.nexusVoiceActive = voiceChatActive ? "true" : "false";
   if (voiceChatActive && hero) {
     hero.style.display = "flex";
+  }
+  if (neonStateText) {
+    neonStateText.textContent = voiceChatActive ? "Sesli sohbet aktif" : "Sohbete hazır";
+  }
+}
+
+function setSpeakingState(active) {
+  if (neonAvatarWrap) neonAvatarWrap.classList.toggle("speaking", Boolean(active));
+  if (neonStateText) {
+    neonStateText.textContent = active
+      ? "Konuşuyor..."
+      : (voiceChatActive ? "Sesli sohbet aktif" : "Sohbete hazır");
   }
 }
 
@@ -65,30 +106,50 @@ function setStatus(msg) {
   if (statusText) statusText.textContent = msg;
 }
 
+function pickVoiceByGender(gender) {
+  if (!availableVoices.length) refreshVoices();
+  const trVoices = availableVoices.filter(v => v && /tr/i.test(v.lang || ""));
+  const pool = trVoices.length ? trVoices : availableVoices;
+  if (!pool.length) return null;
+
+  const femaleRegex = /(female|kadın|woman|gamze|didem|gizem|yelda|seda|deniz|zeynep|siri|google türkçe)/i;
+  const maleRegex = /(male|erkek|man|ahmet|mehmet|tolga|cem|emre|burak)/i;
+
+  if (gender === "male") {
+    return pool.find(v => maleRegex.test(v.name || "")) ||
+      pool.find(v => !femaleRegex.test(v.name || "")) ||
+      pool[0];
+  }
+  return pool.find(v => femaleRegex.test(v.name || "")) ||
+    pool.find(v => !maleRegex.test(v.name || "")) ||
+    pool[0];
+}
+
 function say(text) {
   if (!("speechSynthesis" in window)) {
     setStatus("Bu tarayıcı sesli okumayı desteklemiyor.");
     return;
   }
   try {
-    speechSynthesis.cancel();
+    const gender = document.body.dataset.nexusCharacter === "male" ? "male" : "female";
+    window.speechSynthesis.cancel();
+
     const utterance = new SpeechSynthesisUtterance(String(text || "").slice(0, 500));
     utterance.lang = "tr-TR";
     utterance.rate = speechRate;
-    utterance.pitch = selectedVoice === "female" ? 1.15 : 0.85;
+    utterance.pitch = gender === "male" ? 0.8 : 1.2;
 
-    const voices = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith("tr"));
-    if (voices.length) {
-      const preferred = voices.find(v =>
-        selectedVoice === "female"
-          ? /female|kadın|woman|gamze|didem|gizem|yelda|seda|deniz|zeynep/i.test(v.name)
-          : /male|erkek|man|ahmet|mehmet|tolga|cem|emre/i.test(v.name)
-      );
-      utterance.voice =
-        preferred || voices[selectedVoice === "female" ? 0 : Math.min(1, voices.length - 1)];
-    }
-    speechSynthesis.speak(utterance);
-  } catch (_) {}
+    const chosen = pickVoiceByGender(gender);
+    if (chosen) utterance.voice = chosen;
+
+    utterance.onstart = () => setSpeakingState(true);
+    utterance.onend = () => setSpeakingState(false);
+    utterance.onerror = () => setSpeakingState(false);
+
+    window.speechSynthesis.speak(utterance);
+  } catch (_) {
+    setSpeakingState(false);
+  }
 }
 
 function addBubble(text, who) {
@@ -189,7 +250,8 @@ async function askNexus(userMessage) {
       body: JSON.stringify({
         prompt: userMessage,
         message: userMessage,
-        character: selectedVoice,
+        character: document.body.dataset.nexusCharacter || selectedVoice,
+        voiceActive: document.body.dataset.nexusVoiceActive === "true",
         systemInstruction: {
           parts: [
             {
@@ -260,6 +322,18 @@ async function askNexus(userMessage) {
 }
 
 async function respond(text) {
+  if (FEMALE_VOICE_CMD.test(text)) {
+    setStatus("Hazır");
+    applyCharacter("female", true);
+    return;
+  }
+
+  if (MALE_VOICE_CMD.test(text)) {
+    setStatus("Hazır");
+    applyCharacter("male", true);
+    return;
+  }
+
   if (CHAT_COMMAND_TRIGGER.test(text)) {
     setVoiceChatActive(true);
     const intro =
@@ -393,15 +467,15 @@ if (mic) {
   };
 }
 
-if (pickFemaleBtn) pickFemaleBtn.addEventListener("click", () => applyCharacter("female"));
-if (pickMaleBtn) pickMaleBtn.addEventListener("click", () => applyCharacter("male"));
+if (pickFemaleBtn) pickFemaleBtn.addEventListener("click", () => applyCharacter("female", false));
+if (pickMaleBtn) pickMaleBtn.addEventListener("click", () => applyCharacter("male", false));
 
 if (settingsBtn && settings && typeof settings.showModal === "function") {
   settingsBtn.onclick = () => settings.showModal();
 }
 if (voiceSelect) {
   voiceSelect.onchange = e => {
-    applyCharacter(e.target.value);
+    applyCharacter(e.target.value, false);
   };
 }
 if (rateInput) {
@@ -411,7 +485,7 @@ if (rateInput) {
 }
 if (settingsCard) {
   settingsCard.addEventListener("submit", () => {
-    if (voiceSelect) applyCharacter(voiceSelect.value);
+    if (voiceSelect) applyCharacter(voiceSelect.value, false);
     if (rateInput) speechRate = Number(rateInput.value);
     setStatus("Ses ayarların kaydedildi.");
   });
@@ -432,7 +506,7 @@ document.querySelectorAll(".tool").forEach(b => {
   };
 });
 
-applyCharacter(document.body.dataset.nexusCharacter || "female");
+applyCharacter(document.body.dataset.nexusCharacter || "female", false);
 setVoiceChatActive(false);
 restoreHistoryBubbles();
 
