@@ -7,13 +7,9 @@
 
 :root {
   --nexus-red: #ff003c;
-  --nexus-red-soft: #ef4444;
-  --nexus-red-glow: rgba(255, 0, 60, 0.55);
-
+  --nexus-red-glow: rgba(255, 0, 60, 0.5);
   --nexus-blue: #00b7ff;
-  --nexus-blue-soft: #38bdf8;
-  --nexus-blue-glow: rgba(0, 183, 255, 0.55);
-
+  --nexus-blue-glow: rgba(0, 183, 255, 0.5);
   --nexus-bg: #060608;
   --nexus-panel: #0c0c11;
   --nexus-card: #121218;
@@ -32,7 +28,7 @@ body {
 
 /* --- SOL AÇILIR MENÜ (CHATGPT DÜZENİ) --- */
 .nexus-sidebar {
-  width: 284px;
+  width: 280px;
   flex-shrink: 0;
   background: var(--nexus-panel);
   border-right: 1px solid rgba(255, 0, 60, 0.35);
@@ -41,45 +37,16 @@ body {
   justify-content: space-between;
   padding: 14px 12px;
   gap: 12px;
-  box-shadow: 0 0 24px rgba(255, 0, 60, 0.12);
-  transition: width 0.22s ease, transform 0.22s ease, padding 0.22s ease, opacity 0.22s ease;
-  z-index: 30;
+  transition: width 0.22s ease, padding 0.22s ease, opacity 0.22s ease;
+  z-index: 40;
 }
 
 .nexus-sidebar.collapsed {
   width: 0;
   padding: 0;
-  overflow: hidden;
   border-right: 0;
+  overflow: hidden;
   opacity: 0;
-}
-
-.nexus-sidebar-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.nexus-new-chat-btn {
-  flex: 1;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 0, 60, 0.55);
-  background: #19090e;
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  transition: background 0.16s ease, box-shadow 0.16s ease;
-}
-
-.nexus-new-chat-btn:hover {
-  background: #2b0912;
-  box-shadow: 0 0 14px rgba(255, 0, 60, 0.35);
 }
 
 .nexus-sidebar-scroll {
@@ -88,7 +55,6 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding-right: 2px;
 }
 
 .nexus-sidebar-section {
@@ -106,6 +72,29 @@ body {
   padding: 2px 6px;
 }
 
+/* Yeni Pencere (En Üst) */
+.nexus-new-chat-btn {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 0, 60, 0.55);
+  background: #1a090f;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.nexus-new-chat-btn:hover {
+  background: #2b0912;
+  box-shadow: 0 0 12px var(--nexus-red-glow);
+}
+
+/* Girl Nexus / Man Nexus / Photoshop & Sekmeler */
 .nexus-nav-btn {
   width: 100%;
   padding: 10px 12px;
@@ -120,7 +109,6 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
   transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
@@ -128,10 +116,9 @@ body {
 .nexus-nav-btn.active {
   border-color: var(--nexus-red);
   background: #240910;
-  box-shadow: 0 0 14px rgba(255, 0, 60, 0.35);
+  box-shadow: 0 0 12px rgba(255, 0, 60, 0.3);
 }
 
-/* Girl Nexus (Kırmızı Neon) & Man Nexus (Mavi Neon) Butonları */
 .nexus-nav-btn.girl-btn:hover,
 .nexus-nav-btn.girl-btn.active {
   border-color: var(--nexus-red);
@@ -146,34 +133,12 @@ body {
   box-shadow: 0 0 14px var(--nexus-blue-glow);
 }
 
-.nexus-char-drawer {
-  display: none;
-  margin-top: 4px;
-  padding: 10px;
-  border-radius: 12px;
-  background: #14080c;
-  border: 1px solid rgba(255, 0, 60, 0.55);
-  box-shadow: 0 0 14px rgba(255, 0, 60, 0.25);
-  font-size: 12.5px;
-  line-height: 1.5;
-}
-
-.nexus-char-drawer.open {
-  display: block;
-}
-
-.nexus-char-drawer.male-drawer {
-  background: #07131e;
-  border-color: rgba(0, 183, 255, 0.55);
-  box-shadow: 0 0 14px rgba(0, 183, 255, 0.25);
-}
-
-/* --- SOHBET HAFIZASI LİSTESİ --- */
+/* Hafıza ve Sohbet Hafızası */
 .nexus-recent-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 220px;
+  max-height: 210px;
   overflow-y: auto;
 }
 
@@ -188,7 +153,6 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .nexus-recent-item:hover,
@@ -197,21 +161,11 @@ body {
   background: #1f090f;
 }
 
-.nexus-memory-note {
-  padding: 8px 10px;
-  border-radius: 9px;
-  background: #101018;
-  border: 1px dashed rgba(255, 0, 60, 0.4);
-  color: #d1d5db;
-  font-size: 11.5px;
-  line-height: 1.45;
-}
-
-/* --- MENÜ EN ALTI: SOHBETİ TEMİZLE --- */
+/* En Alt: Sohbeti Temizle + Altında Sohbet Hafızası */
 .nexus-sidebar-footer {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   padding-top: 10px;
   border-top: 1px solid rgba(255, 0, 60, 0.3);
 }
@@ -231,7 +185,98 @@ body {
 
 .nexus-clear-btn:hover {
   background: var(--nexus-red);
-  box-shadow: 0 0 16px var(--nexus-red-glow);
+  box-shadow: 0 0 14px var(--nexus-red-glow);
+}
+
+.nexus-memory-box {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #101018;
+  border: 1px solid #262634;
+  color: #d1d5db;
+  font-size: 11.5px;
+  line-height: 1.45;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+/* --- AÇILIR PENCERE (SEÇTİĞİNİZ KADIN / ERKEK GÖRSELİ) --- */
+.nexus-popup-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 4, 8, 0.8);
+  backdrop-filter: blur(5px);
+  z-index: 80;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.nexus-popup-backdrop.open {
+  display: flex;
+}
+
+.nexus-popup-window {
+  width: 100%;
+  max-width: 540px;
+  background: #0c0c11;
+  border: 1.5px solid var(--nexus-red);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 0 28px var(--nexus-red-glow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.nexus-popup-window.man-mode {
+  border-color: var(--nexus-blue);
+  box-shadow: 0 0 28px var(--nexus-blue-glow);
+}
+
+.nexus-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.8px;
+}
+
+.nexus-popup-window.girl-mode .nexus-popup-header {
+  color: var(--nexus-red);
+}
+
+.nexus-popup-window.man-mode .nexus-popup-header {
+  color: var(--nexus-blue);
+}
+
+.nexus-popup-img {
+  width: 100%;
+  height: 360px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #050507;
+}
+
+/* Seçtiğiniz görseldeki kadın (sol) ve erkek (sağ) figüre odak */
+.nexus-popup-img.girl-focus {
+  object-position: 24% top;
+}
+
+.nexus-popup-img.man-focus {
+  object-position: 76% top;
+}
+
+.nexus-popup-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 /* --- ANA ALAN --- */
@@ -266,22 +311,15 @@ header {
 }
 
 .brand-logo {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
   object-fit: cover;
   object-position: center top;
-  display: block;
-  flex-shrink: 0;
   border: 1.5px solid var(--nexus-red);
   background: #050507;
   padding: 2px;
-  box-shadow: 0 0 14px rgba(255, 0, 60, 0.45);
-}
-
-.brand-logo.male-active {
-  border-color: var(--nexus-blue);
-  box-shadow: 0 0 14px var(--nexus-blue-glow);
+  box-shadow: 0 0 12px rgba(255, 0, 60, 0.4);
 }
 
 .brand-sub {
@@ -291,25 +329,11 @@ header {
   letter-spacing: 1px;
 }
 
-.dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--nexus-red);
-  box-shadow: 0 0 12px var(--nexus-red);
-}
-
 .header-actions {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-#status {
-  font-size: 12px;
-  color: var(--nexus-red);
-  font-weight: 700;
 }
 
 button.ghost {
@@ -321,57 +345,14 @@ button.ghost {
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 button.ghost:hover,
-button.ghost.voice-active {
+button.ghost.active {
   border-color: var(--nexus-red);
   background: #240910;
 }
 
-button.ghost.voice-active {
-  box-shadow: 0 0 12px var(--nexus-red-glow);
-}
-
-/* --- AKTİF FİGÜR SAHNESİ (GIRL / MAN NEXUS) --- */
-.nexus-active-stage {
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 16px 18px 8px;
-  border-bottom: 1px solid #22222c;
-  background: radial-gradient(circle at 50% 0%, rgba(255, 0, 60, 0.12), transparent 70%);
-}
-
-.nexus-active-stage.visible {
-  display: flex;
-}
-
-.nexus-active-stage.male-stage {
-  background: radial-gradient(circle at 50% 0%, rgba(0, 183, 255, 0.14), transparent 70%);
-}
-
-.nexus-gender-prompt {
-  display: none;
-  align-items: center;
-  gap: 10px;
-  margin: 10px 18px 0;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: #12121a;
-  border: 1px solid rgba(255, 0, 60, 0.5);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.nexus-gender-prompt.active {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-/* --- SOHBET ALANI --- */
 .container {
   flex: 1;
   width: 100%;
@@ -406,7 +387,7 @@ button.ghost.voice-active {
   background: var(--nexus-red);
   color: #ffffff;
   font-weight: 500;
-  box-shadow: 0 0 14px rgba(255, 0, 60, 0.35);
+  box-shadow: 0 0 12px rgba(255, 0, 60, 0.3);
 }
 
 .bot {
@@ -416,9 +397,8 @@ button.ghost.voice-active {
   border: 1px solid #262630;
 }
 
-.bot.male-bot {
+.bot.man-bot {
   border-color: rgba(0, 183, 255, 0.45);
-  box-shadow: 0 0 12px rgba(0, 183, 255, 0.12);
 }
 
 .bot-head {
@@ -429,100 +409,29 @@ button.ghost.voice-active {
   font-weight: 800;
   font-size: 13.5px;
   color: var(--nexus-red);
-  letter-spacing: 0.5px;
 }
 
-.bot.male-bot .bot-head {
+.bot.man-bot .bot-head {
   color: var(--nexus-blue);
 }
 
-.bot-head img {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  object-fit: cover;
-  object-position: center top;
-  background: #050507;
-  padding: 1px;
-  border: 1px solid rgba(255, 0, 60, 0.55);
-}
-
-.bot.male-bot .bot-head img {
-  border-color: rgba(0, 183, 255, 0.65);
-}
-
-.msg-thumb {
-  max-width: 280px;
-  max-height: 240px;
+/* "Sohbet et" sonrası Kadın mı / Erkek mi seçim çubuğu */
+.nexus-gender-prompt {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 18px 0;
+  padding: 10px 14px;
   border-radius: 12px;
+  background: #12121a;
   border: 1px solid rgba(255, 0, 60, 0.5);
-  margin-top: 8px;
-  display: block;
+  font-size: 13px;
+  font-weight: 700;
 }
 
-.attach-bar {
-  display: none;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  padding: 8px 18px;
-  background: #0e0e13;
-  border-top: 1px solid #262630;
-  font-size: 12.5px;
-}
-
-.attach-bar.active {
-  display: flex;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: #171720;
-  border: 1px solid var(--nexus-red);
-  border-radius: 999px;
-  padding: 4px 10px;
-  color: #ffffff;
-}
-
-.chip img {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: center top;
-}
-
-.sketch-panel {
-  display: none;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px 18px;
-  background: #0d0d12;
-  border-top: 1px solid #262630;
-}
-
-.sketch-panel.active {
-  display: flex;
-}
-
-.sketch-toolbar {
+.nexus-gender-prompt.active {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-#sketch-canvas {
-  width: 100%;
-  max-width: 740px;
-  height: 220px;
-  background: #14141c;
-  border: 1px solid #2e2e3a;
-  border-radius: 12px;
-  cursor: crosshair;
-  touch-action: none;
 }
 
 .composer-wrap {
@@ -542,7 +451,7 @@ button.ghost.voice-active {
 
 .composer:focus-within {
   border-color: var(--nexus-red);
-  box-shadow: 0 0 14px rgba(255, 0, 60, 0.28);
+  box-shadow: 0 0 12px rgba(255, 0, 60, 0.25);
 }
 
 #msg-input {
@@ -553,10 +462,6 @@ button.ghost.voice-active {
   color: #ffffff;
   font-size: 15px;
   padding: 6px 4px;
-}
-
-#msg-input::placeholder {
-  color: #9ca3af;
 }
 
 #msg-input:focus {
@@ -584,10 +489,6 @@ button.icon-btn.listening {
   background: #240910;
 }
 
-button.icon-btn.listening {
-  box-shadow: 0 0 14px var(--nexus-red-glow);
-}
-
 button.send-btn {
   padding: 9px 16px;
   border-radius: 10px;
@@ -598,288 +499,6 @@ button.send-btn {
   font-size: 13.5px;
   cursor: pointer;
   flex-shrink: 0;
-  box-shadow: 0 0 14px rgba(255, 0, 60, 0.35);
-}
-
-button.send-btn:hover {
-  background: #b91c1c;
-}
-
-a.nexus-link {
-  color: var(--nexus-red);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-a.nexus-link:hover {
-  text-decoration: underline;
-}
-
-/* --- FİGÜRLER: KADIN (KIRMIZI NEON) & ERKEK (MAVİ NEON) --- */
-.nexus-avatars {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 36px;
-  flex-wrap: wrap;
-  padding: 16px 12px;
-}
-
-.nexus-avatar-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.nexus-avatar {
-  width: 170px;
-  height: 215px;
-  position: relative;
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  flex-direction: column;
-  border-radius: 22px;
-  padding-top: 12px;
-  background: radial-gradient(circle at 50% 26%, rgba(255, 0, 60, 0.24), rgba(10, 6, 9, 0.92) 72%);
-  border: 1.5px solid rgba(255, 0, 60, 0.65);
-  filter: drop-shadow(0 0 14px rgba(255, 0, 60, 0.65));
-  animation: nexusFloat 3.2s ease-in-out infinite;
-  overflow: hidden;
-}
-
-.nexus-hair {
-  position: absolute;
-  top: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 104px;
-  height: 126px;
-  border-radius: 52% 52% 38% 38%;
-  background: linear-gradient(180deg, #2a0910 0%, #110407 100%);
-  border-top: 2px solid var(--nexus-red);
-  box-shadow: 0 0 14px rgba(255, 0, 60, 0.45);
-  z-index: 1;
-}
-
-.nexus-head {
-  width: 82px;
-  height: 102px;
-  margin-top: 10px;
-  position: relative;
-  z-index: 2;
-  border: 1.5px solid rgba(255, 0, 60, 0.85);
-  border-radius: 46% 46% 44% 44%;
-  background: radial-gradient(circle at 35% 30%, #f3b5a4 0%, #d48876 58%, #8f473b 100%);
-  box-shadow:
-    0 0 14px rgba(255, 0, 60, 0.55),
-    inset -6px -8px 14px rgba(45, 8, 15, 0.45);
-}
-
-.nexus-brows {
-  position: absolute;
-  top: 34px;
-  left: 12px;
-  right: 12px;
-  display: flex;
-  justify-content: space-between;
-  z-index: 3;
-}
-
-.nexus-brow {
-  width: 20px;
-  height: 3px;
-  border-radius: 999px;
-  background: #24070d;
-  box-shadow: 0 0 6px rgba(255, 0, 60, 0.45);
-}
-
-.nexus-eyes {
-  position: absolute;
-  top: 40px;
-  left: 13px;
-  right: 13px;
-  display: flex;
-  justify-content: space-between;
-  z-index: 3;
-}
-
-.nexus-eye {
-  width: 18px;
-  height: 10px;
-  border-radius: 50%;
-  background: #fff5f6;
-  border: 1px solid #3a0914;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: nexusBlink 4s infinite;
-  overflow: hidden;
-}
-
-.nexus-eye::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #ff1e42 35%, #7f061c 100%);
-  box-shadow: 0 0 8px var(--nexus-red);
-}
-
-.nexus-eye::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  right: 4px;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #ffffff;
-}
-
-.nexus-nose {
-  position: absolute;
-  top: 47px;
-  left: 50%;
-  width: 7px;
-  height: 22px;
-  transform: translateX(-50%);
-  border-right: 1.5px solid rgba(110, 42, 34, 0.72);
-  border-bottom: 1.5px solid rgba(110, 42, 34, 0.65);
-  border-bottom-right-radius: 5px;
-  z-index: 3;
-}
-
-.nexus-mouth {
-  position: absolute;
-  top: 78px;
-  left: 50%;
-  width: 24px;
-  height: 7px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 35%, #ff335f, #9e0b28);
-  box-shadow: 0 0 10px rgba(255, 0, 60, 0.7);
-  animation: nexusTalk 0.4s infinite alternate;
-  z-index: 3;
-}
-
-.nexus-neck {
-  width: 28px;
-  height: 16px;
-  margin-top: -3px;
-  z-index: 2;
-  background: linear-gradient(180deg, #d48876 0%, #8f473b 100%);
-  border-left: 1px solid rgba(255, 0, 60, 0.45);
-  border-right: 1px solid rgba(255, 0, 60, 0.45);
-}
-
-.nexus-body {
-  width: 136px;
-  height: 54px;
-  margin-top: -2px;
-  z-index: 2;
-  border: 1.5px solid rgba(255, 0, 60, 0.85);
-  border-radius: 56px 56px 14px 14px;
-  background: linear-gradient(180deg, #24080f 0%, #0b0507 100%);
-  box-shadow:
-    0 0 16px rgba(255, 0, 60, 0.55),
-    inset 0 2px 10px rgba(255, 0, 60, 0.35);
-}
-
-.nexus-name {
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 2.5px;
-  margin-top: 10px;
-  text-shadow: 0 0 12px var(--nexus-red);
-}
-
-/* --- ERKEK FİGÜR (MAN NEXUS - MAVİ NEON) --- */
-.nexus-avatar.male {
-  animation-delay: 0.5s;
-  background: radial-gradient(circle at 50% 26%, rgba(0, 183, 255, 0.24), rgba(6, 10, 16, 0.92) 72%);
-  border-color: rgba(0, 183, 255, 0.72);
-  filter: drop-shadow(0 0 14px var(--nexus-blue-glow));
-}
-
-.male .nexus-hair {
-  width: 86px;
-  height: 44px;
-  top: 12px;
-  border-radius: 58% 58% 24% 24%;
-  background: linear-gradient(135deg, #082438 0%, #040d16 100%);
-  border-top-color: var(--nexus-blue);
-  box-shadow: 0 0 14px rgba(0, 183, 255, 0.45);
-}
-
-.male .nexus-head {
-  width: 86px;
-  height: 104px;
-  border-radius: 44% 44% 38% 38%;
-  border-color: rgba(0, 183, 255, 0.85);
-  background: radial-gradient(circle at 35% 30%, #eab09f 0%, #c87e6c 60%, #7d3b30 100%);
-  box-shadow:
-    0 0 14px rgba(0, 183, 255, 0.55),
-    inset -6px -8px 14px rgba(8, 28, 45, 0.45);
-}
-
-.male .nexus-brow {
-  height: 4px;
-  border-radius: 2px;
-  background: #081e2e;
-  box-shadow: 0 0 6px rgba(0, 183, 255, 0.45);
-}
-
-.male .nexus-eye {
-  border-color: #082940;
-}
-
-.male .nexus-eye::before {
-  background: radial-gradient(circle, #38bdf8 35%, #0369a1 100%);
-  box-shadow: 0 0 8px var(--nexus-blue);
-}
-
-.male .nexus-mouth {
-  width: 26px;
-  height: 5px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #0284c7, #38bdf8, #0284c7);
-  box-shadow: 0 0 10px rgba(0, 183, 255, 0.7);
-}
-
-.male .nexus-neck {
-  border-left-color: rgba(0, 183, 255, 0.45);
-  border-right-color: rgba(0, 183, 255, 0.45);
-}
-
-.male .nexus-body {
-  border-color: rgba(0, 183, 255, 0.85);
-  background: linear-gradient(180deg, #081d2e 0%, #040a10 100%);
-  box-shadow:
-    0 0 16px rgba(0, 183, 255, 0.55),
-    inset 0 2px 10px rgba(0, 183, 255, 0.35);
-}
-
-.nexus-avatar-card.male-card .nexus-name {
-  text-shadow: 0 0 12px var(--nexus-blue);
-}
-
-@keyframes nexusFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-
-@keyframes nexusTalk {
-  from { height: 4px; width: 22px; }
-  to { height: 9px; width: 27px; }
-}
-
-@keyframes nexusBlink {
-  0%, 45%, 50%, 100% { transform: scaleY(1); }
-  47%, 49% { transform: scaleY(0.12); }
 }
 
 @media (max-width: 820px) {
