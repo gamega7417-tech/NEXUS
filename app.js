@@ -16,6 +16,7 @@ const SPECIAL_SONG_URL = "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV";
 const SPECIAL_SONG_NOTE =
   "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
 const SONG_TRIGGER = /(şarkı|parça|müzik)\s*(çal|dinlet|söyle|aç|bul)|bana\s*(şarkı|parça|müzik)\s*(söyle|çal|dinlet)/i;
+const PHOTOSHOP_TRIGGER = /^(photoshop|fotoğraf\s*düzenle|fotograf\s*duzenle|görsel\s*düzenle|gorsel\s*duzenle|arka\s*plan\s*(sil|değiştir|degistir)|saç\s*rengi|sac\s*rengi|kıyafet\s*rengi|kiyafet\s*rengi|nesne\s*(kaldır|kaldir|sil|ekle))/i;
 
 let recognition = null;
 let listening = false;
@@ -113,6 +114,36 @@ function restoreHistoryBubbles() {
   });
 }
 
+async function sendPhotoshopEdit(instructionText, imageBase64, mimeType = "image/png") {
+  const response = await fetch(WORKER_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "photoshop-edit",
+      instruction: String(instructionText || "").trim(),
+      imageBase64,
+      mimeType
+    })
+  });
+
+  const rawText = await response.text();
+  let data = null;
+  try {
+    data = rawText ? JSON.parse(rawText) : null;
+  } catch (_) {
+    data = null;
+  }
+
+  if (!response.ok || !data || data.ok === false || !data.imageDataUrl) {
+    const errMsg =
+      (data && data.error) ||
+      "Model görsel çıktısı üretmedi veya işlem tamamlanamadı.";
+    throw new Error(String(errMsg).slice(0, 260));
+  }
+
+  return data;
+}
+
 async function askNexus(userMessage) {
   if (typeof fetch !== "function") {
     throw new Error("Tarayıcı fetch desteğini engelliyor.");
@@ -208,6 +239,24 @@ async function respond(text) {
   if (SONG_TRIGGER.test(text)) {
     setStatus("Hazır");
     addSongBubble();
+    return;
+  }
+
+  if (PHOTOSHOP_TRIGGER.test(text)) {
+    const psBtnEl = document.getElementById("ps-btn");
+    const psPanelEl = document.getElementById("ps-panel");
+    const psPromptEl = document.getElementById("ps-prompt");
+    if (psPanelEl && !psPanelEl.classList.contains("active")) {
+      psPanelEl.classList.add("active");
+    } else if (psBtnEl && !psPanelEl) {
+      psBtnEl.click();
+    }
+    if (psPromptEl) {
+      psPromptEl.value = text;
+      psPromptEl.focus();
+    }
+    setStatus("AI Photoshop hazır");
+    addBubble("AI Photoshop paneli açıldı; düzenleyeceğin fotoğrafı yükleyip komutu onaylayabilirsin.", "");
     return;
   }
 
