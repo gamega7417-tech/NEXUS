@@ -16,7 +16,7 @@
       --muted: #a0a0aa;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -413,6 +413,15 @@
       };
     }
 
+    function normalizeImageUrl(rawUrl, fallbackMime = "image/png") {
+      if (!rawUrl || typeof rawUrl !== "string") return "";
+      const trimmed = rawUrl.trim();
+      if (trimmed.startsWith("data:") || trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("blob:")) {
+        return trimmed;
+      }
+      return "data:" + fallbackMime + ";base64," + trimmed;
+    }
+
     function setStatus(text, type = "") {
       statusBox.textContent = text;
       statusBox.className = "status" + (type ? " " + type : "");
@@ -512,9 +521,10 @@
           throw new Error(String(msg).slice(0, 320));
         }
 
+        const normalizedResult = normalizeImageUrl(data.imageDataUrl, data.mimeType || currentMime || "image/png");
         historyStack.push(sourceDataUrl);
         undoBtn.disabled = false;
-        resultDataUrl = data.imageDataUrl;
+        resultDataUrl = normalizedResult;
         afterImg.src = resultDataUrl;
         afterImg.style.display = "block";
         afterPh.style.display = "none";
