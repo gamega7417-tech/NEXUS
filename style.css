@@ -95,6 +95,12 @@ button.ghost:hover {
   background: #241013;
 }
 
+button.ghost.active {
+  border-color: #ef4444;
+  background: #2a1115;
+  color: #ffffff;
+}
+
 .container {
   flex: 1;
   width: 100%;
@@ -103,6 +109,54 @@ button.ghost:hover {
   display: flex;
   flex-direction: column;
   min-height: 0;
+}
+
+/* Sohbet et komutu aktifken seçili karakter figürü */
+.nexus-figure-stage {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 18px 4px;
+}
+
+body[data-nexus-voice-active="true"] .nexus-figure-stage {
+  display: flex;
+}
+
+.nexus-figure-box {
+  width: 168px;
+  height: 168px;
+  border-radius: 16px;
+  background: #121218;
+  border: 1px solid #2b2b36;
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.nexus-character-variant {
+  display: none;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.nexus-character-variant img,
+.nexus-character-variant svg,
+.nexus-character-variant canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+body[data-nexus-character="female"] .nexus-character-variant[data-character="female"],
+body[data-nexus-character="male"] .nexus-character-variant[data-character="male"] {
+  display: flex;
 }
 
 #chat {
@@ -319,4 +373,8 @@ a.nexus-link:hover {
   .msg { max-width: 92%; }
   header { padding: 10px 12px; }
   .composer-wrap { padding: 10px 12px 14px; }
+  .nexus-figure-box {
+    width: 136px;
+    height: 136px;
+  }
 }
