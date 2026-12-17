@@ -538,18 +538,18 @@
         <div id="neon-avatar-wrap" class="neon-avatar-wrap">
           <div id="neon-female-art">
             <img
-              src="./.neon-female-1.png_2.webp"
+              src="./neon-female.webp"
               alt="Neon Kadın #1"
               class="neon-char-img"
-              onerror="if(!this.dataset.step){this.dataset.step='1';this.src='./neon-female.webp';}else if(this.dataset.step==='1'){this.dataset.step='2';this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23160d1c%22/%3E%3Ccircle cx=%2232%22 cy=%2226%22 r=%2211%22 fill=%22%23ef4444%22 opacity=%220.45%22/%3E%3Cpath d=%22M16 56c3-11 29-11 32 0%22 fill=%22%2338bdf8%22 opacity=%220.45%22/%3E%3C/svg%3E';}"
+              onerror="if(!this.dataset.step){this.dataset.step='1';this.src='./.neon-female-1.png_2.webp';}else if(this.dataset.step==='1'){this.dataset.step='2';this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23160d1c%22/%3E%3Ccircle cx=%2232%22 cy=%2226%22 r=%2211%22 fill=%22%23ef4444%22 opacity=%220.45%22/%3E%3Cpath d=%22M16 56c3-11 29-11 32 0%22 fill=%22%2338bdf8%22 opacity=%220.45%22/%3E%3C/svg%3E';}"
             />
           </div>
           <div id="neon-male-art">
             <img
-              src="./.neon-male-1.png_2.webp"
+              src="./neon-male.webp"
               alt="Neon Erkek #1"
               class="neon-char-img"
-              onerror="if(!this.dataset.step){this.dataset.step='1';this.src='./neon-male.webp';}else if(this.dataset.step==='1'){this.dataset.step='2';this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%230d1522%22/%3E%3Ccircle cx=%2232%22 cy=%2226%22 r=%2211%22 fill=%22%2338bdf8%22 opacity=%220.45%22/%3E%3Cpath d=%22M15 56c4-11 30-11 34 0%22 fill=%22%23ef4444%22 opacity=%220.45%22/%3E%3C/svg%3E';}"
+              onerror="if(!this.dataset.step){this.dataset.step='1';this.src='./.neon-male-1.png_2.webp';}else if(this.dataset.step==='1'){this.dataset.step='2';this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%230d1522%22/%3E%3Ccircle cx=%2232%22 cy=%2226%22 r=%2211%22 fill=%22%2338bdf8%22 opacity=%220.45%22/%3E%3Cpath d=%22M15 56c4-11 30-11 34 0%22 fill=%22%23ef4444%22 opacity=%220.45%22/%3E%3C/svg%3E';}"
             />
           </div>
         </div>
@@ -735,9 +735,14 @@
       }
 
       function applyNeonCharacter(id) {
-        var cfg = NEON_CHARACTERS[id] || NEON_CHARACTERS.female;
+        var nextId = id === "male" ? "male" : "female";
+        var cfg = NEON_CHARACTERS[nextId] || NEON_CHARACTERS.female;
         activeNeonId = cfg.id;
-        document.body.dataset.nexusCharacter = cfg.id;
+        if (cfg.id === "male") {
+          document.body.dataset.nexusCharacter = "male";
+        } else {
+          document.body.dataset.nexusCharacter = "female";
+        }
         if (neonCharNameEl) neonCharNameEl.textContent = cfg.label;
         if (pickNeonFemaleEl) pickNeonFemaleEl.classList.toggle("active", cfg.id === "female");
         if (pickNeonMaleEl) pickNeonMaleEl.classList.toggle("active", cfg.id === "male");
@@ -794,6 +799,7 @@
 
       if (pickNeonFemaleEl) {
         pickNeonFemaleEl.addEventListener("click", function () {
+          document.body.dataset.nexusCharacter = "female";
           applyNeonCharacter("female");
           var fMsg = "Neon Kadın #1 ve kadın sesi aktif.";
           triggerSpeakingMotion(1800);
@@ -802,6 +808,7 @@
       }
       if (pickNeonMaleEl) {
         pickNeonMaleEl.addEventListener("click", function () {
+          document.body.dataset.nexusCharacter = "male";
           applyNeonCharacter("male");
           var mMsg = "Neon Erkek #1 ve erkek sesi aktif.";
           triggerSpeakingMotion(1800);
@@ -1036,6 +1043,7 @@
 
       function handleLocalIntent(q) {
         if (FEMALE_CMD.test(q)) {
+          document.body.dataset.nexusCharacter = "female";
           applyNeonCharacter("female");
           var fMsg = "Neon Kadın #1 ve kadın sesi aktif.";
           addBot("NEXUS GB", [fMsg]);
@@ -1045,6 +1053,7 @@
         }
 
         if (MALE_CMD.test(q)) {
+          document.body.dataset.nexusCharacter = "male";
           applyNeonCharacter("male");
           var mMsg = "Neon Erkek #1 ve erkek sesi aktif.";
           addBot("NEXUS GB", [mMsg]);
