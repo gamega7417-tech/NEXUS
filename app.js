@@ -1,14 +1,17 @@
-const promptBox = document.getElementById("prompt");
+const promptBox = document.getElementById("prompt") || document.getElementById("msg-input");
 const chat = document.getElementById("chat");
-const hero = document.getElementById("hero");
+const hero = document.getElementById("hero") || document.getElementById("neon-stage");
 const statusText = document.getElementById("status");
-const mic = document.getElementById("mic");
+const mic = document.getElementById("mic") || document.getElementById("mic-btn");
 const settings = document.getElementById("settingsDialog");
-const sendBtn = document.getElementById("send");
+const sendBtn = document.getElementById("send") || document.getElementById("send-btn");
 const settingsBtn = document.getElementById("settingsBtn");
 const voiceSelect = document.getElementById("voiceSelect");
 const rateInput = document.getElementById("rate");
 const settingsCard = document.querySelector(".settings-card");
+
+const pickFemaleBtn = document.getElementById("pick-neon-female");
+const pickMaleBtn = document.getElementById("pick-neon-male");
 
 const WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
 const HISTORY_STORAGE_KEY = "nexus_chat_history_v1";
@@ -17,12 +20,30 @@ const SPECIAL_SONG_NOTE =
   "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
 const SONG_TRIGGER = /(şarkı|parça|müzik)\s*(çal|dinlet|söyle|aç|bul)|bana\s*(şarkı|parça|müzik)\s*(söyle|çal|dinlet)/i;
 const PHOTOSHOP_TRIGGER = /^(photoshop|fotoğraf\s*düzenle|fotograf\s*duzenle|görsel\s*düzenle|gorsel\s*duzenle|arka\s*plan\s*(sil|değiştir|degistir)|saç\s*rengi|sac\s*rengi|kıyafet\s*rengi|kiyafet\s*rengi|nesne\s*(kaldır|kaldir|sil|ekle))/i;
+const CHAT_COMMAND_TRIGGER = /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i;
 
 let recognition = null;
 let listening = false;
 let selectedVoice = "female";
 let speechRate = 1;
+let voiceChatActive = false;
 let chatHistory = loadHistory();
+
+function applyCharacter(gender) {
+  selectedVoice = gender === "male" ? "male" : "female";
+  document.body.dataset.nexusCharacter = selectedVoice;
+  if (voiceSelect) voiceSelect.value = selectedVoice;
+  if (pickFemaleBtn) pickFemaleBtn.classList.toggle("active", selectedVoice === "female");
+  if (pickMaleBtn) pickMaleBtn.classList.toggle("active", selectedVoice === "male");
+}
+
+function setVoiceChatActive(active) {
+  voiceChatActive = Boolean(active);
+  document.body.dataset.nexusVoiceActive = voiceChatActive ? "true" : "false";
+  if (voiceChatActive && hero) {
+    hero.style.display = "flex";
+  }
+}
 
 function loadHistory() {
   try {
@@ -54,12 +75,14 @@ function say(text) {
     const utterance = new SpeechSynthesisUtterance(String(text || "").slice(0, 500));
     utterance.lang = "tr-TR";
     utterance.rate = speechRate;
+    utterance.pitch = selectedVoice === "female" ? 1.15 : 0.85;
+
     const voices = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith("tr"));
     if (voices.length) {
       const preferred = voices.find(v =>
         selectedVoice === "female"
-          ? /female|kadın|woman|gamze|didem|gizem/i.test(v.name)
-          : /male|erkek|man|ahmet|mehmet/i.test(v.name)
+          ? /female|kadın|woman|gamze|didem|gizem|yelda|seda|deniz|zeynep/i.test(v.name)
+          : /male|erkek|man|ahmet|mehmet|tolga|cem|emre/i.test(v.name)
       );
       utterance.voice =
         preferred || voices[selectedVoice === "female" ? 0 : Math.min(1, voices.length - 1)];
@@ -69,7 +92,7 @@ function say(text) {
 }
 
 function addBubble(text, who) {
-  if (hero) hero.style.display = "none";
+  if (!voiceChatActive && hero && hero.id === "hero") hero.style.display = "none";
   if (!chat) return;
   const div = document.createElement("div");
   div.className = who ? `bubble ${who}` : "bubble";
@@ -79,7 +102,7 @@ function addBubble(text, who) {
 }
 
 function addSongBubble() {
-  if (hero) hero.style.display = "none";
+  if (!voiceChatActive && hero && hero.id === "hero") hero.style.display = "none";
   if (!chat) return;
   const div = document.createElement("div");
   div.className = "bubble";
@@ -166,6 +189,7 @@ async function askNexus(userMessage) {
       body: JSON.stringify({
         prompt: userMessage,
         message: userMessage,
+        character: selectedVoice,
         systemInstruction: {
           parts: [
             {
@@ -236,6 +260,18 @@ async function askNexus(userMessage) {
 }
 
 async function respond(text) {
+  if (CHAT_COMMAND_TRIGGER.test(text)) {
+    setVoiceChatActive(true);
+    const intro =
+      selectedVoice === "female"
+        ? "Kadın karakter ile sesli sohbet açıldı, seni dinliyorum."
+        : "Erkek karakter ile sesli sohbet açıldı, seni dinliyorum.";
+    setStatus("Sesli sohbet aktif");
+    addBubble(intro, "");
+    say(intro);
+    return;
+  }
+
   if (SONG_TRIGGER.test(text)) {
     setStatus("Hazır");
     addSongBubble();
@@ -357,12 +393,15 @@ if (mic) {
   };
 }
 
+if (pickFemaleBtn) pickFemaleBtn.addEventListener("click", () => applyCharacter("female"));
+if (pickMaleBtn) pickMaleBtn.addEventListener("click", () => applyCharacter("male"));
+
 if (settingsBtn && settings && typeof settings.showModal === "function") {
   settingsBtn.onclick = () => settings.showModal();
 }
 if (voiceSelect) {
   voiceSelect.onchange = e => {
-    selectedVoice = e.target.value;
+    applyCharacter(e.target.value);
   };
 }
 if (rateInput) {
@@ -372,7 +411,7 @@ if (rateInput) {
 }
 if (settingsCard) {
   settingsCard.addEventListener("submit", () => {
-    if (voiceSelect) selectedVoice = voiceSelect.value;
+    if (voiceSelect) applyCharacter(voiceSelect.value);
     if (rateInput) speechRate = Number(rateInput.value);
     setStatus("Ses ayarların kaydedildi.");
   });
@@ -393,6 +432,8 @@ document.querySelectorAll(".tool").forEach(b => {
   };
 });
 
+applyCharacter(document.body.dataset.nexusCharacter || "female");
+setVoiceChatActive(false);
 restoreHistoryBubbles();
 
 if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
