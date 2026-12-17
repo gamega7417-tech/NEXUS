@@ -55,6 +55,30 @@
     .sketch-panel.active { display: flex; }
     .sketch-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     #sketch-canvas { width: 100%; max-width: 740px; height: 220px; background: #14141c; border: 1px solid #2e2e3a; border-radius: 12px; cursor: crosshair; touch-action: none; }
+
+    /* AI Photoshop Paneli */
+    .ps-panel { display: none; flex-direction: column; gap: 12px; padding: 16px 18px; background: #0d0d12; border-top: 2px solid #ef4444; border-bottom: 1px solid #262630; }
+    .ps-panel.active { display: flex; }
+    .ps-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .ps-title { font-size: 15px; font-weight: 900; color: #ef4444; letter-spacing: 0.6px; }
+    .ps-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .ps-box { background: #14141c; border: 1px solid #2a2a35; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; min-height: 180px; }
+    .ps-box-label { font-size: 12px; font-weight: 700; color: #d4d4d8; align-self: flex-start; }
+    .ps-box img { max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid #2e2e3a; object-fit: contain; display: none; }
+    .ps-empty { font-size: 12.5px; color: #9ca3af; text-align: center; }
+    .ps-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ps-preset { padding: 5px 10px; border-radius: 999px; border: 1px solid #2e2e3a; background: #181822; color: #ffffff; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .ps-preset:hover { border-color: #ef4444; background: #261215; }
+    #ps-prompt { width: 100%; min-height: 58px; resize: vertical; border-radius: 10px; border: 1px solid #2b2b36; background: #14141c; color: #ffffff; padding: 10px 12px; font-size: 14px; }
+    #ps-prompt:focus { outline: none; border-color: #ef4444; }
+    .ps-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .ps-status { font-size: 13px; color: #e4e4e7; font-weight: 600; min-height: 18px; }
+    .ps-status.error { color: #f87171; }
+    .ps-status.ok { color: #86efac; }
+    .ps-spinner { display: none; width: 16px; height: 16px; border: 2px solid #2e2e3a; border-top-color: #ef4444; border-radius: 50%; animation: psSpin 0.8s linear infinite; }
+    .ps-spinner.active { display: inline-block; }
+    @keyframes psSpin { to { transform: rotate(360deg); } }
+
     .composer-wrap { padding: 12px 18px 10px; background: #060608; }
     .composer { display: flex; align-items: center; gap: 8px; background: #121218; border: 1px solid #2b2b36; border-radius: 20px; padding: 8px 10px 8px 14px; }
     .composer:focus-within { border-color: #ef4444; }
@@ -65,6 +89,7 @@
     button.icon-btn:hover { border-color: #ef4444; background: #261215; }
     button.send-btn { padding: 9px 16px; border-radius: 10px; border: 0; background: #ef4444; color: #ffffff; font-weight: 800; font-size: 13.5px; cursor: pointer; flex-shrink: 0; }
     button.send-btn:hover { background: #b91c1c; }
+    button.send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .ad-wrap { width: 100%; display: flex; justify-content: center; align-items: center; padding: 4px 12px 14px; background: #060608; min-height: 56px; }
     a.nexus-link { color: #ef4444; font-weight: 700; text-decoration: none; }
     a.nexus-link:hover { text-decoration: underline; }
@@ -72,21 +97,22 @@
       .msg { max-width: 92%; }
       header { padding: 10px 12px; }
       .composer-wrap { padding: 10px 12px 8px; }
+      .ps-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <header>
-   <div class="brand">
-  <img src="./icon-512.png" alt="NEXUS GB Logo" class="brand-logo" />
-  <div>
-    <div>NEXUS</div>
-    <div class="brand-sub">GB • KENDİNİ GELİŞTİREN YZ</div>
-  </div>
-</div>
+    <div class="brand">
+      <img src="./icon-512.png" alt="NEXUS GB Logo" class="brand-logo" />
+      <div>
+        <div>NEXUS</div>
+        <div class="brand-sub">GB • KENDİNİ GELİŞTİREN YZ</div>
+      </div>
       <span class="dot"></span>
     </div>
     <div class="header-actions">
+      <button id="ps-btn" class="ghost" type="button">AI Photoshop</button>
       <button id="sketch-btn" class="ghost" type="button">Eskiz</button>
       <button id="memory-btn" class="ghost" type="button">Hafıza</button>
       <button id="voice-btn" class="ghost" type="button">Ses: Açık</button>
@@ -96,6 +122,54 @@
   </header>
 
   <div class="container">
+    <div id="ps-panel" class="ps-panel">
+      <div class="ps-head">
+        <div class="ps-title">NEXUS AI PHOTOSHOP (Gerçek Görsel Düzenleme)</div>
+        <button id="ps-close" class="ghost" type="button">Kapat</button>
+      </div>
+
+      <div class="ps-actions">
+        <input id="ps-file" type="file" accept="image/png,image/jpeg,image/webp" style="display:none;" />
+        <button id="ps-upload" class="ghost" type="button">Fotoğraf Yükle</button>
+        <button id="ps-undo" class="ghost" type="button" disabled>Geri Al</button>
+        <button id="ps-download" class="ghost" type="button" disabled>İndir (PNG)</button>
+        <button id="ps-reset" class="ghost" type="button">Yeni Düzenleme</button>
+      </div>
+
+      <div class="ps-grid">
+        <div class="ps-box">
+          <div class="ps-box-label">Önceki (Orijinal / Kaynak)</div>
+          <img id="ps-before-img" alt="Önceki Görsel" />
+          <div id="ps-before-empty" class="ps-empty">Henüz fotoğraf yüklenmedi.</div>
+        </div>
+        <div class="ps-box">
+          <div class="ps-box-label">Sonraki (Düzenlenmiş)</div>
+          <img id="ps-after-img" alt="Düzenlenmiş Görsel" />
+          <div id="ps-after-empty" class="ps-empty">Düzenleme sonucu burada görünecek.</div>
+        </div>
+      </div>
+
+      <div class="ps-presets">
+        <button class="ps-preset" type="button" data-cmd="Arka planı temizle ve sade düz stüdyo arka planı yap.">Arka Planı Sil</button>
+        <button class="ps-preset" type="button" data-cmd="Arka planı gün batımı deniz kenarı ile doğal şekilde değiştir.">Arka Plan Değiştir</button>
+        <button class="ps-preset" type="button" data-cmd="Fotoğraftaki istenmeyen arka plan nesnelerini temizle ve kaldır.">Nesne Kaldır</button>
+        <button class="ps-preset" type="button" data-cmd="Saç rengini doğal koyu kestane tonuna değiştir, yüz hatlarını koru.">Saç Rengi</button>
+        <button class="ps-preset" type="button" data-cmd="Kıyafet rengini siyah tonuna değiştir, kumaş dokusunu koru.">Kıyafet Rengi</button>
+        <button class="ps-preset" type="button" data-cmd="Işığı, kontrastı ve renk dengesini profesyonel şekilde iyileştir.">Işık & Renk</button>
+        <button class="ps-preset" type="button" data-cmd="Bu fotoğrafı yumuşak bokeh arka planlı profesyonel portreye dönüştür.">Profesyonel Portre</button>
+        <button class="ps-preset" type="button" data-cmd="Bu fotoğrafı yağlı boya sanatsal stiline dönüştür.">Sanatsal Stil</button>
+        <button class="ps-preset" type="button" data-cmd="Fotoğrafın netliğini, detaylarını ve çözünürlüğünü iyileştir.">Çözünürlük İyileştir</button>
+      </div>
+
+      <textarea id="ps-prompt" placeholder="Örn: Arka planı gece şehri yap, ışığı sinematik düzelt, sağdaki kişiyi sil..."></textarea>
+
+      <div class="ps-actions">
+        <button id="ps-run" class="send-btn" type="button">Düzenlemeyi Başlat</button>
+        <span id="ps-spinner" class="ps-spinner"></span>
+        <span id="ps-status" class="ps-status">Hazır. Fotoğraf yükleyip komut yazın.</span>
+      </div>
+    </div>
+
     <div id="chat"></div>
 
     <div id="attach-bar" class="attach-bar">
@@ -205,6 +279,30 @@
       var sketchClearBtn = document.getElementById("sketch-clear");
       var sketchCloseBtn = document.getElementById("sketch-close");
 
+      // AI Photoshop Elemanları
+      var psBtn = document.getElementById("ps-btn");
+      var psPanel = document.getElementById("ps-panel");
+      var psClose = document.getElementById("ps-close");
+      var psFile = document.getElementById("ps-file");
+      var psUpload = document.getElementById("ps-upload");
+      var psUndo = document.getElementById("ps-undo");
+      var psDownload = document.getElementById("ps-download");
+      var psReset = document.getElementById("ps-reset");
+      var psBeforeImg = document.getElementById("ps-before-img");
+      var psBeforeEmpty = document.getElementById("ps-before-empty");
+      var psAfterImg = document.getElementById("ps-after-img");
+      var psAfterEmpty = document.getElementById("ps-after-empty");
+      var psPrompt = document.getElementById("ps-prompt");
+      var psRun = document.getElementById("ps-run");
+      var psSpinner = document.getElementById("ps-spinner");
+      var psStatus = document.getElementById("ps-status");
+      var psPresets = document.querySelectorAll(".ps-preset");
+
+      var psHistory = [];
+      var psBeforeData = null;
+      var psAfterData = null;
+      var psBusy = false;
+
       var voiceOn = true;
       var isBusy = false;
       var evolvedMemory = loadMemory();
@@ -223,6 +321,183 @@
       var TAROT_TRIGGER = /tarot|kart\s*çek|büyük\s*arkana|kupa|kılıç|değnek|tılsım/i;
       var LEARN_TRIGGER = /^(şunu hatırla|bunu öğren|kural:\s*|not al:\s*|bundan sonra\s+)(.+)/i;
       var SHOW_MEMORY_TRIGGER = /^(öğrendiklerin|hafızan|kuralların|neleri biliyorsun|gelişimin)\??$/i;
+
+      function setPsStatus(msg, type) {
+        if (!psStatus) return;
+        psStatus.textContent = msg;
+        psStatus.className = "ps-status" + (type ? " " + type : "");
+      }
+
+      function renderPsImages() {
+        if (psBeforeImg && psBeforeEmpty) {
+          if (psBeforeData) {
+            psBeforeImg.src = psBeforeData;
+            psBeforeImg.style.display = "block";
+            psBeforeEmpty.style.display = "none";
+          } else {
+            psBeforeImg.removeAttribute("src");
+            psBeforeImg.style.display = "none";
+            psBeforeEmpty.style.display = "block";
+          }
+        }
+        if (psAfterImg && psAfterEmpty) {
+          if (psAfterData) {
+            psAfterImg.src = psAfterData;
+            psAfterImg.style.display = "block";
+            psAfterEmpty.style.display = "none";
+          } else {
+            psAfterImg.removeAttribute("src");
+            psAfterImg.style.display = "none";
+            psAfterEmpty.style.display = "block";
+          }
+        }
+        if (psDownload) psDownload.disabled = !psAfterData;
+        if (psUndo) psUndo.disabled = psHistory.length === 0;
+      }
+
+      function setPsBusy(busy) {
+        psBusy = Boolean(busy);
+        if (psRun) psRun.disabled = psBusy;
+        if (psSpinner) psSpinner.classList.toggle("active", psBusy);
+      }
+
+      if (psBtn && psPanel) {
+        psBtn.addEventListener("click", function () {
+          psPanel.classList.toggle("active");
+          if (psPanel.classList.contains("active") && !psBeforeData && attachedMainImg) {
+            psBeforeData = attachedMainImg;
+            renderPsImages();
+            setPsStatus("Sohbetteki görsel Photoshop paneline aktarıldı.", "ok");
+          }
+        });
+      }
+
+      if (psClose && psPanel) {
+        psClose.addEventListener("click", function () {
+          psPanel.classList.remove("active");
+        });
+      }
+
+      if (psUpload && psFile) {
+        psUpload.addEventListener("click", function () { psFile.click(); });
+        psFile.addEventListener("change", function () {
+          var f = psFile.files && psFile.files[0];
+          if (!f) return;
+          if (!/^image\/(png|jpeg|webp)$/i.test(f.type)) {
+            setPsStatus("Desteklenmeyen format. PNG, JPEG veya WEBP yükleyin.", "error");
+            psFile.value = "";
+            return;
+          }
+          if (f.size > 7 * 1024 * 1024) {
+            setPsStatus("Dosya boyutu çok büyük (maks. 7 MB).", "error");
+            psFile.value = "";
+            return;
+          }
+          var r = new FileReader();
+          r.onload = function () {
+            psBeforeData = r.result;
+            psAfterData = null;
+            psHistory = [];
+            renderPsImages();
+            setPsStatus("Fotoğraf yüklendi. Düzenleme komutu yazıp başlatın.", "ok");
+          };
+          r.readAsDataURL(f);
+          psFile.value = "";
+        });
+      }
+
+      for (var pIdx = 0; pIdx < psPresets.length; pIdx++) {
+        psPresets[pIdx].addEventListener("click", function () {
+          if (psPrompt) {
+            psPrompt.value = this.getAttribute("data-cmd") || "";
+            psPrompt.focus();
+          }
+        });
+      }
+
+      if (psUndo) {
+        psUndo.addEventListener("click", function () {
+          if (!psHistory.length) return;
+          psAfterData = psHistory.pop();
+          renderPsImages();
+          setPsStatus("Önceki düzenleme durumuna geri dönüldü.", "");
+        });
+      }
+
+      if (psDownload) {
+        psDownload.addEventListener("click", function () {
+          if (!psAfterData) return;
+          var a = document.createElement("a");
+          a.href = psAfterData;
+          a.download = "nexus-photoshop-" + Date.now() + ".png";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      }
+
+      if (psReset) {
+        psReset.addEventListener("click", function () {
+          psBeforeData = null;
+          psAfterData = null;
+          psHistory = [];
+          if (psPrompt) psPrompt.value = "";
+          renderPsImages();
+          setPsStatus("Hazır. Yeni fotoğraf yükleyin.", "");
+        });
+      }
+
+      if (psRun) {
+        psRun.addEventListener("click", function () {
+          if (psBusy) return;
+          var sourceData = psAfterData || psBeforeData;
+          var parts = splitDataUrl(sourceData);
+          if (!parts) {
+            setPsStatus("Önce bir fotoğraf yükleyin.", "error");
+            return;
+          }
+          var instruction = (psPrompt && psPrompt.value ? psPrompt.value : "").trim();
+          if (!instruction) {
+            setPsStatus("Lütfen ne yapmak istediğinizi yazın veya üstten bir işlem seçin.", "error");
+            return;
+          }
+
+          setPsBusy(true);
+          setPsStatus("Yapay zekâ fotoğrafı düzenliyor, lütfen bekleyin…", "");
+          fetch(WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "photoshop-edit",
+              instruction: instruction,
+              imageBase64: parts.base64,
+              mimeType: parts.mimeType
+            })
+          })
+            .then(function (r) {
+              return r.text().then(function (raw) {
+                var parsed = null;
+                try { parsed = raw ? JSON.parse(raw) : null; } catch (e) {}
+                if (!r.ok || !parsed || !parsed.ok || !parsed.imageDataUrl) {
+                  var errMsg = (parsed && parsed.error) || ("Görsel düzenleme hatası (HTTP " + r.status + ")");
+                  throw new Error(errMsg);
+                }
+                return parsed;
+              });
+            })
+            .then(function (d) {
+              setPsBusy(false);
+              if (psAfterData) psHistory.push(psAfterData);
+              psAfterData = d.imageDataUrl;
+              renderPsImages();
+              setPsStatus(d.reply || "Fotoğraf başarıyla düzenlendi!", "ok");
+            })
+            .catch(function (err) {
+              setPsBusy(false);
+              setPsStatus((err && err.message) || "Bağlantı hatası oluştu.", "error");
+            });
+        });
+      }
 
       function loadMemory() {
         try {
