@@ -713,7 +713,8 @@
             })
             .then(function (d) {
               setPsBusy(false);
-              if (psAfterData) psHistory.push(psAfterData);
+              // İlk düzenlemede de orijinali geçmişe kaydet; böylece Geri Al çalışır.
+              psHistory.push(sourceData);
               psAfterData = d.imageDataUrl;
               renderPsImages();
               setPsStatus(d.reply || "Fotoğraf başarıyla düzenlendi!", "ok");
