@@ -315,6 +315,164 @@ a.nexus-link:hover {
   text-decoration: underline;
 }
 
+/* ===== NEXUS NEON AI KARAKTERLERİ ===== */
+
+.nexus-avatars {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 35px;
+  flex-wrap: wrap;
+  padding: 25px 10px;
+}
+
+.nexus-avatar {
+  width: 145px;
+  height: 190px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  filter: drop-shadow(0 0 12px #ff003c);
+  animation: nexusFloat 3s ease-in-out infinite;
+}
+
+.nexus-avatar.male {
+  animation-delay: 0.5s;
+  filter: drop-shadow(0 0 12px #ffffff);
+}
+
+.nexus-head {
+  width: 105px;
+  height: 125px;
+  position: relative;
+  border: 2px solid #ff003c;
+  border-radius: 48% 48% 43% 43%;
+  background: radial-gradient(
+    ellipse at center,
+    #252525 0%,
+    #090909 75%
+  );
+  box-shadow:
+    0 0 10px #ff003c,
+    inset 0 0 18px #ff003c44;
+}
+
+.male .nexus-head {
+  border-color: #ffffff;
+  border-radius: 45% 45% 38% 38%;
+  box-shadow:
+    0 0 12px #ffffff,
+    inset 0 0 18px #ffffff44;
+}
+
+.nexus-eyes {
+  position: absolute;
+  top: 43px;
+  left: 17px;
+  right: 17px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.nexus-eye {
+  width: 20px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff003c;
+  box-shadow: 0 0 12px #ff003c;
+  animation: nexusBlink 4s infinite;
+}
+
+.male .nexus-eye {
+  background: #ffffff;
+  box-shadow: 0 0 12px #ffffff;
+}
+
+.nexus-nose {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  height: 20px;
+  border-left: 2px solid #ff003c;
+  transform: translateX(-50%);
+  opacity: 0.7;
+}
+
+.nexus-mouth {
+  position: absolute;
+  top: 83px;
+  left: 50%;
+  width: 28px;
+  height: 5px;
+  border: 2px solid #ff003c;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 10px #ff003c;
+  animation: nexusTalk 0.35s infinite alternate;
+}
+
+.male .nexus-mouth {
+  border-color: #ffffff;
+  box-shadow: 0 0 10px #ffffff;
+}
+
+.nexus-neck {
+  width: 35px;
+  height: 22px;
+  margin-top: -2px;
+  background: #111111;
+  border-left: 2px solid #ff003c;
+  border-right: 2px solid #ff003c;
+}
+
+.male .nexus-neck {
+  border-color: #ffffff;
+}
+
+.nexus-body {
+  width: 120px;
+  height: 42px;
+  border: 2px solid #ff003c;
+  border-radius: 45px 45px 8px 8px;
+  background: linear-gradient(135deg, #222222, #050505);
+  box-shadow: 0 0 15px #ff003c66;
+}
+
+.male .nexus-body {
+  border-color: #ffffff;
+  box-shadow: 0 0 15px #ffffff66;
+}
+
+.nexus-name {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  margin-top: 12px;
+  text-shadow: 0 0 10px #ff003c;
+}
+
+.male + .nexus-name {
+  text-shadow: 0 0 10px #ffffff;
+}
+
+@keyframes nexusFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes nexusTalk {
+  from { height: 3px; width: 25px; }
+  to { height: 13px; width: 32px; }
+}
+
+@keyframes nexusBlink {
+  0%, 45%, 50%, 100% { transform: scaleY(1); }
+  47%, 49% { transform: scaleY(0.1); }
+}
+
 @media (max-width: 700px) {
   .msg { max-width: 92%; }
   header { padding: 10px 12px; }
