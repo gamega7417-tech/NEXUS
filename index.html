@@ -15,7 +15,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="stylesheet" href="./style.css?v=15" />
   <style>
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     }
@@ -30,35 +32,124 @@
       overflow-x: hidden;
     }
 
-    header { min-height: 64px; padding: 10px 18px; background: #0c0c10; border-bottom: 1px solid #262630; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 900; font-size: 18px; letter-spacing: 2px; color: #ffffff; }
-    .brand-logo { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; display: block; flex-shrink: 0; border: 1.5px solid #ef4444; background: #0b0b0e; box-shadow: 0 0 14px rgba(239, 68, 68, 0.35); }
-    .brand-sub { font-size: 11px; font-weight: 700; color: #ef4444; letter-spacing: 1px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 10px #ef4444; }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    #status { font-size: 12px; color: #ef4444; font-weight: 700; }
-    button.ghost, a.ghost-link { padding: 7px 12px; border-radius: 9px; border: 1px solid #2a2a35; background: #14141c; color: #ffffff; font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-    button.ghost:hover, a.ghost-link:hover { border-color: #ef4444; background: #241013; }
-    .container { flex: 1; width: 100%; max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; min-height: 0; }
+    header {
+      min-height: 64px;
+      padding: 10px 18px;
+      background: #0c0c10;
+      border-bottom: 1px solid #262630;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
 
-    /* Sohbet İçi Neon Karakter Şeridi */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 2px;
+      color: #ffffff;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      object-fit: cover;
+      display: block;
+      flex-shrink: 0;
+      border: 1.5px solid #ef4444;
+      background: #0b0b0e;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ef4444;
+      letter-spacing: 1px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #status {
+      font-size: 12px;
+      color: #ef4444;
+      font-weight: 700;
+    }
+
+    button.ghost,
+    a.ghost-link {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid #2a2a35;
+      background: #14141c;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    button.ghost:hover,
+    a.ghost-link:hover {
+      border-color: #ef4444;
+      background: #241013;
+    }
+
+    .container {
+      flex: 1;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    /* "Sohbet et" komutu verilene kadar figür gizli; verilince mevcut boyutta görünür */
     .neon-stage {
+      display: none;
       margin: 14px 18px 0;
       padding: 10px 14px;
       border-radius: 14px;
       background: linear-gradient(135deg, #111118 0%, #170d12 100%);
-      border: 1px solid #2b2633;
-      display: flex;
+      border: 1px solid #ef4444;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.25);
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
+
+    body[data-nexus-voice-active="true"] .neon-stage {
+      display: flex;
+    }
+
     .neon-stage-left {
       display: flex;
       align-items: center;
       gap: 12px;
     }
+
     .neon-avatar-wrap {
       position: relative;
       width: 58px;
@@ -70,6 +161,7 @@
       flex-shrink: 0;
       animation: neonIdleBob 3.2s ease-in-out infinite;
     }
+
     .neon-avatar-svg {
       width: 100%;
       height: 100%;
@@ -77,41 +169,50 @@
       display: block;
       background: #09090d;
     }
+
     .neon-avatar-wrap.speaking {
       animation: neonSpeakTalk 0.42s ease-in-out infinite alternate;
       box-shadow: 0 0 22px rgba(56, 189, 248, 0.65), 0 0 14px rgba(239, 68, 68, 0.55);
     }
+
     .neon-mouth {
       transform-box: fill-box;
       transform-origin: center;
       transition: transform 0.12s ease;
     }
+
     .neon-avatar-wrap.speaking .neon-mouth {
       animation: neonMouthMove 0.28s ease-in-out infinite alternate;
     }
+
     @keyframes neonMouthMove {
       0% { transform: scaleY(0.6) scaleX(0.95); }
       100% { transform: scaleY(1.65) scaleX(1.08); }
     }
+
     @keyframes neonIdleBob {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-2px); }
     }
+
     @keyframes neonSpeakTalk {
       0% { transform: translateY(0px) scale(1); }
       100% { transform: translateY(-2.5px) scale(1.04); }
     }
+
     .neon-meta {
       display: flex;
       flex-direction: column;
       gap: 3px;
     }
+
     .neon-name {
       font-size: 13.5px;
       font-weight: 800;
       color: #ffffff;
       letter-spacing: 0.4px;
     }
+
     .neon-state {
       display: inline-flex;
       align-items: center;
@@ -120,12 +221,14 @@
       color: #cbd5e1;
       font-weight: 600;
     }
+
     .neon-wave {
       display: inline-flex;
       align-items: center;
       gap: 2px;
       height: 12px;
     }
+
     .neon-wave span {
       width: 2.5px;
       height: 4px;
@@ -133,22 +236,27 @@
       background: #ef4444;
       transition: height 0.2s ease, background 0.2s ease;
     }
+
     .neon-stage.speaking .neon-wave span {
       background: #38bdf8;
       animation: neonBarPulse 0.45s ease-in-out infinite;
     }
+
     .neon-stage.speaking .neon-wave span:nth-child(2) { animation-delay: 0.12s; }
     .neon-stage.speaking .neon-wave span:nth-child(3) { animation-delay: 0.24s; }
+
     @keyframes neonBarPulse {
       0%, 100% { height: 4px; }
       50% { height: 12px; }
     }
+
     .neon-switcher {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
+
     .neon-pick {
       padding: 6px 11px;
       border-radius: 999px;
@@ -159,9 +267,11 @@
       font-weight: 700;
       cursor: pointer;
     }
+
     .neon-pick:hover {
       border-color: #ef4444;
     }
+
     .neon-pick.active {
       border-color: #ef4444;
       background: #2a1115;
@@ -169,59 +279,374 @@
       box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
     }
 
-    #chat { flex: 1; overflow-y: auto; padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 14px; }
-    .msg { max-width: 86%; padding: 14px 18px; border-radius: 16px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; font-size: 15px; }
-    .user { align-self: flex-end; background: #ef4444; color: #ffffff; font-weight: 500; }
-    .bot { align-self: flex-start; background: #121218; color: #ffffff; border: 1px solid #262630; }
-    .bot-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 800; font-size: 13.5px; color: #ef4444; letter-spacing: 0.5px; }
-    .bot-head img { width: 24px; height: 24px; border-radius: 6px; object-fit: cover; border: 1px solid #ef4444; }
-    .msg-thumb { max-width: 280px; max-height: 240px; border-radius: 12px; border: 1px solid #2e2e3a; margin-top: 8px; display: block; }
-    .attach-bar { display: none; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 18px; background: #0e0e13; border-top: 1px solid #262630; font-size: 12.5px; }
-    .attach-bar.active { display: flex; }
-    .chip { display: inline-flex; align-items: center; gap: 8px; background: #171720; border: 1px solid #ef4444; border-radius: 999px; padding: 4px 10px; color: #ffffff; }
-    .chip img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
-    .sketch-panel { display: none; flex-direction: column; gap: 8px; padding: 12px 18px; background: #0d0d12; border-top: 1px solid #262630; }
-    .sketch-panel.active { display: flex; }
-    .sketch-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    #sketch-canvas { width: 100%; max-width: 740px; height: 220px; background: #14141c; border: 1px solid #2e2e3a; border-radius: 12px; cursor: crosshair; touch-action: none; }
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 15px;
+    }
+
+    .user {
+      align-self: flex-end;
+      background: #ef4444;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .bot {
+      align-self: flex-start;
+      background: #121218;
+      color: #ffffff;
+      border: 1px solid #262630;
+    }
+
+    .bot-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-weight: 800;
+      font-size: 13.5px;
+      color: #ef4444;
+      letter-spacing: 0.5px;
+    }
+
+    .bot-head img {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid #ef4444;
+    }
+
+    .msg-thumb {
+      max-width: 280px;
+      max-height: 240px;
+      border-radius: 12px;
+      border: 1px solid #2e2e3a;
+      margin-top: 8px;
+      display: block;
+    }
+
+    .attach-bar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 18px;
+      background: #0e0e13;
+      border-top: 1px solid #262630;
+      font-size: 12.5px;
+    }
+
+    .attach-bar.active {
+      display: flex;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #171720;
+      border: 1px solid #ef4444;
+      border-radius: 999px;
+      padding: 4px 10px;
+      color: #ffffff;
+    }
+
+    .chip img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .sketch-panel {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 18px;
+      background: #0d0d12;
+      border-top: 1px solid #262630;
+    }
+
+    .sketch-panel.active {
+      display: flex;
+    }
+
+    .sketch-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    #sketch-canvas {
+      width: 100%;
+      max-width: 740px;
+      height: 220px;
+      background: #14141c;
+      border: 1px solid #2e2e3a;
+      border-radius: 12px;
+      cursor: crosshair;
+      touch-action: none;
+    }
 
     /* AI Photoshop Paneli */
-    .ps-panel { display: none; flex-direction: column; gap: 12px; padding: 16px 18px; background: #0d0d12; border-top: 2px solid #ef4444; border-bottom: 1px solid #262630; }
-    .ps-panel.active { display: flex; }
-    .ps-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-    .ps-title { font-size: 15px; font-weight: 900; color: #ef4444; letter-spacing: 0.6px; }
-    .ps-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .ps-box { background: #14141c; border: 1px solid #2a2a35; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; min-height: 180px; }
-    .ps-box-label { font-size: 12px; font-weight: 700; color: #d4d4d8; align-self: flex-start; }
-    .ps-box img { max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid #2e2e3a; object-fit: contain; display: none; }
-    .ps-empty { font-size: 12.5px; color: #9ca3af; text-align: center; }
-    .ps-presets { display: flex; flex-wrap: wrap; gap: 6px; }
-    .ps-preset { padding: 5px 10px; border-radius: 999px; border: 1px solid #2e2e3a; background: #181822; color: #ffffff; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .ps-preset:hover { border-color: #ef4444; background: #261215; }
-    #ps-prompt { width: 100%; min-height: 58px; resize: vertical; border-radius: 10px; border: 1px solid #2b2b36; background: #14141c; color: #ffffff; padding: 10px 12px; font-size: 14px; }
-    #ps-prompt:focus { outline: none; border-color: #ef4444; }
-    .ps-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .ps-status { font-size: 13px; color: #e4e4e7; font-weight: 600; min-height: 18px; }
+    .ps-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px 18px;
+      background: #0d0d12;
+      border-top: 2px solid #ef4444;
+      border-bottom: 1px solid #262630;
+    }
+
+    .ps-panel.active {
+      display: flex;
+    }
+
+    .ps-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ps-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #ef4444;
+      letter-spacing: 0.6px;
+    }
+
+    .ps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .ps-box {
+      background: #14141c;
+      border: 1px solid #2a2a35;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      min-height: 180px;
+    }
+
+    .ps-box-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #d4d4d8;
+      align-self: flex-start;
+    }
+
+    .ps-box img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      border: 1px solid #2e2e3a;
+      object-fit: contain;
+      display: none;
+    }
+
+    .ps-empty {
+      font-size: 12.5px;
+      color: #9ca3af;
+      text-align: center;
+    }
+
+    .ps-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ps-preset {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #2e2e3a;
+      background: #181822;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ps-preset:hover {
+      border-color: #ef4444;
+      background: #261215;
+    }
+
+    #ps-prompt {
+      width: 100%;
+      min-height: 58px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid #2b2b36;
+      background: #14141c;
+      color: #ffffff;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    #ps-prompt:focus {
+      outline: none;
+      border-color: #ef4444;
+    }
+
+    .ps-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ps-status {
+      font-size: 13px;
+      color: #e4e4e7;
+      font-weight: 600;
+      min-height: 18px;
+    }
+
     .ps-status.error { color: #f87171; }
     .ps-status.ok { color: #86efac; }
-    .ps-spinner { display: none; width: 16px; height: 16px; border: 2px solid #2e2e3a; border-top-color: #ef4444; border-radius: 50%; animation: psSpin 0.8s linear infinite; }
-    .ps-spinner.active { display: inline-block; }
-    @keyframes psSpin { to { transform: rotate(360deg); } }
 
-    .composer-wrap { padding: 12px 18px 10px; background: #060608; }
-    .composer { display: flex; align-items: center; gap: 8px; background: #121218; border: 1px solid #2b2b36; border-radius: 20px; padding: 8px 10px 8px 14px; }
-    .composer:focus-within { border-color: #ef4444; }
-    #msg-input { flex: 1; min-width: 0; border: 0; background: transparent; color: #ffffff; font-size: 15px; padding: 6px 4px; }
-    #msg-input::placeholder { color: #9ca3af; }
-    #msg-input:focus { outline: none; }
-    button.icon-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #2a2a35; background: #181822; color: #ffffff; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    button.icon-btn:hover { border-color: #ef4444; background: #261215; }
-    button.send-btn { padding: 9px 16px; border-radius: 10px; border: 0; background: #ef4444; color: #ffffff; font-weight: 800; font-size: 13.5px; cursor: pointer; flex-shrink: 0; }
-    button.send-btn:hover { background: #b91c1c; }
-    button.send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .ad-wrap { width: 100%; display: flex; justify-content: center; align-items: center; padding: 4px 12px 14px; background: #060608; min-height: 56px; }
-    a.nexus-link { color: #ef4444; font-weight: 700; text-decoration: none; }
-    a.nexus-link:hover { text-decoration: underline; }
+    .ps-spinner {
+      display: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #2e2e3a;
+      border-top-color: #ef4444;
+      border-radius: 50%;
+      animation: psSpin 0.8s linear infinite;
+    }
+
+    .ps-spinner.active {
+      display: inline-block;
+    }
+
+    @keyframes psSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .composer-wrap {
+      padding: 12px 18px 10px;
+      background: #060608;
+    }
+
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #121218;
+      border: 1px solid #2b2b36;
+      border-radius: 20px;
+      padding: 8px 10px 8px 14px;
+    }
+
+    .composer:focus-within {
+      border-color: #ef4444;
+    }
+
+    #msg-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: #ffffff;
+      font-size: 15px;
+      padding: 6px 4px;
+    }
+
+    #msg-input::placeholder {
+      color: #9ca3af;
+    }
+
+    #msg-input:focus {
+      outline: none;
+    }
+
+    button.icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid #2a2a35;
+      background: #181822;
+      color: #ffffff;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    button.icon-btn:hover {
+      border-color: #ef4444;
+      background: #261215;
+    }
+
+    button.send-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 0;
+      background: #ef4444;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    button.send-btn:hover {
+      background: #b91c1c;
+    }
+
+    button.send-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .ad-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 4px 12px 14px;
+      background: #060608;
+      min-height: 56px;
+    }
+
+    a.nexus-link {
+      color: #ef4444;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    a.nexus-link:hover {
+      text-decoration: underline;
+    }
+
     @media (max-width: 700px) {
       .msg { max-width: 92%; }
       header { padding: 10px 12px; }
@@ -231,7 +656,7 @@
     }
   </style>
 </head>
-<body>
+<body data-nexus-character="female" data-nexus-voice-active="false">
   <header>
     <div class="brand">
       <img src="./icon-512.png" alt="NEXUS GB Logo" class="brand-logo" />
@@ -301,7 +726,7 @@
       </div>
     </div>
 
-    <!-- Sohbet Et Sekmesi İçindeki Neon Karakter Seçici -->
+    <!-- "Sohbet et" Komutu Verilince Beliren Karakter Alanı -->
     <div id="neon-stage" class="neon-stage">
       <div class="neon-stage-left">
         <div id="neon-avatar-wrap" class="neon-avatar-wrap">
@@ -406,11 +831,15 @@
       var NEON_CHARACTERS = {
         female: {
           id: "female",
-          label: "Neon Kadın #1"
+          label: "Neon Kadın #1",
+          voicePitch: 1.15,
+          voiceRate: 1.02
         },
         male: {
           id: "male",
-          label: "Neon Erkek #1"
+          label: "Neon Erkek #1",
+          voicePitch: 0.85,
+          voiceRate: 0.98
         }
       };
 
@@ -494,6 +923,7 @@
       var psBusy = false;
 
       var activeNeonId = "female";
+      var voiceChatModeActive = false;
       var speakTimer = null;
       var voiceOn = true;
       var isBusy = false;
@@ -504,6 +934,7 @@
       var drawing = false;
       var lastPt = null;
 
+      var CHAT_COMMAND_TRIGGER = /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i;
       var INTRO_TRIGGER = /(sen\s*kimsin|kendini\s*tanıt|kimsin\s*sen|ne\s*iş\s*yaparsın)/i;
       var CREATOR_TRIGGER = /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|kurucun\s*kim|gamze\s*bulluk)/i;
       var LOVES_ME_TRIGGER = /(beni\s*seviyor\s*mu|gamze\s*beni\s*seviyor\s*mu)/i;
@@ -515,11 +946,20 @@
       function applyNeonCharacter(id) {
         var cfg = NEON_CHARACTERS[id] || NEON_CHARACTERS.female;
         activeNeonId = cfg.id;
+        document.body.dataset.nexusCharacter = cfg.id;
         if (neonCharNameEl) neonCharNameEl.textContent = cfg.label;
         if (neonFemaleArtEl) neonFemaleArtEl.style.display = cfg.id === "female" ? "inline" : "none";
         if (neonMaleArtEl) neonMaleArtEl.style.display = cfg.id === "male" ? "inline" : "none";
         if (pickNeonFemaleEl) pickNeonFemaleEl.classList.toggle("active", cfg.id === "female");
         if (pickNeonMaleEl) pickNeonMaleEl.classList.toggle("active", cfg.id === "male");
+      }
+
+      function setVoiceChatMode(active, statusLabel) {
+        voiceChatModeActive = Boolean(active);
+        document.body.dataset.nexusVoiceActive = voiceChatModeActive ? "true" : "false";
+        if (!voiceChatModeActive && neonStateTextEl) {
+          neonStateTextEl.textContent = statusLabel || "Sohbete hazır";
+        }
       }
 
       function setNeonSpeaking(active, text) {
@@ -530,7 +970,7 @@
         if (neonStageEl) neonStageEl.classList.toggle("speaking", Boolean(active));
         if (neonAvatarWrapEl) neonAvatarWrapEl.classList.toggle("speaking", Boolean(active));
         if (neonStateTextEl) {
-          neonStateTextEl.textContent = text || (active ? "Konuşuyor..." : "Sohbete hazır");
+          neonStateTextEl.textContent = text || (active ? "Konuşuyor..." : (voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır"));
         }
       }
 
@@ -538,8 +978,30 @@
         setNeonSpeaking(true, "Konuşuyor...");
         var wait = Math.min(Math.max(Number(durationMs) || 2400, 1200), 6000);
         speakTimer = setTimeout(function () {
-          setNeonSpeaking(false, "Sohbete hazır");
+          setNeonSpeaking(false, voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır");
         }, wait);
+      }
+
+      function pickCharacterVoice(gender) {
+        if (typeof window.speechSynthesis === "undefined") return null;
+        var voices = window.speechSynthesis.getVoices() || [];
+        var trVoices = voices.filter(function (v) { return /tr/i.test(v.lang || ""); });
+        var pool = trVoices.length ? trVoices : voices;
+        if (!pool.length) return null;
+
+        var femaleHints = /(yelda|emine|seda|deniz|zeynep|female|woman|girl|siri)/i;
+        var maleHints = /(tolga|ahmet|cem|emre|male|man|boy)/i;
+
+        for (var i = 0; i < pool.length; i++) {
+          var name = pool[i].name || "";
+          if (gender === "female" && femaleHints.test(name)) return pool[i];
+          if (gender === "male" && maleHints.test(name)) return pool[i];
+        }
+        return pool[0];
+      }
+
+      if (typeof window.speechSynthesis !== "undefined" && typeof window.speechSynthesis.getVoices === "function") {
+        window.speechSynthesis.getVoices();
       }
 
       if (pickNeonFemaleEl) {
@@ -933,24 +1395,42 @@
         chatHistory.push({ role: "model", parts: [{ text: text }] });
         saveChatHistory();
         triggerSpeakingMotion((text || "").length * 32);
+        speakText(text);
       }
 
       function speakText(txt) {
         if (!voiceOn || !txt || typeof window.speechSynthesis === "undefined") return;
         try {
           window.speechSynthesis.cancel();
+          var cfg = NEON_CHARACTERS[activeNeonId] || NEON_CHARACTERS.female;
           var u = new SpeechSynthesisUtterance(txt);
           u.lang = "tr-TR";
-          u.onstart = function () { setNeonSpeaking(true, "Sesli konuşuyor..."); };
-          u.onend = function () { setNeonSpeaking(false, "Sohbete hazır"); };
-          u.onerror = function () { setNeonSpeaking(false, "Sohbete hazır"); };
+          u.pitch = cfg.voicePitch;
+          u.rate = cfg.voiceRate;
+          var chosenVoice = pickCharacterVoice(cfg.id);
+          if (chosenVoice) u.voice = chosenVoice;
+          u.onstart = function () { setNeonSpeaking(true, cfg.label + " konuşuyor..."); };
+          u.onend = function () { setNeonSpeaking(false, voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır"); };
+          u.onerror = function () { setNeonSpeaking(false, voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır"); };
           window.speechSynthesis.speak(u);
         } catch (e) {
-          setNeonSpeaking(false, "Sohbete hazır");
+          setNeonSpeaking(false, voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır");
         }
       }
 
       function handleLocalIntent(q) {
+        if (CHAT_COMMAND_TRIGGER.test(q)) {
+          setVoiceChatMode(true, "Sesli sohbet aktif");
+          var cfg = NEON_CHARACTERS[activeNeonId] || NEON_CHARACTERS.female;
+          var voiceMsg = cfg.label + " ile sesli sohbet modunu açtım. Seni dinliyorum!";
+          addBot("NEXUS SESLİ SOHBET", [voiceMsg]);
+          chatHistory.push({ role: "model", parts: [{ text: voiceMsg }] });
+          saveChatHistory();
+          triggerSpeakingMotion(2200);
+          speakText(voiceMsg);
+          return true;
+        }
+
         var learnMatch = q.match(LEARN_TRIGGER);
         if (learnMatch) {
           var rule = learnMatch[2].trim();
@@ -1095,7 +1575,7 @@
           })
           .catch(function (err) {
             setBusy(false, "Hata");
-            setNeonSpeaking(false, "Sohbete hazır");
+            setNeonSpeaking(false, voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır");
             addBot("NEXUS UYARI", [(err && err.message) || "Bağlantı sırasında bir sorun oluştu."]);
           });
       }
@@ -1209,6 +1689,7 @@
           voiceOn = !voiceOn;
           voiceEl.textContent = "Ses: " + (voiceOn ? "Açık" : "Kapalı");
           if (!voiceOn) {
+            setVoiceChatMode(false);
             setNeonSpeaking(false, "Sohbete hazır");
             if (typeof window.speechSynthesis !== "undefined") {
               window.speechSynthesis.cancel();
@@ -1230,6 +1711,7 @@
         clearEl.addEventListener("click", function () {
           chatHistory = [];
           saveChatHistory();
+          setVoiceChatMode(false);
           setNeonSpeaking(false, "Sohbete hazır");
           if (chatEl) chatEl.innerHTML = "";
           addBot("NEXUS GB", [WELCOME_MESSAGE]);
@@ -1256,6 +1738,9 @@
             if (transcript) {
               inputEl.value = (inputEl.value ? inputEl.value + " " : "") + transcript;
               inputEl.focus();
+              if (CHAT_COMMAND_TRIGGER.test(transcript.trim())) {
+                sendMessage();
+              }
             }
             setStatus("Hazır");
           };
@@ -1269,6 +1754,7 @@
       }
 
       applyNeonCharacter("female");
+      setVoiceChatMode(false);
       addBot("NEXUS GB", [WELCOME_MESSAGE]);
     })();
   </script>
