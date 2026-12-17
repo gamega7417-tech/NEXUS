@@ -291,8 +291,7 @@
       gap: 14px;
     }
 
-    .msg,
-    .bubble {
+    .msg {
       max-width: 86%;
       padding: 14px 18px;
       border-radius: 16px;
@@ -302,16 +301,14 @@
       font-size: 15px;
     }
 
-    .msg.user,
-    .bubble.user {
+    .user {
       align-self: flex-end;
       background: #ef4444;
       color: #ffffff;
       font-weight: 500;
     }
 
-    .msg.bot,
-    .bubble:not(.user) {
+    .bot {
       align-self: flex-start;
       background: #121218;
       color: #ffffff;
@@ -408,150 +405,6 @@
       border-radius: 12px;
       cursor: crosshair;
       touch-action: none;
-    }
-
-    .ps-panel {
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-      padding: 16px 18px;
-      background: #0d0d12;
-      border-top: 2px solid #ef4444;
-      border-bottom: 1px solid #262630;
-    }
-
-    .ps-panel.active {
-      display: flex;
-    }
-
-    .ps-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .ps-title {
-      font-size: 15px;
-      font-weight: 900;
-      color: #ef4444;
-      letter-spacing: 0.6px;
-    }
-
-    .ps-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .ps-box {
-      background: #14141c;
-      border: 1px solid #2a2a35;
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      align-items: center;
-      justify-content: center;
-      min-height: 180px;
-    }
-
-    .ps-box-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: #d4d4d8;
-      align-self: flex-start;
-    }
-
-    .ps-box img {
-      max-width: 100%;
-      max-height: 260px;
-      border-radius: 8px;
-      border: 1px solid #2e2e3a;
-      object-fit: contain;
-      display: none;
-    }
-
-    .ps-empty {
-      font-size: 12.5px;
-      color: #9ca3af;
-      text-align: center;
-    }
-
-    .ps-presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .ps-preset {
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid #2e2e3a;
-      background: #181822;
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .ps-preset:hover {
-      border-color: #ef4444;
-      background: #261215;
-    }
-
-    #ps-prompt {
-      width: 100%;
-      min-height: 58px;
-      resize: vertical;
-      border-radius: 10px;
-      border: 1px solid #2b2b36;
-      background: #14141c;
-      color: #ffffff;
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-
-    #ps-prompt:focus {
-      outline: none;
-      border-color: #ef4444;
-    }
-
-    .ps-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .ps-status {
-      font-size: 13px;
-      color: #e4e4e7;
-      font-weight: 600;
-      min-height: 18px;
-    }
-
-    .ps-status.error { color: #f87171; }
-    .ps-status.ok { color: #86efac; }
-
-    .ps-spinner {
-      display: none;
-      width: 16px;
-      height: 16px;
-      border: 2px solid #2e2e3a;
-      border-top-color: #ef4444;
-      border-radius: 50%;
-      animation: psSpin 0.8s linear infinite;
-    }
-
-    .ps-spinner.active {
-      display: inline-block;
-    }
-
-    @keyframes psSpin {
-      to { transform: rotate(360deg); }
     }
 
     .composer-wrap {
@@ -653,12 +506,10 @@
     }
 
     @media (max-width: 700px) {
-      .msg,
-      .bubble { max-width: 92%; }
+      .msg { max-width: 92%; }
       header { padding: 10px 12px; }
       .neon-stage { margin: 12px 12px 0; }
       .composer-wrap { padding: 10px 12px 8px; }
-      .ps-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -673,8 +524,6 @@
       <span class="dot"></span>
     </div>
     <div class="header-actions">
-      <button id="ps-btn" class="ghost" type="button">AI Photoshop</button>
-      <a id="ps-page-link" href="./nexus-ai-photoshop.html" class="ghost-link">Photoshop Sayfası</a>
       <button id="sketch-btn" class="ghost" type="button">Eskiz</button>
       <button id="memory-btn" class="ghost" type="button">Hafıza</button>
       <button id="voice-btn" class="ghost" type="button">Ses: Açık</button>
@@ -684,62 +533,24 @@
   </header>
 
   <div class="container">
-    <div id="ps-panel" class="ps-panel">
-      <div class="ps-head">
-        <div class="ps-title">NEXUS AI PHOTOSHOP (Gerçek Görsel Düzenleme)</div>
-        <button id="ps-close" class="ghost" type="button">Kapat</button>
-      </div>
-
-      <div class="ps-actions">
-        <input id="ps-file" type="file" accept="image/png,image/jpeg,image/webp" style="display:none;" />
-        <button id="ps-upload" class="ghost" type="button">Fotoğraf Yükle</button>
-        <button id="ps-undo" class="ghost" type="button" disabled>Geri Al</button>
-        <button id="ps-download" class="ghost" type="button" disabled>İndir (PNG)</button>
-        <button id="ps-reset" class="ghost" type="button">Yeni Düzenleme</button>
-      </div>
-
-      <div class="ps-grid">
-        <div class="ps-box">
-          <div class="ps-box-label">Önceki (Orijinal / Kaynak)</div>
-          <img id="ps-before-img" alt="Önceki Görsel" />
-          <div id="ps-before-empty" class="ps-empty">Henüz fotoğraf yüklenmedi.</div>
-        </div>
-        <div class="ps-box">
-          <div class="ps-box-label">Sonraki (Düzenlenmiş)</div>
-          <img id="ps-after-img" alt="Düzenlenmiş Görsel" />
-          <div id="ps-after-empty" class="ps-empty">Düzenleme sonucu burada görünecek.</div>
-        </div>
-      </div>
-
-      <div class="ps-presets">
-        <button class="ps-preset" type="button" data-cmd="Arka planı temizle ve sade düz stüdyo arka planı yap.">Arka Planı Sil</button>
-        <button class="ps-preset" type="button" data-cmd="Arka planı gün batımı deniz kenarı ile doğal şekilde değiştir.">Arka Plan Değiştir</button>
-        <button class="ps-preset" type="button" data-cmd="Fotoğraftaki istenmeyen arka plan nesnelerini temizle ve kaldır.">Nesne Kaldır</button>
-        <button class="ps-preset" type="button" data-cmd="Saç rengini doğal koyu kestane tonuna değiştir, yüz hatlarını koru.">Saç Rengi</button>
-        <button class="ps-preset" type="button" data-cmd="Kıyafet rengini siyah tonuna değiştir, kumaş dokusunu koru.">Kıyafet Rengi</button>
-        <button class="ps-preset" type="button" data-cmd="Işığı, kontrastı ve renk dengesini profesyonel şekilde iyileştir.">Işık & Renk</button>
-        <button class="ps-preset" type="button" data-cmd="Bu fotoğrafı yumuşak bokeh arka planlı profesyonel portreye dönüştür.">Profesyonel Portre</button>
-        <button class="ps-preset" type="button" data-cmd="Bu fotoğrafı yağlı boya sanatsal stiline dönüştür.">Sanatsal Stil</button>
-        <button class="ps-preset" type="button" data-cmd="Fotoğrafın netliğini, detaylarını ve çözünürlüğünü iyileştir.">Çözünürlük İyileştir</button>
-      </div>
-
-      <textarea id="ps-prompt" placeholder="Örn: Arka planı gece şehri yap, ışığı sinematik düzelt, sağdaki kişiyi sil..."></textarea>
-
-      <div class="ps-actions">
-        <button id="ps-run" class="send-btn" type="button">Düzenlemeyi Başlat</button>
-        <span id="ps-spinner" class="ps-spinner"></span>
-        <span id="ps-status" class="ps-status">Hazır. Fotoğraf yükleyip komut yazın.</span>
-      </div>
-    </div>
-
     <div id="neon-stage" class="neon-stage">
       <div class="neon-stage-left">
         <div id="neon-avatar-wrap" class="neon-avatar-wrap">
           <div id="neon-female-art">
-            <img src="./neon-female-1.png.webp" alt="Neon Kadın #1" class="neon-char-img" />
+            <img
+              src="./.neon-female-1.png_2.webp"
+              alt="Neon Kadın #1"
+              class="neon-char-img"
+              onerror="if(!this.dataset.step){this.dataset.step='1';this.src='./neon-female.webp';}else if(this.dataset.step==='1'){this.dataset.step='2';this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23160d1c%22/%3E%3Ccircle cx=%2232%22 cy=%2226%22 r=%2211%22 fill=%22%23ef4444%22 opacity=%220.45%22/%3E%3Cpath d=%22M16 56c3-11 29-11 32 0%22 fill=%22%2338bdf8%22 opacity=%220.45%22/%3E%3C/svg%3E';}"
+            />
           </div>
           <div id="neon-male-art">
-            <img src="./neon-male-1.png.webp" alt="Neon Erkek #1" class="neon-char-img" />
+            <img
+              src="./.neon-male-1.png_2.webp"
+              alt="Neon Erkek #1"
+              class="neon-char-img"
+              onerror="if(!this.dataset.step){this.dataset.step='1';this.src='./neon-male.webp';}else if(this.dataset.step==='1'){this.dataset.step='2';this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%230d1522%22/%3E%3Ccircle cx=%2232%22 cy=%2226%22 r=%2211%22 fill=%22%2338bdf8%22 opacity=%220.45%22/%3E%3Cpath d=%22M15 56c4-11 30-11 34 0%22 fill=%22%23ef4444%22 opacity=%220.45%22/%3E%3C/svg%3E';}"
+            />
           </div>
         </div>
         <div class="neon-meta">
@@ -811,6 +622,776 @@
     </div>
   </div>
 
-  <script src="./app.js"></script>
+  <script>
+    (function () {
+      var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
+      var STORAGE_KEY = "nexus_self_evolution_memory_v13";
+      var HISTORY_KEY = "nexus_chat_history_v13";
+      var LOGO_SRC = "./nexus-logo.svg?v=15";
+      var SPECIAL_SONG_URL = "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV";
+      var SPECIAL_SONG_NOTE = "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
+
+      var NEON_CHARACTERS = {
+        female: {
+          id: "female",
+          label: "Neon Kadın #1",
+          voicePitch: 1.2,
+          voiceRate: 1.02
+        },
+        male: {
+          id: "male",
+          label: "Neon Erkek #1",
+          voicePitch: 0.8,
+          voiceRate: 0.98
+        }
+      };
+
+      var WELCOME_MESSAGE =
+        "Merhaba! Ben Nexus. 🖤\n\n" +
+        "Dijital dünyadaki yol arkadaşınız, fikirlerinize güç katan ve ihtiyaçlarınıza çözüm üreten yapay zekâ asistanınızım.\n\n" +
+        "Sorularınız, fikirleriniz ve hayalleriniz için buradayım.\n\n" +
+        "Hazırsanız başlayalım!\n" +
+        "Nexus daima yanınızda. ✨\n\n" +
+        "— GB";
+
+      var CREATOR_PROFILE = {
+        name: "Gamze Bulluk",
+        birthDate: "23 Mart 1999",
+        birthPlace: "Adana",
+        role: "Ağız ve Diş Sağlığı / Dental Asistan ve Yazılımcı",
+        linkedin: "https://tr.linkedin.com/in/gamze-bolluk-1a48a6379"
+      };
+
+      var chatEl = document.getElementById("chat");
+      var inputEl = document.getElementById("msg-input");
+      var sendEl = document.getElementById("send-btn");
+      var statusEl = document.getElementById("status");
+      var memoryEl = document.getElementById("memory-btn");
+      var voiceEl = document.getElementById("voice-btn");
+      var clearEl = document.getElementById("clear-btn");
+      var micEl = document.getElementById("mic-btn");
+
+      var neonStageEl = document.getElementById("neon-stage");
+      var neonAvatarWrapEl = document.getElementById("neon-avatar-wrap");
+      var neonCharNameEl = document.getElementById("neon-char-name");
+      var neonStateTextEl = document.getElementById("neon-state-text");
+      var pickNeonFemaleEl = document.getElementById("pick-neon-female");
+      var pickNeonMaleEl = document.getElementById("pick-neon-male");
+
+      var imgFileEl = document.getElementById("img-file");
+      var extraFileEl = document.getElementById("extra-file");
+      var attachBtn = document.getElementById("attach-btn");
+      var extraBtn = document.getElementById("extra-btn");
+      var attachBar = document.getElementById("attach-bar");
+      var mainChip = document.getElementById("main-chip");
+      var mainChipImg = document.getElementById("main-chip-img");
+      var clearMainBtn = document.getElementById("clear-main");
+      var extraChip = document.getElementById("extra-chip");
+      var extraChipImg = document.getElementById("extra-chip-img");
+      var clearExtraBtn = document.getElementById("clear-extra");
+
+      var sketchBtn = document.getElementById("sketch-btn");
+      var sketchPanel = document.getElementById("sketch-panel");
+      var sketchCanvas = document.getElementById("sketch-canvas");
+      var sketchCtx = sketchCanvas && sketchCanvas.getContext ? sketchCanvas.getContext("2d") : null;
+      var sketchColor = document.getElementById("sketch-color");
+      var sketchSize = document.getElementById("sketch-size");
+      var sketchApplyBtn = document.getElementById("sketch-apply");
+      var sketchClearBtn = document.getElementById("sketch-clear");
+      var sketchCloseBtn = document.getElementById("sketch-close");
+
+      var activeNeonId = "female";
+      var voiceChatModeActive = false;
+      var speakTimer = null;
+      var voiceOn = true;
+      var isBusy = false;
+      var evolvedMemory = loadMemory();
+      var chatHistory = loadChatHistory();
+      var attachedMainImg = null;
+      var attachedExtraImg = null;
+      var drawing = false;
+      var lastPt = null;
+      var availableVoices = [];
+
+      var CHAT_COMMAND_TRIGGER = /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i;
+      var FEMALE_CMD = /^(kadın(\s*(sesi|karakter|ol))?|kadın\s*sesiyle\s*konuş)$/i;
+      var MALE_CMD = /^(erkek(\s*(sesi|karakter|ol))?|erkek\s*sesiyle\s*konuş)$/i;
+      var INTRO_TRIGGER = /(sen\s*kimsin|kendini\s*tanıt|kimsin\s*sen|ne\s*iş\s*yaparsın)/i;
+      var CREATOR_TRIGGER = /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|kurucun\s*kim|gamze\s*bulluk)/i;
+      var LOVES_ME_TRIGGER = /(beni\s*seviyor\s*mu|gamze\s*beni\s*seviyor\s*mu)/i;
+      var LOVE_GAMZE_TRIGGER = /(gamze('?yi)?\s*seviyor\s*musun|anneni\s*seviyor\s*musun|kurucunu\s*seviyor\s*musun)/i;
+      var SONG_REQUEST_TRIGGER = /(şarkı|parça|müzik|çal|dinlet|söyle)/i;
+      var LEARN_TRIGGER = /^(şunu hatırla|bunu öğren|kural:\s*|not al:\s*|bundan sonra\s+)(.+)/i;
+      var SHOW_MEMORY_TRIGGER = /^(öğrendiklerin|hafızan|kuralların|neleri biliyorsun|gelişimin)\??$/i;
+
+      function refreshVoices() {
+        if (typeof window.speechSynthesis === "undefined") return;
+        availableVoices = window.speechSynthesis.getVoices() || [];
+      }
+
+      if (typeof window.speechSynthesis !== "undefined") {
+        refreshVoices();
+        window.speechSynthesis.onvoiceschanged = refreshVoices;
+      }
+
+      function applyNeonCharacter(id) {
+        var cfg = NEON_CHARACTERS[id] || NEON_CHARACTERS.female;
+        activeNeonId = cfg.id;
+        document.body.dataset.nexusCharacter = cfg.id;
+        if (neonCharNameEl) neonCharNameEl.textContent = cfg.label;
+        if (pickNeonFemaleEl) pickNeonFemaleEl.classList.toggle("active", cfg.id === "female");
+        if (pickNeonMaleEl) pickNeonMaleEl.classList.toggle("active", cfg.id === "male");
+      }
+
+      function setVoiceChatMode(active, statusLabel) {
+        voiceChatModeActive = Boolean(active);
+        document.body.dataset.nexusVoiceActive = voiceChatModeActive ? "true" : "false";
+        if (!voiceChatModeActive && neonStateTextEl) {
+          neonStateTextEl.textContent = statusLabel || "Sohbete hazır";
+        }
+      }
+
+      function setNeonSpeaking(active, text) {
+        if (speakTimer) {
+          clearTimeout(speakTimer);
+          speakTimer = null;
+        }
+        if (neonStageEl) neonStageEl.classList.toggle("speaking", Boolean(active));
+        if (neonAvatarWrapEl) neonAvatarWrapEl.classList.toggle("speaking", Boolean(active));
+        if (neonStateTextEl) {
+          neonStateTextEl.textContent = text || (active ? "Konuşuyor..." : (voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır"));
+        }
+      }
+
+      function triggerSpeakingMotion(durationMs) {
+        setNeonSpeaking(true, "Konuşuyor...");
+        var wait = Math.min(Math.max(Number(durationMs) || 2400, 1200), 6000);
+        speakTimer = setTimeout(function () {
+          setNeonSpeaking(false, voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır");
+        }, wait);
+      }
+
+      function pickCharacterVoice(gender) {
+        if (typeof window.speechSynthesis === "undefined") return null;
+        if (!availableVoices.length) refreshVoices();
+        var voices = availableVoices;
+        var trVoices = voices.filter(function (v) { return v && /tr/i.test(v.lang || ""); });
+        var pool = trVoices.length ? trVoices : voices;
+        if (!pool.length) return null;
+
+        var femaleRegex = /(female|kadın|woman|gamze|didem|gizem|yelda|seda|deniz|zeynep|siri|google türkçe)/i;
+        var maleRegex = /(male|erkek|man|ahmet|mehmet|tolga|cem|emre|burak)/i;
+
+        if (gender === "male") {
+          return pool.find(function (v) { return maleRegex.test(v.name || ""); }) ||
+            pool.find(function (v) { return !femaleRegex.test(v.name || ""); }) ||
+            pool[0];
+        }
+        return pool.find(function (v) { return femaleRegex.test(v.name || ""); }) ||
+          pool.find(function (v) { return !maleRegex.test(v.name || ""); }) ||
+          pool[0];
+      }
+
+      if (pickNeonFemaleEl) {
+        pickNeonFemaleEl.addEventListener("click", function () {
+          applyNeonCharacter("female");
+          var fMsg = "Neon Kadın #1 ve kadın sesi aktif.";
+          triggerSpeakingMotion(1800);
+          speakText(fMsg);
+        });
+      }
+      if (pickNeonMaleEl) {
+        pickNeonMaleEl.addEventListener("click", function () {
+          applyNeonCharacter("male");
+          var mMsg = "Neon Erkek #1 ve erkek sesi aktif.";
+          triggerSpeakingMotion(1800);
+          speakText(mMsg);
+        });
+      }
+
+      function splitDataUrl(dataUrl) {
+        if (!dataUrl || typeof dataUrl !== "string") return null;
+        var idx = dataUrl.indexOf("base64,");
+        if (idx === -1) return null;
+        var prefix = dataUrl.slice(0, idx);
+        var mimeMatch = prefix.match(/data:([^;]+)/i);
+        return {
+          mimeType: mimeMatch ? mimeMatch[1] : "image/png",
+          base64: dataUrl.slice(idx + 7)
+        };
+      }
+
+      function loadMemory() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : null;
+          if (parsed && Array.isArray(parsed.notes) && Array.isArray(parsed.improvements) && Array.isArray(parsed.corrections)) {
+            return parsed;
+          }
+        } catch (e) {}
+        return {
+          notes: [],
+          corrections: [],
+          improvements: [
+            "Sorulara web araması destekli, net, doğal ve sıcak yanıt ver.",
+            "Kurucu ve aile bağını samimiyetle koru."
+          ]
+        };
+      }
+
+      function saveMemory() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(evolvedMemory)); } catch (e) {}
+      }
+
+      function loadChatHistory() {
+        try {
+          var raw = localStorage.getItem(HISTORY_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed.slice(-2) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveChatHistory() {
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(chatHistory.slice(-2))); } catch (e) {}
+      }
+
+      function recordImprovement(noteText) {
+        var clean = String(noteText || "").trim();
+        if (!clean) return;
+        if (evolvedMemory.improvements.indexOf(clean) === -1) {
+          evolvedMemory.improvements.push(clean);
+          if (evolvedMemory.improvements.length > 25) evolvedMemory.improvements.shift();
+          saveMemory();
+        }
+      }
+
+      function recordUserNote(noteText) {
+        var clean = String(noteText || "").trim();
+        if (!clean) return;
+        evolvedMemory.notes.push({ text: clean, at: new Date().toISOString() });
+        if (evolvedMemory.notes.length > 40) evolvedMemory.notes.shift();
+        saveMemory();
+      }
+
+      function autoEvolveFromTurn(userText, botReply) {
+        if (/yanlış|eksik|olmamış|düzelt|hatalı/i.test(userText)) {
+          var lesson = "Geri bildirim sonrası dikkat: " + userText.slice(0, 120);
+          if (evolvedMemory.corrections.indexOf(lesson) === -1) {
+            evolvedMemory.corrections.push(lesson);
+            if (evolvedMemory.corrections.length > 15) evolvedMemory.corrections.shift();
+            recordImprovement(lesson);
+            saveMemory();
+          }
+        }
+      }
+
+      function buildEvolutionContext() {
+        var nowStr = new Date().toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" });
+        var charLabel = (NEON_CHARACTERS[activeNeonId] && NEON_CHARACTERS[activeNeonId].label) || "Neon Karakter";
+        var parts = [
+          "Tarih/Saat (TR): " + nowStr,
+          "Kurucu ve anne: " + CREATOR_PROFILE.name,
+          "Aktif Sohbet Karakteri: " + charLabel
+        ];
+        if (evolvedMemory.improvements && evolvedMemory.improvements.length) {
+          parts.push("Kurallar: " + evolvedMemory.improvements.slice(-3).join(" | "));
+        }
+        if (evolvedMemory.notes && evolvedMemory.notes.length) {
+          var recentNotes = evolvedMemory.notes.slice(-3).map(function (n) { return typeof n === "string" ? n : n.text; });
+          parts.push("Notlar: " + recentNotes.join(" | "));
+        }
+        return parts.join(" / ");
+      }
+
+      function setStatus(s) {
+        if (statusEl) statusEl.textContent = s;
+      }
+
+      function setBusy(busy, label) {
+        isBusy = Boolean(busy);
+        if (sendEl) sendEl.disabled = isBusy;
+        if (busy) setNeonSpeaking(true, "Yanıt hazırlanıyor...");
+        if (label) setStatus(label);
+      }
+
+      function refreshChips() {
+        if (!attachBar) return;
+        attachBar.classList.toggle("active", Boolean(attachedMainImg || attachedExtraImg));
+        if (mainChip) {
+          mainChip.style.display = attachedMainImg ? "inline-flex" : "none";
+          if (attachedMainImg && mainChipImg) mainChipImg.src = attachedMainImg;
+        }
+        if (extraChip) {
+          extraChip.style.display = attachedExtraImg ? "inline-flex" : "none";
+          if (attachedExtraImg && extraChipImg) extraChipImg.src = attachedExtraImg;
+        }
+      }
+
+      function setImage(dataUrl, isExtra) {
+        if (isExtra) {
+          if (!attachedMainImg) attachedMainImg = dataUrl;
+          else attachedExtraImg = dataUrl;
+        } else {
+          attachedMainImg = dataUrl;
+        }
+        refreshChips();
+      }
+
+      function addUser(txt, imgUrl) {
+        if (!chatEl) return;
+        var d = document.createElement("div");
+        d.className = "msg user";
+        if (txt) {
+          var t = document.createElement("div");
+          t.textContent = txt;
+          d.appendChild(t);
+        }
+        if (imgUrl) {
+          var im = document.createElement("img");
+          im.src = imgUrl;
+          im.alt = "Yüklenen Görsel";
+          im.className = "msg-thumb";
+          d.appendChild(im);
+        }
+        chatEl.appendChild(d);
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+
+      function addBot(title, lines, opts) {
+        if (!chatEl) return;
+        opts = opts || {};
+        var d = document.createElement("div");
+        d.className = "msg bot";
+
+        var head = document.createElement("div");
+        head.className = "bot-head";
+        var miniLogo = document.createElement("img");
+        miniLogo.src = LOGO_SRC;
+        miniLogo.alt = "NEXUS GB";
+        head.appendChild(miniLogo);
+        var titleSpan = document.createElement("span");
+        titleSpan.textContent = title || "NEXUS";
+        head.appendChild(titleSpan);
+        d.appendChild(head);
+
+        if (lines && lines.length) {
+          for (var i = 0; i < lines.length; i++) {
+            var p = document.createElement("div");
+            p.textContent = lines[i];
+            d.appendChild(p);
+          }
+        }
+        if (opts.imageDataUrl) {
+          var outImg = document.createElement("img");
+          outImg.src = opts.imageDataUrl;
+          outImg.alt = "NEXUS Görsel";
+          outImg.className = "msg-thumb";
+          outImg.style.maxWidth = "380px";
+          outImg.style.maxHeight = "340px";
+          d.appendChild(outImg);
+
+          var dl = document.createElement("a");
+          dl.href = opts.imageDataUrl;
+          dl.download = "nexus-gorsel.png";
+          dl.textContent = "Görseli İndir (PNG)";
+          dl.className = "nexus-link";
+          dl.style.display = "inline-block";
+          dl.style.marginTop = "8px";
+          d.appendChild(dl);
+        }
+        chatEl.appendChild(d);
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+
+      function appendIdentityCard(text) {
+        addBot("NEXUS GB", [text]);
+        chatHistory.push({ role: "model", parts: [{ text: text }] });
+        saveChatHistory();
+        triggerSpeakingMotion((text || "").length * 32);
+        speakText(text);
+      }
+
+      function speakText(txt) {
+        if (!voiceOn || !txt || typeof window.speechSynthesis === "undefined") return;
+        try {
+          window.speechSynthesis.cancel();
+          var gender = document.body.dataset.nexusCharacter === "male" ? "male" : "female";
+          var cfg = NEON_CHARACTERS[gender] || NEON_CHARACTERS.female;
+          var u = new SpeechSynthesisUtterance(String(txt).slice(0, 500));
+          u.lang = "tr-TR";
+          u.pitch = cfg.voicePitch;
+          u.rate = cfg.voiceRate;
+          var chosenVoice = pickCharacterVoice(gender);
+          if (chosenVoice) u.voice = chosenVoice;
+          u.onstart = function () { setNeonSpeaking(true, cfg.label + " konuşuyor..."); };
+          u.onend = function () { setNeonSpeaking(false, voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır"); };
+          u.onerror = function () { setNeonSpeaking(false, voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır"); };
+          window.speechSynthesis.speak(u);
+        } catch (e) {
+          setNeonSpeaking(false, voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır");
+        }
+      }
+
+      function handleLocalIntent(q) {
+        if (FEMALE_CMD.test(q)) {
+          applyNeonCharacter("female");
+          var fMsg = "Neon Kadın #1 ve kadın sesi aktif.";
+          addBot("NEXUS GB", [fMsg]);
+          triggerSpeakingMotion(1800);
+          speakText(fMsg);
+          return true;
+        }
+
+        if (MALE_CMD.test(q)) {
+          applyNeonCharacter("male");
+          var mMsg = "Neon Erkek #1 ve erkek sesi aktif.";
+          addBot("NEXUS GB", [mMsg]);
+          triggerSpeakingMotion(1800);
+          speakText(mMsg);
+          return true;
+        }
+
+        if (CHAT_COMMAND_TRIGGER.test(q)) {
+          setVoiceChatMode(true, "Sesli sohbet aktif");
+          var gender = document.body.dataset.nexusCharacter === "male" ? "male" : "female";
+          var cfg = NEON_CHARACTERS[gender] || NEON_CHARACTERS.female;
+          var voiceMsg = cfg.label + " ile sesli sohbet modunu açtım. Seni dinliyorum!";
+          addBot("NEXUS SESLİ SOHBET", [voiceMsg]);
+          chatHistory.push({ role: "model", parts: [{ text: voiceMsg }] });
+          saveChatHistory();
+          triggerSpeakingMotion(2200);
+          speakText(voiceMsg);
+          return true;
+        }
+
+        var learnMatch = q.match(LEARN_TRIGGER);
+        if (learnMatch) {
+          var rule = learnMatch[2].trim();
+          recordUserNote(rule);
+          recordImprovement(rule);
+          var learnedReply = "Not aldım ve öğrendim: \"" + rule + "\". Bundan sonraki yanıtlarımda bunu dikkate alacağım.";
+          appendIdentityCard(learnedReply);
+          return true;
+        }
+
+        if (SHOW_MEMORY_TRIGGER.test(q)) {
+          var memLines = [
+            "Öğrendiğim Kurallar: " + (evolvedMemory.improvements.join(" | ") || "Henüz kural yok."),
+            "Kayıtlı Notlar: " + (evolvedMemory.notes.map(function (n) { return typeof n === "string" ? n : n.text; }).join(" | ") || "Henüz not yok.")
+          ];
+          addBot("NEXUS HAFIZA", memLines);
+          triggerSpeakingMotion(2000);
+          return true;
+        }
+
+        if (CREATOR_TRIGGER.test(q)) {
+          appendIdentityCard(
+            "Benim geliştiricim ve kurucum " + CREATOR_PROFILE.name + "'tur.\n" +
+            "LinkedIn: " + CREATOR_PROFILE.linkedin
+          );
+          return true;
+        }
+
+        if (INTRO_TRIGGER.test(q)) {
+          appendIdentityCard(WELCOME_MESSAGE);
+          return true;
+        }
+
+        if (LOVES_ME_TRIGGER.test(q)) {
+          appendIdentityCard(CREATOR_PROFILE.name + " seni elbette değer verdiği ve önemsediği bir kişi olarak görür.");
+          return true;
+        }
+
+        if (LOVE_GAMZE_TRIGGER.test(q)) {
+          appendIdentityCard("Ben bir yapay zekâ asistanıyım; gerçek duygular hissetmesem de beni geliştiren " + CREATOR_PROFILE.name + "'a büyük saygı ve bağlılıkla hizmet ediyorum.");
+          return true;
+        }
+
+        if (SONG_REQUEST_TRIGGER.test(q) && /özel|ilham|adam|gb/i.test(q)) {
+          addBot("NEXUS MÜZİK", [
+            SPECIAL_SONG_NOTE,
+            "Bağlantı: " + SPECIAL_SONG_URL
+          ]);
+          triggerSpeakingMotion(2400);
+          return true;
+        }
+
+        return false;
+      }
+
+      function sendMessage() {
+        if (isBusy) return;
+        var q = (inputEl ? inputEl.value : "").trim();
+        var mainImg = attachedMainImg;
+        var extraImg = attachedExtraImg;
+
+        if (!q && !mainImg && !extraImg) return;
+
+        addUser(q, mainImg || extraImg);
+        if (inputEl) inputEl.value = "";
+        attachedMainImg = null;
+        attachedExtraImg = null;
+        refreshChips();
+
+        if (q && !mainImg && !extraImg && handleLocalIntent(q)) {
+          setStatus("Hazır");
+          return;
+        }
+
+        var promptText = q || (extraImg
+          ? "Bu iki görseli karşılaştır ve incele; detayları net Türkçe ile açıkla."
+          : "Bu görseli incele ve detayları net Türkçe ile açıkla.");
+
+        chatHistory.push({ role: "user", parts: [{ text: promptText }] });
+        saveChatHistory();
+
+        setBusy(true, "Yanıtlanıyor...");
+
+        var mainParts = splitDataUrl(mainImg);
+        var extraParts = splitDataUrl(extraImg);
+        var isImageQuery = Boolean(mainParts || extraParts);
+
+        var payload = isImageQuery
+          ? {
+              action: "chat-image-edit",
+              instruction: promptText + "\nBağlam: " + buildEvolutionContext(),
+              imageBase64: mainParts ? mainParts.base64 : (extraParts ? extraParts.base64 : ""),
+              mimeType: mainParts ? mainParts.mimeType : (extraParts ? extraParts.mimeType : "image/png"),
+              extraImageBase64: mainParts && extraParts ? extraParts.base64 : "",
+              extraMimeType: mainParts && extraParts ? extraParts.mimeType : ""
+            }
+          : (SONG_REQUEST_TRIGGER.test(promptText)
+              ? {
+                  action: "song-search",
+                  songQuery: promptText.replace(/(şarkı|parça|müzik|çal|dinlet|söyle|bul|aç)/gi, "").trim() || promptText,
+                  query: promptText
+                }
+              : {
+                  query: promptText,
+                  history: chatHistory.slice(-6),
+                  contextNote: buildEvolutionContext()
+                });
+
+        fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+          .then(function (r) {
+            return r.text().then(function (raw) {
+              var parsed = null;
+              try { parsed = raw ? JSON.parse(raw) : null; } catch (e) {}
+              if (!r.ok || !parsed || parsed.ok === false) {
+                var errMsg = (parsed && parsed.error) || ("Sunucu hatası (HTTP " + r.status + ")");
+                throw new Error(errMsg);
+              }
+              return parsed;
+            });
+          })
+          .then(function (d) {
+            setBusy(false, "Hazır");
+            if (d.action === "song-search" || d.youtubeUrl || d.spotifyUrl) {
+              var sLines = [d.info || ("\"" + (d.query || promptText) + "\" için arama bağlantıları hazırlandı.")];
+              if (d.youtubeUrl) sLines.push("YouTube: " + d.youtubeUrl);
+              if (d.spotifyUrl) sLines.push("Spotify: " + d.spotifyUrl);
+              addBot("NEXUS MÜZİK", sLines);
+              triggerSpeakingMotion(2200);
+              return;
+            }
+            var reply = d.reply || d.text || "Yanıt alındı.";
+            addBot("NEXUS", [reply], { imageDataUrl: d.imageDataUrl || null });
+            chatHistory.push({ role: "model", parts: [{ text: reply }] });
+            saveChatHistory();
+            autoEvolveFromTurn(promptText, reply);
+            triggerSpeakingMotion(reply.length * 32);
+            speakText(reply);
+          })
+          .catch(function (err) {
+            setBusy(false, "Hata");
+            setNeonSpeaking(false, voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır");
+            addBot("NEXUS UYARI", [(err && err.message) || "Bağlantı sırasında bir sorun oluştu."]);
+          });
+      }
+
+      if (sendEl) sendEl.addEventListener("click", sendMessage);
+      if (inputEl) {
+        inputEl.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+          }
+        });
+      }
+
+      if (attachBtn && imgFileEl) {
+        attachBtn.addEventListener("click", function () { imgFileEl.click(); });
+        imgFileEl.addEventListener("change", function () {
+          var f = imgFileEl.files && imgFileEl.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function () { setImage(r.result, false); };
+          r.readAsDataURL(f);
+          imgFileEl.value = "";
+        });
+      }
+
+      if (extraBtn && extraFileEl) {
+        extraBtn.addEventListener("click", function () { extraFileEl.click(); });
+        extraFileEl.addEventListener("change", function () {
+          var f = extraFileEl.files && extraFileEl.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function () { setImage(r.result, true); };
+          r.readAsDataURL(f);
+          extraFileEl.value = "";
+        });
+      }
+
+      if (clearMainBtn) {
+        clearMainBtn.addEventListener("click", function () {
+          attachedMainImg = null;
+          refreshChips();
+        });
+      }
+
+      if (clearExtraBtn) {
+        clearExtraBtn.addEventListener("click", function () {
+          attachedExtraImg = null;
+          refreshChips();
+        });
+      }
+
+      function getCanvasPt(e) {
+        var rect = sketchCanvas.getBoundingClientRect();
+        var src = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+        var scaleX = sketchCanvas.width / (rect.width || 1);
+        var scaleY = sketchCanvas.height / (rect.height || 1);
+        return {
+          x: (src.clientX - rect.left) * scaleX,
+          y: (src.clientY - rect.top) * scaleY
+        };
+      }
+
+      if (sketchBtn && sketchPanel) {
+        sketchBtn.addEventListener("click", function () {
+          sketchPanel.classList.toggle("active");
+        });
+      }
+      if (sketchCloseBtn && sketchPanel) {
+        sketchCloseBtn.addEventListener("click", function () {
+          sketchPanel.classList.remove("active");
+        });
+      }
+      if (sketchClearBtn && sketchCtx && sketchCanvas) {
+        sketchClearBtn.addEventListener("click", function () {
+          sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height);
+        });
+      }
+      if (sketchApplyBtn && sketchCanvas) {
+        sketchApplyBtn.addEventListener("click", function () {
+          var dataUrl = sketchCanvas.toDataURL("image/png");
+          setImage(dataUrl, false);
+          if (sketchPanel) sketchPanel.classList.remove("active");
+        });
+      }
+      if (sketchCanvas && sketchCtx) {
+        sketchCanvas.addEventListener("pointerdown", function (e) {
+          drawing = true;
+          lastPt = getCanvasPt(e);
+        });
+        sketchCanvas.addEventListener("pointermove", function (e) {
+          if (!drawing || !lastPt) return;
+          var pt = getCanvasPt(e);
+          sketchCtx.beginPath();
+          sketchCtx.strokeStyle = (sketchColor && sketchColor.value) || "#ffffff";
+          sketchCtx.lineWidth = (sketchSize && sketchSize.value) || 4;
+          sketchCtx.lineCap = "round";
+          sketchCtx.moveTo(lastPt.x, lastPt.y);
+          sketchCtx.lineTo(pt.x, pt.y);
+          sketchCtx.stroke();
+          lastPt = pt;
+        });
+        window.addEventListener("pointerup", function () {
+          drawing = false;
+          lastPt = null;
+        });
+      }
+
+      if (voiceEl) {
+        voiceEl.addEventListener("click", function () {
+          voiceOn = !voiceOn;
+          voiceEl.textContent = "Ses: " + (voiceOn ? "Açık" : "Kapalı");
+          if (!voiceOn) {
+            setVoiceChatMode(false);
+            setNeonSpeaking(false, "Sohbete hazır");
+            if (typeof window.speechSynthesis !== "undefined") {
+              window.speechSynthesis.cancel();
+            }
+          }
+        });
+      }
+
+      if (memoryEl) {
+        memoryEl.addEventListener("click", function () {
+          addBot("NEXUS HAFIZA", [
+            "Öğrendiğim Kurallar: " + (evolvedMemory.improvements.join(" | ") || "Henüz kural yok."),
+            "Kayıtlı Notlar: " + (evolvedMemory.notes.map(function (n) { return typeof n === "string" ? n : n.text; }).join(" | ") || "Henüz not yok.")
+          ]);
+        });
+      }
+
+      if (clearEl) {
+        clearEl.addEventListener("click", function () {
+          chatHistory = [];
+          saveChatHistory();
+          setVoiceChatMode(false);
+          setNeonSpeaking(false, "Sohbete hazır");
+          if (chatEl) chatEl.innerHTML = "";
+          addBot("NEXUS GB", [WELCOME_MESSAGE]);
+          setStatus("Hazır");
+        });
+      }
+
+      if (micEl && inputEl) {
+        var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRec) {
+          var rec = new SpeechRec();
+          rec.lang = "tr-TR";
+          rec.interimResults = false;
+          micEl.addEventListener("click", function () {
+            try {
+              setStatus("Dinleniyor...");
+              rec.start();
+            } catch (e) {
+              setStatus("Hazır");
+            }
+          });
+          rec.onresult = function (ev) {
+            var transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+            if (transcript) {
+              inputEl.value = (inputEl.value ? inputEl.value + " " : "") + transcript;
+              inputEl.focus();
+              if (CHAT_COMMAND_TRIGGER.test(transcript.trim())) {
+                sendMessage();
+              }
+            }
+            setStatus("Hazır");
+          };
+          rec.onerror = function () { setStatus("Hazır"); };
+          rec.onend = function () { if (statusEl && statusEl.textContent === "Dinleniyor...") setStatus("Hazır"); };
+        } else {
+          micEl.addEventListener("click", function () {
+            addBot("NEXUS", ["Bu tarayıcı sesli yazmayı desteklemiyor."]);
+          });
+        }
+      }
+
+      applyNeonCharacter("female");
+      setVoiceChatMode(false);
+      addBot("NEXUS GB", [WELCOME_MESSAGE]);
+    })();
+  </script>
 </body>
 </html>
