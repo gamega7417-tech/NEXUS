@@ -26,7 +26,7 @@ body {
   overflow-x: hidden;
 }
 
-/* --- SOL AÇILIR MENÜ (CHATGPT DÜZENİ) --- */
+/* --- SOL AÇILIR MENÜ --- */
 .nexus-sidebar {
   width: 280px;
   flex-shrink: 0;
@@ -72,7 +72,7 @@ body {
   padding: 2px 6px;
 }
 
-/* Yeni Pencere (En Üst) */
+/* Yeni Pencere */
 .nexus-new-chat-btn {
   width: 100%;
   padding: 10px 12px;
@@ -94,7 +94,7 @@ body {
   box-shadow: 0 0 12px var(--nexus-red-glow);
 }
 
-/* Girl Nexus / Man Nexus / Photoshop & Sekmeler */
+/* Menü Butonları */
 .nexus-nav-btn {
   width: 100%;
   padding: 10px 12px;
@@ -133,7 +133,7 @@ body {
   box-shadow: 0 0 14px var(--nexus-blue-glow);
 }
 
-/* Hafıza ve Sohbet Hafızası */
+/* Son Mesajlar / Hafıza */
 .nexus-recent-list {
   display: flex;
   flex-direction: column;
@@ -161,7 +161,7 @@ body {
   background: #1f090f;
 }
 
-/* En Alt: Sohbeti Temizle + Altında Sohbet Hafızası */
+/* Alt Kısım */
 .nexus-sidebar-footer {
   display: flex;
   flex-direction: column;
@@ -200,13 +200,13 @@ body {
   overflow-y: auto;
 }
 
-/* --- AÇILIR PENCERE (SEÇTİĞİNİZ KADIN / ERKEK GÖRSELİ) --- */
+/* --- AÇILIR PENCERE (KADIN / ERKEK FİGÜR) --- */
 .nexus-popup-backdrop {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(4, 4, 8, 0.8);
-  backdrop-filter: blur(5px);
+  background: rgba(4, 4, 8, 0.82);
+  backdrop-filter: blur(6px);
   z-index: 80;
   align-items: center;
   justify-content: center;
@@ -260,9 +260,9 @@ body {
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: #050507;
+  cursor: pointer;
 }
 
-/* Seçtiğiniz görseldeki kadın (sol) ve erkek (sağ) figüre odak */
 .nexus-popup-img.girl-focus {
   object-position: 24% top;
 }
@@ -345,6 +345,7 @@ button.ghost {
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 button.ghost:hover,
@@ -415,7 +416,6 @@ button.ghost.active {
   color: var(--nexus-blue);
 }
 
-/* "Sohbet et" sonrası Kadın mı / Erkek mi seçim çubuğu */
 .nexus-gender-prompt {
   display: none;
   align-items: center;
@@ -501,6 +501,10 @@ button.send-btn {
   flex-shrink: 0;
 }
 
+button.send-btn:hover {
+  background: #b91c1c;
+}
+
 @media (max-width: 820px) {
   body {
     flex-direction: column;
@@ -513,6 +517,8 @@ button.send-btn {
   .nexus-sidebar.collapsed {
     width: 100%;
     max-height: 0;
+    padding: 0;
+    border-bottom: 0;
   }
 }
 
