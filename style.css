@@ -133,11 +133,13 @@ body[data-nexus-voice-active="true"] .neon-stage {
   height: 100%;
 }
 
-body[data-nexus-character="female"] #neon-female-art {
+body[data-nexus-character="female"] #neon-female-art,
+body[data-nexus-character="female"] .neon-char-img[data-gender="female"] {
   display: block;
 }
 
-body[data-nexus-character="male"] #neon-male-art {
+body[data-nexus-character="male"] #neon-male-art,
+body[data-nexus-character="male"] .neon-char-img[data-gender="male"] {
   display: block;
 }
 
