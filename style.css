@@ -9,6 +9,11 @@
   --nexus-red: #ff003c;
   --nexus-red-soft: #ef4444;
   --nexus-red-glow: rgba(255, 0, 60, 0.55);
+
+  --nexus-blue: #00b7ff;
+  --nexus-blue-soft: #38bdf8;
+  --nexus-blue-glow: rgba(0, 183, 255, 0.55);
+
   --nexus-bg: #060608;
   --nexus-panel: #0c0c11;
   --nexus-card: #121218;
@@ -25,8 +30,9 @@ body {
   overflow-x: hidden;
 }
 
+/* --- SOL AÇILIR MENÜ (CHATGPT DÜZENİ) --- */
 .nexus-sidebar {
-  width: 276px;
+  width: 284px;
   flex-shrink: 0;
   background: var(--nexus-panel);
   border-right: 1px solid rgba(255, 0, 60, 0.35);
@@ -36,12 +42,59 @@ body {
   padding: 14px 12px;
   gap: 12px;
   box-shadow: 0 0 24px rgba(255, 0, 60, 0.12);
+  transition: width 0.22s ease, transform 0.22s ease, padding 0.22s ease, opacity 0.22s ease;
+  z-index: 30;
+}
+
+.nexus-sidebar.collapsed {
+  width: 0;
+  padding: 0;
+  overflow: hidden;
+  border-right: 0;
+  opacity: 0;
+}
+
+.nexus-sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nexus-new-chat-btn {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 0, 60, 0.55);
+  background: #19090e;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.nexus-new-chat-btn:hover {
+  background: #2b0912;
+  box-shadow: 0 0 14px rgba(255, 0, 60, 0.35);
+}
+
+.nexus-sidebar-scroll {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-right: 2px;
 }
 
 .nexus-sidebar-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .nexus-sidebar-label {
@@ -67,6 +120,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
@@ -75,6 +129,21 @@ body {
   border-color: var(--nexus-red);
   background: #240910;
   box-shadow: 0 0 14px rgba(255, 0, 60, 0.35);
+}
+
+/* Girl Nexus (Kırmızı Neon) & Man Nexus (Mavi Neon) Butonları */
+.nexus-nav-btn.girl-btn:hover,
+.nexus-nav-btn.girl-btn.active {
+  border-color: var(--nexus-red);
+  background: #240910;
+  box-shadow: 0 0 14px var(--nexus-red-glow);
+}
+
+.nexus-nav-btn.man-btn:hover,
+.nexus-nav-btn.man-btn.active {
+  border-color: var(--nexus-blue);
+  background: #081826;
+  box-shadow: 0 0 14px var(--nexus-blue-glow);
 }
 
 .nexus-char-drawer {
@@ -93,6 +162,13 @@ body {
   display: block;
 }
 
+.nexus-char-drawer.male-drawer {
+  background: #07131e;
+  border-color: rgba(0, 183, 255, 0.55);
+  box-shadow: 0 0 14px rgba(0, 183, 255, 0.25);
+}
+
+/* --- SOHBET HAFIZASI LİSTESİ --- */
 .nexus-recent-list {
   display: flex;
   flex-direction: column;
@@ -112,13 +188,26 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.nexus-recent-item:hover {
+.nexus-recent-item:hover,
+.nexus-recent-item.active {
   border-color: var(--nexus-red);
   background: #1f090f;
 }
 
+.nexus-memory-note {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #101018;
+  border: 1px dashed rgba(255, 0, 60, 0.4);
+  color: #d1d5db;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+/* --- MENÜ EN ALTI: SOHBETİ TEMİZLE --- */
 .nexus-sidebar-footer {
   display: flex;
   flex-direction: column;
@@ -127,6 +216,25 @@ body {
   border-top: 1px solid rgba(255, 0, 60, 0.3);
 }
 
+.nexus-clear-btn {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 0, 60, 0.65);
+  background: #220810;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.nexus-clear-btn:hover {
+  background: var(--nexus-red);
+  box-shadow: 0 0 16px var(--nexus-red-glow);
+}
+
+/* --- ANA ALAN --- */
 .nexus-main-area {
   flex: 1;
   min-width: 0;
@@ -171,6 +279,11 @@ header {
   box-shadow: 0 0 14px rgba(255, 0, 60, 0.45);
 }
 
+.brand-logo.male-active {
+  border-color: var(--nexus-blue);
+  box-shadow: 0 0 14px var(--nexus-blue-glow);
+}
+
 .brand-sub {
   font-size: 11px;
   font-weight: 700;
@@ -211,11 +324,54 @@ button.ghost {
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-button.ghost:hover {
+button.ghost:hover,
+button.ghost.voice-active {
   border-color: var(--nexus-red);
   background: #240910;
 }
 
+button.ghost.voice-active {
+  box-shadow: 0 0 12px var(--nexus-red-glow);
+}
+
+/* --- AKTİF FİGÜR SAHNESİ (GIRL / MAN NEXUS) --- */
+.nexus-active-stage {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 18px 8px;
+  border-bottom: 1px solid #22222c;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 0, 60, 0.12), transparent 70%);
+}
+
+.nexus-active-stage.visible {
+  display: flex;
+}
+
+.nexus-active-stage.male-stage {
+  background: radial-gradient(circle at 50% 0%, rgba(0, 183, 255, 0.14), transparent 70%);
+}
+
+.nexus-gender-prompt {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 18px 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #12121a;
+  border: 1px solid rgba(255, 0, 60, 0.5);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.nexus-gender-prompt.active {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* --- SOHBET ALANI --- */
 .container {
   flex: 1;
   width: 100%;
@@ -260,6 +416,11 @@ button.ghost:hover {
   border: 1px solid #262630;
 }
 
+.bot.male-bot {
+  border-color: rgba(0, 183, 255, 0.45);
+  box-shadow: 0 0 12px rgba(0, 183, 255, 0.12);
+}
+
 .bot-head {
   display: flex;
   align-items: center;
@@ -271,6 +432,10 @@ button.ghost:hover {
   letter-spacing: 0.5px;
 }
 
+.bot.male-bot .bot-head {
+  color: var(--nexus-blue);
+}
+
 .bot-head img {
   width: 30px;
   height: 30px;
@@ -280,6 +445,10 @@ button.ghost:hover {
   background: #050507;
   padding: 1px;
   border: 1px solid rgba(255, 0, 60, 0.55);
+}
+
+.bot.male-bot .bot-head img {
+  border-color: rgba(0, 183, 255, 0.65);
 }
 
 .msg-thumb {
@@ -409,9 +578,14 @@ button.icon-btn {
   flex-shrink: 0;
 }
 
-button.icon-btn:hover {
+button.icon-btn:hover,
+button.icon-btn.listening {
   border-color: var(--nexus-red);
   background: #240910;
+}
+
+button.icon-btn.listening {
+  box-shadow: 0 0 14px var(--nexus-red-glow);
 }
 
 button.send-btn {
@@ -441,13 +615,14 @@ a.nexus-link:hover {
   text-decoration: underline;
 }
 
+/* --- FİGÜRLER: KADIN (KIRMIZI NEON) & ERKEK (MAVİ NEON) --- */
 .nexus-avatars {
   display: flex;
   justify-content: center;
   align-items: flex-end;
   gap: 36px;
   flex-wrap: wrap;
-  padding: 24px 12px;
+  padding: 16px 12px;
 }
 
 .nexus-avatar-card {
@@ -473,10 +648,6 @@ a.nexus-link:hover {
   overflow: hidden;
 }
 
-.nexus-avatar.male {
-  animation-delay: 0.5s;
-}
-
 .nexus-hair {
   position: absolute;
   top: 8px;
@@ -491,14 +662,6 @@ a.nexus-link:hover {
   z-index: 1;
 }
 
-.male .nexus-hair {
-  width: 86px;
-  height: 44px;
-  top: 12px;
-  border-radius: 58% 58% 24% 24%;
-  background: linear-gradient(135deg, #2d0a12 0%, #120408 100%);
-}
-
 .nexus-head {
   width: 82px;
   height: 102px;
@@ -511,13 +674,6 @@ a.nexus-link:hover {
   box-shadow:
     0 0 14px rgba(255, 0, 60, 0.55),
     inset -6px -8px 14px rgba(45, 8, 15, 0.45);
-}
-
-.male .nexus-head {
-  width: 86px;
-  height: 104px;
-  border-radius: 44% 44% 38% 38%;
-  background: radial-gradient(circle at 35% 30%, #eab09f 0%, #c87e6c 60%, #7d3b30 100%);
 }
 
 .nexus-brows {
@@ -536,11 +692,6 @@ a.nexus-link:hover {
   border-radius: 999px;
   background: #24070d;
   box-shadow: 0 0 6px rgba(255, 0, 60, 0.45);
-}
-
-.male .nexus-brow {
-  height: 4px;
-  border-radius: 2px;
 }
 
 .nexus-eyes {
@@ -614,13 +765,6 @@ a.nexus-link:hover {
   z-index: 3;
 }
 
-.male .nexus-mouth {
-  width: 26px;
-  height: 5px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #b83246, #d95365, #b83246);
-}
-
 .nexus-neck {
   width: 28px;
   height: 16px;
@@ -653,6 +797,76 @@ a.nexus-link:hover {
   text-shadow: 0 0 12px var(--nexus-red);
 }
 
+/* --- ERKEK FİGÜR (MAN NEXUS - MAVİ NEON) --- */
+.nexus-avatar.male {
+  animation-delay: 0.5s;
+  background: radial-gradient(circle at 50% 26%, rgba(0, 183, 255, 0.24), rgba(6, 10, 16, 0.92) 72%);
+  border-color: rgba(0, 183, 255, 0.72);
+  filter: drop-shadow(0 0 14px var(--nexus-blue-glow));
+}
+
+.male .nexus-hair {
+  width: 86px;
+  height: 44px;
+  top: 12px;
+  border-radius: 58% 58% 24% 24%;
+  background: linear-gradient(135deg, #082438 0%, #040d16 100%);
+  border-top-color: var(--nexus-blue);
+  box-shadow: 0 0 14px rgba(0, 183, 255, 0.45);
+}
+
+.male .nexus-head {
+  width: 86px;
+  height: 104px;
+  border-radius: 44% 44% 38% 38%;
+  border-color: rgba(0, 183, 255, 0.85);
+  background: radial-gradient(circle at 35% 30%, #eab09f 0%, #c87e6c 60%, #7d3b30 100%);
+  box-shadow:
+    0 0 14px rgba(0, 183, 255, 0.55),
+    inset -6px -8px 14px rgba(8, 28, 45, 0.45);
+}
+
+.male .nexus-brow {
+  height: 4px;
+  border-radius: 2px;
+  background: #081e2e;
+  box-shadow: 0 0 6px rgba(0, 183, 255, 0.45);
+}
+
+.male .nexus-eye {
+  border-color: #082940;
+}
+
+.male .nexus-eye::before {
+  background: radial-gradient(circle, #38bdf8 35%, #0369a1 100%);
+  box-shadow: 0 0 8px var(--nexus-blue);
+}
+
+.male .nexus-mouth {
+  width: 26px;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7, #38bdf8, #0284c7);
+  box-shadow: 0 0 10px rgba(0, 183, 255, 0.7);
+}
+
+.male .nexus-neck {
+  border-left-color: rgba(0, 183, 255, 0.45);
+  border-right-color: rgba(0, 183, 255, 0.45);
+}
+
+.male .nexus-body {
+  border-color: rgba(0, 183, 255, 0.85);
+  background: linear-gradient(180deg, #081d2e 0%, #040a10 100%);
+  box-shadow:
+    0 0 16px rgba(0, 183, 255, 0.55),
+    inset 0 2px 10px rgba(0, 183, 255, 0.35);
+}
+
+.nexus-avatar-card.male-card .nexus-name {
+  text-shadow: 0 0 12px var(--nexus-blue);
+}
+
 @keyframes nexusFloat {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
@@ -676,6 +890,10 @@ a.nexus-link:hover {
     width: 100%;
     border-right: 0;
     border-bottom: 1px solid rgba(255, 0, 60, 0.35);
+  }
+  .nexus-sidebar.collapsed {
+    width: 100%;
+    max-height: 0;
   }
 }
 
