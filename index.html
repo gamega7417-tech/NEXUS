@@ -15,78 +15,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="stylesheet" href="./style.css?v=15" />
   <style>
-    .nexus-char-bar {
-      margin: 12px 18px 0;
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: #0e0e14;
-      border: 1px solid #262630;
-      display: none;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .nexus-char-bar.open-choice {
-      display: flex;
-    }
-    .nexus-char-status {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #e2e8f0;
-    }
-    .nexus-char-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .nexus-pick-btn {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid #2e2e3d;
-      background: #161620;
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .nexus-pick-btn.active {
-      border-color: #ef4444;
-      background: #2a1115;
-    }
-    .nexus-avatar {
-      cursor: pointer;
-      transition: transform 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
-    }
-    .nexus-avatar.dimmed {
-      opacity: 0.35;
-      transform: scale(0.92);
-    }
-    .nexus-avatar.selected {
-      opacity: 1;
-      transform: scale(1.04);
-    }
-    .nexus-avatar.idle .nexus-mouth {
-      animation: none;
-      height: 3px;
-      width: 20px;
-    }
-    .nexus-avatar.speaking .nexus-mouth {
-      animation: nexusTalk var(--mouth-speed, 0.22s) infinite alternate;
-    }
-    .nexus-avatar.listening {
-      filter: drop-shadow(0 0 14px #4ade80);
-    }
-    button.icon-btn.listening {
-      border-color: #4ade80;
-      background: #0f291a;
-      color: #86efac;
-    }
-    button.send-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
     .ps-panel {
       display: none;
       flex-direction: column;
@@ -217,7 +145,6 @@
     }
     @media (max-width: 700px) {
       .ps-grid { grid-template-columns: 1fr; }
-      .nexus-char-bar { margin: 12px 12px 0; }
     }
   </style>
 </head>
@@ -287,46 +214,6 @@
         <button id="ps-run" class="send-btn" type="button">Düzenlemeyi Başlat</button>
         <span id="ps-spinner" class="ps-spinner"></span>
         <span id="ps-status" class="ps-status">Hazır. Fotoğraf yükleyip komut yazın.</span>
-      </div>
-    </div>
-
-    <div class="nexus-char-bar">
-      <div id="nexus-char-status" class="nexus-char-status">Aktif Karakter: NEXUS GIRL • Beklemede</div>
-      <div class="nexus-char-controls">
-        <button id="select-girl-btn" class="nexus-pick-btn active" type="button">NEXUS GIRL</button>
-        <button id="select-boy-btn" class="nexus-pick-btn" type="button">NEXUS BOY</button>
-      </div>
-    </div>
-
-    <div class="nexus-avatars">
-      <!-- NEON KADIN -->
-      <div id="avatar-female" class="nexus-avatar female selected idle">
-        <div class="nexus-head">
-          <div class="nexus-eyes">
-            <span class="nexus-eye"></span>
-            <span class="nexus-eye"></span>
-          </div>
-          <div class="nexus-nose"></div>
-          <div class="nexus-mouth"></div>
-        </div>
-        <div class="nexus-neck"></div>
-        <div class="nexus-body"></div>
-        <div class="nexus-name">NEXUS GIRL</div>
-      </div>
-
-      <!-- NEON ERKEK -->
-      <div id="avatar-male" class="nexus-avatar male dimmed idle">
-        <div class="nexus-head">
-          <div class="nexus-eyes">
-            <span class="nexus-eye"></span>
-            <span class="nexus-eye"></span>
-          </div>
-          <div class="nexus-nose"></div>
-          <div class="nexus-mouth"></div>
-        </div>
-        <div class="nexus-neck"></div>
-        <div class="nexus-body"></div>
-        <div class="nexus-name">NEXUS BOY</div>
       </div>
     </div>
 
@@ -404,12 +291,6 @@
       var clearEl = document.getElementById("clear-btn");
       var micEl = document.getElementById("mic-btn");
 
-      var avatarFemaleEl = document.getElementById("avatar-female");
-      var avatarMaleEl = document.getElementById("avatar-male");
-      var selectGirlBtn = document.getElementById("select-girl-btn");
-      var selectBoyBtn = document.getElementById("select-boy-btn");
-      var charStatusEl = document.getElementById("nexus-char-status");
-
       var imgFileEl = document.getElementById("img-file");
       var extraFileEl = document.getElementById("extra-file");
       var attachBtn = document.getElementById("attach-btn");
@@ -455,9 +336,6 @@
       var psAfterData = null;
       var psBusy = false;
 
-      var activeGender = "female";
-      var speakTimer = null;
-      var lipSyncTimer = null;
       var isListeningUser = false;
       var voiceOn = true;
       var isBusy = false;
@@ -508,109 +386,14 @@
         } catch (_) {}
       }
 
-      function getActiveAvatarEl() {
-        return activeGender === "male" ? avatarMaleEl : avatarFemaleEl;
-      }
-
-      function getActiveLabel() {
-        return activeGender === "male" ? "NEXUS BOY" : "NEXUS GIRL";
-      }
-
-      function updateCharacterSelection(gender) {
-        activeGender = gender === "male" ? "male" : "female";
-        if (selectGirlBtn) selectGirlBtn.classList.toggle("active", activeGender === "female");
-        if (selectBoyBtn) selectBoyBtn.classList.toggle("active", activeGender === "male");
-
-        if (avatarFemaleEl) {
-          avatarFemaleEl.classList.toggle("selected", activeGender === "female");
-          avatarFemaleEl.classList.toggle("dimmed", activeGender !== "female");
-        }
-        if (avatarMaleEl) {
-          avatarMaleEl.classList.toggle("selected", activeGender === "male");
-          avatarMaleEl.classList.toggle("dimmed", activeGender !== "male");
-        }
-        setCharacterState("idle");
-      }
-
-      function stopLipSync() {
-        if (lipSyncTimer) {
-          clearInterval(lipSyncTimer);
-          lipSyncTimer = null;
-        }
-        [avatarFemaleEl, avatarMaleEl].forEach(function (el) {
-          if (el) el.style.removeProperty("--mouth-speed");
-        });
-      }
-
-      function setCharacterState(state) {
-        if (speakTimer) {
-          clearTimeout(speakTimer);
-          speakTimer = null;
-        }
-        if (state !== "speaking") {
-          stopLipSync();
-        }
-        [avatarFemaleEl, avatarMaleEl].forEach(function (el) {
-          if (!el) return;
-          el.classList.remove("idle", "speaking", "listening");
-          el.classList.add(state === "speaking" || state === "listening" ? state : "idle");
-        });
-        if (charStatusEl) {
-          var suffix = state === "speaking"
-            ? "Konuşuyor • Dudak senkronu aktif"
-            : state === "listening"
-              ? "Ses algılanıyor • Dinliyor"
-              : "Beklemede";
-          charStatusEl.textContent = "Aktif Karakter: " + getActiveLabel() + " • " + suffix;
-        }
-      }
-
-      function startLipSync(text) {
-        stopLipSync();
-        var activeEl = getActiveAvatarEl();
-        var duration = Math.min(Math.max(String(text || "").trim().length * 55, 1500), 9000);
-        setCharacterState("speaking");
-
-        var speeds = ["0.16s", "0.22s", "0.28s", "0.18s"];
-        var idx = 0;
-        lipSyncTimer = setInterval(function () {
-          idx = (idx + 1) % speeds.length;
-          if (activeEl) {
-            activeEl.style.setProperty("--mouth-speed", speeds[idx]);
-          }
-        }, 180);
-
-        speakTimer = setTimeout(function () {
-          setCharacterState(isListeningUser ? "listening" : "idle");
-        }, duration);
-      }
-
       function speakText(text) {
-        if (!text) return;
-        startLipSync(text);
-        if (!voiceOn || typeof window.speechSynthesis === "undefined") return;
+        if (!text || !voiceOn || typeof window.speechSynthesis === "undefined") return;
         try {
           window.speechSynthesis.cancel();
           var utter = new SpeechSynthesisUtterance(String(text).slice(0, 420));
           utter.lang = "tr-TR";
-          utter.onstart = function () { startLipSync(text); };
-          utter.onend = function () { setCharacterState(isListeningUser ? "listening" : "idle"); };
-          utter.onerror = function () { setCharacterState(isListeningUser ? "listening" : "idle"); };
           window.speechSynthesis.speak(utter);
         } catch (_) {}
-      }
-
-      if (selectGirlBtn) {
-        selectGirlBtn.addEventListener("click", function () { updateCharacterSelection("female"); });
-      }
-      if (selectBoyBtn) {
-        selectBoyBtn.addEventListener("click", function () { updateCharacterSelection("male"); });
-      }
-      if (avatarFemaleEl) {
-        avatarFemaleEl.addEventListener("click", function () { updateCharacterSelection("female"); });
-      }
-      if (avatarMaleEl) {
-        avatarMaleEl.addEventListener("click", function () { updateCharacterSelection("male"); });
       }
 
       function appendMessage(role, text, imgUrl, skipSave) {
@@ -810,8 +593,10 @@
             body: JSON.stringify({
               action: "photoshop-edit",
               instruction: instruction,
+              prompt: instruction,
               imageBase64: parts.base64,
-              mimeType: parts.mimeType
+              mimeType: parts.mimeType,
+              imageDataUrl: sourceData
             })
           })
             .then(function (res) {
@@ -825,12 +610,17 @@
               });
             })
             .then(function (data) {
-              if (!data || !data.ok || !data.imageDataUrl) {
-                setPsStatus((data && data.error) || "Görsel düzenleme yanıtı alınamadı.", "error");
+              var outImg = (data && (data.imageDataUrl || data.image || data.outputImage || data.dataUrl)) || "";
+              if (!outImg && data && data.imageBase64) {
+                var outMime = data.mimeType || parts.mimeType || "image/png";
+                outImg = "data:" + outMime + ";base64," + String(data.imageBase64).replace(/^data:[^;]+;base64,/, "");
+              }
+              if (!outImg || (data && data.ok === false)) {
+                setPsStatus((data && (data.error || data.message)) || "Görsel düzenleme yanıtı alınamadı.", "error");
                 return;
               }
               if (psAfterData) psHistory.push(psAfterData);
-              psAfterData = data.imageDataUrl;
+              psAfterData = outImg;
               renderPsImages();
               setPsStatus(data.reply || "Görsel düzenlendi.", "ok");
             })
@@ -967,12 +757,12 @@
           if (learnedItem) {
             evolvedMemory.rules.push(learnedItem);
             saveMemory();
-            return "Öğrendim ve hafızama kaydettim: "" + learnedItem + """;
+            return "Öğrendim ve hafızama kaydettim: \"" + learnedItem + "\"";
           }
         }
 
         if (INTRO_TRIGGER.test(clean)) {
-          return WELCOME_MESSAGE.replace(/\\n/g, "\n");
+          return WELCOME_MESSAGE;
         }
 
         if (CREATOR_TRIGGER.test(clean)) {
@@ -1021,7 +811,6 @@
 
         var payload = {
           message: text || "Bu görseli incele ve açıkla.",
-          gender: activeGender,
           memory: evolvedMemory,
           history: chatHistory.slice(-12)
         };
@@ -1092,7 +881,6 @@
           voiceEl.textContent = voiceOn ? "Ses: Açık" : "Ses: Kapalı";
           if (!voiceOn && typeof window.speechSynthesis !== "undefined") {
             try { window.speechSynthesis.cancel(); } catch (_) {}
-            setCharacterState("idle");
           }
         });
       }
@@ -1102,7 +890,7 @@
           chatHistory = [];
           saveChatHistory();
           if (chatEl) chatEl.innerHTML = "";
-          appendMessage("bot", WELCOME_MESSAGE.replace(/\\n/g, "\n"), null, true);
+          appendMessage("bot", WELCOME_MESSAGE, null, true);
         });
       }
 
@@ -1115,8 +903,6 @@
 
         rec.onstart = function () {
           isListeningUser = true;
-          micEl.classList.add("listening");
-          setCharacterState("listening");
           if (statusEl) statusEl.textContent = "Dinleniyor...";
         };
 
@@ -1133,15 +919,11 @@
 
         rec.onerror = function () {
           isListeningUser = false;
-          micEl.classList.remove("listening");
-          setCharacterState("idle");
           if (statusEl) statusEl.textContent = "Hazır";
         };
 
         rec.onend = function () {
           isListeningUser = false;
-          micEl.classList.remove("listening");
-          setCharacterState("idle");
           if (statusEl) statusEl.textContent = "Hazır";
         };
 
@@ -1157,13 +939,12 @@
         });
       }
 
-      updateCharacterSelection("female");
       if (chatHistory.length > 0) {
         chatHistory.forEach(function (item) {
           appendMessage(item.role, item.text, null, true);
         });
       } else {
-        appendMessage("bot", WELCOME_MESSAGE.replace(/\\n/g, "\n"), null, true);
+        appendMessage("bot", WELCOME_MESSAGE, null, true);
       }
     })();
   </script>
