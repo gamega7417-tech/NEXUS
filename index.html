@@ -264,6 +264,52 @@
       display: block;
     }
 
+    .compare-box {
+      position: relative;
+      max-width: 380px;
+      margin-top: 8px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #2e2e3a;
+      user-select: none;
+    }
+
+    .compare-box img {
+      width: 100%;
+      display: block;
+      max-height: 320px;
+      object-fit: cover;
+    }
+
+    .compare-after-wrap {
+      position: absolute;
+      inset: 0;
+      width: 50%;
+      overflow: hidden;
+    }
+
+    .compare-after-wrap img {
+      width: 380px;
+      max-width: none;
+    }
+
+    .compare-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: #ef4444;
+      pointer-events: none;
+    }
+
+    .compare-slider {
+      width: 100%;
+      margin-top: 6px;
+      accent-color: #ef4444;
+      cursor: ew-resize;
+    }
+
     .msg-history-bar {
       display: flex;
       gap: 8px;
@@ -361,7 +407,7 @@
     .ps-toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
     }
 
@@ -434,11 +480,11 @@
       width: 100%;
       background: #0c0c10;
       border-top: 1px solid #262630;
-      padding: 12px 18px 16px;
+      padding: 10px 18px 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .ad-grid {
@@ -462,19 +508,10 @@
       width: 100%;
       max-width: 920px;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
-      gap: 8px;
       font-size: 12px;
       color: #9ca3af;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      align-items: center;
     }
 
     a.nexus-link {
@@ -500,13 +537,13 @@
       </span>
       <div>
         <div>NEXUS</div>
-        <div id="build-label" class="brand-sub">GB • 2026.12-ps-local</div>
+        <div id="build-label" class="brand-sub">GB • 2026.12-ps-pro</div>
       </div>
     </div>
     <div class="header-actions">
       <a class="ghost-link" href="https://tr.linkedin.com/in/gamze-bolluk-1a48a6379" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       <button id="open-voice-call-btn" class="voice-cta" type="button">Sesli Sohbet</button>
-      <button id="ps-btn" class="ghost" type="button">Photoshop</button>
+      <button id="ps-toggle-btn" class="ghost" type="button">Düzenle</button>
       <button id="memory-btn" class="ghost" type="button">Hafıza</button>
       <button id="voice-btn" class="ghost" type="button">Ses: Açık</button>
       <button id="clear-btn" class="ghost" type="button">Temizle</button>
@@ -534,10 +571,7 @@
 
     <div id="quick-chips" class="quick-chips" aria-label="Hızlı Komutlar">
       <button class="quick-chip" type="button" data-prompt="Gamze Bulluk kimdir?">Kurucu Kim?</button>
-      <button class="quick-chip" type="button" data-action="ps">Photoshop</button>
       <button class="quick-chip" type="button" data-prompt="kural: yanıtları kısa ve net ver">Kural Öğret</button>
-      <button class="quick-chip" type="button" data-action="voice">Sesli Sohbet</button>
-      <button class="quick-chip" type="button" data-prompt="Bana özel şarkıyı aç">Şarkı</button>
     </div>
 
     <div id="attach-bar" class="attach-bar">
@@ -556,16 +590,18 @@
       <div id="preset-chips" style="display:none;gap:6px;flex-wrap:wrap;">
         <button class="quick-chip" type="button" data-ps-preset="retouch">Doğal Rötuş</button>
         <button class="quick-chip" type="button" data-ps-preset="studio-light">Stüdyo Işığı</button>
-        <button class="quick-chip" type="button" data-ps-preset="cinematic">Sinematik Ton</button>
-        <button class="quick-chip" type="button" data-ps-preset="color">Canlı Renk</button>
+        <button class="quick-chip" type="button" data-ps-preset="cinematic">Sinematik</button>
+        <button class="quick-chip" type="button" data-ps-preset="vibrant">Canlı</button>
         <button class="quick-chip" type="button" data-ps-preset="bw">Siyah-Beyaz</button>
+        <button class="quick-chip" type="button" data-ps-preset="film">Analog Film</button>
       </div>
     </div>
 
-    <div id="ps-panel" class="ps-panel" aria-label="NEXUS Photoshop Stüdyosu">
+    <div id="ps-panel" class="ps-panel" aria-label="Görsel Düzenleme">
       <div class="ps-toolbar">
-        <span style="font-size:12.5px;font-weight:700;color:#ef4444;">Photoshop Stüdyosu (0 Kota):</span>
         <button id="ps-from-main" class="ghost" type="button">Son Görseli Al</button>
+        <button id="ps-undo" class="ghost" type="button">Geri Al</button>
+        <button id="ps-redo" class="ghost" type="button">İleri Al</button>
         <button id="ps-rotate" class="ghost" type="button">90° Döndür</button>
         <button id="ps-flip" class="ghost" type="button">Ayna</button>
         <button id="ps-reset" class="ghost" type="button">Sıfırla</button>
@@ -574,44 +610,63 @@
       <div style="display:flex;flex-wrap:wrap;gap:6px;">
         <button class="quick-chip" type="button" data-ps-preset="retouch">Doğal Rötuş</button>
         <button class="quick-chip" type="button" data-ps-preset="studio-light">Stüdyo Işığı</button>
-        <button class="quick-chip" type="button" data-ps-preset="cinematic">Sinematik Ton</button>
-        <button class="quick-chip" type="button" data-ps-preset="color">Canlı Renk</button>
+        <button class="quick-chip" type="button" data-ps-preset="cinematic">Sinematik</button>
+        <button class="quick-chip" type="button" data-ps-preset="vibrant">Canlı</button>
         <button class="quick-chip" type="button" data-ps-preset="bw">Siyah-Beyaz</button>
+        <button class="quick-chip" type="button" data-ps-preset="film">Analog Film</button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;padding:4px 0;font-size:12px;">
-        <label style="display:flex;flex-direction:column;gap:4px;">
-          <span>Parlaklık: <strong id="ps-bright-val">0</strong></span>
-          <input id="ps-bright" type="range" min="-50" max="50" value="0" />
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;padding:4px 0;font-size:12px;">
+        <label style="display:flex;flex-direction:column;gap:3px;">
+          <span>Pozlama: <strong id="ps-exp-val">0</strong></span>
+          <input id="ps-exp" type="range" min="-50" max="50" value="0" />
         </label>
-        <label style="display:flex;flex-direction:column;gap:4px;">
+        <label style="display:flex;flex-direction:column;gap:3px;">
           <span>Kontrast: <strong id="ps-contrast-val">0</strong></span>
           <input id="ps-contrast" type="range" min="-50" max="50" value="0" />
         </label>
-        <label style="display:flex;flex-direction:column;gap:4px;">
-          <span>Doygunluk: <strong id="ps-sat-val">0</strong></span>
-          <input id="ps-sat" type="range" min="-50" max="50" value="0" />
+        <label style="display:flex;flex-direction:column;gap:3px;">
+          <span>Gölgeler: <strong id="ps-shadow-val">0</strong></span>
+          <input id="ps-shadow" type="range" min="-50" max="50" value="0" />
         </label>
-        <label style="display:flex;flex-direction:column;gap:4px;">
-          <span>Netlik: <strong id="ps-sharp-val">0</strong></span>
+        <label style="display:flex;flex-direction:column;gap:3px;">
+          <span>Vurgular: <strong id="ps-hi-val">0</strong></span>
+          <input id="ps-hi" type="range" min="-50" max="50" value="0" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:3px;">
+          <span>Canlılık: <strong id="ps-vib-val">0</strong></span>
+          <input id="ps-vib" type="range" min="-50" max="60" value="0" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:3px;">
+          <span>Sıcaklık: <strong id="ps-warm-val">0</strong></span>
+          <input id="ps-warm" type="range" min="-40" max="50" value="0" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:3px;">
+          <span>Rötuş: <strong id="ps-smooth-val">0</strong></span>
+          <input id="ps-smooth" type="range" min="0" max="100" value="0" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:3px;">
+          <span>Keskinlik: <strong id="ps-sharp-val">0</strong></span>
           <input id="ps-sharp" type="range" min="0" max="100" value="0" />
         </label>
-        <label style="display:flex;flex-direction:column;gap:4px;">
-          <span>Sıcaklık: <strong id="ps-warm-val">0</strong></span>
-          <input id="ps-warm" type="range" min="0" max="60" value="0" />
+        <label style="display:flex;flex-direction:column;gap:3px;">
+          <span>Gren: <strong id="ps-grain-val">0</strong></span>
+          <input id="ps-grain" type="range" min="0" max="60" value="0" />
         </label>
-        <label style="display:flex;flex-direction:column;gap:4px;">
+        <label style="display:flex;flex-direction:column;gap:3px;">
           <span>Vinyet: <strong id="ps-vig-val">0</strong></span>
           <input id="ps-vig" type="range" min="0" max="100" value="0" />
         </label>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <input id="ps-prompt" type="text" placeholder="Sahne notu (örn: gelin damat, romantik akşam yemeği)..." style="flex:1;min-width:220px;padding:8px 12px;border-radius:10px;border:1px solid #2e2e3a;background:#121218;color:#fff;font-size:13px;" />
-        <button id="ps-run-btn" class="send-btn" type="button">Hatasız Uygula</button>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px;">
-        <input id="ps-override-key" type="password" placeholder="Yedek Gemini API Key (opsiyonel)" style="flex:1;min-width:180px;padding:6px 10px;border-radius:8px;border:1px solid #2e2e3a;background:#121218;color:#fff;" />
-        <input id="ps-override-fetch" type="url" placeholder="Harici Fetch URL (opsiyonel)" style="flex:1;min-width:200px;padding:6px 10px;border-radius:8px;border:1px solid #2e2e3a;background:#121218;color:#fff;" />
-        <button id="ps-save-override" class="ghost" type="button">Kaydet</button>
+        <select id="ps-blend" style="padding:8px 10px;border-radius:10px;border:1px solid #2e2e3a;background:#121218;color:#fff;font-size:12.5px;">
+          <option value="normal">Katman: Normal</option>
+          <option value="screen">Katman: Ekran (Işık)</option>
+          <option value="multiply">Katman: Çarpma (Derin)</option>
+          <option value="overlay">Katman: Bindirme (Kontrast)</option>
+          <option value="soft-light">Katman: Yumuşak Işık</option>
+        </select>
+        <input id="ps-prompt" type="text" placeholder="Sahne notu..." style="flex:1;min-width:190px;padding:8px 12px;border-radius:10px;border:1px solid #2e2e3a;background:#121218;color:#fff;font-size:13px;" />
+        <button id="ps-run-btn" class="send-btn" type="button">Uygula</button>
       </div>
     </div>
 
@@ -627,7 +682,7 @@
     </div>
   </div>
 
-  <footer class="nexus-footer" aria-label="Alt Bilgi ve Sponsorlu Alan">
+  <footer class="nexus-footer" aria-label="Alt Bilgi">
     <div class="ad-grid">
       <div id="nexus-ad-slot" class="ad-wrap">
         <script>
@@ -645,11 +700,6 @@
     </div>
     <div class="footer-meta">
       <span>NEXUS GB • Kurucu: Gamze Bulluk</span>
-      <div class="footer-links">
-        <a class="nexus-link" href="./sitemap.xml" target="_blank" rel="noopener noreferrer">Sitemap</a>
-        <a class="nexus-link" href="https://tr.linkedin.com/in/gamze-bolluk-1a48a6379" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <button id="footer-ps-btn" class="ghost" type="button">Photoshop</button>
-      </div>
     </div>
   </footer>
 
@@ -682,6 +732,7 @@
     (function () {
       var MAX_RULES = 30;
       var MAX_BASE64_CHARS = 8000000;
+      var MAX_HISTORY_STACK = 12;
 
       var FULL_GAMZE_BIO =
         "Gamze Bulluk | NEXUS'un Kurucusu ve Geliştiricisi\n\n" +
@@ -699,13 +750,11 @@
         "NEXUS, Gamze Bulluk'un teknoloji vizyonuyla hayata geçirdiği dijital asistan projesidir.";
 
       var FALLBACK_CFG = {
-        version: "2026.12-ps-local",
+        version: "2026.12-ps-pro",
         workerUrl: "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev",
         workerTimeoutMs: 28000,
         voiceRate: 1.0,
-        maxImageDimension: 1280,
-        specialSongUrl: "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV",
-        specialSongNote: "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.",
+        maxImageDimension: 1440,
         storageKeys: {
           memory: "nexus_memory_v4",
           history: "nexus_history_v4",
@@ -731,7 +780,6 @@
           whoIsGamze: /(gamze\s*(bulluk|bolluk)?\s*(kim|kimdir|ne\s*iş\s*yapar)|kurucun\s*kim)/i,
           loveGamze: /(gamze\s*(bulluk|bolluk)?('?u|'i|'yi)?\s*seviyor\s*musun|onu\s*seviyor\s*musun|kurucunu\s*seviyor\s*musun|anneni\s*seviyor\s*musun)/i,
           creator: /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni)/i,
-          song: /(şarkı|parça|müzik|çal|dinlet|söyle)/i,
           learn: /^(şunu hatırla|bunu öğren|kural:\s*|not al:\s*|bundan sonra\s+)(.+)/i,
           showMemory: /^(öğrendiklerin|hafızan|kuralların|neleri biliyorsun|gelişimin)\??$/i
         },
@@ -787,7 +835,6 @@
       var voiceEl = document.getElementById("voice-btn");
       var clearEl = document.getElementById("clear-btn");
       var micEl = document.getElementById("mic-btn");
-      var footerPsBtn = document.getElementById("footer-ps-btn");
 
       var openVoiceCallBtn = document.getElementById("open-voice-call-btn");
       var voiceCallModal = document.getElementById("voice-call-modal");
@@ -810,29 +857,39 @@
       var extraChipImg = document.getElementById("extra-chip-img");
       var clearExtraBtn = document.getElementById("clear-extra");
 
-      var psBtn = document.getElementById("ps-btn");
+      var psToggleBtn = document.getElementById("ps-toggle-btn");
       var psPanel = document.getElementById("ps-panel");
       var psCloseBtn = document.getElementById("ps-close");
+      var psUndoBtn = document.getElementById("ps-undo");
+      var psRedoBtn = document.getElementById("ps-redo");
       var psResetBtn = document.getElementById("ps-reset");
       var psFromMainBtn = document.getElementById("ps-from-main");
       var psRotateBtn = document.getElementById("ps-rotate");
       var psFlipBtn = document.getElementById("ps-flip");
+      var psBlendEl = document.getElementById("ps-blend");
       var psPromptEl = document.getElementById("ps-prompt");
       var psRunBtn = document.getElementById("ps-run-btn");
-      var psOverrideKeyEl = document.getElementById("ps-override-key");
-      var psOverrideFetchEl = document.getElementById("ps-override-fetch");
-      var psSaveOverrideBtn = document.getElementById("ps-save-override");
-      var psBright = document.getElementById("ps-bright");
+
+      var psExp = document.getElementById("ps-exp");
       var psContrast = document.getElementById("ps-contrast");
-      var psSat = document.getElementById("ps-sat");
-      var psSharp = document.getElementById("ps-sharp");
+      var psShadow = document.getElementById("ps-shadow");
+      var psHi = document.getElementById("ps-hi");
+      var psVib = document.getElementById("ps-vib");
       var psWarm = document.getElementById("ps-warm");
+      var psSmooth = document.getElementById("ps-smooth");
+      var psSharp = document.getElementById("ps-sharp");
+      var psGrain = document.getElementById("ps-grain");
       var psVig = document.getElementById("ps-vig");
-      var psBrightVal = document.getElementById("ps-bright-val");
+
+      var psExpVal = document.getElementById("ps-exp-val");
       var psContrastVal = document.getElementById("ps-contrast-val");
-      var psSatVal = document.getElementById("ps-sat-val");
-      var psSharpVal = document.getElementById("ps-sharp-val");
+      var psShadowVal = document.getElementById("ps-shadow-val");
+      var psHiVal = document.getElementById("ps-hi-val");
+      var psVibVal = document.getElementById("ps-vib-val");
       var psWarmVal = document.getElementById("ps-warm-val");
+      var psSmoothVal = document.getElementById("ps-smooth-val");
+      var psSharpVal = document.getElementById("ps-sharp-val");
+      var psGrainVal = document.getElementById("ps-grain-val");
       var psVigVal = document.getElementById("ps-vig-val");
 
       var voiceChatModeActive = false;
@@ -846,6 +903,8 @@
       var attachedMainImg = null;
       var attachedExtraImg = null;
       var lastEditedImageDataUrl = null;
+      var undoStack = [];
+      var redoStack = [];
       var psRotateDeg = 0;
       var psFlipX = false;
       var liveRec = null;
@@ -853,21 +912,13 @@
       var silenceRetryTimer = null;
       var speakToken = 0;
 
-      try {
-        if (psOverrideKeyEl) psOverrideKeyEl.value = localStorage.getItem("nexus_ps_key") || "";
-        if (psOverrideFetchEl) psOverrideFetchEl.value = localStorage.getItem("nexus_ps_fetch") || "";
-      } catch (e) {}
+      function clampByte(v) { return v < 0 ? 0 : (v > 255 ? 255 : v); }
 
-      if (psSaveOverrideBtn) {
-        psSaveOverrideBtn.addEventListener("click", function () {
-          try {
-            var k = psOverrideKeyEl ? psOverrideKeyEl.value.trim() : "";
-            var f = psOverrideFetchEl ? psOverrideFetchEl.value.trim() : "";
-            if (k) localStorage.setItem("nexus_ps_key", k); else localStorage.removeItem("nexus_ps_key");
-            if (f) localStorage.setItem("nexus_ps_fetch", f); else localStorage.removeItem("nexus_ps_fetch");
-            setStatus("Yedek ayarlar kaydedildi");
-          } catch (e) { setStatus("Kaydedilemedi"); }
-        });
+      function pushUndo(url) {
+        if (!url) return;
+        if (undoStack[undoStack.length - 1] !== url) undoStack.push(url);
+        if (undoStack.length > MAX_HISTORY_STACK) undoStack.shift();
+        redoStack = [];
       }
 
       function normalizeRules(arr) {
@@ -1074,25 +1125,32 @@
         var body = document.createElement("div"); body.textContent = finalText; d.appendChild(body);
 
         if (opts.imageDataUrl) {
-          var im = document.createElement("img"); im.src = opts.imageDataUrl; im.className = "msg-thumb"; d.appendChild(im);
           var bar = document.createElement("div"); bar.className = "msg-history-bar";
-          var dl = document.createElement("a"); dl.href = opts.imageDataUrl; dl.download = "nexus-photoshop.png"; dl.className = "nexus-link"; dl.textContent = "Görseli İndir (PNG)"; bar.appendChild(dl);
+          var dl = document.createElement("a"); dl.href = opts.imageDataUrl; dl.download = "nexus-pro.png"; dl.className = "nexus-link"; dl.textContent = "PNG İndir"; bar.appendChild(dl);
+
           if (opts.previousImageDataUrl) {
-            var showingPrev = false;
-            var toggleBtn = document.createElement("button"); toggleBtn.type = "button"; toggleBtn.className = "ghost"; toggleBtn.textContent = "Önceki Halini Gör";
-            toggleBtn.addEventListener("click", function () {
-              showingPrev = !showingPrev;
-              im.src = showingPrev ? opts.previousImageDataUrl : opts.imageDataUrl;
-              toggleBtn.textContent = showingPrev ? "Düzenlenmiş Hali" : "Önceki Halini Gör";
+            var box = document.createElement("div"); box.className = "compare-box";
+            var beforeImg = document.createElement("img"); beforeImg.src = opts.previousImageDataUrl;
+            var afterWrap = document.createElement("div"); afterWrap.className = "compare-after-wrap";
+            var afterImg = document.createElement("img"); afterImg.src = opts.imageDataUrl;
+            var line = document.createElement("div"); line.className = "compare-line";
+            afterWrap.appendChild(afterImg);
+            box.appendChild(beforeImg); box.appendChild(afterWrap); box.appendChild(line);
+            d.appendChild(box);
+
+            var slider = document.createElement("input");
+            slider.type = "range"; slider.min = "0"; slider.max = "100"; slider.value = "50";
+            slider.className = "compare-slider"; slider.title = "Önceki / Sonraki Karşılaştır";
+            slider.addEventListener("input", function () {
+              var pct = slider.value + "%";
+              afterWrap.style.width = pct;
+              line.style.left = pct;
             });
-            bar.appendChild(toggleBtn);
+            d.appendChild(slider);
+          } else {
+            var im = document.createElement("img"); im.src = opts.imageDataUrl; im.className = "msg-thumb"; d.appendChild(im);
           }
           d.appendChild(bar);
-        }
-
-        if (opts.songUrl) {
-          var link = document.createElement("a"); link.href = opts.songUrl; link.target = "_blank"; link.rel = "noopener noreferrer";
-          link.className = "nexus-link"; link.style.display = "inline-block"; link.style.marginTop = "8px"; link.textContent = "Şarkıyı YouTube'da Aç"; d.appendChild(link);
         }
 
         chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight;
@@ -1111,7 +1169,7 @@
       }
 
       function compressImageFile(file, cb) {
-        var maxDim = Number(CFG.maxImageDimension) || 1280;
+        var maxDim = Number(CFG.maxImageDimension) || 1440;
         var reader = new FileReader();
         reader.onload = function () {
           var img = new Image();
@@ -1123,7 +1181,7 @@
             c.height = Math.max(1, Math.round(h * scale));
             c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
             var mime = file.type === "image/png" ? "image/png" : "image/jpeg";
-            var dataUrl = c.toDataURL(mime, mime === "image/jpeg" ? 0.85 : undefined);
+            var dataUrl = c.toDataURL(mime, mime === "image/jpeg" ? 0.9 : undefined);
             var base64 = dataUrl.split(",")[1] || "";
             if (base64.length > MAX_BASE64_CHARS) {
               setStatus("Görsel çok büyük");
@@ -1145,7 +1203,7 @@
         compressImageFile(f, function (att) {
           attachedMainImg = att;
           renderAttachBar();
-          setStatus("1. görsel hazır — 2. görsel ekleyip birleştirebilirsin");
+          setStatus("1. görsel hazır");
         });
         imgFileEl.value = "";
       });
@@ -1155,7 +1213,7 @@
         compressImageFile(f, function (att) {
           attachedExtraImg = att;
           renderAttachBar();
-          setStatus("2 görsel hazır — Sahne Birleştir'e bas veya komut yaz");
+          setStatus("2 görsel hazır");
         });
         extraImgFileEl.value = "";
       });
@@ -1172,27 +1230,29 @@
             var w1 = Math.max(1, Math.round((img1.width / Math.max(1, img1.height)) * targetH));
             var w2 = Math.max(1, Math.round((img2.width / Math.max(1, img2.height)) * targetH));
             var c = document.createElement("canvas");
-            c.width = w1 + w2 + 48;
-            c.height = targetH + 120;
+            c.width = w1 + w2 + 56;
+            c.height = targetH + 128;
             var ctx = c.getContext("2d");
 
-            var grad = ctx.createLinearGradient(0, 0, c.width, c.height);
-            grad.addColorStop(0, "#14090d");
-            grad.addColorStop(0.5, "#1f1218");
-            grad.addColorStop(1, "#0d0b10");
+            var grad = ctx.createRadialGradient(c.width / 2, c.height / 2, 120, c.width / 2, c.height / 2, Math.max(c.width, c.height) * 0.7);
+            grad.addColorStop(0, "#2b1218");
+            grad.addColorStop(0.6, "#140c10");
+            grad.addColorStop(1, "#060608");
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, c.width, c.height);
 
             ctx.save();
-            ctx.filter = "contrast(108%) saturate(112%) sepia(10%)";
-            ctx.drawImage(img1, 16, 24, w1, targetH);
-            ctx.drawImage(img2, w1 + 32, 24, w2, targetH);
+            ctx.shadowColor = "rgba(0,0,0,0.65)";
+            ctx.shadowBlur = 24;
+            ctx.filter = "contrast(110%) saturate(114%) sepia(12%) brightness(103%)";
+            ctx.drawImage(img1, 18, 24, w1, targetH);
+            ctx.drawImage(img2, w1 + 38, 24, w2, targetH);
             ctx.restore();
 
             ctx.fillStyle = "rgba(255,255,255,0.92)";
             ctx.font = "700 22px 'Segoe UI', Arial, sans-serif";
             ctx.textAlign = "center";
-            ctx.fillText("NEXUS SAHNE • " + String(promptText || "İki Kişilik Sahne").slice(0, 64), c.width / 2, targetH + 84);
+            ctx.fillText("NEXUS SAHNE • " + String(promptText || "İki Kişilik Sahne").slice(0, 64), c.width / 2, targetH + 88);
 
             cb(c.toDataURL("image/png"));
           };
@@ -1207,13 +1267,7 @@
         var cleanPrompt = String(promptText || "").trim() || "Gelin-damat / romantik akşam yemeği sahnesi";
         addUserMessage("Sahne Birleştir: " + cleanPrompt, [mainImg.dataUrl, extraImg.dataUrl]);
         var prevUrl = lastEditedImageDataUrl || mainImg.dataUrl;
-        var lastReply = "Bulut kotası beklemede; yerel sahne kartı oluşturuldu.";
-        var overrideKey = "";
-        var overrideFetch = "";
-        try {
-          overrideKey = (psOverrideKeyEl && psOverrideKeyEl.value.trim()) || localStorage.getItem("nexus_ps_key") || "";
-          overrideFetch = (psOverrideFetchEl && psOverrideFetchEl.value.trim()) || localStorage.getItem("nexus_ps_fetch") || "";
-        } catch (e) {}
+        var lastReply = "Yerel sahne birleştirme tamamlandı.";
 
         try {
           var resData = await callWorker({
@@ -1222,13 +1276,11 @@
             imageBase64: mainImg.base64,
             mimeType: mainImg.mimeType,
             extraImageBase64: extraImg.base64,
-            extraMimeType: extraImg.mimeType,
-            overrideApiKey: overrideKey,
-            overrideFetchUrl: overrideFetch,
-            overrideFetchMode: "json"
+            extraMimeType: extraImg.mimeType
           });
           if (resData && resData.reply) lastReply = String(resData.reply);
           if (resData && resData.imageDataUrl) {
+            pushUndo(prevUrl);
             lastEditedImageDataUrl = resData.imageDataUrl;
             addBotMessage("Sahne birleştirildi (" + (resData.model || "Gemini") + ").", {
               imageDataUrl: resData.imageDataUrl,
@@ -1241,10 +1293,10 @@
           }
           throw new Error(lastReply);
         } catch (err) {
-          var reason = (err && err.message) || lastReply;
           createSideBySideCollage(mainImg.dataUrl, extraImg.dataUrl, cleanPrompt, function (collageUrl) {
+            pushUndo(prevUrl);
             lastEditedImageDataUrl = collageUrl;
-            addBotMessage(reason, {
+            addBotMessage("Yerel sahne birleştirme tamamlandı.", {
               imageDataUrl: collageUrl,
               previousImageDataUrl: prevUrl,
               speakText: false,
@@ -1269,25 +1321,90 @@
       }
 
       function syncPsLabels() {
-        if (psBrightVal && psBright) psBrightVal.textContent = psBright.value;
+        if (psExpVal && psExp) psExpVal.textContent = psExp.value;
         if (psContrastVal && psContrast) psContrastVal.textContent = psContrast.value;
-        if (psSatVal && psSat) psSatVal.textContent = psSat.value;
-        if (psSharpVal && psSharp) psSharpVal.textContent = psSharp.value;
+        if (psShadowVal && psShadow) psShadowVal.textContent = psShadow.value;
+        if (psHiVal && psHi) psHiVal.textContent = psHi.value;
+        if (psVibVal && psVib) psVibVal.textContent = psVib.value;
         if (psWarmVal && psWarm) psWarmVal.textContent = psWarm.value;
+        if (psSmoothVal && psSmooth) psSmoothVal.textContent = psSmooth.value;
+        if (psSharpVal && psSharp) psSharpVal.textContent = psSharp.value;
+        if (psGrainVal && psGrain) psGrainVal.textContent = psGrain.value;
         if (psVigVal && psVig) psVigVal.textContent = psVig.value;
       }
-      [psBright, psContrast, psSat, psSharp, psWarm, psVig].forEach(function (el) { if (el) el.addEventListener("input", syncPsLabels); });
+      [psExp, psContrast, psShadow, psHi, psVib, psWarm, psSmooth, psSharp, psGrain, psVig].forEach(function (el) {
+        if (el) el.addEventListener("input", syncPsLabels);
+      });
       syncPsLabels();
 
       function presetToOpts(preset) {
         switch (preset) {
-          case "retouch": return { brightness: 6, contrast: 8, saturation: 6, sharpness: 15, warmth: 5, vignette: 8 };
-          case "studio-light": return { brightness: 12, contrast: 18, saturation: 4, sharpness: 25, warmth: 0, vignette: 18 };
-          case "cinematic": return { brightness: -4, contrast: 22, saturation: -10, sharpness: 20, warmth: 18, vignette: 35 };
-          case "color": return { brightness: 5, contrast: 12, saturation: 24, sharpness: 15, warmth: 8, vignette: 0 };
-          case "bw": return { brightness: 4, contrast: 24, saturation: -100, sharpness: 20, warmth: 0, vignette: 20 };
+          case "retouch": return { exp: 6, contrast: 10, shadow: 14, hi: -6, vib: 12, warm: 6, smooth: 35, sharp: 28, grain: 0, vig: 10, blend: "soft-light" };
+          case "studio-light": return { exp: 14, contrast: 20, shadow: 20, hi: -10, vib: 8, warm: 2, smooth: 25, sharp: 36, grain: 0, vig: 22, blend: "screen" };
+          case "cinematic": return { exp: -4, contrast: 24, shadow: 10, hi: -14, vib: -8, warm: 16, smooth: 15, sharp: 26, grain: 14, vig: 42, blend: "overlay" };
+          case "vibrant": return { exp: 6, contrast: 14, shadow: 12, hi: 4, vib: 42, warm: 10, smooth: 10, sharp: 30, grain: 0, vig: 8, blend: "normal" };
+          case "bw": return { exp: 5, contrast: 28, shadow: 16, hi: -8, vib: -100, warm: 0, smooth: 15, sharp: 34, grain: 12, vig: 28, blend: "normal" };
+          case "film": return { exp: 2, contrast: 16, shadow: 22, hi: -12, vib: 14, warm: 22, smooth: 20, sharp: 18, grain: 26, vig: 30, blend: "soft-light" };
           default: return null;
         }
+      }
+
+      function applyPixelGrading(ctx, w, h, opts) {
+        var imgData = ctx.getImageData(0, 0, w, h);
+        var d = imgData.data;
+        var exp = (Number(opts.exp) || 0) * 2.2;
+        var contrast = (Number(opts.contrast) || 0) / 100;
+        var cFactor = (259 * (contrast * 255 + 255)) / (255 * (259 - contrast * 255));
+        var shadow = (Number(opts.shadow) || 0) / 50;
+        var hi = (Number(opts.hi) || 0) / 50;
+        var vib = (Number(opts.vib) || 0) / 50;
+        var warm = (Number(opts.warm) || 0) * 0.9;
+        var grain = Number(opts.grain) || 0;
+        var isBW = vib <= -1.8;
+
+        for (var i = 0; i < d.length; i += 4) {
+          var r = d[i] + exp + warm;
+          var g = d[i + 1] + exp;
+          var b = d[i + 2] + exp - warm;
+
+          r = cFactor * (r - 128) + 128;
+          g = cFactor * (g - 128) + 128;
+          b = cFactor * (b - 128) + 128;
+
+          var lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          if (lum < 128 && shadow !== 0) {
+            var sAmt = shadow * (1 - lum / 128) * 32;
+            r += sAmt; g += sAmt; b += sAmt;
+          }
+          if (lum >= 128 && hi !== 0) {
+            var hAmt = hi * ((lum - 128) / 128) * 32;
+            r += hAmt; g += hAmt; b += hAmt;
+          }
+
+          if (isBW) {
+            var gray = 0.299 * r + 0.587 * g + 0.114 * b;
+            r = g = b = gray;
+          } else if (vib !== 0) {
+            var maxC = Math.max(r, g, b);
+            var minC = Math.min(r, g, b);
+            var sat = (maxC - minC) / 255;
+            var boost = 1 + vib * (1 - sat * 0.65);
+            var l2 = 0.299 * r + 0.587 * g + 0.114 * b;
+            r = l2 + (r - l2) * boost;
+            g = l2 + (g - l2) * boost;
+            b = l2 + (b - l2) * boost;
+          }
+
+          if (grain > 0) {
+            var n = (Math.random() - 0.5) * grain * 1.1;
+            r += n; g += n; b += n;
+          }
+
+          d[i] = clampByte(r);
+          d[i + 1] = clampByte(g);
+          d[i + 2] = clampByte(b);
+        }
+        ctx.putImageData(imgData, 0, 0);
       }
 
       function applyLocalPhotoshop(sourceDataUrl, opts, noteText) {
@@ -1301,51 +1418,67 @@
           canvas.height = Math.max(1, swap ? img.width : img.height);
           var ctx = canvas.getContext("2d");
 
-          var bright = 100 + Number(opts.brightness || 0);
-          var contrast = 100 + Number(opts.contrast || 0);
-          var sat = 100 + Number(opts.saturation || 0);
-          var warmth = Number(opts.warmth || 0);
-
           ctx.save();
           ctx.translate(canvas.width / 2, canvas.height / 2);
           ctx.rotate((angle * Math.PI) / 180);
           if (psFlipX) ctx.scale(-1, 1);
-          ctx.filter =
-            "brightness(" + bright + "%) " +
-            "contrast(" + contrast + "%) " +
-            "saturate(" + sat + "%) " +
-            (warmth ? "sepia(" + warmth + "%) " : "");
           ctx.drawImage(img, -img.width / 2, -img.height / 2, img.width, img.height);
           ctx.restore();
 
-          var sharp = Number(opts.sharpness || 0);
-          if (sharp > 0) {
-            var sc = document.createElement("canvas");
-            sc.width = canvas.width; sc.height = canvas.height;
-            var sctx = sc.getContext("2d");
-            sctx.filter = "contrast(" + (100 + sharp * 0.25) + "%)";
-            sctx.drawImage(canvas, 0, 0);
+          var smooth = Number(opts.smooth) || 0;
+          if (smooth > 0) {
+            var smCanvas = document.createElement("canvas");
+            smCanvas.width = canvas.width; smCanvas.height = canvas.height;
+            var smCtx = smCanvas.getContext("2d");
+            smCtx.filter = "blur(" + (smooth / 18).toFixed(1) + "px)";
+            smCtx.drawImage(canvas, 0, 0);
             ctx.save();
-            ctx.globalAlpha = Math.min(0.45, sharp / 220);
-            ctx.drawImage(sc, 0, 0);
+            ctx.globalAlpha = Math.min(0.45, smooth / 210);
+            ctx.drawImage(smCanvas, 0, 0);
             ctx.restore();
           }
 
-          var vig = Number(opts.vignette || 0);
+          applyPixelGrading(ctx, canvas.width, canvas.height, opts);
+
+          var sharp = Number(opts.sharp) || 0;
+          if (sharp > 0) {
+            var shCanvas = document.createElement("canvas");
+            shCanvas.width = canvas.width; shCanvas.height = canvas.height;
+            var shCtx = shCanvas.getContext("2d");
+            shCtx.filter = "contrast(" + (100 + sharp * 0.35) + "%)";
+            shCtx.drawImage(canvas, 0, 0);
+            ctx.save();
+            ctx.globalCompositeOperation = "overlay";
+            ctx.globalAlpha = Math.min(0.4, sharp / 240);
+            ctx.drawImage(shCanvas, 0, 0);
+            ctx.restore();
+          }
+
+          var blend = opts.blend || "normal";
+          if (blend !== "normal") {
+            ctx.save();
+            ctx.globalCompositeOperation = blend;
+            ctx.globalAlpha = 0.22;
+            ctx.drawImage(canvas, 0, 0);
+            ctx.restore();
+          }
+
+          var vig = Number(opts.vig) || 0;
           if (vig > 0) {
             var cx = canvas.width / 2, cy = canvas.height / 2;
             var rOuter = Math.hypot(cx, cy);
-            var grad = ctx.createRadialGradient(cx, cy, rOuter * 0.35, cx, cy, rOuter);
+            var grad = ctx.createRadialGradient(cx, cy, rOuter * 0.32, cx, cy, rOuter);
             grad.addColorStop(0, "rgba(0,0,0,0)");
-            grad.addColorStop(1, "rgba(0,0,0," + (vig / 100) * 0.72 + ")");
+            grad.addColorStop(1, "rgba(0,0,0," + (vig / 100) * 0.78 + ")");
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
           }
 
           var outUrl = canvas.toDataURL("image/png");
+          pushUndo(prevUrl);
           lastEditedImageDataUrl = outUrl;
-          addUserMessage(noteText || "Photoshop düzenlemesi uygulandı.", [sourceDataUrl]);
-          addBotMessage("Görsel hatasız düzenlendi (0 kota).", {
+          addUserMessage(noteText || "Düzenleme uygulandı.", [sourceDataUrl]);
+          addBotMessage("Görsel düzenlendi.", {
             imageDataUrl: outUrl,
             previousImageDataUrl: prevUrl,
             speakText: false,
@@ -1356,22 +1489,49 @@
         img.src = sourceDataUrl;
       }
 
-      function togglePsPanel() { if (psPanel) psPanel.classList.toggle("active"); }
-      if (psBtn) psBtn.addEventListener("click", togglePsPanel);
-      if (footerPsBtn) footerPsBtn.addEventListener("click", togglePsPanel);
+      if (psToggleBtn && psPanel) {
+        psToggleBtn.addEventListener("click", function () { psPanel.classList.toggle("active"); });
+      }
       if (psCloseBtn && psPanel) psCloseBtn.addEventListener("click", function () { psPanel.classList.remove("active"); });
       if (psRotateBtn) psRotateBtn.addEventListener("click", function () { psRotateDeg = (psRotateDeg + 90) % 360; setStatus("Döndürme: " + psRotateDeg + "°"); });
       if (psFlipBtn) psFlipBtn.addEventListener("click", function () { psFlipX = !psFlipX; setStatus("Ayna: " + (psFlipX ? "Açık" : "Kapalı")); });
+
+      if (psUndoBtn) {
+        psUndoBtn.addEventListener("click", function () {
+          if (!undoStack.length) { setStatus("Geri alınacak adım yok"); return; }
+          var prev = undoStack.pop();
+          if (lastEditedImageDataUrl) redoStack.push(lastEditedImageDataUrl);
+          lastEditedImageDataUrl = prev;
+          addBotMessage("Önceki adıma dönüldü.", { imageDataUrl: prev, speakText: false, rawText: true });
+          setStatus("Geri alındı");
+        });
+      }
+
+      if (psRedoBtn) {
+        psRedoBtn.addEventListener("click", function () {
+          if (!redoStack.length) { setStatus("İleri alınacak adım yok"); return; }
+          var next = redoStack.pop();
+          if (lastEditedImageDataUrl) undoStack.push(lastEditedImageDataUrl);
+          lastEditedImageDataUrl = next;
+          addBotMessage("Sonraki adıma geçildi.", { imageDataUrl: next, speakText: false, rawText: true });
+          setStatus("İleri alındı");
+        });
+      }
+
       if (psResetBtn) {
         psResetBtn.addEventListener("click", function () {
           psRotateDeg = 0; psFlipX = false;
-          if (psBright) psBright.value = "0"; if (psContrast) psContrast.value = "0";
-          if (psSat) psSat.value = "0"; if (psSharp) psSharp.value = "0";
-          if (psWarm) psWarm.value = "0"; if (psVig) psVig.value = "0";
+          if (psExp) psExp.value = "0"; if (psContrast) psContrast.value = "0";
+          if (psShadow) psShadow.value = "0"; if (psHi) psHi.value = "0";
+          if (psVib) psVib.value = "0"; if (psWarm) psWarm.value = "0";
+          if (psSmooth) psSmooth.value = "0"; if (psSharp) psSharp.value = "0";
+          if (psGrain) psGrain.value = "0"; if (psVig) psVig.value = "0";
+          if (psBlendEl) psBlendEl.value = "normal";
           if (psPromptEl) psPromptEl.value = "";
-          syncPsLabels(); setStatus("Photoshop sıfırlandı");
+          syncPsLabels(); setStatus("Sıfırlandı");
         });
       }
+
       if (psFromMainBtn) {
         psFromMainBtn.addEventListener("click", function () {
           if (!attachedMainImg && lastEditedImageDataUrl) {
@@ -1389,12 +1549,17 @@
         var preset = btn.getAttribute("data-ps-preset") || "";
         var opts = presetToOpts(preset);
         if (!opts) return;
-        if (psBright) psBright.value = String(opts.brightness);
+        if (psExp) psExp.value = String(opts.exp);
         if (psContrast) psContrast.value = String(opts.contrast);
-        if (psSat) psSat.value = String(opts.saturation);
-        if (psSharp) psSharp.value = String(opts.sharpness);
-        if (psWarm) psWarm.value = String(opts.warmth);
-        if (psVig) psVig.value = String(opts.vignette);
+        if (psShadow) psShadow.value = String(opts.shadow);
+        if (psHi) psHi.value = String(opts.hi);
+        if (psVib) psVib.value = String(opts.vib);
+        if (psWarm) psWarm.value = String(opts.warm);
+        if (psSmooth) psSmooth.value = String(opts.smooth);
+        if (psSharp) psSharp.value = String(opts.sharp);
+        if (psGrain) psGrain.value = String(opts.grain);
+        if (psVig) psVig.value = String(opts.vig);
+        if (psBlendEl) psBlendEl.value = opts.blend;
         syncPsLabels();
 
         var src = (attachedMainImg && attachedMainImg.dataUrl) || lastEditedImageDataUrl;
@@ -1420,13 +1585,18 @@
           attachedMainImg = null; renderAttachBar();
           if (psPanel) psPanel.classList.remove("active");
           applyLocalPhotoshop(src, {
-            brightness: psBright ? Number(psBright.value) : 0,
+            exp: psExp ? Number(psExp.value) : 0,
             contrast: psContrast ? Number(psContrast.value) : 0,
-            saturation: psSat ? Number(psSat.value) : 0,
-            sharpness: psSharp ? Number(psSharp.value) : 0,
-            warmth: psWarm ? Number(psWarm.value) : 0,
-            vignette: psVig ? Number(psVig.value) : 0
-          }, (psPromptEl && psPromptEl.value.trim()) || "Photoshop düzenlemesi uygulandı.");
+            shadow: psShadow ? Number(psShadow.value) : 0,
+            hi: psHi ? Number(psHi.value) : 0,
+            vib: psVib ? Number(psVib.value) : 0,
+            warm: psWarm ? Number(psWarm.value) : 0,
+            smooth: psSmooth ? Number(psSmooth.value) : 0,
+            sharp: psSharp ? Number(psSharp.value) : 0,
+            grain: psGrain ? Number(psGrain.value) : 0,
+            vig: psVig ? Number(psVig.value) : 0,
+            blend: psBlendEl ? psBlendEl.value : "normal"
+          }, (psPromptEl && psPromptEl.value.trim()) || "Düzenleme uygulandı.");
         });
       }
 
@@ -1469,192 +1639,4 @@
 
         if (mainImg && extraImg) {
           attachedMainImg = null; attachedExtraImg = null; renderAttachBar();
-          await runSceneMerge(mainImg, extraImg, clean);
-          return;
-        }
-
-        var intro = CFG.detectSelfIntro(clean);
-        var justIntroducedAsFounder = false; var justIntroducedAsGuest = "";
-        if (intro) {
-          if (intro.isFounder) { isFounderVerified = true; saveUserName(""); justIntroducedAsFounder = true; }
-          else { isFounderVerified = false; saveUserName(intro.name); justIntroducedAsGuest = intro.name; }
-        }
-
-        addUserMessage(clean || "Görsel eklendi", mainImg ? [mainImg.dataUrl] : []);
-        attachedMainImg = null; renderAttachBar();
-        evolvedMemory.interactions += 1; saveMemory();
-
-        if (!mainImg) {
-          if (CFG.triggers.voiceCall.test(clean)) { openVoiceCall(); return; }
-          if (CFG.triggers.loveGamze.test(clean)) { addBotMessage(CFG.messages.loveGamze, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
-          if (CFG.triggers.whoIsGamze.test(clean) || CFG.triggers.creator.test(clean)) { addBotMessage(CFG.messages.gamzeBio, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
-          if (justIntroducedAsFounder) { addBotMessage(CFG.messages.founderWelcome, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
-          if (justIntroducedAsGuest) { addBotMessage("Ne güzel, seni tanımak harika. Bugün nelerden konuşalım? " + justIntroducedAsGuest, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
-          if (CFG.triggers.greeting.test(clean)) { addBotMessage(CFG.messages.greeting, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
-
-          var learnMatch = clean.match(CFG.triggers.learn);
-          if (learnMatch && String(learnMatch[2] || "").trim()) {
-            addRule(String(learnMatch[2]).trim());
-            addBotMessage("Tamamdır, bunu aklımda tutacağım.", { speakText: !opts.fromVoiceCall });
-            if (memoryDrawer && memoryDrawer.classList.contains("active")) refreshMemoryDrawer();
-            return;
-          }
-          if (CFG.triggers.showMemory.test(clean)) {
-            addBotMessage(evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Henüz kayıtlı bir kural yok.", { speakText: !opts.fromVoiceCall, rawText: true }); return;
-          }
-          if (CFG.triggers.song.test(clean)) {
-            addBotMessage(CFG.specialSongNote, { songUrl: CFG.specialSongUrl, speakText: !opts.fromVoiceCall }); return;
-          }
-        }
-
-        isBusy = true; setWorking(true); stopLiveRecognition(); startThinkingTimer();
-        try {
-          var nextHistory = chatHistory.concat([{ role: "user", parts: [{ text: clean || "Görseli incele" }] }]).slice(-20);
-          var chatData = await callWorker({
-            query: clean || "Bu görseli kısa ve net açıkla.",
-            contextNote: buildContextNote(),
-            knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName,
-            userRole: isFounderVerified ? "founder_mother" : "guest",
-            history: nextHistory.slice(-4),
-            imageBase64: mainImg ? mainImg.base64 : "",
-            mimeType: mainImg ? mainImg.mimeType : "image/png"
-          });
-          var reply = String(chatData.reply || "").trim();
-          chatHistory = nextHistory.concat([{ role: "model", parts: [{ text: reply }] }]).slice(-20);
-          saveChatHistory();
-          addBotMessage(reply, {
-            imageDataUrl: chatData.imageDataUrl || null,
-            speakText: !opts.fromVoiceCall,
-            onSpeakDone: function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy) startLiveRecognition(); }
-          });
-          setStatus("Hazır");
-        } catch (err) {
-          setStatus("Hata");
-          addBotMessage("Hata: " + err.message, {
-            speakText: false, rawText: true,
-            onSpeakDone: function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy) startLiveRecognition(); }
-          });
-        } finally { stopThinkingTimer(); isBusy = false; setWorking(false); }
-      }
-
-      if (quickChipsEl) {
-        quickChipsEl.addEventListener("click", function (e) {
-          var btn = e.target && e.target.closest ? e.target.closest(".quick-chip") : null;
-          if (!btn) return;
-          var action = btn.getAttribute("data-action");
-          if (action === "voice") { openVoiceCall(); return; }
-          if (action === "ps") { togglePsPanel(); return; }
-          var prompt = btn.getAttribute("data-prompt");
-          if (prompt) handleUserMessage(prompt);
-        });
-      }
-
-      if (sendEl && inputEl) {
-        sendEl.addEventListener("click", function () { var v = inputEl.value; inputEl.value = ""; handleUserMessage(v); });
-        inputEl.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); var v = inputEl.value; inputEl.value = ""; handleUserMessage(v); } });
-      }
-      if (clearEl) {
-        clearEl.addEventListener("click", function () {
-          chatHistory = []; lastEditedImageDataUrl = null; attachedExtraImg = null; psRotateDeg = 0; psFlipX = false; isFounderVerified = false; saveChatHistory();
-          (CFG.storageKeys.legacyUserNames || []).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
-          saveUserName(""); chatEl.innerHTML = "";
-          addBotMessage(CFG.messages.welcome, { speakText: false, rawText: true }); setStatus("Temizlendi");
-          if (memoryDrawer && memoryDrawer.classList.contains("active")) refreshMemoryDrawer();
-        });
-      }
-      if (voiceEl) {
-        voiceEl.addEventListener("click", function () {
-          voiceOn = !voiceOn; voiceEl.textContent = voiceOn ? "Ses: Açık" : "Ses: Kapalı";
-          if (!voiceOn) cancelSpeech(true);
-        });
-      }
-      if (memoryEl && memoryDrawer) {
-        memoryEl.addEventListener("click", function () {
-          var open = !memoryDrawer.classList.contains("active");
-          memoryDrawer.classList.toggle("active", open);
-          if (open) refreshMemoryDrawer();
-        });
-      }
-      if (memCloseBtn && memoryDrawer) memCloseBtn.addEventListener("click", function () { memoryDrawer.classList.remove("active"); });
-      if (memUndoBtn) memUndoBtn.addEventListener("click", function () { evolvedMemory.rules.pop(); saveMemory(); refreshMemoryDrawer(); setStatus("Son kural silindi"); });
-      if (memResetBtn) memResetBtn.addEventListener("click", function () { evolvedMemory.rules = []; saveMemory(); refreshMemoryDrawer(); setStatus("Kurallar sıfırlandı"); });
-      if (memCopyBtn && navigator.clipboard) {
-        memCopyBtn.addEventListener("click", function () {
-          navigator.clipboard.writeText(JSON.stringify({ memory: evolvedMemory, userRole: isFounderVerified ? "founder_mother" : "guest" }))
-            .then(function () { setStatus("Hafıza kopyalandı"); })
-            .catch(function () { setStatus("Kopyalanamadı"); });
-        });
-      }
-      if (memImportBtn) {
-        memImportBtn.addEventListener("click", function () {
-          var raw = window.prompt("Yedek JSON metnini yapıştır:", "");
-          if (!raw) return;
-          try {
-            var parsed = JSON.parse(raw);
-            var mem = parsed && parsed.memory ? parsed.memory : parsed;
-            if (!mem || !Array.isArray(mem.rules)) throw new Error("Geçersiz biçim");
-            evolvedMemory.rules = normalizeRules(mem.rules);
-            if (typeof mem.interactions === "number" && mem.interactions >= 0) evolvedMemory.interactions = mem.interactions;
-            saveMemory(); refreshMemoryDrawer(); setStatus("Yedek yüklendi");
-          } catch (e) { setStatus("Geçersiz yedek JSON"); }
-        });
-      }
-      if (memExportFileBtn) {
-        memExportFileBtn.addEventListener("click", function () {
-          var payload = JSON.stringify({ version: CFG.version || "2026.12-ps-local", exportedAt: new Date().toISOString(), userRole: isFounderVerified ? "founder_mother" : "guest", memory: evolvedMemory }, null, 2);
-          var blob = new Blob([payload], { type: "application/json;charset=utf-8" });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement("a"); a.href = url; a.download = "nexus-gb-memory.json";
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-          setStatus("JSON indirildi");
-        });
-      }
-      if (memImportFileBtn && memFileInput) {
-        memImportFileBtn.addEventListener("click", function () { memFileInput.click(); });
-        memFileInput.addEventListener("change", function () {
-          var f = memFileInput.files && memFileInput.files[0]; memFileInput.value = ""; if (!f) return;
-          var reader = new FileReader();
-          reader.onload = function () {
-            try {
-              var parsed = JSON.parse(String(reader.result || ""));
-              var mem = parsed && parsed.memory ? parsed.memory : parsed;
-              if (!mem || !Array.isArray(mem.rules)) throw new Error("Geçersiz biçim");
-              evolvedMemory.rules = normalizeRules(mem.rules);
-              if (typeof mem.interactions === "number" && mem.interactions >= 0) evolvedMemory.interactions = mem.interactions;
-              saveMemory(); refreshMemoryDrawer(); setStatus("JSON yüklendi");
-            } catch (e) { setStatus("Geçersiz JSON dosyası"); }
-          };
-          reader.readAsText(f, "utf-8");
-        });
-      }
-      if (micEl) {
-        micEl.addEventListener("click", function () {
-          var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SpeechRec) return setStatus("Ses tanıma desteklenmiyor.");
-          cancelSpeech(true); stopLiveRecognition(); stopMicBtnRecognition();
-          var rec = new SpeechRec(); window.__nexusBtnRec = rec; rec.lang = "tr-TR"; rec.interimResults = false;
-          rec.onstart = function () { micEl.classList.add("listening"); setStatus("Dinleniyor..."); };
-          rec.onerror = function (err) { micEl.classList.remove("listening"); setStatus(err && err.error === "not-allowed" ? "Mikrofon izni kapalı" : "Ses hatası"); };
-          rec.onend = function () { if (window.__nexusBtnRec === rec) window.__nexusBtnRec = null; micEl.classList.remove("listening"); setStatus("Hazır"); };
-          rec.onresult = function (e) { var t = e && e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : ""; if (!t) return; if (inputEl) inputEl.value = t; handleUserMessage(t); };
-          try { rec.start(); } catch (err) { micEl.classList.remove("listening"); setStatus("Mikrofon başlatılamadı"); }
-        });
-      }
-      if (openVoiceCallBtn) openVoiceCallBtn.addEventListener("click", openVoiceCall);
-      if (closeVoiceModalBtn) closeVoiceModalBtn.addEventListener("click", endVoiceCall);
-      if (endVoiceCallBtn) endVoiceCallBtn.addEventListener("click", endVoiceCall);
-      if (voiceToggleMicBtn) {
-        voiceToggleMicBtn.addEventListener("click", function () {
-          liveCallMicEnabled = !liveCallMicEnabled;
-          voiceToggleMicBtn.textContent = liveCallMicEnabled ? "Mikrofon: Açık" : "Mikrofon: Kapalı";
-          if (liveCallMicEnabled) { setVoiceHint("Mikrofon hazır."); startLiveRecognition(); }
-          else { stopLiveRecognition(); setVoiceHint("Mikrofon kapalı."); }
-        });
-      }
-
-      addBotMessage(CFG.messages.welcome, { speakText: false, rawText: true });
-    })();
-  </script>
-</body>
-</html>
+          await runSceneMerge(mainImg
