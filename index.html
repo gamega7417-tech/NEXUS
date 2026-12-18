@@ -276,6 +276,17 @@
       margin-top: 8px;
     }
 
+    .msg-diag {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #241013;
+      border: 1px solid #7f1d1d;
+      color: #fca5a5;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
     .attach-bar {
       display: none;
       flex-wrap: wrap;
@@ -920,6 +931,17 @@
         try { localStorage.setItem(CFG.storageKeys.history, JSON.stringify(chatHistory.slice(-20))); } catch (e) {}
       }
 
+      function restoreChatHistoryToDom() {
+        if (!Array.isArray(chatHistory) || !chatHistory.length) return;
+        chatHistory.slice(-8).forEach(function (item) {
+          if (!item || !Array.isArray(item.parts) || !item.parts.length) return;
+          var txt = String(item.parts[0].text || "").trim();
+          if (!txt) return;
+          if (item.role === "user") addUserMessage(txt, []);
+          else addBotMessage(txt, { speakText: false, rawText: true });
+        });
+      }
+
       function refreshMemoryDrawer() {
         if (memorySummary) {
           var userLabel = isFounderVerified ? CFG.creatorProfile.name : (knownUserName || "Yok");
@@ -982,9 +1004,26 @@
           var dl = document.createElement("a"); dl.href = opts.imageDataUrl; dl.download = "nexus-sahne.png"; dl.className = "nexus-link"; dl.textContent = "PNG İndir";
           bar.appendChild(dl); d.appendChild(bar);
         }
+        if (opts.diagText) {
+          var diag = document.createElement("div");
+          diag.className = "msg-diag";
+          diag.textContent = opts.diagText;
+          d.appendChild(diag);
+        }
         chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight;
         if (opts.speakText !== false) speak(finalText, opts.onSpeakDone);
         else if (typeof opts.onSpeakDone === "function") opts.onSpeakDone();
+      }
+
+      function formatDiag(resData) {
+        if (!resData) return "";
+        var parts = [];
+        if (resData.model === "local-scene-fallback") parts.push("Yerel kart (gerçek VTON/Gemini görseli dönmedi)");
+        if (resData.errorSummary) parts.push("Hata: " + resData.errorSummary);
+        else if (Array.isArray(resData.modelErrors) && resData.modelErrors.length) {
+          parts.push("Detay: " + resData.modelErrors.join(", "));
+        }
+        return parts.join(" • ");
       }
 
       function renderAttachBar() {
@@ -1132,6 +1171,12 @@
         } finally { if (timer) clearTimeout(timer); }
       }
 
+      function isGarmentOrEditText(text) {
+        return /(kıyafet|giydir|elbise|gelin|damat|smokin|abiye|takım\s*elbise|try[\s-]*on|vton|sahne\s*birleştir|arka\s*plan|yüz\s*birleştir|rötuş)/i.test(
+          String(text || "")
+        );
+      }
+
       async function runSceneMerge(mainImg, extraImg, promptText) {
         if (!mainImg || !extraImg || isBusy) return;
         isBusy = true; setWorking(true); startThinkingTimer();
@@ -1155,10 +1200,11 @@
             addBotMessage("Sahne birleştirildi (" + (resData.model || "Gemini") + ").", {
               imageDataUrl: resData.imageDataUrl,
               previousImageDataUrl: prevUrl,
+              diagText: formatDiag(resData),
               speakText: false,
               rawText: true
             });
-            setStatus("Hazır");
+            setStatus(resData.model === "local-scene-fallback" ? "Fallback kart" : "Hazır");
             return;
           }
           throw new Error(lastReply);
@@ -1169,6 +1215,7 @@
             addBotMessage(reason, {
               imageDataUrl: collageUrl,
               previousImageDataUrl: prevUrl,
+              diagText: reason,
               speakText: false,
               rawText: true
             });
@@ -1418,24 +1465,36 @@
         isBusy = true; setWorking(true); stopLiveRecognition(); startThinkingTimer();
         try {
           var nextHistory = chatHistory.concat([{ role: "user", parts: [{ text: clean || "Görseli incele" }] }]).slice(-20);
-          var chatData = await callWorker({
-            query: clean || "Bu görseli kısa ve net açıkla.",
-            contextNote: buildContextNote(),
-            knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName,
-            userRole: isFounderVerified ? "founder_mother" : "guest",
-            history: nextHistory.slice(-4),
-            imageBase64: mainImg ? mainImg.base64 : "",
-            mimeType: mainImg ? mainImg.mimeType : "image/png"
-          });
+          var isEditReq = Boolean(mainImg && isGarmentOrEditText(clean));
+          var payload = isEditReq
+            ? {
+                action: "photoshop-edit",
+                instruction: clean || "Kıyafet ve sahne düzenlemesi yap.",
+                imageBase64: mainImg.base64,
+                mimeType: mainImg.mimeType
+              }
+            : {
+                query: clean || "Bu görseli kısa ve net açıkla.",
+                contextNote: buildContextNote(),
+                knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName,
+                userRole: isFounderVerified ? "founder_mother" : "guest",
+                history: nextHistory.slice(-4),
+                imageBase64: mainImg ? mainImg.base64 : "",
+                mimeType: mainImg ? mainImg.mimeType : "image/png"
+              };
+
+          var chatData = await callWorker(payload);
           var reply = String(chatData.reply || "").trim();
           chatHistory = nextHistory.concat([{ role: "model", parts: [{ text: reply }] }]).slice(-20);
           saveChatHistory();
+          if (chatData.imageDataUrl) lastEditedImageDataUrl = chatData.imageDataUrl;
           addBotMessage(reply, {
             imageDataUrl: chatData.imageDataUrl || null,
+            diagText: formatDiag(chatData),
             speakText: !opts.fromVoiceCall,
             onSpeakDone: function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy) startLiveRecognition(); }
           });
-          setStatus("Hazır");
+          setStatus(chatData.model === "local-scene-fallback" ? "Fallback kart" : "Hazır");
         } catch (err) {
           setStatus("Hata");
           addBotMessage("Hata: " + err.message, {
@@ -1561,6 +1620,7 @@
       }
 
       addBotMessage(CFG.messages.welcome, { speakText: false, rawText: true });
+      restoreChatHistoryToDom();
     })();
   </script>
 </body>
