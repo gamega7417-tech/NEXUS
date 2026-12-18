@@ -1,270 +1,290 @@
-const promptBox = document.getElementById("prompt") || document.getElementById("msg-input");
-const chat = document.getElementById("chat");
-const hero = document.getElementById("hero") || document.getElementById("neon-stage");
-const statusText = document.getElementById("status");
-const mic = document.getElementById("mic") || document.getElementById("mic-btn");
-const settings = document.getElementById("settingsDialog");
-const sendBtn = document.getElementById("send") || document.getElementById("send-btn");
-const settingsBtn = document.getElementById("settingsBtn");
-const voiceSelect = document.getElementById("voiceSelect");
-const rateInput = document.getElementById("rate");
-const settingsCard = document.querySelector(".settings-card");
+(function () {
+  if (window.__NEXUS_INLINE_READY__) return;
+  window.__NEXUS_INLINE_READY__ = true;
 
-const pickFemaleBtn = document.getElementById("pick-neon-female");
-const pickMaleBtn = document.getElementById("pick-neon-male");
-const neonCharName = document.getElementById("neon-char-name");
-const neonStateText = document.getElementById("neon-state-text");
-const neonAvatarWrap = document.getElementById("neon-avatar-wrap");
+  const promptBox = document.getElementById("prompt") || document.getElementById("msg-input");
+  const chat = document.getElementById("chat");
+  const hero = document.getElementById("hero") || document.getElementById("neon-stage");
+  const statusText = document.getElementById("status");
+  const mic = document.getElementById("mic") || document.getElementById("mic-btn");
+  const settings = document.getElementById("settingsDialog");
+  const sendBtn = document.getElementById("send") || document.getElementById("send-btn");
+  const settingsBtn = document.getElementById("settingsBtn");
+  const voiceSelect = document.getElementById("voiceSelect");
+  const rateInput = document.getElementById("rate");
+  const settingsCard = document.querySelector(".settings-card");
 
-const WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
-const HISTORY_STORAGE_KEY = "nexus_chat_history_v1";
-const SPECIAL_SONG_URL = "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV";
-const SPECIAL_SONG_NOTE =
-  "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
-const SONG_TRIGGER = /(şarkı|parça|müzik)\s*(çal|dinlet|söyle|aç|bul)|bana\s*(şarkı|parça|müzik)\s*(söyle|çal|dinlet)/i;
-const PHOTOSHOP_TRIGGER = /^(photoshop|fotoğraf\s*düzenle|fotograf\s*duzenle|görsel\s*düzenle|gorsel\s*duzenle|arka\s*plan\s*(sil|değiştir|degistir)|saç\s*rengi|sac\s*rengi|kıyafet\s*rengi|kiyafet\s*rengi|nesne\s*(kaldır|kaldir|sil|ekle))/i;
-const CHAT_COMMAND_TRIGGER = /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i;
-const FEMALE_VOICE_CMD = /^(kadın\s*(sesi|karakter|ol)|kadın\s*sesiyle\s*konuş)$/i;
-const MALE_VOICE_CMD = /^(erkek\s*(sesi|karakter|ol)|erkek\s*sesiyle\s*konuş)$/i;
+  const pickFemaleBtn = document.getElementById("pick-neon-female");
+  const pickMaleBtn = document.getElementById("pick-neon-male");
+  const neonCharName = document.getElementById("neon-char-name");
+  const neonStateText = document.getElementById("neon-state-text");
+  const neonAvatarWrap = document.getElementById("neon-avatar-wrap");
 
-let recognition = null;
-let listening = false;
-let selectedVoice = "female";
-let speechRate = 1;
-let voiceChatActive = false;
-let availableVoices = [];
-let chatHistory = loadHistory();
+  const WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
+  const HISTORY_STORAGE_KEY = "nexus_chat_history_v13";
+  const SPECIAL_SONG_URL = "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV";
+  const SPECIAL_SONG_NOTE =
+    "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
+  const SONG_TRIGGER = /(şarkı|parça|müzik)\s*(çal|dinlet|söyle|aç|bul)|bana\s*(şarkı|parça|müzik)\s*(söyle|çal|dinlet)/i;
+  const PHOTOSHOP_TRIGGER = /^(photoshop|fotoğraf\s*düzenle|fotograf\s*duzenle|görsel\s*düzenle|gorsel\s*duzenle|arka\s*plan\s*(sil|değiştir|degistir)|saç\s*rengi|sac\s*rengi|kıyafet\s*rengi|kiyafet\s*rengi|nesne\s*(kaldır|kaldir|sil|ekle))/i;
+  const CHAT_COMMAND_TRIGGER = /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i;
+  const FEMALE_VOICE_CMD = /^(kadın\s*(sesi|karakter|ol)|kadın\s*sesiyle\s*konuş)$/i;
+  const MALE_VOICE_CMD = /^(erkek\s*(sesi|karakter|ol)|erkek\s*sesiyle\s*konuş)$/i;
 
-function refreshVoices() {
-  if (!("speechSynthesis" in window)) return;
-  availableVoices = window.speechSynthesis.getVoices() || [];
-}
+  let recognition = null;
+  let listening = false;
+  let selectedVoice = "female";
+  let speechRate = 1;
+  let voiceChatActive = false;
+  let availableVoices = [];
+  let chatHistory = loadHistory();
+  let lastEditedImageDataUrl = null;
 
-if ("speechSynthesis" in window) {
-  refreshVoices();
-  window.speechSynthesis.onvoiceschanged = refreshVoices;
-}
-
-function applyCharacter(gender, speakConfirm = false) {
-  selectedVoice = gender === "male" ? "male" : "female";
-  document.body.dataset.nexusCharacter = selectedVoice;
-
-  if (neonCharName) {
-    neonCharName.textContent = selectedVoice === "male" ? "Neon Erkek #1" : "Neon Kadın #1";
+  function refreshVoices() {
+    if (!("speechSynthesis" in window)) return;
+    availableVoices = window.speechSynthesis.getVoices() || [];
   }
-  if (voiceSelect) voiceSelect.value = selectedVoice;
-  if (pickFemaleBtn) pickFemaleBtn.classList.toggle("active", selectedVoice === "female");
-  if (pickMaleBtn) pickMaleBtn.classList.toggle("active", selectedVoice === "male");
 
-  if (speakConfirm) {
-    const msg =
-      selectedVoice === "male"
-        ? "Erkek karakter ve erkek sesi aktif."
-        : "Kadın karakter ve kadın sesi aktif.";
-    addBubble(msg, "");
-    say(msg);
+  if ("speechSynthesis" in window) {
+    refreshVoices();
+    window.speechSynthesis.onvoiceschanged = refreshVoices;
   }
-}
 
-function setVoiceChatActive(active) {
-  voiceChatActive = Boolean(active);
-  document.body.dataset.nexusVoiceActive = voiceChatActive ? "true" : "false";
-  if (voiceChatActive && hero) {
-    hero.style.display = "flex";
+  function applyCharacter(gender, speakConfirm = false) {
+    selectedVoice = gender === "male" ? "male" : "female";
+    document.body.dataset.nexusCharacter = selectedVoice;
+
+    if (neonCharName) {
+      neonCharName.textContent = selectedVoice === "male" ? "Neon Erkek #1" : "Neon Kadın #1";
+    }
+    if (voiceSelect) voiceSelect.value = selectedVoice;
+    if (pickFemaleBtn) pickFemaleBtn.classList.toggle("active", selectedVoice === "female");
+    if (pickMaleBtn) pickMaleBtn.classList.toggle("active", selectedVoice === "male");
+
+    if (speakConfirm) {
+      const msg =
+        selectedVoice === "male"
+          ? "Erkek karakter ve erkek sesi aktif."
+          : "Kadın karakter ve kadın sesi aktif.";
+      addBubble(msg, "");
+      say(msg);
+    }
   }
-  if (neonStateText) {
-    neonStateText.textContent = voiceChatActive ? "Sesli sohbet aktif" : "Sohbete hazır";
+
+  function setVoiceChatActive(active) {
+    voiceChatActive = Boolean(active);
+    document.body.dataset.nexusVoiceActive = voiceChatActive ? "true" : "false";
+    if (voiceChatActive && hero) {
+      hero.style.display = "flex";
+    }
+    if (neonStateText) {
+      neonStateText.textContent = voiceChatActive ? "Sesli sohbet aktif" : "Sohbete hazır";
+    }
   }
-}
 
-function setSpeakingState(active) {
-  if (neonAvatarWrap) neonAvatarWrap.classList.toggle("speaking", Boolean(active));
-  if (neonStateText) {
-    neonStateText.textContent = active
-      ? "Konuşuyor..."
-      : (voiceChatActive ? "Sesli sohbet aktif" : "Sohbete hazır");
-  }
-}
-
-function loadHistory() {
-  try {
-    const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.slice(-20) : [];
-  } catch (_) {
-    return [];
-  }
-}
-
-function saveHistory() {
-  try {
-    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(chatHistory.slice(-20)));
-  } catch (_) {}
-}
-
-function setStatus(msg) {
-  if (statusText) statusText.textContent = msg;
-}
-
-function pickVoiceByGender(gender) {
-  if (!availableVoices.length) refreshVoices();
-  const trVoices = availableVoices.filter(v => v && /tr/i.test(v.lang || ""));
-  const pool = trVoices.length ? trVoices : availableVoices;
-  if (!pool.length) return null;
-
-  const femaleRegex = /(female|kadın|woman|gamze|didem|gizem|yelda|seda|deniz|zeynep|siri|google türkçe)/i;
-  const maleRegex = /(male|erkek|man|ahmet|mehmet|tolga|cem|emre|burak)/i;
-
-  if (gender === "male") {
-    return pool.find(v => maleRegex.test(v.name || "")) ||
-      pool.find(v => !femaleRegex.test(v.name || "")) ||
-      pool[0];
-  }
-  return pool.find(v => femaleRegex.test(v.name || "")) ||
-    pool.find(v => !maleRegex.test(v.name || "")) ||
-    pool[0];
-}
-
-function say(text) {
-  if (!("speechSynthesis" in window)) {
-    setStatus("Bu tarayıcı sesli okumayı desteklemiyor.");
-    return;
-  }
-  try {
-    const gender = document.body.dataset.nexusCharacter === "male" ? "male" : "female";
-    window.speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(String(text || "").slice(0, 500));
-    utterance.lang = "tr-TR";
-    utterance.rate = speechRate;
-    utterance.pitch = gender === "male" ? 0.8 : 1.2;
-
-    const chosen = pickVoiceByGender(gender);
-    if (chosen) utterance.voice = chosen;
-
-    utterance.onstart = () => setSpeakingState(true);
-    utterance.onend = () => setSpeakingState(false);
-    utterance.onerror = () => setSpeakingState(false);
-
-    window.speechSynthesis.speak(utterance);
-  } catch (_) {
+  function stopVoiceSession() {
+    if (recognition && listening) {
+      try { recognition.stop(); } catch (_) {}
+    }
+    listening = false;
+    setVoiceChatActive(false);
     setSpeakingState(false);
-  }
-}
-
-function addBubble(text, who) {
-  if (!voiceChatActive && hero && hero.id === "hero") hero.style.display = "none";
-  if (!chat) return;
-  const div = document.createElement("div");
-  div.className = who ? `bubble ${who}` : "bubble";
-  div.textContent = text;
-  chat.appendChild(div);
-  div.scrollIntoView({ behavior: "smooth", block: "end" });
-}
-
-function addSongBubble() {
-  if (!voiceChatActive && hero && hero.id === "hero") hero.style.display = "none";
-  if (!chat) return;
-  const div = document.createElement("div");
-  div.className = "bubble";
-
-  const textNode = document.createElement("div");
-  textNode.textContent = SPECIAL_SONG_NOTE;
-  div.appendChild(textNode);
-
-  const link = document.createElement("a");
-  link.href = SPECIAL_SONG_URL;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = "Şarkıyı YouTube'da Aç";
-  link.style.display = "inline-block";
-  link.style.marginTop = "8px";
-  link.style.fontWeight = "700";
-  div.appendChild(link);
-
-  chat.appendChild(div);
-  div.scrollIntoView({ behavior: "smooth", block: "end" });
-  say(SPECIAL_SONG_NOTE);
-}
-
-function restoreHistoryBubbles() {
-  if (!Array.isArray(chatHistory) || !chatHistory.length) return;
-  chatHistory.forEach(item => {
-    const text = Array.isArray(item.parts)
-      ? item.parts.map(p => p.text || "").join("").trim()
-      : "";
-    if (!text) return;
-    addBubble(text, item.role === "user" ? "user" : "");
-  });
-}
-
-async function sendPhotoshopEdit(instructionText, imageBase64, mimeType = "image/png") {
-  const response = await fetch(WORKER_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      action: "photoshop-edit",
-      instruction: String(instructionText || "").trim(),
-      imageBase64,
-      mimeType
-    })
-  });
-
-  const rawText = await response.text();
-  let data = null;
-  try {
-    data = rawText ? JSON.parse(rawText) : null;
-  } catch (_) {
-    data = null;
+    if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+    setStatus("Hazır");
   }
 
-  if (!response.ok || !data || data.ok === false || !data.imageDataUrl) {
-    const errMsg =
-      (data && data.error) ||
-      "Model görsel çıktısı üretmedi veya işlem tamamlanamadı.";
-    throw new Error(String(errMsg).slice(0, 260));
+  function setSpeakingState(active) {
+    if (neonAvatarWrap) neonAvatarWrap.classList.toggle("speaking", Boolean(active));
+    if (neonStateText) {
+      neonStateText.textContent = active
+        ? "Konuşuyor..."
+        : (voiceChatActive ? "Sesli sohbet aktif" : "Sohbete hazır");
+    }
   }
 
-  return data;
-}
-
-async function askNexus(userMessage) {
-  if (typeof fetch !== "function") {
-    throw new Error("Tarayıcı fetch desteğini engelliyor.");
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.slice(-20) : [];
+    } catch (_) {
+      return [];
+    }
   }
 
-  chatHistory.push({
-    role: "user",
-    parts: [{ text: userMessage }]
-  });
-  chatHistory = chatHistory.slice(-20);
+  function saveHistory() {
+    try {
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(chatHistory.slice(-20)));
+    } catch (_) {}
+  }
 
-  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-  const timeoutId = controller ? setTimeout(() => controller.abort(), 25000) : null;
+  function setStatus(msg) {
+    if (statusText) statusText.textContent = msg;
+  }
 
-  try {
+  function pickVoiceByGender(gender) {
+    if (!availableVoices.length) refreshVoices();
+    const trVoices = availableVoices.filter(v => v && /tr/i.test(v.lang || ""));
+    const pool = trVoices.length ? trVoices : availableVoices;
+    if (!pool.length) return null;
+
+    const femaleRegex = /(female|kadın|woman|gamze|didem|gizem|yelda|seda|deniz|zeynep|siri|google türkçe)/i;
+    const maleRegex = /(male|erkek|man|ahmet|mehmet|tolga|cem|emre|burak)/i;
+
+    if (gender === "male") {
+      return pool.find(v => maleRegex.test(v.name || "")) ||
+        pool.find(v => !femaleRegex.test(v.name || "")) ||
+        null;
+    }
+    return pool.find(v => femaleRegex.test(v.name || "")) ||
+      pool.find(v => !maleRegex.test(v.name || "")) ||
+      null;
+  }
+
+  function say(text) {
+    if (!("speechSynthesis" in window)) {
+      setStatus("Bu tarayıcı sesli okumayı desteklemiyor.");
+      return;
+    }
+    try {
+      const gender = document.body.dataset.nexusCharacter === "male" ? "male" : "female";
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(String(text || "").slice(0, 500));
+      utterance.lang = "tr-TR";
+      utterance.rate = speechRate;
+      utterance.pitch = gender === "male" ? 0.8 : 1.2;
+
+      const chosen = pickVoiceByGender(gender);
+      if (chosen) utterance.voice = chosen;
+
+      utterance.onstart = () => setSpeakingState(true);
+      utterance.onend = () => setSpeakingState(false);
+      utterance.onerror = () => setSpeakingState(false);
+
+      window.speechSynthesis.speak(utterance);
+    } catch (_) {
+      setSpeakingState(false);
+    }
+  }
+
+  function addBubble(text, who) {
+    if (!voiceChatActive && hero && hero.id === "hero") hero.style.display = "none";
+    if (!chat) return;
+    const div = document.createElement("div");
+    div.className = who ? `bubble ${who}` : "bubble";
+    div.textContent = text;
+    chat.appendChild(div);
+    div.scrollIntoView({ behavior: "smooth", block: "end" });
+  }
+
+  function addEditedImageBubble(replyText, imageDataUrl, previousImageDataUrl) {
+    if (!chat || !imageDataUrl) return;
+    const div = document.createElement("div");
+    div.className = "bubble";
+
+    const textNode = document.createElement("div");
+    textNode.textContent = replyText || "Görsel düzenleme tamamlandı.";
+    div.appendChild(textNode);
+
+    const img = document.createElement("img");
+    img.src = imageDataUrl;
+    img.alt = "Düzenlenmiş Görsel";
+    img.className = "msg-thumb";
+    div.appendChild(img);
+
+    const bar = document.createElement("div");
+    bar.className = "msg-history-bar";
+
+    const dl = document.createElement("a");
+    dl.href = imageDataUrl;
+    dl.download = "nexus-duzenlenmis.png";
+    dl.textContent = "Görseli İndir (PNG)";
+    dl.className = "nexus-link";
+    bar.appendChild(dl);
+
+    if (previousImageDataUrl) {
+      let showingPrev = false;
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "ghost";
+      toggleBtn.textContent = "Önceki Halini Gör";
+      toggleBtn.addEventListener("click", () => {
+        showingPrev = !showingPrev;
+        img.src = showingPrev ? previousImageDataUrl : imageDataUrl;
+        toggleBtn.textContent = showingPrev ? "Düzenlenmiş Hali" : "Önceki Halini Gör";
+      });
+      bar.appendChild(toggleBtn);
+    }
+
+    div.appendChild(bar);
+    chat.appendChild(div);
+    div.scrollIntoView({ behavior: "smooth", block: "end" });
+  }
+
+  function addSongBubble() {
+    if (!voiceChatActive && hero && hero.id === "hero") hero.style.display = "none";
+    if (!chat) return;
+    const div = document.createElement("div");
+    div.className = "bubble";
+
+    const textNode = document.createElement("div");
+    textNode.textContent = SPECIAL_SONG_NOTE;
+    div.appendChild(textNode);
+
+    const link = document.createElement("a");
+    link.href = SPECIAL_SONG_URL;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Şarkıyı YouTube'da Aç";
+    link.style.display = "inline-block";
+    link.style.marginTop = "8px";
+    link.style.fontWeight = "700";
+    div.appendChild(link);
+
+    chat.appendChild(div);
+    div.scrollIntoView({ behavior: "smooth", block: "end" });
+    say(SPECIAL_SONG_NOTE);
+  }
+
+  function restoreHistoryBubbles() {
+    if (!Array.isArray(chatHistory) || !chatHistory.length) return;
+    chatHistory.forEach(item => {
+      const text = Array.isArray(item.parts)
+        ? item.parts.map(p => p.text || "").join("").trim()
+        : "";
+      if (!text) return;
+      addBubble(text, item.role === "user" ? "user" : "");
+    });
+  }
+
+  async function sendPhotoshopEdit(instructionText, imageBase64, mimeType = "image/png") {
+    let base64 = imageBase64;
+    let mime = mimeType;
+    let prevDataUrl = null;
+
+    if (!base64 && lastEditedImageDataUrl) {
+      const idx = lastEditedImageDataUrl.indexOf("base64,");
+      if (idx !== -1) {
+        const match = lastEditedImageDataUrl.slice(0, idx).match(/data:([^;]+)/i);
+        mime = match ? match[1] : "image/png";
+        base64 = lastEditedImageDataUrl.slice(idx + 7);
+        prevDataUrl = lastEditedImageDataUrl;
+      }
+    }
+
     const response = await fetch(WORKER_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      signal: controller ? controller.signal : undefined,
       body: JSON.stringify({
-        prompt: userMessage,
-        message: userMessage,
-        character: document.body.dataset.nexusCharacter || selectedVoice,
-        voiceActive: document.body.dataset.nexusVoiceActive === "true",
-        systemInstruction: {
-          parts: [
-            {
-              text: "Sen NEXUS adlı, Türkçe konuşan, samimi, sıcak ve yardımcı bir yapay zekâ asistanısın. Gerçek duygulara sahipmiş gibi davranma ama sohbete anlayışlı, doğal ve keyifli eşlik et; emin olmadığın veya doğrulanmamış konularda uydurma yapma. Güncel hava durumu, haber ve canlı bilgilerde arama aracını kullan. Seni kim geliştirdi, kim yaptı veya yaratıcın kim diye sorulduğunda şu bilgiyi ver: Beni Gamze Bulluk geliştirdi; 23 Mart 1999 doğumlu, Adanalı, ağız ve diş sağlığı dental asistan ve yazılımcıdır. LinkedIn hesabı: https://tr.linkedin.com/in/gamze-bolluk-1a48a6379"
-            }
-          ]
-        },
-        contents: chatHistory.slice(-20),
-        tools: [{ google_search: {} }]
+        action: "photoshop-edit",
+        instruction: String(instructionText || "").trim(),
+        imageBase64: base64,
+        mimeType: mime
       })
     });
-
-    if (timeoutId) clearTimeout(timeoutId);
 
     const rawText = await response.text();
     let data = null;
@@ -274,242 +294,249 @@ async function askNexus(userMessage) {
       data = null;
     }
 
-    if (!response.ok) {
-      chatHistory.pop();
+    if (!response.ok || !data || data.ok === false || !data.imageDataUrl) {
       const errMsg =
-        data?.error?.message ||
-        data?.error ||
-        rawText ||
-        `API hatası (${response.status})`;
-      throw new Error(String(errMsg).slice(0, 240));
+        (data && data.error) ||
+        "Model görsel çıktısı üretmedi veya işlem tamamlanamadı.";
+      throw new Error(String(errMsg).slice(0, 260));
     }
 
-    let reply = "";
-    if (data) {
-      if (typeof data.reply === "string") {
-        reply = data.reply;
-      } else if (typeof data.response === "string") {
-        reply = data.response;
-      } else if (typeof data.text === "string") {
-        reply = data.text;
-      } else if (Array.isArray(data.candidates?.[0]?.content?.parts)) {
-        reply = data.candidates[0].content.parts.map(p => p.text || "").join("");
-      }
+    lastEditedImageDataUrl = data.imageDataUrl;
+    addEditedImageBubble(data.reply, data.imageDataUrl, prevDataUrl);
+    return data;
+  }
+
+  async function askNexus(userMessage) {
+    if (typeof fetch !== "function") {
+      throw new Error("Tarayıcı fetch desteğini engelliyor.");
     }
 
-    reply = reply.trim();
-    if (!reply) {
-      chatHistory.pop();
-      throw new Error("Worker'dan boş yanıt döndü.");
-    }
-
-    chatHistory.push({
-      role: "model",
-      parts: [{ text: reply }]
-    });
+    chatHistory.push({ role: "user", parts: [{ text: userMessage }] });
     chatHistory = chatHistory.slice(-20);
-    saveHistory();
 
-    return reply;
-  } catch (err) {
-    if (timeoutId) clearTimeout(timeoutId);
-    if (err?.name === "AbortError") {
-      chatHistory.pop();
-      throw new Error("İstek zaman aşımına uğradı.");
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 25000) : null;
+
+    try {
+      const response = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller ? controller.signal : undefined,
+        body: JSON.stringify({
+          prompt: userMessage,
+          message: userMessage,
+          character: document.body.dataset.nexusCharacter || selectedVoice,
+          voiceActive: document.body.dataset.nexusVoiceActive === "true",
+          systemInstruction: {
+            parts: [
+              {
+                text: "Sen NEXUS adlı, Türkçe konuşan, samimi, sıcak ve yardımcı bir yapay zekâ asistanısın. Gerçek duygulara sahipmiş gibi davranma ama sohbete anlayışlı, doğal ve keyifli eşlik et; emin olmadığın veya doğrulanmamış konularda uydurma yapma. Güncel hava durumu, haber ve canlı bilgilerde arama aracını kullan. Seni kim geliştirdi, kim yaptı veya yaratıcın kim diye sorulduğunda şu bilgiyi ver: Beni Gamze Bulluk geliştirdi; 23 Mart 1999 doğumlu, Adanalı, ağız ve diş sağlığı dental asistan ve yazılımcıdır. LinkedIn hesabı: https://tr.linkedin.com/in/gamze-bolluk-1a48a6379"
+              }
+            ]
+          },
+          contents: chatHistory.slice(-20),
+          tools: [{ google_search: {} }]
+        })
+      });
+
+      if (timeoutId) clearTimeout(timeoutId);
+
+      const rawText = await response.text();
+      let data = null;
+      try { data = rawText ? JSON.parse(rawText) : null; } catch (_) { data = null; }
+
+      if (!response.ok) {
+        chatHistory.pop();
+        const errMsg = data?.error?.message || data?.error || rawText || `API hatası (${response.status})`;
+        throw new Error(String(errMsg).slice(0, 240));
+      }
+
+      let reply = "";
+      if (data) {
+        if (typeof data.reply === "string") reply = data.reply;
+        else if (typeof data.response === "string") reply = data.response;
+        else if (typeof data.text === "string") reply = data.text;
+        else if (Array.isArray(data.candidates?.[0]?.content?.parts)) {
+          reply = data.candidates[0].content.parts.map(p => p.text || "").join("");
+        }
+      }
+
+      reply = reply.trim();
+      if (!reply) {
+        chatHistory.pop();
+        throw new Error("Worker'dan boş yanıt döndü.");
+      }
+
+      chatHistory.push({ role: "model", parts: [{ text: reply }] });
+      chatHistory = chatHistory.slice(-20);
+      saveHistory();
+      return reply;
+    } catch (err) {
+      if (timeoutId) clearTimeout(timeoutId);
+      if (err?.name === "AbortError") {
+        chatHistory.pop();
+        throw new Error("İstek zaman aşımına uğradı.");
+      }
+      throw err;
     }
-    throw err;
-  }
-}
-
-async function respond(text) {
-  if (FEMALE_VOICE_CMD.test(text)) {
-    setStatus("Hazır");
-    applyCharacter("female", true);
-    return;
   }
 
-  if (MALE_VOICE_CMD.test(text)) {
-    setStatus("Hazır");
-    applyCharacter("male", true);
-    return;
-  }
-
-  if (CHAT_COMMAND_TRIGGER.test(text)) {
-    setVoiceChatActive(true);
-    const intro =
-      selectedVoice === "female"
-        ? "Kadın karakter ile sesli sohbet açıldı, seni dinliyorum."
-        : "Erkek karakter ile sesli sohbet açıldı, seni dinliyorum.";
-    setStatus("Sesli sohbet aktif");
-    addBubble(intro, "");
-    say(intro);
-    return;
-  }
-
-  if (SONG_TRIGGER.test(text)) {
-    setStatus("Hazır");
-    addSongBubble();
-    return;
-  }
-
-  if (PHOTOSHOP_TRIGGER.test(text)) {
-    const psBtnEl = document.getElementById("ps-btn");
-    const psPanelEl = document.getElementById("ps-panel");
-    const psPromptEl = document.getElementById("ps-prompt");
-    if (psPanelEl && !psPanelEl.classList.contains("active")) {
-      psPanelEl.classList.add("active");
-    } else if (psBtnEl && !psPanelEl) {
-      psBtnEl.click();
-    }
-    if (psPromptEl) {
-      psPromptEl.value = text;
-      psPromptEl.focus();
-    }
-    setStatus("AI Photoshop hazır");
-    addBubble("AI Photoshop paneli açıldı; düzenleyeceğin fotoğrafı yükleyip komutu onaylayabilirsin.", "");
-    return;
-  }
-
-  setStatus("NEXUS düşünüyor…");
-  try {
-    const answer = await askNexus(text);
-    setStatus("Hazır");
-    addBubble(answer, "");
-    say(answer);
-  } catch (err) {
-    setStatus("Bağlantı hatası");
-    addBubble("Hata: " + err.message, "");
-  }
-}
-
-function send(text = promptBox ? promptBox.value : "") {
-  const clean = String(text || "").trim();
-  if (!clean) return;
-  addBubble(clean, "user");
-  if (promptBox) {
-    promptBox.value = "";
-    promptBox.style.height = "auto";
-  }
-  respond(clean);
-}
-
-if (sendBtn) sendBtn.onclick = () => send();
-
-if (promptBox) {
-  promptBox.addEventListener("keydown", e => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      send();
-    }
-  });
-  promptBox.addEventListener("input", () => {
-    promptBox.style.height = "auto";
-    promptBox.style.height = Math.min(promptBox.scrollHeight, 120) + "px";
-  });
-}
-
-function setupRecognition() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
-    setStatus("Ses tanıma bu tarayıcıda desteklenmiyor. Chrome veya Edge deneyebilirsin.");
-    return null;
-  }
-  const r = new SR();
-  r.lang = "tr-TR";
-  r.interimResults = false;
-  r.continuous = false;
-  r.onstart = () => {
-    listening = true;
-    if (mic) mic.classList.add("listening");
-    setStatus("NEXUS seni dinliyor…");
-  };
-  r.onend = () => {
-    listening = false;
-    if (mic) mic.classList.remove("listening");
-    if (statusText && statusText.textContent === "NEXUS seni dinliyor…") {
-      setStatus("Dinleme sona erdi.");
-    }
-  };
-  r.onerror = e => {
-    listening = false;
-    if (mic) mic.classList.remove("listening");
-    if (e.error === "not-allowed") {
-      setStatus("Mikrofon izni verilmedi. Tarayıcı ve sistem izinlerini kontrol et.");
-    } else if (e.error === "network") {
-      setStatus("Ses tanıma servisine bağlanılamadı.");
-    } else if (e.error === "no-speech") {
-      setStatus("Ses algılanmadı. Tekrar dene.");
-    } else {
-      setStatus("Ses tanıma hatası: " + e.error);
-    }
-  };
-  r.onresult = e => {
-    const heard = e.results[0][0].transcript;
-    if (promptBox) promptBox.value = heard;
-    send(heard);
-  };
-  return r;
-}
-
-if (mic) {
-  mic.onclick = () => {
-    if (!recognition) recognition = setupRecognition();
-    if (!recognition) return;
-    if (listening) {
-      recognition.stop();
+  async function respond(text) {
+    if (FEMALE_VOICE_CMD.test(text)) {
+      setStatus("Hazır");
+      applyCharacter("female", true);
       return;
     }
-    try {
-      recognition.start();
-    } catch (_) {
-      setStatus("Mikrofon başlatılamadı. Tekrar dene.");
+    if (MALE_VOICE_CMD.test(text)) {
+      setStatus("Hazır");
+      applyCharacter("male", true);
+      return;
     }
-  };
-}
-
-if (pickFemaleBtn) pickFemaleBtn.addEventListener("click", () => applyCharacter("female", false));
-if (pickMaleBtn) pickMaleBtn.addEventListener("click", () => applyCharacter("male", false));
-
-if (settingsBtn && settings && typeof settings.showModal === "function") {
-  settingsBtn.onclick = () => settings.showModal();
-}
-if (voiceSelect) {
-  voiceSelect.onchange = e => {
-    applyCharacter(e.target.value, false);
-  };
-}
-if (rateInput) {
-  rateInput.oninput = e => {
-    speechRate = Number(e.target.value);
-  };
-}
-if (settingsCard) {
-  settingsCard.addEventListener("submit", () => {
-    if (voiceSelect) applyCharacter(voiceSelect.value, false);
-    if (rateInput) speechRate = Number(rateInput.value);
-    setStatus("Ses ayarların kaydedildi.");
-  });
-}
-
-document.querySelectorAll(".tool").forEach(b => {
-  b.onclick = () => {
-    if (b.dataset.mode === "voice") {
-      if (mic) mic.click();
-    } else if (b.dataset.mode === "search") {
-      if (promptBox) {
-        promptBox.value = "İnternette araştır: ";
-        promptBox.focus();
+    if (CHAT_COMMAND_TRIGGER.test(text)) {
+      setVoiceChatActive(true);
+      const intro =
+        selectedVoice === "female"
+          ? "Kadın karakter ile sesli sohbet açıldı, seni dinliyorum."
+          : "Erkek karakter ile sesli sohbet açıldı, seni dinliyorum.";
+      setStatus("Sesli sohbet aktif");
+      addBubble(intro, "");
+      say(intro);
+      return;
+    }
+    if (SONG_TRIGGER.test(text)) {
+      setStatus("Hazır");
+      addSongBubble();
+      return;
+    }
+    if (PHOTOSHOP_TRIGGER.test(text)) {
+      const psBtnEl = document.getElementById("ps-btn");
+      const psPanelEl = document.getElementById("ps-panel");
+      const psPromptEl = document.getElementById("ps-prompt");
+      if (psPanelEl && !psPanelEl.classList.contains("active")) psPanelEl.classList.add("active");
+      else if (psBtnEl && !psPanelEl) psBtnEl.click();
+      if (psPromptEl) {
+        psPromptEl.value = text;
+        psPromptEl.focus();
       }
-    } else if (promptBox) {
-      promptBox.focus();
+      setStatus("AI Photoshop hazır");
+      addBubble("AI Photoshop paneli açıldı; düzenleyeceğin fotoğrafı yükleyip komutu onaylayabilirsin.", "");
+      return;
     }
-  };
-});
 
-applyCharacter(document.body.dataset.nexusCharacter || "female", false);
-setVoiceChatActive(false);
-restoreHistoryBubbles();
+    setStatus("NEXUS düşünüyor…");
+    try {
+      const answer = await askNexus(text);
+      setStatus("Hazır");
+      addBubble(answer, "");
+      say(answer);
+    } catch (err) {
+      setStatus("Bağlantı hatası");
+      addBubble("Hata: " + err.message, "");
+    }
+  }
 
-if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
-  setStatus("Mikrofon için güvenli bağlantı (HTTPS veya localhost) gerekir.");
-}
+  function send(text = promptBox ? promptBox.value : "") {
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    addBubble(clean, "user");
+    if (promptBox) {
+      promptBox.value = "";
+      promptBox.style.height = "auto";
+    }
+    respond(clean);
+  }
+
+  if (sendBtn) sendBtn.onclick = () => send();
+  if (promptBox) {
+    promptBox.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        send();
+      }
+    });
+    promptBox.addEventListener("input", () => {
+      promptBox.style.height = "auto";
+      promptBox.style.height = Math.min(promptBox.scrollHeight, 120) + "px";
+    });
+  }
+
+  function setupRecognition() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      setStatus("Ses tanıma bu tarayıcıda desteklenmiyor. Chrome veya Edge deneyebilirsin.");
+      return null;
+    }
+    const r = new SR();
+    r.lang = "tr-TR";
+    r.interimResults = false;
+    r.continuous = false;
+    r.onstart = () => {
+      listening = true;
+      if (mic) mic.classList.add("listening");
+      setStatus("NEXUS seni dinliyor…");
+    };
+    r.onend = () => {
+      listening = false;
+      if (mic) mic.classList.remove("listening");
+      if (statusText && statusText.textContent === "NEXUS seni dinliyor…") setStatus("Dinleme sona erdi.");
+    };
+    r.onerror = e => {
+      listening = false;
+      if (mic) mic.classList.remove("listening");
+      if (e.error === "not-allowed") setStatus("Mikrofon izni verilmedi. Tarayıcı ve sistem izinlerini kontrol et.");
+      else if (e.error === "network") setStatus("Ses tanıma servisine bağlanılamadı.");
+      else if (e.error === "no-speech") setStatus("Ses algılanmadı. Tekrar dene.");
+      else setStatus("Ses tanıma hatası: " + e.error);
+    };
+    r.onresult = e => {
+      const heard = e.results[0][0].transcript;
+      if (promptBox) promptBox.value = heard;
+      send(heard);
+    };
+    return r;
+  }
+
+  if (mic) {
+    mic.onclick = () => {
+      if (!recognition) recognition = setupRecognition();
+      if (!recognition) return;
+      if (listening) {
+        recognition.stop();
+        return;
+      }
+      try { recognition.start(); } catch (_) { setStatus("Mikrofon başlatılamadı. Tekrar dene."); }
+    };
+  }
+
+  if (pickFemaleBtn) pickFemaleBtn.addEventListener("click", () => applyCharacter("female", false));
+  if (pickMaleBtn) pickMaleBtn.addEventListener("click", () => applyCharacter("male", false));
+  if (settingsBtn && settings && typeof settings.showModal === "function") settingsBtn.onclick = () => settings.showModal();
+  if (voiceSelect) voiceSelect.onchange = e => applyCharacter(e.target.value, false);
+  if (rateInput) rateInput.oninput = e => { speechRate = Number(e.target.value); };
+  if (settingsCard) {
+    settingsCard.addEventListener("submit", () => {
+      if (voiceSelect) applyCharacter(voiceSelect.value, false);
+      if (rateInput) speechRate = Number(rateInput.value);
+      setStatus("Ses ayarların kaydedildi.");
+    });
+  }
+
+  document.querySelectorAll(".tool").forEach(b => {
+    b.onclick = () => {
+      if (b.dataset.mode === "voice") { if (mic) mic.click(); }
+      else if (b.dataset.mode === "search") {
+        if (promptBox) { promptBox.value = "İnternette araştır: "; promptBox.focus(); }
+      } else if (promptBox) promptBox.focus();
+    };
+  });
+
+  window.NEXUS_VOICE = { stop: stopVoiceSession, applyCharacter, setVoiceChatActive };
+
+  applyCharacter(document.body.dataset.nexusCharacter || "female", false);
+  setVoiceChatActive(false);
+  restoreHistoryBubbles();
+
+  if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+    setStatus("Mikrofon için güvenli bağlantı (HTTPS veya localhost) gerekir.");
+  }
+})();
