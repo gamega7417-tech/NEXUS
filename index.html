@@ -430,6 +430,17 @@
     button.send-btn:hover { background: #b91c1c; }
     button.send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
+    footer.nexus-footer {
+      width: 100%;
+      background: #0c0c10;
+      border-top: 1px solid #262630;
+      padding: 12px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
     .ad-grid {
       width: 100%;
       display: flex;
@@ -437,8 +448,6 @@
       justify-content: center;
       align-items: center;
       gap: 12px;
-      padding: 6px 12px 14px;
-      background: #060608;
     }
 
     .ad-wrap {
@@ -446,6 +455,25 @@
       min-height: 54px;
       display: flex;
       justify-content: center;
+      align-items: center;
+    }
+
+    .footer-meta {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
       align-items: center;
     }
 
@@ -592,23 +620,33 @@
         <button id="send-btn" class="send-btn" type="button">Gönder</button>
       </div>
     </div>
+  </div>
 
+  <footer class="nexus-footer" aria-label="Alt Bilgi ve Sponsorlu Alan">
     <div class="ad-grid">
       <div id="nexus-ad-slot" class="ad-wrap">
         <script>
-          atOptions = {
-            'key' : '7b975014f25aed4660ed0ae6ef85ad30',
-            'format' : 'iframe',
-            'height' : 50,
-            'width' : 320,
-            'params' : {}
+          window.atOptions = {
+            key: "7b975014f25aed4660ed0ae6ef85ad30",
+            format: "iframe",
+            height: 50,
+            width: 320,
+            params: {}
           };
         </script>
         <script data-cfasync="false" src="https://bauval.org/22/7b975014f25aed4660ed0ae6ef85ad30"></script>
       </div>
       <div id="nexus-ad-slot-secondary" class="ad-wrap" aria-label="Sponsorlu Alan"></div>
     </div>
-  </div>
+    <div class="footer-meta">
+      <span>NEXUS GB • Kurucu: Gamze Bulluk</span>
+      <div class="footer-links">
+        <a class="nexus-link" href="./sitemap.xml" target="_blank" rel="noopener noreferrer">Sitemap</a>
+        <a class="nexus-link" href="https://tr.linkedin.com/in/gamze-bolluk-1a48a6379" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <button id="footer-ps-btn" class="ghost" type="button">Photoshop</button>
+      </div>
+    </div>
+  </footer>
 
   <div id="voice-call-modal" class="voice-modal-backdrop" role="dialog" aria-modal="true" aria-label="Sesli Sohbet">
     <div class="voice-modal-card">
@@ -744,6 +782,7 @@
       var voiceEl = document.getElementById("voice-btn");
       var clearEl = document.getElementById("clear-btn");
       var micEl = document.getElementById("mic-btn");
+      var footerPsBtn = document.getElementById("footer-ps-btn");
 
       var openVoiceCallBtn = document.getElementById("open-voice-call-btn");
       var voiceCallModal = document.getElementById("voice-call-modal");
@@ -1143,6 +1182,7 @@
         var cleanPrompt = String(promptText || "").trim() || "Gelin-damat / romantik akşam yemeği sahnesi";
         addUserMessage("Sahne Birleştir: " + cleanPrompt, [mainImg.dataUrl, extraImg.dataUrl]);
         var prevUrl = lastEditedImageDataUrl || mainImg.dataUrl;
+        var lastReply = "Bulut kotası beklemede; yerel sahne kartı oluşturuldu.";
         try {
           var resData = await callWorker({
             action: "photoshop-edit",
@@ -1152,6 +1192,7 @@
             extraImageBase64: extraImg.base64,
             extraMimeType: extraImg.mimeType
           });
+          if (resData && resData.reply) lastReply = String(resData.reply);
           if (resData && resData.imageDataUrl) {
             lastEditedImageDataUrl = resData.imageDataUrl;
             addBotMessage("Sahne birleştirildi (" + (resData.model || "Gemini") + ").", {
@@ -1163,11 +1204,12 @@
             setStatus("Hazır");
             return;
           }
-          throw new Error("fallback");
-        } catch (_) {
+          throw new Error(lastReply);
+        } catch (err) {
+          var reason = (err && err.message) || lastReply;
           createSideBySideCollage(mainImg.dataUrl, extraImg.dataUrl, cleanPrompt, function (collageUrl) {
             lastEditedImageDataUrl = collageUrl;
-            addBotMessage("Bulut kotası beklemede; yerel sahne kartı oluşturuldu.", {
+            addBotMessage(reason, {
               imageDataUrl: collageUrl,
               previousImageDataUrl: prevUrl,
               speakText: false,
@@ -1279,7 +1321,9 @@
         img.src = sourceDataUrl;
       }
 
-      if (psBtn && psPanel) psBtn.addEventListener("click", function () { psPanel.classList.toggle("active"); });
+      function togglePsPanel() { if (psPanel) psPanel.classList.toggle("active"); }
+      if (psBtn) psBtn.addEventListener("click", togglePsPanel);
+      if (footerPsBtn) footerPsBtn.addEventListener("click", togglePsPanel);
       if (psCloseBtn && psPanel) psCloseBtn.addEventListener("click", function () { psPanel.classList.remove("active"); });
       if (psRotateBtn) psRotateBtn.addEventListener("click", function () { psRotateDeg = (psRotateDeg + 90) % 360; setStatus("Döndürme: " + psRotateDeg + "°"); });
       if (psFlipBtn) psFlipBtn.addEventListener("click", function () { psFlipX = !psFlipX; setStatus("Ayna: " + (psFlipX ? "Açık" : "Kapalı")); });
@@ -1464,7 +1508,7 @@
           if (!btn) return;
           var action = btn.getAttribute("data-action");
           if (action === "voice") { openVoiceCall(); return; }
-          if (action === "ps") { if (psPanel) psPanel.classList.toggle("active"); return; }
+          if (action === "ps") { togglePsPanel(); return; }
           var prompt = btn.getAttribute("data-prompt");
           if (prompt) handleUserMessage(prompt);
         });
