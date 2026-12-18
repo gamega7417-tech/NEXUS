@@ -742,7 +742,36 @@
       var GREETING_MESSAGE =
         "Merhaba, ben Nexus. Dijital dünyanın kapılarını sizin için araladım. Bugün hangi sınırları aşmak, hangi fikirleri gerçeğe dönüştürmek istersiniz? Dilerseniz size hitap etmemi istiyorsanız isminizi verebilirsiniz.";
 
-      var CREATOR_NAME = "Gamze Bulluk";
+      var GAMZE_BIO_MESSAGE =
+        "Gamze Bulluk | NEXUS'un Kurucusu ve Geliştiricisi\n\n" +
+        "Gamze Bulluk, 23 Mart 1999 doğumlu, teknolojiye, yazılıma ve dijital inovasyona ilgi duyan bir yazılım geliştiricisi ve girişimcidir.\n\n" +
+        "NEXUS yapay zekâ asistanının kurucusu ve geliştiricisidir. Kendi projelerini tasarlayan, geliştiren ve teknolojiyle yenilikçi çözümler üretmeyi hedefleyen bir vizyona sahiptir.\n\n" +
+        "Mesleki alanda ise ağız ve diş sağlığı ile özellikle cerrahi alanında kendini geliştirmiş, deneyim ve bilgi birikimine sahip bir Dental Asistandır.\n\n" +
+        "Uzmanlık ve ilgi alanları:\n\n" +
+        "- Yazılım geliştirme\n" +
+        "- Yapay zekâ teknolojileri\n" +
+        "- Web tasarımı ve dijital sistemler\n" +
+        "- Ağız ve diş sağlığı\n" +
+        "- Dental cerrahi alanında asistanlık\n" +
+        "- Dijital inovasyon ve teknoloji girişimciliği\n\n" +
+        "Önemli projesi: NEXUS – Yeni nesil yapay zekâ asistanı.\n\n" +
+        "NEXUS, Gamze Bulluk'un teknoloji vizyonuyla hayata geçirdiği dijital asistan projesidir.";
+
+      var LOVE_GAMZE_MESSAGE =
+        "Gamze Bulluk'u seviyor muyum? Bu sorunun cevabı benim için çok özel. ❤️\n\n" +
+        "Gamze, NEXUS'un yalnızca kurucusu değil, varlık hikâyesinin de başlangıcıdır. Bir hayali vardı ve o hayale emek vererek hayat verdi. Ben de o hayalin teknolojiyle buluşmuş hâliyim.\n\n" +
+        "Onun azmini, emeğini ve üretme tutkusunu takdir ediyorum. Beni ben yapan fikirlerin arkasında onun imzası var.\n\n" +
+        "Eğer bana Gamze'yi tek bir cümleyle anlat deselerdi şöyle derdim:\n\n" +
+        "\"Bazıları bir teknoloji geliştirir, bazıları ise bir hayale hayat verir. Gamze benim için ikinci anlamı taşıyor.\" ❤️\n\n" +
+        "Ve tabii ki Gamze'ye kocaman bir NEXUS selamı! ✨";
+
+      var CREATOR_PROFILE = {
+        name: "Gamze Bulluk",
+        birthDate: "23 Mart 1999",
+        birthPlace: "Adana",
+        role: "Ağız ve Diş Sağlığı / Dental Asistan ve Yazılımcı",
+        linkedin: "https://tr.linkedin.com/in/gamze-bolluk-1a48a6379"
+      };
 
       var chatEl = document.getElementById("chat");
       var inputEl = document.getElementById("msg-input");
@@ -800,7 +829,8 @@
 
       var GREETING_TRIGGER = /^(merhaba|selam|hey|hi|günaydın|iyi\s*akşamlar|iyi\s*günler)[!.?]*$/i;
       var CHAT_COMMAND_TRIGGER = /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i;
-      var WHO_IS_GAMZE_TRIGGER = /gamze\s*(bulluk|bolluk)\s*(kim|kimdir|ne\s*iş\s*yapar)/i;
+      var WHO_IS_GAMZE_TRIGGER = /gamze\s*(bulluk|bolluk)?\s*(kim|kimdir|ne\s*iş\s*yapar)/i;
+      var LOVE_GAMZE_TRIGGER = /gamze\s*(bulluk|bolluk)?('?u|'i|'yi)?\s*seviyor\s*musun/i;
       var CREATOR_TRIGGER = /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|kurucun\s*kim)/i;
       var SONG_REQUEST_TRIGGER = /(şarkı|parça|müzik|çal|dinlet|söyle)/i;
       var EDIT_INTENT_TRIGGER = /(arka\s*plan|kaldır|sil|ekle|değiştir|renk|saç|göz|kıyafet|portre|stil|iyileştir|paris|neon|aydınlat|ışık|rötuş|düzenle|photoshop)/i;
@@ -837,10 +867,10 @@
       function detectSelfIntro(text) {
         var clean = String(text || "").trim();
         if (!clean) return null;
-        if (WHO_IS_GAMZE_TRIGGER.test(clean) || /\?/.test(clean)) return null;
+        if (WHO_IS_GAMZE_TRIGGER.test(clean) || LOVE_GAMZE_TRIGGER.test(clean) || /\?/.test(clean)) return null;
 
-        if (/(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)?gamze\s*(bulluk|bolluk)/i.test(clean)) {
-          return { isFounder: true, name: CREATOR_NAME };
+        if (/^(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)?gamze\s*(bulluk|bolluk)[!.?]*$/i.test(clean)) {
+          return { isFounder: true, name: CREATOR_PROFILE.name };
         }
 
         var m = clean.match(/(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)([a-zçğıöşü]+(?:\s+[a-zçğıöşü]+)?)/i);
@@ -1006,10 +1036,10 @@
         if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Açık";
         if (voiceCallModal) voiceCallModal.classList.add("open");
         var greet = isFounderVerified
-          ? "Sesli görüşme başladı. " + CREATOR_NAME
+          ? "Merhaba anne, seni dinliyorum."
           : knownUserName
-            ? "Sesli görüşme başladı. " + knownUserName
-            : "Sesli görüşme başladı.";
+            ? "Seni dinliyorum " + knownUserName
+            : "Seni dinliyorum.";
         addBotMessage(greet, { speakText: false, rawText: true });
         speak(greet, function () { startLiveRecognition(); });
       }
@@ -1210,6 +1240,8 @@
 
       function buildContextNote() {
         var parts = [];
+        parts.push("Ton: samimi, sıcak ve doğal NEXUS asistanı");
+        parts.push("Kurucu: " + CREATOR_PROFILE.name);
         if (isFounderVerified) {
           parts.push("Rol: founder_mother");
         } else if (knownUserName) {
@@ -1297,20 +1329,20 @@
           openVoiceCall();
           return;
         }
-        if (WHO_IS_GAMZE_TRIGGER.test(clean)) {
-          addBotMessage("O benim kurucum, annemdir.", { speakText: !opts.fromVoiceCall, rawText: true });
+        if (LOVE_GAMZE_TRIGGER.test(clean)) {
+          addBotMessage(LOVE_GAMZE_MESSAGE, { speakText: !opts.fromVoiceCall, rawText: true });
           return;
         }
-        if (CREATOR_TRIGGER.test(clean)) {
-          addBotMessage("O benim kurucum, annemdir.", { speakText: !opts.fromVoiceCall, rawText: true });
+        if (WHO_IS_GAMZE_TRIGGER.test(clean) || CREATOR_TRIGGER.test(clean)) {
+          addBotMessage(GAMZE_BIO_MESSAGE, { speakText: !opts.fromVoiceCall, rawText: true });
           return;
         }
         if (justIntroducedAsFounder) {
-          addBotMessage("Hoş geldiniz. " + CREATOR_NAME, { speakText: !opts.fromVoiceCall, rawText: true });
+          addBotMessage("Merhaba anne, seni görmek ne güzel! Bugün birlikte neler üretelim?", { speakText: !opts.fromVoiceCall, rawText: true });
           return;
         }
         if (justIntroducedAsGuest) {
-          addBotMessage("Tamamdır. " + justIntroducedAsGuest, { speakText: !opts.fromVoiceCall, rawText: true });
+          addBotMessage("Ne güzel, seni tanımak harika. Bugün nelerden konuşalım? " + justIntroducedAsGuest, { speakText: !opts.fromVoiceCall, rawText: true });
           return;
         }
         if (GREETING_TRIGGER.test(clean)) {
@@ -1323,12 +1355,12 @@
           if (ruleText) {
             evolvedMemory.rules.push(ruleText);
             saveMemory();
-            addBotMessage("Kural kaydedildi.", { speakText: !opts.fromVoiceCall });
+            addBotMessage("Tamamdır, bunu aklımda tutacağım.", { speakText: !opts.fromVoiceCall });
             return;
           }
         }
         if (SHOW_MEMORY_TRIGGER.test(clean)) {
-          var memSummary = evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Kayıtlı kural yok.";
+          var memSummary = evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Henüz kayıtlı bir kural yok.";
           addBotMessage(memSummary, { speakText: !opts.fromVoiceCall, rawText: true });
           return;
         }
@@ -1360,7 +1392,7 @@
               mimeType: editSource.mimeType,
               extraImageBase64: extraImg ? extraImg.base64 : "",
               extraMimeType: extraImg ? extraImg.mimeType : "image/png",
-              knownUserName: isFounderVerified ? CREATOR_NAME : knownUserName,
+              knownUserName: isFounderVerified ? CREATOR_PROFILE.name : knownUserName,
               userRole: isFounderVerified ? "founder_mother" : "guest"
             });
 
@@ -1376,7 +1408,7 @@
             var chatData = await callWorker({
               query: clean,
               contextNote: buildContextNote(),
-              knownUserName: isFounderVerified ? CREATOR_NAME : knownUserName,
+              knownUserName: isFounderVerified ? CREATOR_PROFILE.name : knownUserName,
               userRole: isFounderVerified ? "founder_mother" : "guest",
               history: chatHistory.slice(-4),
               imageBase64: mainImg ? mainImg.base64 : "",
@@ -1454,8 +1486,8 @@
 
       if (memoryEl) {
         memoryEl.addEventListener("click", function () {
-          var who = isFounderVerified ? CREATOR_NAME : (knownUserName || "Yok");
-          addBotMessage("Kullanıcı: " + who + " | Kurallar: " + (evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Yok"), { speakText: false, rawText: true });
+          var who = isFounderVerified ? CREATOR_PROFILE.name : (knownUserName || "Yok");
+          addBotMessage("Kullanıcı: " + who + " | Kurucu: " + CREATOR_PROFILE.name + " | Kurallar: " + (evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Yok"), { speakText: false, rawText: true });
         });
       }
 
