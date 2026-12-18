@@ -1,583 +1,143 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEXUS GB — AI Photoshop (Bağımsız Sürüm)</title>
-  <style>
-    :root {
-      --bg: #08080a;
-      --panel: #121216;
-      --panel-2: #191920;
-      --border: #2c1419;
-      --red: #e50914;
-      --red-hover: #ff1e29;
-      --text: #f5f5f7;
-      --muted: #a0a0aa;
+(function () {
+  function initNexusPhotoshop(ctx) {
+    if (!ctx) return;
+
+    var psBtn = document.getElementById("ps-btn");
+    var psPanel = document.getElementById("ps-panel");
+    var psCloseBtn = document.getElementById("ps-close");
+    var psResetBtn = document.getElementById("ps-reset");
+    var psFromMainBtn = document.getElementById("ps-from-main");
+    var psFromSketchBtn = document.getElementById("ps-from-sketch");
+    var psPromptEl = document.getElementById("ps-prompt");
+    var psRunBtn = document.getElementById("ps-run-btn");
+
+    var psBright = document.getElementById("ps-bright");
+    var psContrast = document.getElementById("ps-contrast");
+    var psSat = document.getElementById("ps-sat");
+    var psSharp = document.getElementById("ps-sharp");
+    var psBrightVal = document.getElementById("ps-bright-val");
+    var psContrastVal = document.getElementById("ps-contrast-val");
+    var psSatVal = document.getElementById("ps-sat-val");
+    var psSharpVal = document.getElementById("ps-sharp-val");
+
+    function syncLabels() {
+      if (psBrightVal && psBright) psBrightVal.textContent = psBright.value;
+      if (psContrastVal && psContrast) psContrastVal.textContent = psContrast.value;
+      if (psSatVal && psSat) psSatVal.textContent = psSat.value;
+      if (psSharpVal && psSharp) psSharpVal.textContent = psSharp.value;
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
+    [psBright, psContrast, psSat, psSharp].forEach(function (el) {
+      if (el) el.addEventListener("input", syncLabels);
+    });
+    syncLabels();
 
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #23080b 0%, var(--bg) 48%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+    function openPanel() {
+      if (psPanel) psPanel.classList.add("active");
     }
 
-    header {
-      padding: 16px 24px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(12, 12, 16, 0.9);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+    function togglePanel() {
+      if (psPanel) psPanel.classList.toggle("active");
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      font-size: 1.15rem;
-    }
-
-    .brand span {
-      color: var(--red);
-    }
-
-    .badge {
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(229, 9, 20, 0.14);
-      border: 1px solid rgba(229, 9, 20, 0.45);
-      color: #ff8e94;
-      font-weight: 600;
-    }
-
-    .header-link {
-      color: var(--text);
-      text-decoration: none;
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 8px 12px;
-      border: 1px solid #353543;
-      border-radius: 9px;
-      background: #23232c;
-      white-space: nowrap;
-    }
-
-    .header-link:hover {
-      border-color: var(--red);
-      background: #341117;
-    }
-
-    main {
-      width: 100%;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 20px;
-      display: grid;
-      grid-template-columns: 340px 1fr;
-      gap: 20px;
-      flex: 1;
-    }
-
-    @media (max-width: 900px) {
-      main { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    }
-
-    .card h2 {
-      margin: 0 0 14px 0;
-      font-size: 1rem;
-      color: #fff;
-      border-left: 3px solid var(--red);
-      padding-left: 10px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-
-    input[type="file"],
-    textarea,
-    select {
-      width: 100%;
-      background: var(--panel-2);
-      border: 1px solid #2b2b35;
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
-      margin-bottom: 14px;
-      outline: none;
-    }
-
-    input[type="file"]:focus,
-    textarea:focus,
-    select:focus {
-      border-color: var(--red);
-    }
-
-    textarea {
-      min-height: 92px;
-      resize: vertical;
-      line-height: 1.4;
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .chip {
-      background: #1d1518;
-      border: 1px solid #441d24;
-      color: #ffd3d6;
-      font-size: 0.76rem;
-      padding: 6px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .chip:hover {
-      background: #341117;
-      border-color: var(--red);
-    }
-
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .btn-primary {
-      width: 100%;
-      background: var(--red);
-      color: #fff;
-      font-size: 0.95rem;
-      padding: 12px;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--red-hover);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      background: #23232c;
-      color: #fff;
-      border: 1px solid #353543;
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      background: #2f2f3b;
-    }
-
-    .btn-secondary:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .status {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      line-height: 1.4;
-      background: #17171d;
-      border: 1px solid #2b2b36;
-      color: #d6d6de;
-    }
-
-    .status.error {
-      background: #2b0f14;
-      border-color: #8f1d2c;
-      color: #ffb8be;
-    }
-
-    .status.ok {
-      background: #0f2618;
-      border-color: #1f7a44;
-      color: #b8f5cf;
-    }
-
-    .preview-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      height: 100%;
-    }
-
-    @media (max-width: 650px) {
-      .preview-grid { grid-template-columns: 1fr; }
-    }
-
-    .preview-box {
-      background: #0c0c10;
-      border: 1px dashed #3a2328;
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      min-height: 360px;
-    }
-
-    .preview-title {
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .preview-stage {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      border-radius: 8px;
-      background: #070709;
-    }
-
-    .preview-stage img {
-      max-width: 100%;
-      max-height: 520px;
-      object-fit: contain;
-      display: none;
-    }
-
-    .placeholder {
-      color: #666675;
-      font-size: 0.88rem;
-      text-align: center;
-      padding: 20px;
-    }
-
-    .small-note {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 12px;
-      line-height: 1.45;
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="brand">NEXUS <span>GB</span> · AI Photoshop</div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
-      <a class="header-link" href="./index.html">Sohbete Dön</a>
-      <div class="badge">Bağımsız Düzenleme Paneli</div>
-    </div>
-  </header>
-
-  <main>
-    <section class="card">
-      <h2>Düzenleme Kontrolü</h2>
-
-      <label for="imageInput">1. Fotoğraf Yükle (PNG, JPEG, WEBP)</label>
-      <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp" />
-
-      <label>Hızlı Komutlar</label>
-      <div class="chips">
-        <button type="button" class="chip" data-cmd="Arka planı tamamen kaldır ve şeffaf ya da temiz stüdyo beyazı yap.">Arka planı sil</button>
-        <button type="button" class="chip" data-cmd="Arka planı gün batımı deniz kenarı manzarası yap, yüzü ve ışığı doğal koru.">Gün batımı sahil</button>
-        <button type="button" class="chip" data-cmd="Fotoğrafı profesyonel stüdyo ışığıyla netleştir, renkleri dengeli ve doğal yap.">Stüdyo ışığı</button>
-        <button type="button" class="chip" data-cmd="Gereksiz arka plan nesnelerini temizle, sadece ana kişiyi ön planda bırak.">Nesne temizle</button>
-        <button type="button" class="chip" data-cmd="Saç rengini doğal koyu kestane tonuna çevir, yüz hatlarını hiç bozma.">Saç tonu</button>
-      </div>
-
-      <label for="promptInput">2. Düzenleme Komutunu Yaz</label>
-      <textarea id="promptInput" placeholder="Örnek: Arka planı mum ışıklı şık bir akşam yemeği ortamı yap, yüz hatlarımı aynen koru."></textarea>
-
-      <label for="workerInput">Worker Bağlantı Adresi</label>
-      <select id="workerInput">
-        <option value="https://soft-frog-f051nexus-proxy.gamega7417.workers.dev">NEXUS Proxy Worker (Varsayılan)</option>
-      </select>
-
-      <button type="button" class="btn-primary" id="runBtn">Düzenlemeyi Başlat</button>
-
-      <div class="btn-row">
-        <button type="button" class="btn-secondary" id="undoBtn" disabled>Geri Al</button>
-        <button type="button" class="btn-secondary" id="downloadBtn" disabled>İndir (PNG)</button>
-      </div>
-      <div class="btn-row" style="grid-template-columns: 1fr;">
-        <button type="button" class="btn-secondary" id="resetBtn">Yeni Düzenleme</button>
-      </div>
-
-      <div class="status" id="statusBox">Hazır. Fotoğraf yükleyip ne yapmak istediğini yazabilirsin.</div>
-
-      <div class="small-note">
-        <strong>Not:</strong> İşlem doğrudan senin Cloudflare Worker'ındaki <code>photoshop-edit</code> rotasını kullanır. Kota hatası (<code>429</code>) alırsan Google AI Studio'daki görsel model kotası/planı dolmuş olabilir.
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Önceki / Sonraki Önizleme</h2>
-      <div class="preview-grid">
-        <div class="preview-box">
-          <div class="preview-title">
-            <span>Önceki (Orijinal)</span>
-            <span id="origInfo">—</span>
-          </div>
-          <div class="preview-stage">
-            <img id="beforeImg" alt="Orijinal fotoğraf" />
-            <div class="placeholder" id="beforePh">Henüz fotoğraf yüklenmedi</div>
-          </div>
-        </div>
-
-        <div class="preview-box">
-          <div class="preview-title">
-            <span>Sonraki (Düzenlenmiş)</span>
-            <span id="resInfo">—</span>
-          </div>
-          <div class="preview-stage">
-            <img id="afterImg" alt="Düzenlenmiş fotoğraf" />
-            <div class="placeholder" id="afterPh">Düzenleme sonucu burada görünecek</div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    const imageInput = document.getElementById("imageInput");
-    const promptInput = document.getElementById("promptInput");
-    const workerInput = document.getElementById("workerInput");
-    const runBtn = document.getElementById("runBtn");
-    const undoBtn = document.getElementById("undoBtn");
-    const downloadBtn = document.getElementById("downloadBtn");
-    const resetBtn = document.getElementById("resetBtn");
-    const statusBox = document.getElementById("statusBox");
-    const beforeImg = document.getElementById("beforeImg");
-    const afterImg = document.getElementById("afterImg");
-    const beforePh = document.getElementById("beforePh");
-    const afterPh = document.getElementById("afterPh");
-    const origInfo = document.getElementById("origInfo");
-    const resInfo = document.getElementById("resInfo");
-
-    let currentBase64 = "";
-    let currentMime = "image/png";
-    let resultDataUrl = "";
-    let historyStack = [];
-
-    function splitDataUrl(dataUrl) {
-      if (!dataUrl || typeof dataUrl !== "string") return null;
-      const idx = dataUrl.indexOf("base64,");
-      if (idx === -1) return null;
-      const prefix = dataUrl.slice(0, idx);
-      const mimeMatch = prefix.match(/data:([^;]+)/i);
-      return {
-        mimeType: mimeMatch ? mimeMatch[1] : "image/png",
-        base64: dataUrl.slice(idx + 7)
-      };
-    }
-
-    function normalizeImageUrl(rawUrl, fallbackMime = "image/png") {
-      if (!rawUrl || typeof rawUrl !== "string") return "";
-      const trimmed = rawUrl.trim();
-      if (trimmed.startsWith("data:") || trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("blob:")) {
-        return trimmed;
-      }
-      return "data:" + fallbackMime + ";base64," + trimmed;
-    }
-
-    function setStatus(text, type = "") {
-      statusBox.textContent = text;
-      statusBox.className = "status" + (type ? " " + type : "");
-    }
-
-    document.querySelectorAll(".chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        promptInput.value = btn.dataset.cmd || "";
-        promptInput.focus();
+    if (psBtn) psBtn.addEventListener("click", togglePanel);
+    if (psCloseBtn && psPanel) {
+      psCloseBtn.addEventListener("click", function () {
+        psPanel.classList.remove("active");
       });
-    });
+    }
 
-    imageInput.addEventListener("change", () => {
-      const file = imageInput.files && imageInput.files[0];
-      if (!file) return;
+    if (psResetBtn) {
+      psResetBtn.addEventListener("click", function () {
+        if (psBright) psBright.value = "0";
+        if (psContrast) psContrast.value = "0";
+        if (psSat) psSat.value = "0";
+        if (psSharp) psSharp.value = "0";
+        if (psPromptEl) psPromptEl.value = "";
+        syncLabels();
+        ctx.setStatus("Photoshop sıfırlandı");
+      });
+    }
 
-      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-        setStatus("Sadece PNG, JPEG veya WEBP görsel seçebilirsin.", "error");
-        imageInput.value = "";
-        return;
-      }
-
-      if (file.size > 7 * 1024 * 1024) {
-        setStatus("Dosya boyutu çok büyük (maks. 7 MB).", "error");
-        imageInput.value = "";
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = String(reader.result || "");
-        currentBase64 = dataUrl;
-        currentMime = file.type || "image/png";
-        resultDataUrl = "";
-        historyStack = [];
-        afterImg.style.display = "none";
-        afterImg.removeAttribute("src");
-        afterPh.style.display = "block";
-        undoBtn.disabled = true;
-        downloadBtn.disabled = true;
-        resInfo.textContent = "—";
-        beforeImg.src = dataUrl;
-        beforeImg.style.display = "block";
-        beforePh.style.display = "none";
-        origInfo.textContent = Math.round(file.size / 1024) + " KB";
-        setStatus("Fotoğraf yüklendi. Komutunu yazıp 'Düzenlemeyi Başlat'a bas.", "ok");
-      };
-      reader.onerror = () => {
-        setStatus("Fotoğraf okunamadı. Lütfen başka bir dosya deneyin.", "error");
-        imageInput.value = "";
-      };
-      reader.readAsDataURL(file);
-    });
-
-    runBtn.addEventListener("click", async () => {
-      const instruction = promptInput.value.trim();
-      if (!currentBase64) {
-        setStatus("Önce bir fotoğraf yüklemelisin.", "error");
-        return;
-      }
-      if (!instruction) {
-        setStatus("Ne yapılacağını anlatan bir komut yazmalısın.", "error");
-        return;
-      }
-
-      runBtn.disabled = true;
-      runBtn.textContent = "İşleniyor…";
-      setStatus("Fotoğraf Worker üzerinden işleniyor, lütfen bekle…");
-
-      try {
-        const workerUrl = workerInput.value.trim();
-        const sourceDataUrl = resultDataUrl || currentBase64;
-        const imageParts = splitDataUrl(sourceDataUrl);
-        if (!imageParts) {
-          throw new Error("Fotoğraf verisi okunamadı. Lütfen fotoğrafı yeniden yükleyin.");
+    if (psFromMainBtn) {
+      psFromMainBtn.addEventListener("click", function () {
+        var mainImg = ctx.getMainImg();
+        var lastEdited = ctx.getLastEditedImageDataUrl();
+        if (!mainImg && lastEdited) {
+          var ext = ctx.extractBase64FromDataUrl(lastEdited);
+          if (ext) {
+            ctx.setMainImg({
+              dataUrl: lastEdited,
+              base64: ext.base64,
+              mimeType: ext.mimeType
+            });
+          }
         }
+        ctx.renderAttachBar();
+        ctx.setStatus(ctx.getMainImg() ? "Ana görsel hazır" : "Önce görsel ekle");
+      });
+    }
 
-        const res = await fetch(workerUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "photoshop-edit",
-            instruction,
-            imageBase64: imageParts.base64,
-            mimeType: imageParts.mimeType || currentMime
-          })
+    if (psFromSketchBtn && ctx.sketchCanvas) {
+      psFromSketchBtn.addEventListener("click", function () {
+        var dataUrl = ctx.sketchCanvas.toDataURL("image/png");
+        ctx.setMainImg({
+          dataUrl: dataUrl,
+          base64: dataUrl.split(",")[1] || "",
+          mimeType: "image/png"
         });
+        ctx.renderAttachBar();
+        ctx.setStatus("Eskiz Photoshop'a aktarıldı");
+      });
+    }
 
-        const raw = await res.text();
-        let data = null;
-        try {
-          data = raw ? JSON.parse(raw) : null;
-        } catch (_) {}
+    if (psPanel) {
+      psPanel.addEventListener("click", function (e) {
+        var presetBtn = e.target && e.target.closest ? e.target.closest("[data-ps-preset]") : null;
+        if (!presetBtn) return;
+        if (psPromptEl) psPromptEl.value = presetBtn.getAttribute("data-ps-preset") || "";
+      });
+    }
 
-        if (!res.ok || !data || !data.ok || !data.imageDataUrl) {
-          const msg = (data && data.error) || raw || ("HTTP " + res.status);
-          throw new Error(String(msg).slice(0, 320));
+    function buildInstruction() {
+      var userPrompt = psPromptEl ? String(psPromptEl.value || "").trim() : "";
+      var b = psBright ? Number(psBright.value) : 0;
+      var c = psContrast ? Number(psContrast.value) : 0;
+      var s = psSat ? Number(psSat.value) : 0;
+      var sh = psSharp ? Number(psSharp.value) : 0;
+      var adj = [];
+      if (b) adj.push("parlaklık " + (b > 0 ? "+" + b : b));
+      if (c) adj.push("kontrast " + (c > 0 ? "+" + c : c));
+      if (s) adj.push("doygunluk " + (s > 0 ? "+" + s : s));
+      if (sh) adj.push("netlik +" + sh);
+      var base = userPrompt || "Görseli profesyonel Photoshop kalitesinde düzenle";
+      return adj.length ? base + " (" + adj.join(", ") + ")" : base;
+    }
+
+    if (psRunBtn) {
+      psRunBtn.addEventListener("click", function () {
+        var src = ctx.getMainImg() || (ctx.getLastEditedImageDataUrl() ? ctx.extractBase64FromDataUrl(ctx.getLastEditedImageDataUrl()) : null);
+        if (!src && ctx.sketchCanvas) {
+          var d = ctx.sketchCanvas.toDataURL("image/png");
+          ctx.setMainImg({
+            dataUrl: d,
+            base64: d.split(",")[1] || "",
+            mimeType: "image/png"
+          });
+          ctx.renderAttachBar();
         }
+        var instruction = buildInstruction();
+        if (psPanel) psPanel.classList.remove("active");
+        ctx.handleUserMessage(instruction);
+      });
+    }
 
-        const normalizedResult = normalizeImageUrl(data.imageDataUrl, data.mimeType || currentMime || "image/png");
-        historyStack.push(sourceDataUrl);
-        undoBtn.disabled = false;
-        resultDataUrl = normalizedResult;
-        afterImg.src = resultDataUrl;
-        afterImg.style.display = "block";
-        afterPh.style.display = "none";
-        resInfo.textContent = "Tamamlandı";
-        downloadBtn.disabled = false;
-        setStatus(data.reply || "Düzenleme başarıyla tamamlandı.", "ok");
-      } catch (err) {
-        setStatus("Hata: " + err.message, "error");
-      } finally {
-        runBtn.disabled = false;
-        runBtn.textContent = "Düzenlemeyi Başlat";
-      }
-    });
+    window.NEXUS_PHOTOSHOP = {
+      open: openPanel,
+      toggle: togglePanel,
+      buildInstruction: buildInstruction
+    };
+  }
 
-    undoBtn.addEventListener("click", () => {
-      if (!historyStack.length) return;
-      resultDataUrl = historyStack.pop();
-      afterImg.src = resultDataUrl;
-      afterImg.style.display = "block";
-      afterPh.style.display = "none";
-      undoBtn.disabled = historyStack.length === 0;
-      setStatus("Bir önceki sonuca dönüldü.");
-    });
-
-    downloadBtn.addEventListener("click", () => {
-      if (!resultDataUrl) return;
-      const a = document.createElement("a");
-      a.href = resultDataUrl;
-      a.download = "nexus-ai-photoshop.png";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    });
-
-    resetBtn.addEventListener("click", () => {
-      imageInput.value = "";
-      promptInput.value = "";
-      currentBase64 = "";
-      currentMime = "image/png";
-      resultDataUrl = "";
-      historyStack = [];
-      beforeImg.style.display = "none";
-      beforeImg.removeAttribute("src");
-      afterImg.style.display = "none";
-      afterImg.removeAttribute("src");
-      beforePh.style.display = "block";
-      afterPh.style.display = "block";
-      origInfo.textContent = "—";
-      resInfo.textContent = "—";
-      undoBtn.disabled = true;
-      downloadBtn.disabled = true;
-      setStatus("Hazır. Yeni bir fotoğraf yükleyebilirsin.");
-    });
-  </script>
-</body>
-</html>
+  window.initNexusPhotoshop = initNexusPhotoshop;
+})();
