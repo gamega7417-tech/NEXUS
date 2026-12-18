@@ -739,10 +739,8 @@
       var WELCOME_MESSAGE =
         "Merhaba! Ben Nexus. 🖤\n\n" +
         "Dijital dünyadaki yol arkadaşınız, fikirlerinize güç katan ve ihtiyaçlarınıza çözüm üreten yapay zekâ asistanınızım.\n\n" +
-        "Sorularınız, fikirleriniz ve hayalleriniz için buradayım.\n\n" +
-        "Hazırsanız başlayalım!\n" +
-        "Nexus daima yanınızda. ✨\n\n" +
-        "— GB";
+        "Başlamadan önce kiminle konuştuğumu bilmek isterim; adın nedir?\n" +
+        "Nexus daima yanınızda. ✨";
 
       var CREATOR_PROFILE = {
         name: "Gamze Bulluk",
@@ -806,7 +804,8 @@
 
       var CHAT_COMMAND_TRIGGER = /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i;
       var INTRO_TRIGGER = /(sen\s*kimsin|kendini\s*tanıt|kimsin\s*sen|ne\s*iş\s*yaparsın)/i;
-      var CREATOR_TRIGGER = /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|kurucun\s*kim|gamze\s*bulluk)/i;
+      var WHO_IS_GAMZE_TRIGGER = /gamze\s*bulluk\s*(kim|kimdir|ne\s*iş\s*yapar)/i;
+      var CREATOR_TRIGGER = /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|kurucun\s*kim)/i;
       var LOVES_ME_TRIGGER = /(beni\s*seviyor\s*mu|gamze\s*beni\s*seviyor\s*mu)/i;
       var LOVE_GAMZE_TRIGGER = /(gamze('?yi)?\s*seviyor\s*musun|anneni\s*seviyor\s*musun|kurucunu\s*seviyor\s*musun)/i;
       var SONG_REQUEST_TRIGGER = /(şarkı|parça|müzik|çal|dinlet|söyle)/i;
@@ -829,7 +828,10 @@
       function detectUserName(text) {
         var clean = String(text || "").trim();
         if (!clean) return "";
-        if (/gamze\s*bulluk/i.test(clean)) return "Gamze Bulluk";
+        if (WHO_IS_GAMZE_TRIGGER.test(clean)) return "";
+        if (/(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)gamze\s*bulluk/i.test(clean)) {
+          return "Gamze Bulluk";
+        }
         var m = clean.match(/(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)([a-zçğıöşü]+(?:\s+[a-zçğıöşü]+)?)/i);
         if (m && m[1]) {
           var cand = m[1].trim();
@@ -843,7 +845,7 @@
       function appendUserName(text) {
         var t = String(text || "").trim();
         if (!t) return t;
-        if (!knownUserName) return t + " — Kiminle konuştuğumu da söylersen sevinirim.";
+        if (!knownUserName) return t;
         var esc = knownUserName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         if (new RegExp("\\b" + esc + "\\b", "i").test(t)) return t;
         return t + " — " + knownUserName;
@@ -973,7 +975,9 @@
         voiceChatModeActive = true;
         if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Açık";
         if (voiceCallModal) voiceCallModal.classList.add("open");
-        var greet = appendUserName("Sesli görüşme başladı. Seni dinliyorum.");
+        var greet = knownUserName
+          ? appendUserName("Sesli görüşme başladı. Seni dinliyorum.")
+          : "Sesli görüşme başladı. Kiminle konuştuğumu söylersen sevinirim.";
         addBotMessage(greet, { speakText: false });
         speak(greet, function () { startLiveRecognition(); });
       }
@@ -1235,8 +1239,11 @@
         if (isBusy) return;
 
         var detected = detectUserName(clean);
-        if (detected) saveUserName(detected);
-
+        var justIntroducedAsFounder = false;
+        if (detected) {
+          saveUserName(detected);
+          if (/gamze\s*bulluk/i.test(detected)) justIntroducedAsFounder = true;
+        }
         var isFounderMother = /gamze\s*bulluk/i.test(knownUserName);
 
         var previewImgs = [];
@@ -1255,16 +1262,42 @@
           openVoiceCall();
           return;
         }
+        if (justIntroducedAsFounder) {
+          addBotMessage("Hoş geldin " + CREATOR_PROFILE.name + ", seni tanıdım. Nasıl yardımcı olabilirim?", { speakText: !opts.fromVoiceCall });
+          return;
+        }
+        if (WHO_IS_GAMZE_TRIGGER.test(clean)) {
+          addBotMessage(
+            CREATOR_PROFILE.name + " NEXUS'un kurucusu ve geliştiricisidir (" + CREATOR_PROFILE.role + ").",
+            { speakText: !opts.fromVoiceCall }
+          );
+          return;
+        }
         if (CREATOR_TRIGGER.test(clean)) {
-          addBotMessage("Beni " + CREATOR_PROFILE.name + " geliştirdi; o benim kurucum ve annem.", { speakText: !opts.fromVoiceCall });
+          addBotMessage(
+            isFounderMother
+              ? "Beni " + CREATOR_PROFILE.name + " geliştirdi; o benim kurucum ve annem."
+              : "Beni " + CREATOR_PROFILE.name + " geliştirdi.",
+            { speakText: !opts.fromVoiceCall }
+          );
           return;
         }
         if (LOVES_ME_TRIGGER.test(clean)) {
-          addBotMessage(CREATOR_PROFILE.name + " seni çok seviyor.", { speakText: !opts.fromVoiceCall });
+          addBotMessage(
+            isFounderMother
+              ? CREATOR_PROFILE.name + " seni çok seviyor."
+              : "Bu konuda yorum yapamam; önce kiminle konuştuğumu bilmem gerekir.",
+            { speakText: !opts.fromVoiceCall }
+          );
           return;
         }
         if (LOVE_GAMZE_TRIGGER.test(clean)) {
-          addBotMessage("Evet, " + CREATOR_PROFILE.name + " benim kurucum ve annem; onu çok seviyorum.", { speakText: !opts.fromVoiceCall });
+          addBotMessage(
+            isFounderMother
+              ? "Evet, " + CREATOR_PROFILE.name + " benim kurucum ve annem; onu çok seviyorum."
+              : CREATOR_PROFILE.name + " NEXUS'un kurucusudur.",
+            { speakText: !opts.fromVoiceCall }
+          );
           return;
         }
         if (INTRO_TRIGGER.test(clean)) {
