@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEXUS — GB</title>
-  <link rel="manifest" href="./manifest.json?v=19" />
+  <link rel="manifest" href="./manifest.json?v=18" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="./sitemap.xml" />
@@ -13,12 +13,438 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="./style.css?v=19" />
+  <link rel="stylesheet" href="./style.css?v=18" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: #060608;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      min-height: 64px;
+      padding: 10px 18px;
+      background: #0c0c10;
+      border-bottom: 1px solid #262630;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 2px;
+      color: #ffffff;
+    }
+
+    .nexus-emblem {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: #140b0e;
+      border: 1.5px solid #ef4444;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+    }
+
+    .nexus-emblem.sm {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border-width: 1px;
+      box-shadow: none;
+    }
+
+    .nexus-emblem.lg {
+      width: 84px;
+      height: 84px;
+      border-radius: 20px;
+      border-width: 2px;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.45);
+    }
+
+    .nexus-emblem svg {
+      width: 82%;
+      height: 82%;
+      overflow: visible;
+    }
+
+    .nexus-eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nexusBlink 4.2s ease-in-out infinite;
+    }
+
+    body.is-working .nexus-eye,
+    body.is-speaking .nexus-eye {
+      animation: nexusWorkPulse 0.55s ease-in-out infinite alternate;
+    }
+
+    @keyframes nexusBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.08); }
+    }
+
+    @keyframes nexusWorkPulse {
+      0% { transform: scaleY(1); }
+      100% { transform: scaleY(0.42); }
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ef4444;
+      letter-spacing: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #status {
+      font-size: 12px;
+      color: #ef4444;
+      font-weight: 700;
+    }
+
+    button.ghost, a.ghost-link {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid #2a2a35;
+      background: #14141c;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    button.ghost:hover, a.ghost-link:hover {
+      border-color: #ef4444;
+      background: #241013;
+    }
+
+    button.voice-cta {
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid #ef4444;
+      background: #2a1014;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.voice-cta:hover {
+      background: #ef4444;
+    }
+
+    .container {
+      flex: 1;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .voice-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 6, 8, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .voice-modal-backdrop.open { display: flex; }
+
+    .voice-modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: #0e0e14;
+      border: 1px solid #ef4444;
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 0 32px rgba(239, 68, 68, 0.25);
+    }
+
+    .voice-modal-head {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .voice-controls-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .voice-end-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 0;
+      background: #ef4444;
+      color: #ffffff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 15px;
+    }
+
+    .user {
+      align-self: flex-end;
+      background: #ef4444;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .bot {
+      align-self: flex-start;
+      background: #121218;
+      color: #ffffff;
+      border: 1px solid #262630;
+    }
+
+    .bot-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-weight: 800;
+      font-size: 13.5px;
+      color: #ef4444;
+      letter-spacing: 0.5px;
+    }
+
+    .msg-thumb {
+      max-width: 340px;
+      max-height: 300px;
+      border-radius: 12px;
+      border: 1px solid #2e2e3a;
+      margin-top: 8px;
+      display: block;
+    }
+
+    .msg-history-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .attach-bar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 18px;
+      background: #0e0e13;
+      border-top: 1px solid #262630;
+      font-size: 12.5px;
+    }
+
+    .attach-bar.active { display: flex; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #171720;
+      border: 1px solid #ef4444;
+      border-radius: 999px;
+      padding: 4px 10px;
+      color: #ffffff;
+    }
+
+    .chip img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .sketch-panel {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 18px;
+      background: #0d0d12;
+      border-top: 1px solid #262630;
+    }
+
+    .sketch-panel.active { display: flex; }
+
+    .sketch-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    #sketch-canvas {
+      width: 100%;
+      max-width: 740px;
+      height: 210px;
+      background: #14141c;
+      border: 1px solid #2e2e3a;
+      border-radius: 12px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .composer-wrap {
+      padding: 12px 18px 10px;
+      background: #060608;
+    }
+
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #121218;
+      border: 1px solid #2b2b36;
+      border-radius: 20px;
+      padding: 8px 10px 8px 14px;
+    }
+
+    .composer:focus-within { border-color: #ef4444; }
+
+    #msg-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: #ffffff;
+      font-size: 15px;
+      padding: 6px 4px;
+    }
+
+    #msg-input::placeholder { color: #9ca3af; }
+    #msg-input:focus { outline: none; }
+
+    button.icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid #2a2a35;
+      background: #181822;
+      color: #ffffff;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    button.icon-btn:hover, button.icon-btn.listening {
+      border-color: #ef4444;
+      background: #261215;
+    }
+
+    button.send-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 0;
+      background: #ef4444;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    button.send-btn:hover { background: #b91c1c; }
+    button.send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .ad-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 4px 12px 14px;
+      background: #060608;
+      min-height: 56px;
+    }
+
+    a.nexus-link {
+      color: #ef4444;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    a.nexus-link:hover { text-decoration: underline; }
+
+    @media (max-width: 700px) {
+      .msg { max-width: 92%; }
+      header { padding: 10px 12px; }
+      .composer-wrap { padding: 10px 12px 8px; }
+    }
+  </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <span class="nexus-emblem-wrap" data-nexus-emblem="header"></span>
+      <span class="nexus-emblem" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <polygon points="16,3 28,10 28,22 16,29 4,22 4,10" stroke="#ef4444" stroke-width="2.2" fill="#1a0d11" />
+          <path d="M10 22V10L22 22V10" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <ellipse class="nexus-eye" cx="16" cy="16" rx="3.4" ry="2.2" fill="#ef4444" />
+        </svg>
+      </span>
       <div>
         <div>NEXUS</div>
         <div class="brand-sub">GB • KENDİNİ GELİŞTİREN YZ</div>
@@ -89,14 +515,24 @@
     </div>
   </div>
 
+  <!-- Canlı Sesli Sohbet Modalı (Amblemli) -->
   <div id="voice-call-modal" class="voice-modal-backdrop" role="dialog" aria-modal="true" aria-label="Sesli Sohbet">
     <div class="voice-modal-card">
       <div class="voice-modal-head">
         <span>NEXUS Sesli Sohbet</span>
         <button id="close-voice-modal-btn" class="ghost" type="button">✕</button>
       </div>
-      <span class="nexus-emblem-wrap lg" data-nexus-emblem="modal"></span>
+
+      <span class="nexus-emblem lg" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <polygon points="16,3 28,10 28,22 16,29 4,22 4,10" stroke="#ef4444" stroke-width="2.2" fill="#1a0d11" />
+          <path d="M10 22V10L22 22V10" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <ellipse class="nexus-eye" cx="16" cy="16" rx="3.4" ry="2.2" fill="#ef4444" />
+        </svg>
+      </span>
+
       <div id="voice-live-status" style="font-size:13px;color:#ef4444;font-weight:700;">Dinleniyor...</div>
+
       <div class="voice-controls-row">
         <button id="voice-toggle-mic-btn" class="ghost" type="button">Mikrofon: Açık</button>
         <button id="end-voice-call-btn" class="voice-end-btn" type="button">Görüşmeyi Bitir</button>
@@ -113,36 +549,14 @@
       var SPECIAL_SONG_URL = "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV";
       var SPECIAL_SONG_NOTE = "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
 
-      var NEXUS_SVG =
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">' +
-          '<defs>' +
-            '<radialGradient id="spaceBg" cx="50%" cy="42%" r="65%"><stop offset="0%" stop-color="#1c1e24"/><stop offset="55%" stop-color="#090a0d"/><stop offset="100%" stop-color="#020203"/></radialGradient>' +
-            '<radialGradient id="horizonGlow" cx="50%" cy="86%" r="48%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="22%" stop-color="#cbd5e1" stop-opacity="0.45"/><stop offset="55%" stop-color="#334155" stop-opacity="0.15"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient>' +
-            '<linearGradient id="chromeMain" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="28%" stop-color="#a1a1aa"/><stop offset="50%" stop-color="#f4f4f5"/><stop offset="74%" stop-color="#52525b"/><stop offset="100%" stop-color="#e4e4e7"/></linearGradient>' +
-            '<linearGradient id="chromeText" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#d4d4d8"/><stop offset="52%" stop-color="#71717a"/><stop offset="100%" stop-color="#f4f4f5"/></linearGradient>' +
-            '<linearGradient id="orbitGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#71717a" stop-opacity="0.3"/><stop offset="35%" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="65%" stop-color="#a1a1aa" stop-opacity="0.7"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0.95"/></linearGradient>' +
-            '<filter id="starGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
-          '</defs>' +
-          '<rect width="512" height="512" rx="96" fill="url(#spaceBg)"/>' +
-          '<g opacity="0.35" fill="none" stroke="#94a3b8" stroke-width="1.5"><path d="M-20 260 Q 140 310, 260 250 T 532 230"/><path d="M-20 420 Q 180 370, 320 410 T 532 365" stroke-width="2"/></g>' +
-          '<g fill="#ffffff" opacity="0.75"><circle cx="62" cy="74" r="1.6"/><circle cx="110" cy="122" r="1.1"/><circle cx="420" cy="82" r="1.8"/><circle cx="465" cy="148" r="1.3"/><circle cx="84" cy="215" r="1.2"/><circle cx="430" cy="245" r="1.5"/></g>' +
-          '<g stroke="#e2e8f0" stroke-width="1.5" opacity="0.75"><line x1="428" y1="74" x2="512" y2="74"/><circle cx="428" cy="74" r="2.8" fill="#ffffff"/><line x1="402" y1="92" x2="512" y2="92"/><circle cx="402" cy="92" r="2.8" fill="#ffffff"/></g>' +
-          '<rect x="0" y="340" width="512" height="172" rx="0" fill="url(#horizonGlow)"/>' +
-          '<line x1="0" y1="436" x2="512" y2="436" stroke="#ffffff" stroke-width="1.5" opacity="0.6"/>' +
-          '<g stroke="#cbd5e1" stroke-linecap="round" opacity="0.45"><line x1="170" y1="448" x2="342" y2="448" stroke-width="3"/><line x1="140" y1="460" x2="372" y2="460" stroke-width="2"/><line x1="190" y1="474" x2="322" y2="474" stroke-width="2.5"/><line x1="210" y1="488" x2="302" y2="488" stroke-width="1.5"/></g>' +
-          '<ellipse cx="256" cy="176" rx="154" ry="48" transform="rotate(-24 256 176)" fill="none" stroke="url(#orbitGrad)" stroke-width="6"/>' +
-          '<path d="M192 246 V128 L294 218 V136 L320 120 V248 L218 158 V232 Z" fill="url(#chromeMain)" stroke="#ffffff" stroke-width="1" stroke-opacity="0.6"/>' +
-          '<g class="nexus-star-blink" transform="translate(256, 108)" filter="url(#starGlow)"><path d="M0 -24 L4 -4 L24 0 L4 4 L0 24 L-4 4 L-24 0 L-4 -4 Z" fill="#ffffff"/><circle cx="0" cy="0" r="4.5" fill="#ffffff"/></g>' +
-          '<text x="256" y="312" text-anchor="middle" fill="url(#chromeText)" font-family="Segoe UI, Arial, sans-serif" font-size="52" font-weight="900" letter-spacing="14">NEXUS</text>' +
-          '<line x1="66" y1="338" x2="118" y2="338" stroke="#cbd5e1" stroke-width="1.5" opacity="0.8"/><circle cx="118" cy="338" r="2" fill="#ffffff"/><text x="256" y="343" text-anchor="middle" fill="#e4e4e7" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="600" letter-spacing="6">DAİMA YANINDA</text><circle cx="394" cy="338" r="2" fill="#ffffff"/><line x1="394" y1="338" x2="446" y2="338" stroke="#cbd5e1" stroke-width="1.5" opacity="0.8"/>' +
-          '<line x1="150" y1="378" x2="204" y2="378" stroke="#cbd5e1" stroke-width="1.8" opacity="0.85"/><text x="256" y="388" text-anchor="middle" fill="url(#chromeText)" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="900" letter-spacing="4">GB</text><line x1="308" y1="378" x2="362" y2="378" stroke="#cbd5e1" stroke-width="1.8" opacity="0.85"/>' +
-        '</svg>';
-
-      function hydrateEmblems() {
-        document.querySelectorAll("[data-nexus-emblem]").forEach(function (el) {
-          if (!el.innerHTML.trim()) el.innerHTML = NEXUS_SVG;
-        });
-      }
+      var EMBLEM_SM_HTML =
+        '<span class="nexus-emblem sm" aria-hidden="true">' +
+          '<svg viewBox="0 0 32 32" fill="none">' +
+            '<polygon points="16,3 28,10 28,22 16,29 4,22 4,10" stroke="#ef4444" stroke-width="2.2" fill="#1a0d11" />' +
+            '<path d="M10 22V10L22 22V10" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />' +
+            '<ellipse class="nexus-eye" cx="16" cy="16" rx="3.4" ry="2.2" fill="#ef4444" />' +
+          '</svg>' +
+        '</span>';
 
       var WELCOME_MESSAGE =
         "Merhaba! Ben Nexus. 🖤\n\n" +
@@ -202,7 +616,6 @@
       var liveCallMicEnabled = true;
       var voiceOn = true;
       var isBusy = false;
-      var speechQueue = [];
       var evolvedMemory = loadMemory();
       var chatHistory = loadChatHistory();
       var knownUserName = loadUserName();
@@ -292,9 +705,13 @@
 
       function setStatus(t) { if (statusEl) statusEl.textContent = t; }
       function setWorking(w) { document.body.classList.toggle("is-working", Boolean(w)); }
+      function setSpeakingState(s) { document.body.classList.toggle("is-speaking", Boolean(s)); }
 
       function stopLiveRecognition() {
-        if (liveRec) { try { liveRec.onend = null; liveRec.stop(); } catch (e) {} liveRec = null; }
+        if (liveRec) {
+          try { liveRec.onend = null; liveRec.stop(); } catch (e) {}
+          liveRec = null;
+        }
       }
 
       function startLiveRecognition() {
@@ -333,46 +750,33 @@
         try { liveRec.start(); } catch (e) {}
       }
 
-      function speakFullText(text, onDone) {
+      function speak(text, onDone) {
         if (!voiceOn || typeof window.speechSynthesis === "undefined") {
           if (typeof onDone === "function") setTimeout(onDone, 400);
           return;
         }
-        var clean = String(text || "").replace(/\s+/g, " ").trim();
-        if (!clean) {
-          if (typeof onDone === "function") onDone();
-          return;
-        }
         try {
           window.speechSynthesis.cancel();
-          speechQueue = [];
-          var chunks = clean.match(/[^.!?…]+[.!?…]*|.+$/g) || [clean];
-          document.body.classList.add("nexus-speaking");
-          if (voiceLiveStatus && voiceChatModeActive) voiceLiveStatus.textContent = "Konuşuyor...";
-
-          chunks.forEach(function (part, idx) {
-            var piece = part.trim();
-            if (!piece) return;
-            var u = new SpeechSynthesisUtterance(piece);
-            u.lang = "tr-TR";
-            u.onend = function () {
-              if (idx === chunks.length - 1) {
-                document.body.classList.remove("nexus-speaking");
-                if (voiceLiveStatus && voiceChatModeActive) {
-                  voiceLiveStatus.textContent = liveCallMicEnabled ? "Dinleniyor..." : "Mikrofon kapalı";
-                }
-                if (typeof onDone === "function") onDone();
-              }
-            };
-            u.onerror = function () {
-              document.body.classList.remove("nexus-speaking");
-              if (typeof onDone === "function") onDone();
-            };
-            speechQueue.push(u);
-            window.speechSynthesis.speak(u);
-          });
+          var u = new SpeechSynthesisUtterance(String(text || "").slice(0, 420));
+          u.lang = "tr-TR";
+          u.onstart = function () {
+            setSpeakingState(true);
+            if (voiceLiveStatus && voiceChatModeActive) voiceLiveStatus.textContent = "Konuşuyor...";
+          };
+          u.onend = function () {
+            setSpeakingState(false);
+            if (voiceLiveStatus && voiceChatModeActive) {
+              voiceLiveStatus.textContent = liveCallMicEnabled ? "Dinleniyor..." : "Mikrofon kapalı";
+            }
+            if (typeof onDone === "function") onDone();
+          };
+          u.onerror = function () {
+            setSpeakingState(false);
+            if (typeof onDone === "function") onDone();
+          };
+          window.speechSynthesis.speak(u);
         } catch (e) {
-          document.body.classList.remove("nexus-speaking");
+          setSpeakingState(false);
           if (typeof onDone === "function") onDone();
         }
       }
@@ -385,13 +789,13 @@
         if (voiceCallModal) voiceCallModal.classList.add("open");
         var greet = appendUserName("Sesli görüşme başladı. Seni dinliyorum.");
         addBotMessage(greet, { speakText: false });
-        speakFullText(greet, function () { startLiveRecognition(); });
+        speak(greet, function () { startLiveRecognition(); });
       }
 
       function endVoiceCall() {
         stopLiveRecognition();
         voiceChatModeActive = false;
-        document.body.classList.remove("nexus-speaking");
+        setSpeakingState(false);
         if (typeof window.speechSynthesis !== "undefined") {
           try { window.speechSynthesis.cancel(); } catch (e) {}
         }
@@ -422,9 +826,7 @@
         var finalText = appendUserName(text);
         var d = document.createElement("div");
         d.className = "msg bot";
-        d.innerHTML = '<div class="bot-head"><span class="nexus-emblem-wrap sm" data-nexus-emblem="msg"></span><span>NEXUS</span></div>';
-        hydrateEmblems();
-
+        d.innerHTML = '<div class="bot-head">' + EMBLEM_SM_HTML + '<span>NEXUS</span></div>';
         var body = document.createElement("div");
         body.textContent = finalText;
         d.appendChild(body);
@@ -477,7 +879,7 @@
         chatEl.scrollTop = chatEl.scrollHeight;
 
         if (opts.speakText !== false) {
-          speakFullText(finalText, opts.onSpeakDone);
+          speak(finalText, opts.onSpeakDone);
         }
       }
 
@@ -521,7 +923,7 @@
           fileToAttachment(f, function (att) {
             attachedMainImg = att;
             renderAttachBar();
-            setStatus("Görsel hazır — düzenleme komutunu yazıp Gönder'e bas");
+            setStatus("Görsel hazır — komut yazıp Gönder'e bas");
           });
           imgFileEl.value = "";
         });
@@ -788,7 +1190,7 @@
           voiceEl.textContent = voiceOn ? "Ses: Açık" : "Ses: Kapalı";
           if (!voiceOn && typeof window.speechSynthesis !== "undefined") {
             try { window.speechSynthesis.cancel(); } catch (e) {}
-            document.body.classList.remove("nexus-speaking");
+            setSpeakingState(false);
           }
         });
       }
@@ -828,7 +1230,6 @@
         });
       }
 
-      hydrateEmblems();
       addBotMessage(WELCOME_MESSAGE, { speakText: false });
     })();
   </script>
