@@ -2,6 +2,8 @@ window.NEXUS_CONFIG = {
   version: "2026.12-mod3",
   workerUrl: "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev",
   workerTimeoutMs: 24000,
+  voiceRate: 1.0,
+  maxImageDimension: 1280,
   specialSongUrl: "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV",
   specialSongNote:
     "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.",
