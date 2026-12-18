@@ -1,4 +1,4 @@
-/* NEXUS GB SVG - Logo çerçevesi ve konuşurken göz kırpma */
+/* NEXUS GB SVG - Tam logo çerçevesi ve konuşurken göz kırpma */
 .nexus-logo-frame {
   position: relative;
   display: inline-flex;
@@ -37,25 +37,29 @@
   flex-shrink: 0;
 }
 
-/* Senin SVG'indeki (256, 108) yıldız/göz grubunun animasyonu */
-.nexus-star-blink {
+/* Senin NEXUS GB SVG logondaki (256, 108) yıldızın kırpması */
+.nexus-logo-frame svg g[transform="translate(256, 108)"],
+.nexus-logo-frame svg .nexus-star-blink {
   transform-box: fill-box;
   transform-origin: center;
 }
 
-body.nexus-speaking .nexus-star-blink,
-body.is-speaking .nexus-star-blink,
-body.is-working .nexus-star-blink {
+body.nexus-speaking .nexus-logo-frame svg g[transform="translate(256, 108)"],
+body.is-speaking .nexus-logo-frame svg g[transform="translate(256, 108)"],
+body.is-working .nexus-logo-frame svg g[transform="translate(256, 108)"],
+body.nexus-speaking .nexus-logo-frame svg .nexus-star-blink,
+body.is-speaking .nexus-logo-frame svg .nexus-star-blink,
+body.is-working .nexus-logo-frame svg .nexus-star-blink {
   animation: nexusStarBlink 1.7s ease-in-out infinite;
 }
 
 @keyframes nexusStarBlink {
   0%, 70%, 100% {
-    transform: scale(1) scaleY(1);
+    transform: translate(256px, 108px) scale(1);
     opacity: 1;
   }
   78%, 88% {
-    transform: scale(0.82) scaleY(0.08);
+    transform: translate(256px, 108px) scaleY(0.08);
     opacity: 0.35;
   }
 }
