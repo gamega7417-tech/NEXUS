@@ -772,7 +772,6 @@
     </div>
   </div>
 
-  <!-- Sesli Sohbet Karakter Seçim & Görüşme Ekranı -->
   <div id="voice-call-modal" class="voice-modal-backdrop" role="dialog" aria-modal="true" aria-label="Sesli Sohbet">
     <div class="voice-modal-card">
       <div class="voice-modal-head">
@@ -1308,7 +1307,11 @@
         imgFileEl.addEventListener("change", function () {
           var f = imgFileEl.files && imgFileEl.files[0];
           if (!f) return;
-          fileToAttachment(f, function (att) { attachedMainImg = att; renderAttachBar(); });
+          fileToAttachment(f, function (att) {
+            attachedMainImg = att;
+            renderAttachBar();
+            setStatus("Görsel hazır — düzenleme komutunu yazıp Gönder'e bas");
+          });
           imgFileEl.value = "";
         });
       }
@@ -1335,7 +1338,7 @@
       }
 
       if (sketchBtn && sketchPanel) sketchBtn.addEventListener("click", function () { sketchPanel.classList.toggle("active"); });
-      if (sketchCloseBtn && sketchPanel) sketchCloseBtn.addEventListener("click", function () { sketchPanel.classList.remove("active"); });
+      if (sketchCloseBtn && sketchPanel) sketchPanel.addEventListener("click", function () { sketchPanel.classList.remove("active"); });
       if (sketchClearBtn && sketchCtx) {
         sketchClearBtn.addEventListener("click", function () { sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height); });
       }
@@ -1494,7 +1497,12 @@
         try {
           var prevEdited = lastEditedImageDataUrl;
           var editSource = mainImg || (lastEditedImageDataUrl ? extractBase64FromDataUrl(lastEditedImageDataUrl) : null);
-          var isEditRequest = Boolean(editSource && (hasNewImages || EDIT_INTENT_TRIGGER.test(clean)));
+          var isAnalyzeOnly = /^(bu kim|ne görüyorsun|analiz et|açıkla|oku)\??$/i.test(clean);
+          var isEditRequest = Boolean(
+            editSource &&
+              !isAnalyzeOnly &&
+              (hasNewImages || EDIT_INTENT_TRIGGER.test(clean) || Boolean(lastEditedImageDataUrl))
+          );
 
           if (isEditRequest) {
             var editData = await callWorker({
