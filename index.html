@@ -349,7 +349,7 @@
       color: #ffffff;
     }
 
-    .sketch-panel {
+    .ps-panel {
       display: none;
       flex-direction: column;
       gap: 8px;
@@ -358,24 +358,13 @@
       border-top: 1px solid #262630;
     }
 
-    .sketch-panel.active { display: flex; }
+    .ps-panel.active { display: flex; }
 
-    .sketch-toolbar {
+    .ps-toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
-    }
-
-    #sketch-canvas {
-      width: 100%;
-      max-width: 740px;
-      height: 210px;
-      background: #14141c;
-      border: 1px solid #2e2e3a;
-      border-radius: 12px;
-      cursor: crosshair;
-      touch-action: none;
     }
 
     .composer-wrap {
@@ -492,7 +481,6 @@
       <a class="ghost-link" href="https://tr.linkedin.com/in/gamze-bolluk-1a48a6379" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       <button id="open-voice-call-btn" class="voice-cta" type="button">Sesli Sohbet</button>
       <button id="ps-btn" class="ghost" type="button">Photoshop</button>
-      <button id="sketch-btn" class="ghost" type="button">Eskiz</button>
       <button id="memory-btn" class="ghost" type="button">Hafıza</button>
       <button id="voice-btn" class="ghost" type="button">Ses: Açık</button>
       <button id="clear-btn" class="ghost" type="button">Temizle</button>
@@ -538,40 +526,26 @@
         <button id="clear-extra" class="ghost" type="button">✕</button>
       </div>
       <div id="preset-chips" style="display:none;gap:6px;flex-wrap:wrap;">
-        <button class="quick-chip" type="button" data-preset="Arka planı temiz ve gerçekçi biçimde değiştir">Arka Planı Temizle</button>
-        <button class="quick-chip" type="button" data-preset="Doğal cilt dokusunu ve yüz oranlarını koruyarak hafif rötuş yap">Doğal Rötuş</button>
-        <button class="quick-chip" type="button" data-preset="Renk dengesini ve ışığı doğal hale getir">Işığı Dengele</button>
+        <button class="quick-chip" type="button" data-preset="background" data-label="Arka planı temiz ve gerçekçi biçimde değiştir">Arka Plan Değiştir</button>
+        <button class="quick-chip" type="button" data-preset="retouch" data-label="Doğal cilt dokusunu ve yüz oranlarını koruyarak hafif rötuş yap">Doğal Rötuş</button>
+        <button class="quick-chip" type="button" data-preset="color" data-label="Renk dengesini ve ışığı doğal hale getir">Işığı Dengele</button>
+        <button class="quick-chip" type="button" data-preset="remove" data-label="İstenmeyen detayı iz bırakmadan temizle">Detay Temizle</button>
       </div>
     </div>
 
-    <div id="sketch-panel" class="sketch-panel">
-      <div class="sketch-toolbar">
-        <span style="font-size:12.5px;font-weight:700;color:#ffffff;">Eskiz Alanı:</span>
-        <input id="sketch-color" type="color" value="#ffffff" />
-        <input id="sketch-size" type="range" min="2" max="20" value="4" style="width:95px;" />
-        <button id="sketch-eraser" class="ghost" type="button">Silgi: Kapalı</button>
-        <button id="sketch-undo" class="ghost" type="button">Geri Al</button>
-        <button id="sketch-apply" class="send-btn" type="button">Eskizi Ekle</button>
-        <button id="sketch-clear" class="ghost" type="button">Temizle</button>
-        <button id="sketch-close" class="ghost" type="button">Kapat</button>
-      </div>
-      <canvas id="sketch-canvas" width="740" height="210"></canvas>
-    </div>
-
-    <div id="ps-panel" class="sketch-panel" aria-label="NEXUS Photoshop Stüdyosu">
-      <div class="sketch-toolbar">
+    <div id="ps-panel" class="ps-panel" aria-label="NEXUS Photoshop Stüdyosu">
+      <div class="ps-toolbar">
         <span style="font-size:12.5px;font-weight:700;color:#ef4444;">Photoshop Stüdyosu:</span>
-        <button id="ps-from-main" class="ghost" type="button">Ana Görseli Al</button>
-        <button id="ps-from-sketch" class="ghost" type="button">Eskizden Al</button>
+        <button id="ps-from-main" class="ghost" type="button">Son Görseli Al</button>
         <button id="ps-reset" class="ghost" type="button">Ayarları Sıfırla</button>
         <button id="ps-close" class="ghost" type="button">Kapat</button>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <button class="quick-chip" type="button" data-ps-preset="Arka planı temiz ve gerçekçi biçimde değiştir, ana özneyi koru">Arka Plan Değiştir</button>
-        <button class="quick-chip" type="button" data-ps-preset="Yüz oranlarını ve doğal cilt dokusunu koruyarak hafif profesyonel rötuş yap">Doğal Rötuş</button>
-        <button class="quick-chip" type="button" data-ps-preset="Stüdyo ışığı ve dengeli renk tonlarıyla portreyi netleştir">Stüdyo Işığı</button>
-        <button class="quick-chip" type="button" data-ps-preset="Sinematik film renk tonu ve yumuşak kontrast uygula">Sinematik Ton</button>
-        <button class="quick-chip" type="button" data-ps-preset="Eskizdeki çizimleri referans alarak gerçekçi ve detaylı bir görsele dönüştür">Eskizi Gerçekleştir</button>
+        <button class="quick-chip" type="button" data-ps-preset="background" data-label="Arka planı temiz ve gerçekçi biçimde değiştir, ana özneyi koru">Arka Plan Değiştir</button>
+        <button class="quick-chip" type="button" data-ps-preset="retouch" data-label="Yüz oranlarını ve doğal cilt dokusunu koruyarak hafif profesyonel rötuş yap">Doğal Rötuş</button>
+        <button class="quick-chip" type="button" data-ps-preset="studio-light" data-label="Stüdyo ışığı ve dengeli renk tonlarıyla portreyi netleştir">Stüdyo Işığı</button>
+        <button class="quick-chip" type="button" data-ps-preset="cinematic" data-label="Sinematik film renk tonu ve yumuşak kontrast uygula">Sinematik Ton</button>
+        <button class="quick-chip" type="button" data-ps-preset="upscale" data-label="Detayları keskinleştir ve dokuyu bozmadan çözünürlük hissini artır">Netlik Artır</button>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:4px 0;font-size:12px;">
         <label style="display:flex;flex-direction:column;gap:4px;">
@@ -592,8 +566,8 @@
         </label>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <input id="ps-prompt" type="text" placeholder="Örn: saç rengini kumral yap, arka plana yumuşak bokeh ekle..." style="flex:1;min-width:220px;padding:8px 12px;border-radius:10px;border:1px solid #2e2e3a;background:#121218;color:#fff;font-size:13px;" />
-        <button id="ps-run-btn" class="send-btn" type="button">Photoshop Uygula</button>
+        <input id="ps-prompt" type="text" placeholder="Talimat yaz (örn: saç rengini kumral yap, arka plana bokeh ekle)..." style="flex:1;min-width:220px;padding:8px 12px;border-radius:10px;border:1px solid #2e2e3a;background:#121218;color:#fff;font-size:13px;" />
+        <button id="ps-run-btn" class="send-btn" type="button">Otomatik Uygula</button>
       </div>
     </div>
 
@@ -603,7 +577,7 @@
       <div class="composer">
         <button id="attach-btn" class="icon-btn" type="button" title="Görsel Ekle">📎</button>
         <button id="extra-btn" class="icon-btn" type="button" title="2. Görsel Ekle">➕</button>
-        <input id="msg-input" type="text" placeholder="Soru sor, kural öğret, fotoğraf düzenle veya şarkı iste..." autocomplete="off" />
+        <input id="msg-input" type="text" placeholder="Resim at ve talimat ver, soru sor veya kural öğret..." autocomplete="off" />
         <button id="mic-btn" class="icon-btn" type="button" title="Sesli Yaz">🎙️</button>
         <button id="send-btn" class="send-btn" type="button">Gönder</button>
       </div>
@@ -651,12 +625,10 @@
   </div>
 
   <script src="./nexus-config.js?v=202612-mod3"></script>
-  <script src="./photoshop-studio.js?v=202612-mod3"></script>
   <script>
     (function () {
       var MAX_RULES = 30;
       var MAX_BASE64_CHARS = 8000000;
-      var SKETCH_BG = "#14141c";
 
       var FULL_GAMZE_BIO =
         "Gamze Bulluk | NEXUS'un Kurucusu ve Geliştiricisi\n\n" +
@@ -707,7 +679,7 @@
           loveGamze: /(gamze\s*(bulluk|bolluk)?('?u|'i|'yi)?\s*seviyor\s*musun|onu\s*seviyor\s*musun|kurucunu\s*seviyor\s*musun|anneni\s*seviyor\s*musun)/i,
           creator: /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni)/i,
           song: /(şarkı|parça|müzik|çal|dinlet|söyle)/i,
-          editIntent: /(arka\s*plan|kaldır|sil|ekle|değiştir|renk|saç|göz|kıyafet|portre|stil|iyileştir|paris|neon|aydınlat|ışık|rötuş|düzenle|photoshop)/i,
+          editIntent: /(arka\s*plan|kaldır|sil|ekle|değiştir|renk|saç|göz|kıyafet|portre|stil|iyileştir|paris|neon|aydınlat|ışık|rötuş|düzenle|photoshop|netleştir|bokeh)/i,
           learn: /^(şunu hatırla|bunu öğren|kural:\s*|not al:\s*|bundan sonra\s+)(.+)/i,
           showMemory: /^(öğrendiklerin|hafızan|kuralların|neleri biliyorsun|gelişimin)\??$/i
         },
@@ -784,17 +756,21 @@
       var extraChipImg = document.getElementById("extra-chip-img");
       var clearExtraBtn = document.getElementById("clear-extra");
 
-      var sketchBtn = document.getElementById("sketch-btn");
-      var sketchPanel = document.getElementById("sketch-panel");
-      var sketchCanvas = document.getElementById("sketch-canvas");
-      var sketchCtx = sketchCanvas && sketchCanvas.getContext ? sketchCanvas.getContext("2d") : null;
-      var sketchColor = document.getElementById("sketch-color");
-      var sketchSize = document.getElementById("sketch-size");
-      var sketchEraserBtn = document.getElementById("sketch-eraser");
-      var sketchUndoBtn = document.getElementById("sketch-undo");
-      var sketchApplyBtn = document.getElementById("sketch-apply");
-      var sketchClearBtn = document.getElementById("sketch-clear");
-      var sketchCloseBtn = document.getElementById("sketch-close");
+      var psBtn = document.getElementById("ps-btn");
+      var psPanel = document.getElementById("ps-panel");
+      var psCloseBtn = document.getElementById("ps-close");
+      var psResetBtn = document.getElementById("ps-reset");
+      var psFromMainBtn = document.getElementById("ps-from-main");
+      var psPromptEl = document.getElementById("ps-prompt");
+      var psRunBtn = document.getElementById("ps-run-btn");
+      var psBright = document.getElementById("ps-bright");
+      var psContrast = document.getElementById("ps-contrast");
+      var psSat = document.getElementById("ps-sat");
+      var psSharp = document.getElementById("ps-sharp");
+      var psBrightVal = document.getElementById("ps-bright-val");
+      var psContrastVal = document.getElementById("ps-contrast-val");
+      var psSatVal = document.getElementById("ps-sat-val");
+      var psSharpVal = document.getElementById("ps-sharp-val");
 
       var voiceChatModeActive = false;
       var liveCallMicEnabled = true;
@@ -807,10 +783,7 @@
       var attachedMainImg = null;
       var attachedExtraImg = null;
       var lastEditedImageDataUrl = null;
-      var drawing = false;
-      var eraserMode = false;
-      var sketchHistory = [];
-      var lastPt = null;
+      var activePreset = "";
       var liveRec = null;
       var thinkingTimer = null;
       var silenceRetryTimer = null;
@@ -833,9 +806,7 @@
       function addRule(ruleText) {
         var clean = String(ruleText || "").trim();
         if (!clean) return false;
-        var next = evolvedMemory.rules.filter(function (r) {
-          return r.toLowerCase() !== clean.toLowerCase();
-        });
+        var next = evolvedMemory.rules.filter(function (r) { return r.toLowerCase() !== clean.toLowerCase(); });
         next.push(clean);
         evolvedMemory.rules = next.slice(-MAX_RULES);
         saveMemory();
@@ -912,30 +883,15 @@
           memoryRulesList.innerHTML = "";
           if (!evolvedMemory.rules.length) {
             var empty = document.createElement("span");
-            empty.style.color = "#9ca3af";
-            empty.style.fontSize = "12px";
-            empty.textContent = "Henüz kayıtlı kural yok.";
-            memoryRulesList.appendChild(empty);
-            return;
+            empty.style.color = "#9ca3af"; empty.style.fontSize = "12px"; empty.textContent = "Henüz kayıtlı kural yok.";
+            memoryRulesList.appendChild(empty); return;
           }
           evolvedMemory.rules.forEach(function (rule, idx) {
-            var pill = document.createElement("span");
-            pill.className = "rule-pill";
-            var label = document.createElement("span");
-            label.textContent = rule;
-            var del = document.createElement("button");
-            del.type = "button";
-            del.textContent = "✕";
-            del.title = "Kuralı sil";
-            del.addEventListener("click", function () {
-              evolvedMemory.rules.splice(idx, 1);
-              saveMemory();
-              refreshMemoryDrawer();
-              setStatus("Kural silindi");
-            });
-            pill.appendChild(label);
-            pill.appendChild(del);
-            memoryRulesList.appendChild(pill);
+            var pill = document.createElement("span"); pill.className = "rule-pill";
+            var label = document.createElement("span"); label.textContent = rule;
+            var del = document.createElement("button"); del.type = "button"; del.textContent = "✕"; del.title = "Kuralı sil";
+            del.addEventListener("click", function () { evolvedMemory.rules.splice(idx, 1); saveMemory(); refreshMemoryDrawer(); setStatus("Kural silindi"); });
+            pill.appendChild(label); pill.appendChild(del); memoryRulesList.appendChild(pill);
           });
         }
       }
@@ -943,44 +899,28 @@
       function startThinkingTimer() {
         stopThinkingTimer();
         var sec = 0;
-        setStatus("NEXUS düşünüyor...");
-        thinkingTimer = setInterval(function () { sec += 1; setStatus("NEXUS düşünüyor... (" + sec + "s)"); }, 1000);
+        setStatus("NEXUS çalışıyor...");
+        thinkingTimer = setInterval(function () { sec += 1; setStatus("NEXUS çalışıyor... (" + sec + "s)"); }, 1000);
       }
 
       function stopThinkingTimer() { if (thinkingTimer) { clearInterval(thinkingTimer); thinkingTimer = null; } }
-
-      function stopMicBtnRecognition() {
-        if (window.__nexusBtnRec) { try { window.__nexusBtnRec.onend = null; window.__nexusBtnRec.stop(); } catch (e) {} window.__nexusBtnRec = null; }
-      }
-
-      function stopLiveRecognition() {
-        clearSilenceRetry();
-        if (liveRec) { try { liveRec.onend = null; liveRec.stop(); } catch (e) {} liveRec = null; }
-      }
+      function stopMicBtnRecognition() { if (window.__nexusBtnRec) { try { window.__nexusBtnRec.onend = null; window.__nexusBtnRec.stop(); } catch (e) {} window.__nexusBtnRec = null; } }
+      function stopLiveRecognition() { clearSilenceRetry(); if (liveRec) { try { liveRec.onend = null; liveRec.stop(); } catch (e) {} liveRec = null; } }
 
       function startLiveRecognition() {
         stopLiveRecognition();
         if (!voiceChatModeActive || !liveCallMicEnabled || isBusy) return;
         var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) {
-          if (voiceLiveStatus) voiceLiveStatus.textContent = "Tarayıcı desteklemiyor";
-          setVoiceHint("Bu tarayıcıda canlı ses tanıma yok. Yazarak devam edebilirsin.");
-          return;
-        }
+        if (!SpeechRec) { if (voiceLiveStatus) voiceLiveStatus.textContent = "Tarayıcı desteklemiyor"; return; }
         liveRec = new SpeechRec();
-        liveRec.lang = "tr-TR";
-        liveRec.interimResults = false;
-        liveRec.onstart = function () {
-          if (voiceLiveStatus) voiceLiveStatus.textContent = "Dinleniyor...";
-          setVoiceHint("Konuşmaya başla; yanıt bitince mikrofon otomatik yeniden açılır.");
-        };
+        liveRec.lang = "tr-TR"; liveRec.interimResults = false;
+        liveRec.onstart = function () { if (voiceLiveStatus) voiceLiveStatus.textContent = "Dinleniyor..."; setVoiceHint("Konuşmaya başla; yanıt bitince mikrofon otomatik yeniden açılır."); };
         liveRec.onerror = function (err) {
           var code = err && err.error ? err.error : "";
           if (code === "not-allowed" || code === "service-not-allowed") {
             liveCallMicEnabled = false;
             if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Kapalı";
             if (voiceLiveStatus) voiceLiveStatus.textContent = "Mikrofon izni kapalı";
-            setVoiceHint("Adres çubuğundaki site ayarlarından mikrofon iznini aç.");
             return;
           }
           setVoiceHint("Ses algılanamadı, tekrar deneniyor...");
@@ -994,46 +934,31 @@
             silenceRetryTimer = setTimeout(function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy) startLiveRecognition(); }, 350);
           }
         };
-        try { liveRec.start(); } catch (e) { setVoiceHint("Mikrofon başlatılamadı. 'Görüşmeyi Bitir' yapıp tekrar aç."); }
+        try { liveRec.start(); } catch (e) { setVoiceHint("Mikrofon başlatılamadı."); }
       }
 
       function speak(text, onDone) {
         var currentToken = ++speakToken;
-        if (!voiceOn || typeof window.speechSynthesis === "undefined") {
-          if (typeof onDone === "function") setTimeout(onDone, 300);
-          return;
-        }
+        if (!voiceOn || typeof window.speechSynthesis === "undefined") { if (typeof onDone === "function") setTimeout(onDone, 300); return; }
         try {
           cancelSpeech(false);
           var raw = String(text || "").replace(/\s+/g, " ").trim();
-          if (!raw) {
-            if (typeof onDone === "function") onDone();
-            return;
-          }
+          if (!raw) { if (typeof onDone === "function") onDone(); return; }
           var chunks = raw.match(/[^.!?]+[.!?]*|.+$/g) || [raw];
           chunks = chunks.map(function (c) { return c.trim(); }).filter(Boolean);
           var idx = 0;
-
           function nextChunk() {
             if (currentToken !== speakToken) return;
-            if (idx >= chunks.length) {
-              setSpeakingState(false);
-              if (typeof onDone === "function") onDone();
-              return;
-            }
+            if (idx >= chunks.length) { setSpeakingState(false); if (typeof onDone === "function") onDone(); return; }
             var u = new SpeechSynthesisUtterance(chunks[idx++]);
-            u.lang = "tr-TR";
-            u.rate = Number(CFG.voiceRate) || 1.0;
+            u.lang = "tr-TR"; u.rate = Number(CFG.voiceRate) || 1.0;
             u.onstart = function () { if (currentToken === speakToken) setSpeakingState(true); };
             u.onend = function () { if (currentToken === speakToken) nextChunk(); };
             u.onerror = function () { if (currentToken === speakToken) nextChunk(); };
             window.speechSynthesis.speak(u);
           }
           nextChunk();
-        } catch (e) {
-          setSpeakingState(false);
-          if (typeof onDone === "function") onDone();
-        }
+        } catch (e) { setSpeakingState(false); if (typeof onDone === "function") onDone(); }
       }
 
       function openVoiceCall() {
@@ -1048,9 +973,7 @@
 
       function endVoiceCall() {
         stopMicBtnRecognition(); stopLiveRecognition();
-        setVoiceHint("");
-        voiceChatModeActive = false;
-        cancelSpeech(true);
+        setVoiceHint(""); voiceChatModeActive = false; cancelSpeech(true);
         if (voiceCallModal) voiceCallModal.classList.remove("open");
         setStatus("Hazır");
       }
@@ -1077,7 +1000,8 @@
             var showingPrev = false;
             var toggleBtn = document.createElement("button"); toggleBtn.type = "button"; toggleBtn.className = "ghost"; toggleBtn.textContent = "Önceki Halini Gör";
             toggleBtn.addEventListener("click", function () {
-              showingPrev = !showingPrev; im.src = showingPrev ? opts.previousImageDataUrl : opts.imageDataUrl;
+              showingPrev = !showingPrev;
+              im.src = showingPrev ? opts.previousImageDataUrl : opts.imageDataUrl;
               toggleBtn.textContent = showingPrev ? "Düzenlenmiş Hali" : "Önceki Halini Gör";
             });
             bar.appendChild(toggleBtn);
@@ -1111,12 +1035,10 @@
           img.onload = function () {
             var w = img.width || 1, h = img.height || 1;
             var scale = Math.min(1, maxDim / Math.max(w, h));
-            var cw = Math.max(1, Math.round(w * scale));
-            var ch = Math.max(1, Math.round(h * scale));
             var c = document.createElement("canvas");
-            c.width = cw; c.height = ch;
-            var ctx = c.getContext("2d");
-            ctx.drawImage(img, 0, 0, cw, ch);
+            c.width = Math.max(1, Math.round(w * scale));
+            c.height = Math.max(1, Math.round(h * scale));
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
             var mime = file.type === "image/png" ? "image/png" : "image/jpeg";
             var dataUrl = c.toDataURL(mime, mime === "image/jpeg" ? 0.85 : undefined);
             var base64 = dataUrl.split(",")[1] || "";
@@ -1134,88 +1056,70 @@
 
       if (attachBtn && imgFileEl) attachBtn.addEventListener("click", function () { imgFileEl.click(); });
       if (extraBtn && extraFileEl) extraBtn.addEventListener("click", function () { extraFileEl.click(); });
-      if (imgFileEl) imgFileEl.addEventListener("change", function () { var f = imgFileEl.files && imgFileEl.files[0]; if (!f) return; compressImageFile(f, function (att) { attachedMainImg = att; renderAttachBar(); setStatus("Görsel hazır"); }); imgFileEl.value = ""; });
+      if (imgFileEl) imgFileEl.addEventListener("change", function () { var f = imgFileEl.files && imgFileEl.files[0]; if (!f) return; compressImageFile(f, function (att) { attachedMainImg = att; renderAttachBar(); setStatus("Görsel hazır — talimat yaz veya uygula"); }); imgFileEl.value = ""; });
       if (extraFileEl) extraFileEl.addEventListener("change", function () { var f = extraFileEl.files && extraFileEl.files[0]; if (!f) return; compressImageFile(f, function (att) { attachedExtraImg = att; renderAttachBar(); }); extraFileEl.value = ""; });
       if (clearMainBtn) clearMainBtn.addEventListener("click", function () { attachedMainImg = null; renderAttachBar(); });
       if (clearExtraBtn) clearExtraBtn.addEventListener("click", function () { attachedExtraImg = null; renderAttachBar(); });
 
-      if (presetChipsEl) {
-        presetChipsEl.addEventListener("click", function (e) {
-          var btn = e.target && e.target.closest ? e.target.closest("[data-preset]") : null;
-          if (!btn) return;
-          var cmd = btn.getAttribute("data-preset");
-          if (cmd) handleUserMessage(cmd);
+      function getPsAdjustments() {
+        return {
+          brightness: psBright ? Number(psBright.value) || 0 : 0,
+          contrast: psContrast ? Number(psContrast.value) || 0 : 0,
+          saturation: psSat ? Number(psSat.value) || 0 : 0,
+          sharpness: psSharp ? Number(psSharp.value) || 0 : 0
+        };
+      }
+
+      function syncPsLabels() {
+        if (psBrightVal && psBright) psBrightVal.textContent = psBright.value;
+        if (psContrastVal && psContrast) psContrastVal.textContent = psContrast.value;
+        if (psSatVal && psSat) psSatVal.textContent = psSat.value;
+        if (psSharpVal && psSharp) psSharpVal.textContent = psSharp.value;
+      }
+      [psBright, psContrast, psSat, psSharp].forEach(function (el) { if (el) el.addEventListener("input", syncPsLabels); });
+      syncPsLabels();
+
+      if (psBtn && psPanel) psBtn.addEventListener("click", function () { psPanel.classList.toggle("active"); });
+      if (psCloseBtn && psPanel) psCloseBtn.addEventListener("click", function () { psPanel.classList.remove("active"); });
+      if (psResetBtn) {
+        psResetBtn.addEventListener("click", function () {
+          activePreset = "";
+          if (psBright) psBright.value = "0"; if (psContrast) psContrast.value = "0";
+          if (psSat) psSat.value = "0"; if (psSharp) psSharp.value = "0";
+          if (psPromptEl) psPromptEl.value = "";
+          syncPsLabels(); setStatus("Photoshop sıfırlandı");
+        });
+      }
+      if (psFromMainBtn) {
+        psFromMainBtn.addEventListener("click", function () {
+          if (!attachedMainImg && lastEditedImageDataUrl) {
+            var ext = extractBase64FromDataUrl(lastEditedImageDataUrl);
+            if (ext) attachedMainImg = { dataUrl: lastEditedImageDataUrl, base64: ext.base64, mimeType: ext.mimeType };
+          }
+          renderAttachBar();
+          setStatus(attachedMainImg ? "Görsel hazır" : "Önce görsel ekle");
         });
       }
 
-      function fillSketchBg() {
-        if (!sketchCanvas || !sketchCtx) return;
-        sketchCtx.save();
-        sketchCtx.globalCompositeOperation = "source-over";
-        sketchCtx.fillStyle = SKETCH_BG;
-        sketchCtx.fillRect(0, 0, sketchCanvas.width, sketchCanvas.height);
-        sketchCtx.restore();
+      function handlePresetClick(e) {
+        var btn = e.target && e.target.closest ? e.target.closest("[data-ps-preset],[data-preset]") : null;
+        if (!btn) return;
+        activePreset = btn.getAttribute("data-ps-preset") || btn.getAttribute("data-preset") || "";
+        var label = btn.getAttribute("data-label") || btn.textContent || "Görseli doğal ve profesyonel şekilde düzenle";
+        if (psPromptEl) psPromptEl.value = label;
+        if (psPanel) psPanel.classList.remove("active");
+        handleUserMessage(label, { forcePhotoshop: true, preset: activePreset });
       }
-      fillSketchBg();
+      if (psPanel) psPanel.addEventListener("click", handlePresetClick);
+      if (presetChipsEl) presetChipsEl.addEventListener("click", handlePresetClick);
 
-      function getCanvasPoint(e) {
-        var rect = sketchCanvas.getBoundingClientRect();
-        var src = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
-        return { x: ((src.clientX - rect.left) / rect.width) * sketchCanvas.width, y: ((src.clientY - rect.top) / rect.height) * sketchCanvas.height };
-      }
-      function pushSketchSnapshot() {
-        if (!sketchCanvas || !sketchCtx) return;
-        try {
-          sketchHistory.push(sketchCtx.getImageData(0, 0, sketchCanvas.width, sketchCanvas.height));
-          if (sketchHistory.length > 15) sketchHistory.shift();
-        } catch (e) {}
-      }
-      if (sketchBtn && sketchPanel) sketchBtn.addEventListener("click", function () { sketchPanel.classList.toggle("active"); });
-      if (sketchCloseBtn && sketchPanel) sketchPanel.addEventListener("click", function () { sketchPanel.classList.remove("active"); });
-      if (sketchClearBtn && sketchCtx) {
-        sketchClearBtn.addEventListener("click", function () {
-          pushSketchSnapshot();
-          fillSketchBg();
-        });
-      }
-      if (sketchEraserBtn) {
-        sketchEraserBtn.addEventListener("click", function () {
-          eraserMode = !eraserMode;
-          sketchEraserBtn.textContent = eraserMode ? "Silgi: Açık" : "Silgi: Kapalı";
-        });
-      }
-      if (sketchUndoBtn && sketchCtx) {
-        sketchUndoBtn.addEventListener("click", function () {
-          if (!sketchHistory.length) return;
-          sketchCtx.putImageData(sketchHistory.pop(), 0, 0);
-          setStatus("Geri alındı");
-        });
-      }
-      if (sketchCanvas && sketchCtx) {
-        sketchCanvas.addEventListener("pointerdown", function (e) {
-          pushSketchSnapshot();
-          drawing = true;
-          lastPt = getCanvasPoint(e);
-        });
-        sketchCanvas.addEventListener("pointermove", function (e) {
-          if (!drawing || !lastPt) return;
-          var pt = getCanvasPoint(e);
-          sketchCtx.globalCompositeOperation = "source-over";
-          sketchCtx.strokeStyle = eraserMode ? SKETCH_BG : (sketchColor ? sketchColor.value : "#ffffff");
-          sketchCtx.lineWidth = sketchSize ? Number(sketchSize.value) : 4;
-          sketchCtx.lineCap = "round";
-          sketchCtx.beginPath(); sketchCtx.moveTo(lastPt.x, lastPt.y); sketchCtx.lineTo(pt.x, pt.y); sketchCtx.stroke();
-          lastPt = pt;
-        });
-        window.addEventListener("pointerup", function () { drawing = false; lastPt = null; });
-      }
-      if (sketchApplyBtn && sketchCanvas) {
-        sketchApplyBtn.addEventListener("click", function () {
-          var dataUrl = sketchCanvas.toDataURL("image/png");
-          var base64 = dataUrl.split(",")[1] || "";
-          if (!attachedMainImg) attachedMainImg = { dataUrl: dataUrl, base64: base64, mimeType: "image/png" };
-          else attachedExtraImg = { dataUrl: dataUrl, base64: base64, mimeType: "image/png" };
-          renderAttachBar(); if (sketchPanel) sketchPanel.classList.remove("active"); setStatus("Eskiz eklendi");
+      if (psRunBtn) {
+        psRunBtn.addEventListener("click", function () {
+          var src = attachedMainImg || (lastEditedImageDataUrl ? extractBase64FromDataUrl(lastEditedImageDataUrl) : null);
+          if (!src) { setStatus("Önce görsel ekle"); return; }
+          var instr = (psPromptEl && psPromptEl.value.trim()) || "Görseli doğal ve profesyonel şekilde düzenle";
+          if (psPanel) psPanel.classList.remove("active");
+          handleUserMessage(instr, { forcePhotoshop: true, preset: activePreset });
         });
       }
 
@@ -1280,30 +1184,32 @@
         var previewImgs = [];
         if (mainImg && mainImg.dataUrl) previewImgs.push(mainImg.dataUrl);
         if (extraImg && extraImg.dataUrl) previewImgs.push(extraImg.dataUrl);
-        addUserMessage(clean || (hasNewImages ? "Görsel gönderildi." : ""), previewImgs);
+        addUserMessage(clean || (hasNewImages ? "Görsel otomatik düzenleniyor..." : ""), previewImgs);
 
         attachedMainImg = null; attachedExtraImg = null; renderAttachBar();
         evolvedMemory.interactions += 1; saveMemory();
 
-        if (CFG.triggers.voiceCall.test(clean)) { openVoiceCall(); return; }
-        if (CFG.triggers.loveGamze.test(clean)) { addBotMessage(CFG.messages.loveGamze, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
-        if (CFG.triggers.whoIsGamze.test(clean) || CFG.triggers.creator.test(clean)) { addBotMessage(CFG.messages.gamzeBio, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
-        if (justIntroducedAsFounder) { addBotMessage(CFG.messages.founderWelcome, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
-        if (justIntroducedAsGuest) { addBotMessage("Ne güzel, seni tanımak harika. Bugün nelerden konuşalım? " + justIntroducedAsGuest, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
-        if (CFG.triggers.greeting.test(clean)) { addBotMessage(CFG.messages.greeting, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
+        if (!hasNewImages && !opts.forcePhotoshop) {
+          if (CFG.triggers.voiceCall.test(clean)) { openVoiceCall(); return; }
+          if (CFG.triggers.loveGamze.test(clean)) { addBotMessage(CFG.messages.loveGamze, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
+          if (CFG.triggers.whoIsGamze.test(clean) || CFG.triggers.creator.test(clean)) { addBotMessage(CFG.messages.gamzeBio, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
+          if (justIntroducedAsFounder) { addBotMessage(CFG.messages.founderWelcome, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
+          if (justIntroducedAsGuest) { addBotMessage("Ne güzel, seni tanımak harika. Bugün nelerden konuşalım? " + justIntroducedAsGuest, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
+          if (CFG.triggers.greeting.test(clean)) { addBotMessage(CFG.messages.greeting, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
 
-        var learnMatch = clean.match(CFG.triggers.learn);
-        if (learnMatch && String(learnMatch[2] || "").trim()) {
-          addRule(String(learnMatch[2]).trim());
-          addBotMessage("Tamamdır, bunu aklımda tutacağım.", { speakText: !opts.fromVoiceCall });
-          if (memoryDrawer && memoryDrawer.classList.contains("active")) refreshMemoryDrawer();
-          return;
-        }
-        if (CFG.triggers.showMemory.test(clean)) {
-          addBotMessage(evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Henüz kayıtlı bir kural yok.", { speakText: !opts.fromVoiceCall, rawText: true }); return;
-        }
-        if (CFG.triggers.song.test(clean) && !hasNewImages) {
-          addBotMessage(CFG.specialSongNote, { songUrl: CFG.specialSongUrl, speakText: !opts.fromVoiceCall }); return;
+          var learnMatch = clean.match(CFG.triggers.learn);
+          if (learnMatch && String(learnMatch[2] || "").trim()) {
+            addRule(String(learnMatch[2]).trim());
+            addBotMessage("Tamamdır, bunu aklımda tutacağım.", { speakText: !opts.fromVoiceCall });
+            if (memoryDrawer && memoryDrawer.classList.contains("active")) refreshMemoryDrawer();
+            return;
+          }
+          if (CFG.triggers.showMemory.test(clean)) {
+            addBotMessage(evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Henüz kayıtlı bir kural yok.", { speakText: !opts.fromVoiceCall, rawText: true }); return;
+          }
+          if (CFG.triggers.song.test(clean)) {
+            addBotMessage(CFG.specialSongNote, { songUrl: CFG.specialSongUrl, speakText: !opts.fromVoiceCall }); return;
+          }
         }
 
         isBusy = true; setWorking(true); stopLiveRecognition(); startThinkingTimer();
@@ -1311,19 +1217,30 @@
           var prevEdited = lastEditedImageDataUrl;
           var editSource = mainImg || (lastEditedImageDataUrl ? extractBase64FromDataUrl(lastEditedImageDataUrl) : null);
           var isAnalyzeOnly = /^(bu kim|ne görüyorsun|analiz et|açıkla|oku)\??$/i.test(clean);
-          var isEditRequest = Boolean(editSource && !isAnalyzeOnly && (hasNewImages || CFG.triggers.editIntent.test(clean) || Boolean(lastEditedImageDataUrl)));
+          var isEditRequest = Boolean(
+            editSource &&
+            !isAnalyzeOnly &&
+            (opts.forcePhotoshop || hasNewImages || CFG.triggers.editIntent.test(clean) || Boolean(lastEditedImageDataUrl))
+          );
 
           if (isEditRequest) {
             var editData = await callWorker({
-              action: "photoshop-edit", instruction: clean || "Görseli iyileştir",
-              imageBase64: editSource.base64, mimeType: editSource.mimeType,
-              extraImageBase64: extraImg ? extraImg.base64 : "", extraMimeType: extraImg ? extraImg.mimeType : "image/png",
+              action: "photoshop-edit",
+              preset: opts.preset || activePreset || "custom",
+              adjustments: getPsAdjustments(),
+              instruction: clean || "Görseli doğal ve profesyonel şekilde düzenle",
+              imageBase64: editSource.base64,
+              mimeType: editSource.mimeType,
+              extraImageBase64: extraImg ? extraImg.base64 : "",
+              extraMimeType: extraImg ? extraImg.mimeType : "image/png",
               knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName,
               userRole: isFounderVerified ? "founder_mother" : "guest"
             });
             lastEditedImageDataUrl = editData.imageDataUrl;
             addBotMessage(editData.reply || "Görsel düzenlendi.", {
-              imageDataUrl: editData.imageDataUrl, previousImageDataUrl: prevEdited, speakText: !opts.fromVoiceCall,
+              imageDataUrl: editData.imageDataUrl,
+              previousImageDataUrl: prevEdited,
+              speakText: !opts.fromVoiceCall,
               onSpeakDone: function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy) startLiveRecognition(); }
             });
           } else {
@@ -1332,13 +1249,16 @@
               query: clean, contextNote: buildContextNote(),
               knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName,
               userRole: isFounderVerified ? "founder_mother" : "guest",
-              history: nextHistory.slice(-4), imageBase64: mainImg ? mainImg.base64 : "", mimeType: mainImg ? mainImg.mimeType : "image/png"
+              history: nextHistory.slice(-4),
+              imageBase64: mainImg ? mainImg.base64 : "",
+              mimeType: mainImg ? mainImg.mimeType : "image/png"
             });
             var reply = String(chatData.reply || "").trim();
             chatHistory = nextHistory.concat([{ role: "model", parts: [{ text: reply }] }]).slice(-20);
             saveChatHistory();
             addBotMessage(reply, {
-              imageDataUrl: chatData.imageDataUrl || null, speakText: !opts.fromVoiceCall,
+              imageDataUrl: chatData.imageDataUrl || null,
+              speakText: !opts.fromVoiceCall,
               onSpeakDone: function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy) startLiveRecognition(); }
             });
           }
@@ -1352,29 +1272,13 @@
         } finally { stopThinkingTimer(); isBusy = false; setWorking(false); }
       }
 
-      if (typeof window.initNexusPhotoshop === "function") {
-        window.initNexusPhotoshop({
-          sketchCanvas: sketchCanvas,
-          setStatus: setStatus,
-          renderAttachBar: renderAttachBar,
-          extractBase64FromDataUrl: extractBase64FromDataUrl,
-          handleUserMessage: handleUserMessage,
-          getMainImg: function () { return attachedMainImg; },
-          setMainImg: function (img) { attachedMainImg = img; },
-          getLastEditedImageDataUrl: function () { return lastEditedImageDataUrl; }
-        });
-      }
-
       if (quickChipsEl) {
         quickChipsEl.addEventListener("click", function (e) {
           var btn = e.target && e.target.closest ? e.target.closest(".quick-chip") : null;
           if (!btn) return;
           var action = btn.getAttribute("data-action");
           if (action === "voice") { openVoiceCall(); return; }
-          if (action === "ps") {
-            if (window.NEXUS_PHOTOSHOP && typeof window.NEXUS_PHOTOSHOP.open === "function") window.NEXUS_PHOTOSHOP.open();
-            return;
-          }
+          if (action === "ps") { if (psPanel) psPanel.classList.toggle("active"); return; }
           var prompt = btn.getAttribute("data-prompt");
           if (prompt) handleUserMessage(prompt);
         });
@@ -1386,7 +1290,7 @@
       }
       if (clearEl) {
         clearEl.addEventListener("click", function () {
-          chatHistory = []; lastEditedImageDataUrl = null; isFounderVerified = false; saveChatHistory();
+          chatHistory = []; lastEditedImageDataUrl = null; activePreset = ""; isFounderVerified = false; saveChatHistory();
           (CFG.storageKeys.legacyUserNames || []).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
           saveUserName(""); chatEl.innerHTML = "";
           addBotMessage(CFG.messages.welcome, { speakText: false, rawText: true }); setStatus("Temizlendi");
@@ -1432,24 +1336,11 @@
       }
       if (memExportFileBtn) {
         memExportFileBtn.addEventListener("click", function () {
-          var payload = JSON.stringify(
-            {
-              version: CFG.version || "2026.12-mod3",
-              exportedAt: new Date().toISOString(),
-              userRole: isFounderVerified ? "founder_mother" : "guest",
-              memory: evolvedMemory
-            },
-            null,
-            2
-          );
+          var payload = JSON.stringify({ version: CFG.version || "2026.12-mod3", exportedAt: new Date().toISOString(), userRole: isFounderVerified ? "founder_mother" : "guest", memory: evolvedMemory }, null, 2);
           var blob = new Blob([payload], { type: "application/json;charset=utf-8" });
           var url = URL.createObjectURL(blob);
-          var a = document.createElement("a");
-          a.href = url;
-          a.download = "nexus-gb-memory.json";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
+          var a = document.createElement("a"); a.href = url; a.download = "nexus-gb-memory.json";
+          document.body.appendChild(a); a.click(); a.remove();
           setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
           setStatus("JSON indirildi");
         });
@@ -1457,9 +1348,7 @@
       if (memImportFileBtn && memFileInput) {
         memImportFileBtn.addEventListener("click", function () { memFileInput.click(); });
         memFileInput.addEventListener("change", function () {
-          var f = memFileInput.files && memFileInput.files[0];
-          memFileInput.value = "";
-          if (!f) return;
+          var f = memFileInput.files && memFileInput.files[0]; memFileInput.value = ""; if (!f) return;
           var reader = new FileReader();
           reader.onload = function () {
             try {
@@ -1478,14 +1367,10 @@
         micEl.addEventListener("click", function () {
           var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!SpeechRec) return setStatus("Ses tanıma desteklenmiyor.");
-          cancelSpeech(true);
-          stopLiveRecognition(); stopMicBtnRecognition();
+          cancelSpeech(true); stopLiveRecognition(); stopMicBtnRecognition();
           var rec = new SpeechRec(); window.__nexusBtnRec = rec; rec.lang = "tr-TR"; rec.interimResults = false;
           rec.onstart = function () { micEl.classList.add("listening"); setStatus("Dinleniyor..."); };
-          rec.onerror = function (err) {
-            micEl.classList.remove("listening");
-            setStatus(err && err.error === "not-allowed" ? "Mikrofon izni kapalı" : "Ses hatası");
-          };
+          rec.onerror = function (err) { micEl.classList.remove("listening"); setStatus(err && err.error === "not-allowed" ? "Mikrofon izni kapalı" : "Ses hatası"); };
           rec.onend = function () { if (window.__nexusBtnRec === rec) window.__nexusBtnRec = null; micEl.classList.remove("listening"); setStatus("Hazır"); };
           rec.onresult = function (e) { var t = e && e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : ""; if (!t) return; if (inputEl) inputEl.value = t; handleUserMessage(t); };
           try { rec.start(); } catch (err) { micEl.classList.remove("listening"); setStatus("Mikrofon başlatılamadı"); }
@@ -1498,15 +1383,9 @@
         voiceToggleMicBtn.addEventListener("click", function () {
           liveCallMicEnabled = !liveCallMicEnabled;
           voiceToggleMicBtn.textContent = liveCallMicEnabled ? "Mikrofon: Açık" : "Mikrofon: Kapalı";
-          if (liveCallMicEnabled) { setVoiceHint("Mikrofon hazır. Takılırsa 'Görüşmeyi Bitir' yapıp tekrar aç."); startLiveRecognition(); }
-          else { stopLiveRecognition(); setVoiceHint("Mikrofon kapalı. Konuşmak için tekrar aç."); }
+          if (liveCallMicEnabled) { setVoiceHint("Mikrofon hazır."); startLiveRecognition(); }
+          else { stopLiveRecognition(); setVoiceHint("Mikrofon kapalı."); }
         });
-      }
-
-      if (navigator.permissions && navigator.permissions.query) {
-        navigator.permissions.query({ name: "microphone" }).then(function (perm) {
-          if (perm.state === "denied") { setStatus("Mikrofon izni kapalı"); setVoiceHint("Adres çubuğundaki site ayarlarından mikrofon iznini aç."); }
-        }).catch(function () {});
       }
 
       addBotMessage(CFG.messages.welcome, { speakText: false, rawText: true });
