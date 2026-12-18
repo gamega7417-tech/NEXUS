@@ -2,7 +2,7 @@
   "use strict";
 
   var NEXUS_CONFIG = {
-    version: "nexus-gb-2026.12-mod1",
+    version: "nexus-gb-2026.12-mod2",
     workerUrl: "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev",
     workerTimeoutMs: 10000,
     linkedinUrl: "https://tr.linkedin.com/in/gamze-bolluk-1a48a6379",
@@ -61,9 +61,9 @@
     triggers: {
       greeting: /^(merhaba|selam|hey|hi|günaydın|iyi\s*akşamlar|iyi\s*günler)[!.?]*$/i,
       voiceCall: /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i,
-      whoIsGamze: /gamze\s*(bulluk|bolluk)?\s*(kim|kimdir|ne\s*iş\s*yapar)/i,
-      loveGamze: /gamze\s*(bulluk|bolluk)?('?u|'i|'yi)?\s*seviyor\s*musun/i,
-      creator: /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|kurucun\s*kim)/i,
+      whoIsGamze: /(gamze\s*(bulluk|bolluk)?\s*(kim|kimdir|ne\s*iş\s*yapar)|kurucun\s*kim)/i,
+      loveGamze: /(gamze\s*(bulluk|bolluk)?('?u|'i|'yi)?\s*seviyor\s*musun|onu\s*seviyor\s*musun|kurucunu\s*seviyor\s*musun|anneni\s*seviyor\s*musun)/i,
+      creator: /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni)/i,
       song: /(şarkı|parça|müzik|çal|dinlet|söyle)/i,
       editIntent: /(arka\s*plan|kaldır|sil|ekle|değiştir|renk|saç|göz|kıyafet|portre|stil|iyileştir|paris|neon|aydınlat|ışık|rötuş|düzenle|photoshop)/i,
       learn: /^(şunu hatırla|bunu öğren|kural:\s*|not al:\s*|bundan sonra\s+)(.+)/i,
@@ -95,7 +95,7 @@
       );
       if (m && m[1]) {
         var cand = m[1].trim();
-        if (!/kim|ne|nasıl|burada|hazır|kurucu|anne/i.test(cand)) {
+        if (!/kim|ne|nasıl|burada|hazır|kurucu|anne|gamze/i.test(cand)) {
           var formatted = cand
             .split(/\s+/)
             .map(function (w) {
@@ -110,7 +110,9 @@
 
     appendGivenName: function (text, knownUserName, isFounderVerified) {
       var t = String(text || "").trim();
-      if (!t || !knownUserName || isFounderVerified) return t;
+      if (!t || !knownUserName || isFounderVerified || NEXUS_CONFIG.isFounderText(knownUserName)) {
+        return t;
+      }
       var esc = knownUserName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       if (new RegExp("\\b" + esc + "\\b", "i").test(t)) return t;
       return t + " " + knownUserName;
