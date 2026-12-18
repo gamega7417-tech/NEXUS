@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEXUS — GB</title>
-  <link rel="manifest" href="./manifest.json?v=19" />
+  <link rel="manifest" href="./manifest.json?v=20" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="./sitemap.xml" />
@@ -464,7 +464,7 @@
       </span>
       <div>
         <div>NEXUS</div>
-        <div id="build-label" class="brand-sub">GB • v4</div>
+        <div id="build-label" class="brand-sub">GB • 2026.12-mod3</div>
       </div>
     </div>
     <div class="header-actions">
@@ -487,8 +487,11 @@
         <button id="mem-undo-btn" class="ghost" type="button">Son Kuralı Sil</button>
         <button id="mem-copy-btn" class="ghost" type="button">Yedek Kopyala</button>
         <button id="mem-import-btn" class="ghost" type="button">Yedek Yükle</button>
+        <button id="mem-export-file-btn" class="ghost" type="button">JSON İndir</button>
+        <button id="mem-import-file-btn" class="ghost" type="button">JSON Dosya Yükle</button>
         <button id="mem-reset-btn" class="ghost" type="button">Kuralları Sıfırla</button>
         <button id="mem-close-btn" class="ghost" type="button">Kapat</button>
+        <input id="mem-file-input" type="file" accept="application/json,.json" style="display:none;" />
       </div>
     </div>
 
@@ -582,16 +585,16 @@
     </div>
   </div>
 
-  <script src="./nexus-config.js?v=4"></script>
+  <script src="./nexus-config.js?v=202612-mod3"></script>
   <script>
     (function () {
       var MAX_RULES = 30;
       var MAX_BASE64_CHARS = 8000000;
 
       var FALLBACK_CFG = {
-        version: "fallback-v4",
+        version: "2026.12-mod3",
         workerUrl: "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev",
-        workerTimeoutMs: 10000,
+        workerTimeoutMs: 24000,
         specialSongUrl: "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV",
         specialSongNote: "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.",
         storageKeys: {
@@ -660,6 +663,9 @@
       var memUndoBtn = document.getElementById("mem-undo-btn");
       var memCopyBtn = document.getElementById("mem-copy-btn");
       var memImportBtn = document.getElementById("mem-import-btn");
+      var memExportFileBtn = document.getElementById("mem-export-file-btn");
+      var memImportFileBtn = document.getElementById("mem-import-file-btn");
+      var memFileInput = document.getElementById("mem-file-input");
       var memResetBtn = document.getElementById("mem-reset-btn");
       var memCloseBtn = document.getElementById("mem-close-btn");
       var quickChipsEl = document.getElementById("quick-chips");
@@ -714,6 +720,7 @@
       var liveRec = null;
       var thinkingTimer = null;
       var silenceRetryTimer = null;
+      var speakToken = 0;
 
       function setVoiceHint(msg) { if (voiceLiveHint) voiceLiveHint.textContent = msg || ""; }
       function clearSilenceRetry() { if (silenceRetryTimer) { clearTimeout(silenceRetryTimer); silenceRetryTimer = null; } }
@@ -833,19 +840,42 @@
       }
 
       function speak(text, onDone) {
+        var currentToken = ++speakToken;
         if (!voiceOn || typeof window.speechSynthesis === "undefined") {
           if (typeof onDone === "function") setTimeout(onDone, 300);
           return;
         }
         try {
           window.speechSynthesis.cancel();
-          var u = new SpeechSynthesisUtterance(String(text || "").slice(0, 420));
-          u.lang = "tr-TR";
-          u.onstart = function () { setSpeakingState(true); };
-          u.onend = function () { setSpeakingState(false); if (typeof onDone === "function") onDone(); };
-          u.onerror = function () { setSpeakingState(false); if (typeof onDone === "function") onDone(); };
-          window.speechSynthesis.speak(u);
-        } catch (e) { setSpeakingState(false); if (typeof onDone === "function") onDone(); }
+          var raw = String(text || "").replace(/\s+/g, " ").trim();
+          if (!raw) {
+            setSpeakingState(false);
+            if (typeof onDone === "function") onDone();
+            return;
+          }
+          var chunks = raw.match(/[^.!?]+[.!?]*|.+$/g) || [raw];
+          chunks = chunks.map(function (c) { return c.trim(); }).filter(Boolean);
+          var idx = 0;
+
+          function nextChunk() {
+            if (currentToken !== speakToken) return;
+            if (idx >= chunks.length) {
+              setSpeakingState(false);
+              if (typeof onDone === "function") onDone();
+              return;
+            }
+            var u = new SpeechSynthesisUtterance(chunks[idx++]);
+            u.lang = "tr-TR";
+            u.onstart = function () { if (currentToken === speakToken) setSpeakingState(true); };
+            u.onend = function () { if (currentToken === speakToken) nextChunk(); };
+            u.onerror = function () { if (currentToken === speakToken) nextChunk(); };
+            window.speechSynthesis.speak(u);
+          }
+          nextChunk();
+        } catch (e) {
+          setSpeakingState(false);
+          if (typeof onDone === "function") onDone();
+        }
       }
 
       function openVoiceCall() {
@@ -859,6 +889,7 @@
       }
 
       function endVoiceCall() {
+        speakToken++;
         stopMicBtnRecognition(); stopLiveRecognition();
         setVoiceHint("");
         voiceChatModeActive = false; setSpeakingState(false);
@@ -954,7 +985,7 @@
         return { x: ((src.clientX - rect.left) / rect.width) * sketchCanvas.width, y: ((src.clientY - rect.top) / rect.height) * sketchCanvas.height };
       }
       if (sketchBtn && sketchPanel) sketchBtn.addEventListener("click", function () { sketchPanel.classList.toggle("active"); });
-      if (sketchCloseBtn && sketchPanel) sketchCloseBtn.addEventListener("click", function () { sketchPanel.classList.remove("active"); });
+      if (sketchCloseBtn && sketchPanel) sketchPanel.addEventListener("click", function () { sketchPanel.classList.remove("active"); });
       if (sketchClearBtn && sketchCtx) sketchClearBtn.addEventListener("click", function () { sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height); });
       if (sketchCanvas && sketchCtx) {
         sketchCanvas.addEventListener("pointerdown", function (e) { drawing = true; lastPt = getCanvasPoint(e); });
@@ -996,8 +1027,9 @@
       }
 
       async function callWorker(payload) {
+        var timeoutMs = Number(CFG.workerTimeoutMs) || 24000;
         var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        var timer = controller ? setTimeout(function () { controller.abort(); }, CFG.workerTimeoutMs) : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs) : null;
         try {
           var res = await fetch(CFG.workerUrl, {
             method: "POST", headers: { "Content-Type": "application/json" },
@@ -1008,7 +1040,7 @@
           if (!res.ok || !data || data.ok === false) throw new Error((data && data.error) || raw || ("HTTP " + res.status));
           return data;
         } catch (err) {
-          if (err && err.name === "AbortError") throw new Error("Yanıt süresi doldu (10 sn).");
+          if (err && err.name === "AbortError") throw new Error("Yanıt süresi doldu (" + Math.round(timeoutMs / 1000) + " sn).");
           throw err;
         } finally { if (timer) clearTimeout(timer); }
       }
@@ -1128,7 +1160,7 @@
       if (voiceEl) {
         voiceEl.addEventListener("click", function () {
           voiceOn = !voiceOn; voiceEl.textContent = voiceOn ? "Ses: Açık" : "Ses: Kapalı";
-          if (!voiceOn && typeof window.speechSynthesis !== "undefined") { try { window.speechSynthesis.cancel(); } catch (e) {} setSpeakingState(false); }
+          if (!voiceOn && typeof window.speechSynthesis !== "undefined") { speakToken++; try { window.speechSynthesis.cancel(); } catch (e) {} setSpeakingState(false); }
         });
       }
       if (memoryEl && memoryDrawer) {
@@ -1160,6 +1192,50 @@
             if (typeof mem.interactions === "number" && mem.interactions >= 0) evolvedMemory.interactions = mem.interactions;
             saveMemory(); refreshMemoryDrawer(); setStatus("Yedek yüklendi");
           } catch (e) { setStatus("Geçersiz yedek JSON"); }
+        });
+      }
+      if (memExportFileBtn) {
+        memExportFileBtn.addEventListener("click", function () {
+          var payload = JSON.stringify(
+            {
+              version: CFG.version || "2026.12-mod3",
+              exportedAt: new Date().toISOString(),
+              userRole: isFounderVerified ? "founder_mother" : "guest",
+              memory: evolvedMemory
+            },
+            null,
+            2
+          );
+          var blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "nexus-gb-memory.json";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          setStatus("JSON indirildi");
+        });
+      }
+      if (memImportFileBtn && memFileInput) {
+        memImportFileBtn.addEventListener("click", function () { memFileInput.click(); });
+        memFileInput.addEventListener("change", function () {
+          var f = memFileInput.files && memFileInput.files[0];
+          memFileInput.value = "";
+          if (!f) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var parsed = JSON.parse(String(reader.result || ""));
+              var mem = parsed && parsed.memory ? parsed.memory : parsed;
+              if (!mem || !Array.isArray(mem.rules)) throw new Error("Geçersiz biçim");
+              evolvedMemory.rules = mem.rules.map(function (r) { return String(r || "").trim(); }).filter(Boolean).slice(-MAX_RULES);
+              if (typeof mem.interactions === "number" && mem.interactions >= 0) evolvedMemory.interactions = mem.interactions;
+              saveMemory(); refreshMemoryDrawer(); setStatus("JSON yüklendi");
+            } catch (e) { setStatus("Geçersiz JSON dosyası"); }
+          };
+          reader.readAsText(f, "utf-8");
         });
       }
       if (micEl) {
