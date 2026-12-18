@@ -1,127 +1,92 @@
 (function () {
-  function initNexusPhotoshop(ctx) {
-    if (!ctx) return;
-
-    var psBtn = document.getElementById("ps-btn");
-    var psPanel = document.getElementById("ps-panel");
-    var psCloseBtn = document.getElementById("ps-close");
-    var psResetBtn = document.getElementById("ps-reset");
-    var psFromMainBtn = document.getElementById("ps-from-main");
-    var psPromptEl = document.getElementById("ps-prompt");
-    var psRunBtn = document.getElementById("ps-run-btn");
-
-    var psBright = document.getElementById("ps-bright");
-    var psContrast = document.getElementById("ps-contrast");
-    var psSat = document.getElementById("ps-sat");
-    var psSharp = document.getElementById("ps-sharp");
-    var psBrightVal = document.getElementById("ps-bright-val");
-    var psContrastVal = document.getElementById("ps-contrast-val");
-    var psSatVal = document.getElementById("ps-sat-val");
-    var psSharpVal = document.getElementById("ps-sharp-val");
-
-    function syncLabels() {
-      if (psBrightVal && psBright) psBrightVal.textContent = psBright.value;
-      if (psContrastVal && psContrast) psContrastVal.textContent = psContrast.value;
-      if (psSatVal && psSat) psSatVal.textContent = psSat.value;
-      if (psSharpVal && psSharp) psSharpVal.textContent = psSharp.value;
-    }
-
-    [psBright, psContrast, psSat, psSharp].forEach(function (el) {
-      if (el) el.addEventListener("input", syncLabels);
-    });
-    syncLabels();
-
-    function openPanel() {
-      if (psPanel) psPanel.classList.add("active");
-    }
-
-    function togglePanel() {
-      if (psPanel) psPanel.classList.toggle("active");
-    }
-
-    if (psBtn) psBtn.addEventListener("click", togglePanel);
-    if (psCloseBtn && psPanel) {
-      psCloseBtn.addEventListener("click", function () {
-        psPanel.classList.remove("active");
-      });
-    }
-
-    if (psResetBtn) {
-      psResetBtn.addEventListener("click", function () {
-        if (psBright) psBright.value = "0";
-        if (psContrast) psContrast.value = "0";
-        if (psSat) psSat.value = "0";
-        if (psSharp) psSharp.value = "0";
-        if (psPromptEl) psPromptEl.value = "";
-        syncLabels();
-        ctx.setStatus("Photoshop sıfırlandı");
-      });
-    }
-
-    if (psFromMainBtn) {
-      psFromMainBtn.addEventListener("click", function () {
-        var mainImg = ctx.getMainImg();
-        var lastEdited = ctx.getLastEditedImageDataUrl();
-        if (!mainImg && lastEdited) {
-          var ext = ctx.extractBase64FromDataUrl(lastEdited);
-          if (ext) {
-            ctx.setMainImg({
-              dataUrl: lastEdited,
-              base64: ext.base64,
-              mimeType: ext.mimeType
-            });
-          }
-        }
-        ctx.renderAttachBar();
-        ctx.setStatus(ctx.getMainImg() ? "Görsel hazır" : "Önce görsel ekle");
-      });
-    }
-
-    function buildInstruction() {
-      var userPrompt = psPromptEl ? String(psPromptEl.value || "").trim() : "";
-      var b = psBright ? Number(psBright.value) : 0;
-      var c = psContrast ? Number(psContrast.value) : 0;
-      var s = psSat ? Number(psSat.value) : 0;
-      var sh = psSharp ? Number(psSharp.value) : 0;
-      var adj = [];
-      if (b) adj.push("parlaklık " + (b > 0 ? "+" + b : b));
-      if (c) adj.push("kontrast " + (c > 0 ? "+" + c : c));
-      if (s) adj.push("doygunluk " + (s > 0 ? "+" + s : s));
-      if (sh) adj.push("netlik +" + sh);
-      var base = userPrompt || "Görseli doğal ve profesyonel şekilde düzenle";
-      return adj.length ? base + " (" + adj.join(", ") + ")" : base;
-    }
-
-    if (psPanel) {
-      psPanel.addEventListener("click", function (e) {
-        var presetBtn = e.target && e.target.closest ? e.target.closest("[data-ps-preset]") : null;
-        if (!presetBtn) return;
-        var presetText = presetBtn.getAttribute("data-ps-preset") || "";
-        if (psPromptEl) psPromptEl.value = presetText;
-        if (psPanel) psPanel.classList.remove("active");
-        ctx.handleUserMessage(presetText || buildInstruction(), { forcePhotoshop: true });
-      });
-    }
-
-    if (psRunBtn) {
-      psRunBtn.addEventListener("click", function () {
-        var src = ctx.getMainImg() || (ctx.getLastEditedImageDataUrl() ? ctx.extractBase64FromDataUrl(ctx.getLastEditedImageDataUrl()) : null);
-        if (!src) {
-          ctx.setStatus("Önce görsel ekle");
-          return;
-        }
-        var instruction = buildInstruction();
-        if (psPanel) psPanel.classList.remove("active");
-        ctx.handleUserMessage(instruction, { forcePhotoshop: true });
-      });
-    }
-
-    window.NEXUS_PHOTOSHOP = {
-      open: openPanel,
-      toggle: togglePanel,
-      buildInstruction: buildInstruction
-    };
+  function clamp(v, min, max) {
+    var n = Number(v);
+    if (!Number.isFinite(n)) return 0;
+    return Math.max(min, Math.min(max, n));
   }
 
-  window.initNexusPhotoshop = initNexusPhotoshop;
+  function applyCanvasAdjustments(dataUrl, opts, cb) {
+    var img = new Image();
+    img.onload = function () {
+      var angle = ((Number(opts.rotate) || 0) % 360 + 360) % 360;
+      var swap = angle === 90 || angle === 270;
+      var w = swap ? img.height : img.width;
+      var h = swap ? img.width : img.height;
+
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, w);
+      canvas.height = Math.max(1, h);
+      var ctx = canvas.getContext("2d");
+
+      var bright = 100 + clamp(opts.brightness, -50, 50);
+      var contrast = 100 + clamp(opts.contrast, -50, 50);
+      var sat = 100 + clamp(opts.saturation, -50, 50);
+      var sepia = clamp(opts.warmth, 0, 60);
+
+      ctx.save();
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate((angle * Math.PI) / 180);
+      if (opts.flipX) ctx.scale(-1, 1);
+
+      ctx.filter =
+        "brightness(" + bright + "%) " +
+        "contrast(" + contrast + "%) " +
+        "saturate(" + sat + "%) " +
+        (sepia ? "sepia(" + sepia + "%) " : "");
+
+      ctx.drawImage(img, -img.width / 2, -img.height / 2, img.width, img.height);
+      ctx.restore();
+
+      var sharp = clamp(opts.sharpness, 0, 100);
+      if (sharp > 0) {
+        var sCanvas = document.createElement("canvas");
+        sCanvas.width = canvas.width;
+        sCanvas.height = canvas.height;
+        var sCtx = sCanvas.getContext("2d");
+        sCtx.filter = "contrast(" + (100 + sharp * 0.25) + "%)";
+        sCtx.drawImage(canvas, 0, 0);
+        ctx.save();
+        ctx.globalAlpha = Math.min(0.45, sharp / 220);
+        ctx.drawImage(sCanvas, 0, 0);
+        ctx.restore();
+      }
+
+      var vignette = clamp(opts.vignette, 0, 100);
+      if (vignette > 0) {
+        var cx = canvas.width / 2;
+        var cy = canvas.height / 2;
+        var rOuter = Math.hypot(cx, cy);
+        var grad = ctx.createRadialGradient(cx, cy, rOuter * 0.35, cx, cy, rOuter);
+        grad.addColorStop(0, "rgba(0,0,0,0)");
+        grad.addColorStop(1, "rgba(0,0,0," + (vignette / 100) * 0.72 + ")");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      cb(canvas.toDataURL("image/png"));
+    };
+    img.src = dataUrl;
+  }
+
+  function presetToOpts(preset) {
+    switch (preset) {
+      case "retouch":
+        return { brightness: 6, contrast: 8, saturation: 6, sharpness: 15, warmth: 5, vignette: 8 };
+      case "studio-light":
+        return { brightness: 12, contrast: 18, saturation: 4, sharpness: 25, warmth: 0, vignette: 18 };
+      case "cinematic":
+        return { brightness: -4, contrast: 22, saturation: -10, sharpness: 20, warmth: 18, vignette: 35 };
+      case "color":
+        return { brightness: 5, contrast: 12, saturation: 24, sharpness: 15, warmth: 8, vignette: 0 };
+      case "bw":
+        return { brightness: 4, contrast: 24, saturation: -100, sharpness: 20, warmth: 0, vignette: 20 };
+      default:
+        return { brightness: 0, contrast: 0, saturation: 0, sharpness: 0, warmth: 0, vignette: 0 };
+    }
+  }
+
+  window.NEXUS_LOCAL_PHOTOSHOP = {
+    apply: applyCanvasAdjustments,
+    presetToOpts: presetToOpts
+  };
 })();
