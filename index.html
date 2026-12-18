@@ -188,6 +188,14 @@
       font-size: 15px;
     }
 
+    .voice-hint {
+      font-size: 12px;
+      color: #fca5a5;
+      text-align: center;
+      min-height: 18px;
+      line-height: 1.4;
+    }
+
     .voice-controls-row {
       display: flex;
       gap: 10px;
@@ -294,6 +302,30 @@
       height: 24px;
       border-radius: 50%;
       object-fit: cover;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 18px 8px;
+    }
+
+    .quick-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid #2a2a35;
+      background: #121218;
+      color: #e4e4e7;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-chip:hover {
+      border-color: #ef4444;
+      background: #241013;
+      color: #ffffff;
     }
 
     .sketch-panel {
@@ -459,6 +491,13 @@
       </div>
     </div>
 
+    <div id="quick-chips" class="quick-chips" aria-label="Hızlı Komutlar">
+      <button class="quick-chip" type="button" data-prompt="Gamze Bulluk kimdir?">Kurucu Kim?</button>
+      <button class="quick-chip" type="button" data-prompt="kural: yanıtları kısa ve net ver">Kural Öğret</button>
+      <button class="quick-chip" type="button" data-action="voice">Sesli Sohbet</button>
+      <button class="quick-chip" type="button" data-prompt="Bana özel şarkıyı aç">Şarkı</button>
+    </div>
+
     <div id="attach-bar" class="attach-bar">
       <div id="main-chip" class="chip" style="display:none;">
         <img id="main-chip-img" alt="Görsel" />
@@ -529,6 +568,7 @@
         </svg>
       </span>
       <div id="voice-live-status" style="font-size:13px;color:#ef4444;font-weight:700;">Dinleniyor...</div>
+      <div id="voice-live-hint" class="voice-hint"></div>
       <div class="voice-controls-row">
         <button id="voice-toggle-mic-btn" class="ghost" type="button">Mikrofon: Açık</button>
         <button id="end-voice-call-btn" class="voice-end-btn" type="button">Görüşmeyi Bitir</button>
@@ -612,6 +652,7 @@
       var memCopyBtn = document.getElementById("mem-copy-btn");
       var memResetBtn = document.getElementById("mem-reset-btn");
       var memCloseBtn = document.getElementById("mem-close-btn");
+      var quickChipsEl = document.getElementById("quick-chips");
       var voiceEl = document.getElementById("voice-btn");
       var clearEl = document.getElementById("clear-btn");
       var micEl = document.getElementById("mic-btn");
@@ -620,6 +661,7 @@
       var voiceCallModal = document.getElementById("voice-call-modal");
       var closeVoiceModalBtn = document.getElementById("close-voice-modal-btn");
       var voiceLiveStatus = document.getElementById("voice-live-status");
+      var voiceLiveHint = document.getElementById("voice-live-hint");
       var voiceToggleMicBtn = document.getElementById("voice-toggle-mic-btn");
       var endVoiceCallBtn = document.getElementById("end-voice-call-btn");
 
@@ -660,6 +702,10 @@
       var lastPt = null;
       var liveRec = null;
       var thinkingTimer = null;
+      var silenceRetryTimer = null;
+
+      function setVoiceHint(msg) { if (voiceLiveHint) voiceLiveHint.textContent = msg || ""; }
+      function clearSilenceRetry() { if (silenceRetryTimer) { clearTimeout(silenceRetryTimer); silenceRetryTimer = null; } }
 
       function loadUserName() {
         try {
@@ -729,6 +775,7 @@
       }
 
       function stopLiveRecognition() {
+        clearSilenceRetry();
         if (liveRec) { try { liveRec.onend = null; liveRec.stop(); } catch (e) {} liveRec = null; }
       }
 
@@ -736,21 +783,39 @@
         stopLiveRecognition();
         if (!voiceChatModeActive || !liveCallMicEnabled) return;
         var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) return;
+        if (!SpeechRec) {
+          if (voiceLiveStatus) voiceLiveStatus.textContent = "Tarayıcı desteklemiyor";
+          setVoiceHint("Bu tarayıcıda canlı ses tanıma yok. Yazarak devam edebilirsin.");
+          return;
+        }
         liveRec = new SpeechRec();
         liveRec.lang = "tr-TR";
         liveRec.interimResults = false;
-        liveRec.onstart = function () { if (voiceLiveStatus) voiceLiveStatus.textContent = "Dinleniyor..."; };
+        liveRec.onstart = function () {
+          if (voiceLiveStatus) voiceLiveStatus.textContent = "Dinleniyor...";
+          setVoiceHint("Konuşmaya başla; yanıt bitince mikrofon otomatik yeniden açılır.");
+        };
+        liveRec.onerror = function (err) {
+          var code = err && err.error ? err.error : "";
+          if (code === "not-allowed" || code === "service-not-allowed") {
+            liveCallMicEnabled = false;
+            if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Kapalı";
+            if (voiceLiveStatus) voiceLiveStatus.textContent = "Mikrofon izni kapalı";
+            setVoiceHint("Adres çubuğundaki site ayarlarından mikrofon iznini aç.");
+            return;
+          }
+          setVoiceHint("Ses algılanamadı, tekrar deneniyor...");
+        };
         liveRec.onresult = function (event) {
           var t = event && event.results && event.results[0] && event.results[0][0] ? String(event.results[0][0].transcript || "").trim() : "";
           if (t) handleUserMessage(t, { fromVoiceCall: true });
         };
         liveRec.onend = function () {
           if (voiceChatModeActive && liveCallMicEnabled && !isBusy) {
-            setTimeout(function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy) startLiveRecognition(); }, 350);
+            silenceRetryTimer = setTimeout(function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy) startLiveRecognition(); }, 350);
           }
         };
-        try { liveRec.start(); } catch (e) {}
+        try { liveRec.start(); } catch (e) { setVoiceHint("Mikrofon başlatılamadı. 'Görüşmeyi Bitir' yapıp tekrar aç."); }
       }
 
       function speak(text, onDone) {
@@ -781,6 +846,7 @@
 
       function endVoiceCall() {
         stopMicBtnRecognition(); stopLiveRecognition();
+        setVoiceHint("");
         voiceChatModeActive = false; setSpeakingState(false);
         if (typeof window.speechSynthesis !== "undefined") { try { window.speechSynthesis.cancel(); } catch (e) {} }
         if (voiceCallModal) voiceCallModal.classList.remove("open");
@@ -951,7 +1017,9 @@
         var learnMatch = clean.match(CFG.triggers.learn);
         if (learnMatch && String(learnMatch[2] || "").trim()) {
           evolvedMemory.rules.push(String(learnMatch[2]).trim()); saveMemory();
-          addBotMessage("Tamamdır, bunu aklımda tutacağım.", { speakText: !opts.fromVoiceCall }); return;
+          addBotMessage("Tamamdır, bunu aklımda tutacağım.", { speakText: !opts.fromVoiceCall });
+          if (memoryDrawer && memoryDrawer.classList.contains("active")) refreshMemoryDrawer();
+          return;
         }
         if (CFG.triggers.showMemory.test(clean)) {
           addBotMessage(evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Henüz kayıtlı bir kural yok.", { speakText: !opts.fromVoiceCall, rawText: true }); return;
@@ -1005,6 +1073,16 @@
         } finally { stopThinkingTimer(); isBusy = false; setWorking(false); }
       }
 
+      if (quickChipsEl) {
+        quickChipsEl.addEventListener("click", function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest(".quick-chip") : null;
+          if (!btn) return;
+          if (btn.getAttribute("data-action") === "voice") { openVoiceCall(); return; }
+          var prompt = btn.getAttribute("data-prompt");
+          if (prompt) handleUserMessage(prompt);
+        });
+      }
+
       if (sendEl && inputEl) {
         sendEl.addEventListener("click", function () { var v = inputEl.value; inputEl.value = ""; handleUserMessage(v); });
         inputEl.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); var v = inputEl.value; inputEl.value = ""; handleUserMessage(v); } });
@@ -1048,7 +1126,10 @@
           stopLiveRecognition(); stopMicBtnRecognition();
           var rec = new SpeechRec(); window.__nexusBtnRec = rec; rec.lang = "tr-TR"; rec.interimResults = false;
           rec.onstart = function () { micEl.classList.add("listening"); setStatus("Dinleniyor..."); };
-          rec.onerror = function () { micEl.classList.remove("listening"); setStatus("Ses hatası"); };
+          rec.onerror = function (err) {
+            micEl.classList.remove("listening");
+            setStatus(err && err.error === "not-allowed" ? "Mikrofon izni kapalı" : "Ses hatası");
+          };
           rec.onend = function () { if (window.__nexusBtnRec === rec) window.__nexusBtnRec = null; micEl.classList.remove("listening"); setStatus("Hazır"); };
           rec.onresult = function (e) { var t = e && e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : ""; if (!t) return; if (inputEl) inputEl.value = t; handleUserMessage(t); };
           try { rec.start(); } catch (err) { micEl.classList.remove("listening"); setStatus("Mikrofon başlatılamadı"); }
@@ -1061,8 +1142,15 @@
         voiceToggleMicBtn.addEventListener("click", function () {
           liveCallMicEnabled = !liveCallMicEnabled;
           voiceToggleMicBtn.textContent = liveCallMicEnabled ? "Mikrofon: Açık" : "Mikrofon: Kapalı";
-          if (liveCallMicEnabled) startLiveRecognition(); else stopLiveRecognition();
+          if (liveCallMicEnabled) { setVoiceHint("Mikrofon hazır. Takılırsa 'Görüşmeyi Bitir' yapıp tekrar aç."); startLiveRecognition(); }
+          else { stopLiveRecognition(); setVoiceHint("Mikrofon kapalı. Konuşmak için tekrar aç."); }
         });
+      }
+
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: "microphone" }).then(function (perm) {
+          if (perm.state === "denied") { setStatus("Mikrofon izni kapalı"); setVoiceHint("Adres çubuğundaki site ayarlarından mikrofon iznini aç."); }
+        }).catch(function () {});
       }
 
       addBotMessage(CFG.messages.welcome, { speakText: false, rawText: true });
