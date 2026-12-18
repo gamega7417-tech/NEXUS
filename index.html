@@ -115,6 +115,21 @@
       background: #241013;
     }
 
+    button.voice-cta {
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid #ef4444;
+      background: #2a1014;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.voice-cta:hover {
+      background: #ef4444;
+    }
+
     .container {
       flex: 1;
       width: 100%;
@@ -282,6 +297,127 @@
       box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
     }
 
+    /* Sesli Sohbet Modal / Görüşme Ekranı */
+    .voice-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 6, 8, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .voice-modal-backdrop.open {
+      display: flex;
+    }
+
+    .voice-modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #0e0e14;
+      border: 1px solid #ef4444;
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 0 32px rgba(239, 68, 68, 0.25);
+    }
+
+    .voice-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .voice-char-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .voice-char-card {
+      background: #14141c;
+      border: 1px solid #2b2b38;
+      border-radius: 14px;
+      padding: 10px;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .voice-char-card.selected {
+      border-color: #ef4444;
+      background: #271014;
+    }
+
+    .voice-char-card img {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    .voice-stage-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+    }
+
+    .voice-live-avatar {
+      width: 132px;
+      height: 132px;
+      border-radius: 22px;
+      padding: 3px;
+      background: linear-gradient(135deg, #ef4444, #38bdf8);
+      animation: nexusBlink 4.4s infinite;
+    }
+
+    .voice-live-avatar.speaking {
+      animation: neonSpeakTalk 0.35s ease-in-out infinite alternate;
+    }
+
+    @keyframes nexusBlink {
+      0%, 93%, 100% { transform: scaleY(1); }
+      96.5% { transform: scaleY(0.12); }
+    }
+
+    .voice-live-avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 19px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .voice-controls-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .voice-end-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 0;
+      background: #ef4444;
+      color: #ffffff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     #chat {
       flex: 1;
       overflow-y: auto;
@@ -341,6 +477,13 @@
       border: 1px solid #2e2e3a;
       margin-top: 8px;
       display: block;
+    }
+
+    .msg-history-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
     }
 
     .attach-bar {
@@ -524,6 +667,7 @@
       <span class="dot"></span>
     </div>
     <div class="header-actions">
+      <button id="open-voice-call-btn" class="voice-cta" type="button">Sesli Sohbet</button>
       <button id="sketch-btn" class="ghost" type="button">Eskiz</button>
       <button id="memory-btn" class="ghost" type="button">Hafıza</button>
       <button id="voice-btn" class="ghost" type="button">Ses: Açık</button>
@@ -602,7 +746,7 @@
       <div class="composer">
         <button id="attach-btn" class="icon-btn" type="button" title="Görsel Ekle">📎</button>
         <button id="extra-btn" class="icon-btn" type="button" title="2. Görsel Ekle">➕</button>
-        <input id="msg-input" type="text" placeholder="Soru sor, kural öğret, maç sor, görsel incele veya şarkı iste..." autocomplete="off" />
+        <input id="msg-input" type="text" placeholder="Soru sor, kural öğret, fotoğraf düzenle veya şarkı iste..." autocomplete="off" />
         <button id="mic-btn" class="icon-btn" type="button" title="Sesli Yaz">🎙️</button>
         <button id="send-btn" class="send-btn" type="button">Gönder</button>
       </div>
@@ -622,6 +766,47 @@
     </div>
   </div>
 
+  <!-- Sesli Sohbet Karakter Seçim & Görüşme Ekranı -->
+  <div id="voice-call-modal" class="voice-modal-backdrop" role="dialog" aria-modal="true" aria-label="Sesli Sohbet">
+    <div class="voice-modal-card">
+      <div class="voice-modal-head">
+        <span>NEXUS Sesli Sohbet</span>
+        <button id="close-voice-modal-btn" class="ghost" type="button">✕</button>
+      </div>
+
+      <div id="voice-picker-view">
+        <div style="font-size:12.5px;color:#cbd5e1;margin-bottom:8px;">Karakter seç ve görüşmeyi başlat:</div>
+        <div class="voice-char-grid">
+          <button id="modal-pick-female" class="voice-char-card selected" type="button">
+            <img src="./neon-female.webp" alt="Kadın Karakter" />
+            <span>Kadın Karakter</span>
+          </button>
+          <button id="modal-pick-male" class="voice-char-card" type="button">
+            <img src="./neon-male.webp" alt="Erkek Karakter" />
+            <span>Erkek Karakter</span>
+          </button>
+        </div>
+        <div class="voice-controls-row" style="margin-top:12px;">
+          <button id="start-voice-call-btn" class="send-btn" type="button">Görüşmeyi Başlat</button>
+        </div>
+      </div>
+
+      <div id="voice-live-view" style="display:none;">
+        <div class="voice-stage-center">
+          <div id="voice-live-avatar" class="voice-live-avatar">
+            <img id="voice-live-img" src="./neon-female.webp" alt="Aktif Karakter" />
+          </div>
+          <div id="voice-live-name" style="font-weight:800;font-size:15px;">Neon Kadın #1</div>
+          <div id="voice-live-status" style="font-size:12.5px;color:#38bdf8;">Dinleniyor...</div>
+        </div>
+        <div class="voice-controls-row">
+          <button id="voice-toggle-mic-btn" class="ghost" type="button">Mikrofon: Açık</button>
+          <button id="end-voice-call-btn" class="voice-end-btn" type="button">Görüşmeyi Bitir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
@@ -632,18 +817,8 @@
       var SPECIAL_SONG_NOTE = "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
 
       var NEON_CHARACTERS = {
-        female: {
-          id: "female",
-          label: "Neon Kadın #1",
-          voicePitch: 1.2,
-          voiceRate: 1.02
-        },
-        male: {
-          id: "male",
-          label: "Neon Erkek #1",
-          voicePitch: 0.8,
-          voiceRate: 0.98
-        }
+        female: { id: "female", label: "Neon Kadın #1", voicePitch: 1.18, voiceRate: 1.02, img: "./neon-female.webp" },
+        male: { id: "male", label: "Neon Erkek #1", voicePitch: 0.82, voiceRate: 0.98, img: "./neon-male.webp" }
       };
 
       var WELCOME_MESSAGE =
@@ -670,6 +845,21 @@
       var voiceEl = document.getElementById("voice-btn");
       var clearEl = document.getElementById("clear-btn");
       var micEl = document.getElementById("mic-btn");
+
+      var openVoiceCallBtn = document.getElementById("open-voice-call-btn");
+      var voiceCallModal = document.getElementById("voice-call-modal");
+      var closeVoiceModalBtn = document.getElementById("close-voice-modal-btn");
+      var voicePickerView = document.getElementById("voice-picker-view");
+      var voiceLiveView = document.getElementById("voice-live-view");
+      var modalPickFemale = document.getElementById("modal-pick-female");
+      var modalPickMale = document.getElementById("modal-pick-male");
+      var startVoiceCallBtn = document.getElementById("start-voice-call-btn");
+      var voiceLiveAvatar = document.getElementById("voice-live-avatar");
+      var voiceLiveImg = document.getElementById("voice-live-img");
+      var voiceLiveName = document.getElementById("voice-live-name");
+      var voiceLiveStatus = document.getElementById("voice-live-status");
+      var voiceToggleMicBtn = document.getElementById("voice-toggle-mic-btn");
+      var endVoiceCallBtn = document.getElementById("end-voice-call-btn");
 
       var neonStageEl = document.getElementById("neon-stage");
       var neonAvatarWrapEl = document.getElementById("neon-avatar-wrap");
@@ -702,6 +892,7 @@
 
       var activeNeonId = "female";
       var voiceChatModeActive = false;
+      var liveCallMicEnabled = true;
       var speakTimer = null;
       var voiceOn = true;
       var isBusy = false;
@@ -709,9 +900,11 @@
       var chatHistory = loadChatHistory();
       var attachedMainImg = null;
       var attachedExtraImg = null;
+      var lastEditedImageDataUrl = null;
       var drawing = false;
       var lastPt = null;
       var availableVoices = [];
+      var liveRec = null;
 
       var CHAT_COMMAND_TRIGGER = /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i;
       var FEMALE_CMD = /^(kadın(\s*(sesi|karakter|ol))?|kadın\s*sesiyle\s*konuş)$/i;
@@ -721,6 +914,7 @@
       var LOVES_ME_TRIGGER = /(beni\s*seviyor\s*mu|gamze\s*beni\s*seviyor\s*mu)/i;
       var LOVE_GAMZE_TRIGGER = /(gamze('?yi)?\s*seviyor\s*musun|anneni\s*seviyor\s*musun|kurucunu\s*seviyor\s*musun)/i;
       var SONG_REQUEST_TRIGGER = /(şarkı|parça|müzik|çal|dinlet|söyle)/i;
+      var EDIT_INTENT_TRIGGER = /(arka\s*plan|kaldır|sil|ekle|değiştir|renk|saç|göz|kıyafet|portre|stil|iyileştir|paris|neon|aydınlat|ışık|rötuş|düzenle)/i;
       var LEARN_TRIGGER = /^(şunu hatırla|bunu öğren|kural:\s*|not al:\s*|bundan sonra\s+)(.+)/i;
       var SHOW_MEMORY_TRIGGER = /^(öğrendiklerin|hafızan|kuralların|neleri biliyorsun|gelişimin)\??$/i;
 
@@ -738,14 +932,14 @@
         var nextId = id === "male" ? "male" : "female";
         var cfg = NEON_CHARACTERS[nextId] || NEON_CHARACTERS.female;
         activeNeonId = cfg.id;
-        if (cfg.id === "male") {
-          document.body.dataset.nexusCharacter = "male";
-        } else {
-          document.body.dataset.nexusCharacter = "female";
-        }
+        document.body.dataset.nexusCharacter = cfg.id;
         if (neonCharNameEl) neonCharNameEl.textContent = cfg.label;
         if (pickNeonFemaleEl) pickNeonFemaleEl.classList.toggle("active", cfg.id === "female");
         if (pickNeonMaleEl) pickNeonMaleEl.classList.toggle("active", cfg.id === "male");
+        if (modalPickFemale) modalPickFemale.classList.toggle("selected", cfg.id === "female");
+        if (modalPickMale) modalPickMale.classList.toggle("selected", cfg.id === "male");
+        if (voiceLiveName) voiceLiveName.textContent = cfg.label;
+        if (voiceLiveImg) voiceLiveImg.src = cfg.img;
       }
 
       function setVoiceChatMode(active, statusLabel) {
@@ -761,27 +955,27 @@
           clearTimeout(speakTimer);
           speakTimer = null;
         }
+        var label = text || (active ? "Konuşuyor..." : (voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır"));
         if (neonStageEl) neonStageEl.classList.toggle("speaking", Boolean(active));
         if (neonAvatarWrapEl) neonAvatarWrapEl.classList.toggle("speaking", Boolean(active));
-        if (neonStateTextEl) {
-          neonStateTextEl.textContent = text || (active ? "Konuşuyor..." : (voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır"));
-        }
+        if (voiceLiveAvatar) voiceLiveAvatar.classList.toggle("speaking", Boolean(active));
+        if (neonStateTextEl) neonStateTextEl.textContent = label;
+        if (voiceLiveStatus) voiceLiveStatus.textContent = label;
       }
 
       function triggerSpeakingMotion(durationMs) {
         setNeonSpeaking(true, "Konuşuyor...");
         var wait = Math.min(Math.max(Number(durationMs) || 2400, 1200), 6000);
         speakTimer = setTimeout(function () {
-          setNeonSpeaking(false, voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır");
+          setNeonSpeaking(false, voiceChatModeActive ? (liveCallMicEnabled ? "Dinleniyor..." : "Mikrofon kapalı") : "Sohbete hazır");
         }, wait);
       }
 
       function pickCharacterVoice(gender) {
         if (typeof window.speechSynthesis === "undefined") return null;
         if (!availableVoices.length) refreshVoices();
-        var voices = availableVoices;
-        var trVoices = voices.filter(function (v) { return v && /tr/i.test(v.lang || ""); });
-        var pool = trVoices.length ? trVoices : voices;
+        var trVoices = availableVoices.filter(function (v) { return v && /tr/i.test(v.lang || ""); });
+        var pool = trVoices.length ? trVoices : availableVoices;
         if (!pool.length) return null;
 
         var femaleRegex = /(female|kadın|woman|gamze|didem|gizem|yelda|seda|deniz|zeynep|siri|google türkçe)/i;
@@ -790,16 +984,113 @@
         if (gender === "male") {
           return pool.find(function (v) { return maleRegex.test(v.name || ""); }) ||
             pool.find(function (v) { return !femaleRegex.test(v.name || ""); }) ||
-            pool[0];
+            null;
         }
         return pool.find(function (v) { return femaleRegex.test(v.name || ""); }) ||
           pool.find(function (v) { return !maleRegex.test(v.name || ""); }) ||
-          pool[0];
+          null;
       }
+
+      function stopLiveRecognition() {
+        if (liveRec) {
+          try { liveRec.onend = null; liveRec.stop(); } catch (e) {}
+          liveRec = null;
+        }
+      }
+
+      function startLiveRecognition() {
+        stopLiveRecognition();
+        if (!voiceChatModeActive || !liveCallMicEnabled) return;
+        var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          if (voiceLiveStatus) voiceLiveStatus.textContent = "Bu tarayıcıda canlı dinleme desteklenmiyor.";
+          return;
+        }
+        liveRec = new SpeechRec();
+        liveRec.lang = "tr-TR";
+        liveRec.interimResults = false;
+        liveRec.onstart = function () {
+          if (voiceLiveStatus && !voiceLiveAvatar.classList.contains("speaking")) {
+            voiceLiveStatus.textContent = "Dinleniyor...";
+          }
+        };
+        liveRec.onresult = function (ev) {
+          var transcript = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+          if (transcript && inputEl) {
+            inputEl.value = transcript;
+            sendMessage();
+          }
+        };
+        liveRec.onerror = function () {
+          if (voiceLiveStatus) voiceLiveStatus.textContent = "Mikrofon hatası veya izin bekleniyor.";
+        };
+        liveRec.onend = function () {
+          if (voiceChatModeActive && liveCallMicEnabled && !isBusy) {
+            setTimeout(startLiveRecognition, 450);
+          }
+        };
+        try { liveRec.start(); } catch (e) {}
+      }
+
+      function openVoiceModal(showLive) {
+        if (!voiceCallModal) return;
+        voiceCallModal.classList.add("open");
+        if (voicePickerView) voicePickerView.style.display = showLive ? "none" : "block";
+        if (voiceLiveView) voiceLiveView.style.display = showLive ? "block" : "none";
+      }
+
+      function endVoiceCall() {
+        stopLiveRecognition();
+        liveCallMicEnabled = false;
+        setVoiceChatMode(false, "Görüşme bitti");
+        setNeonSpeaking(false, "Görüşme bitti");
+        if (typeof window.speechSynthesis !== "undefined") {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        if (voiceCallModal) voiceCallModal.classList.remove("open");
+        if (voicePickerView) voicePickerView.style.display = "block";
+        if (voiceLiveView) voiceLiveView.style.display = "none";
+        setStatus("Hazır");
+      }
+
+      if (openVoiceCallBtn) {
+        openVoiceCallBtn.addEventListener("click", function () {
+          openVoiceModal(voiceChatModeActive);
+        });
+      }
+      if (closeVoiceModalBtn) {
+        closeVoiceModalBtn.addEventListener("click", function () {
+          if (voiceCallModal) voiceCallModal.classList.remove("open");
+        });
+      }
+      if (modalPickFemale) modalPickFemale.addEventListener("click", function () { applyNeonCharacter("female"); });
+      if (modalPickMale) modalPickMale.addEventListener("click", function () { applyNeonCharacter("male"); });
+      if (startVoiceCallBtn) {
+        startVoiceCallBtn.addEventListener("click", function () {
+          liveCallMicEnabled = true;
+          if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Açık";
+          setVoiceChatMode(true, "Dinleniyor...");
+          openVoiceModal(true);
+          var cfg = NEON_CHARACTERS[activeNeonId] || NEON_CHARACTERS.female;
+          speakText(cfg.label + " ile görüşme başladı.");
+          startLiveRecognition();
+        });
+      }
+      if (voiceToggleMicBtn) {
+        voiceToggleMicBtn.addEventListener("click", function () {
+          liveCallMicEnabled = !liveCallMicEnabled;
+          voiceToggleMicBtn.textContent = "Mikrofon: " + (liveCallMicEnabled ? "Açık" : "Kapalı");
+          if (liveCallMicEnabled) startLiveRecognition();
+          else {
+            stopLiveRecognition();
+            if (voiceLiveStatus) voiceLiveStatus.textContent = "Mikrofon kapalı";
+          }
+        });
+      }
+      if (endVoiceCallBtn) endVoiceCallBtn.addEventListener("click", endVoiceCall);
 
       if (pickNeonFemaleEl) {
         pickNeonFemaleEl.addEventListener("click", function () {
-          document.body.dataset.nexusCharacter = "female";
           applyNeonCharacter("female");
           var fMsg = "Neon Kadın #1 ve kadın sesi aktif.";
           triggerSpeakingMotion(1800);
@@ -808,7 +1099,6 @@
       }
       if (pickNeonMaleEl) {
         pickNeonMaleEl.addEventListener("click", function () {
-          document.body.dataset.nexusCharacter = "male";
           applyNeonCharacter("male");
           var mMsg = "Neon Erkek #1 ve erkek sesi aktif.";
           triggerSpeakingMotion(1800);
@@ -882,7 +1172,7 @@
         saveMemory();
       }
 
-      function autoEvolveFromTurn(userText, botReply) {
+      function autoEvolveFromTurn(userText) {
         if (/yanlış|eksik|olmamış|düzelt|hatalı/i.test(userText)) {
           var lesson = "Geri bildirim sonrası dikkat: " + userText.slice(0, 120);
           if (evolvedMemory.corrections.indexOf(lesson) === -1) {
@@ -937,6 +1227,7 @@
       }
 
       function setImage(dataUrl, isExtra) {
+        lastEditedImageDataUrl = null;
         if (isExtra) {
           if (!attachedMainImg) attachedMainImg = dataUrl;
           else attachedExtraImg = dataUrl;
@@ -999,14 +1290,31 @@
           outImg.style.maxHeight = "340px";
           d.appendChild(outImg);
 
+          var bar = document.createElement("div");
+          bar.className = "msg-history-bar";
+
           var dl = document.createElement("a");
           dl.href = opts.imageDataUrl;
           dl.download = "nexus-gorsel.png";
           dl.textContent = "Görseli İndir (PNG)";
           dl.className = "nexus-link";
-          dl.style.display = "inline-block";
-          dl.style.marginTop = "8px";
-          d.appendChild(dl);
+          bar.appendChild(dl);
+
+          if (opts.previousImageDataUrl) {
+            var toggleBtn = document.createElement("button");
+            toggleBtn.type = "button";
+            toggleBtn.className = "ghost";
+            toggleBtn.textContent = "Önceki Halini Gör";
+            var showingPrev = false;
+            toggleBtn.addEventListener("click", function () {
+              showingPrev = !showingPrev;
+              outImg.src = showingPrev ? opts.previousImageDataUrl : opts.imageDataUrl;
+              toggleBtn.textContent = showingPrev ? "Düzenlenmiş Hali" : "Önceki Halini Gör";
+            });
+            bar.appendChild(toggleBtn);
+          }
+
+          d.appendChild(bar);
         }
         chatEl.appendChild(d);
         chatEl.scrollTop = chatEl.scrollHeight;
@@ -1022,6 +1330,7 @@
 
       function speakText(txt) {
         if (!voiceOn || !txt || typeof window.speechSynthesis === "undefined") return;
+        stopLiveRecognition();
         try {
           window.speechSynthesis.cancel();
           var gender = document.body.dataset.nexusCharacter === "male" ? "male" : "female";
@@ -1031,10 +1340,20 @@
           u.pitch = cfg.voicePitch;
           u.rate = cfg.voiceRate;
           var chosenVoice = pickCharacterVoice(gender);
-          if (chosenVoice) u.voice = chosenVoice;
+          if (chosenVoice) {
+            u.voice = chosenVoice;
+          } else if (voiceLiveStatus && voiceChatModeActive) {
+            voiceLiveStatus.textContent = "Cihazda doğrulanmış cinsiyet sesi bulunamadı";
+          }
           u.onstart = function () { setNeonSpeaking(true, cfg.label + " konuşuyor..."); };
-          u.onend = function () { setNeonSpeaking(false, voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır"); };
-          u.onerror = function () { setNeonSpeaking(false, voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır"); };
+          u.onend = function () {
+            setNeonSpeaking(false, voiceChatModeActive ? (liveCallMicEnabled ? "Dinleniyor..." : "Mikrofon kapalı") : "Sohbete hazır");
+            if (voiceChatModeActive && liveCallMicEnabled) startLiveRecognition();
+          };
+          u.onerror = function () {
+            setNeonSpeaking(false, voiceChatModeActive ? (liveCallMicEnabled ? "Dinleniyor..." : "Mikrofon kapalı") : "Sohbete hazır");
+            if (voiceChatModeActive && liveCallMicEnabled) startLiveRecognition();
+          };
           window.speechSynthesis.speak(u);
         } catch (e) {
           setNeonSpeaking(false, voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır");
@@ -1043,7 +1362,6 @@
 
       function handleLocalIntent(q) {
         if (FEMALE_CMD.test(q)) {
-          document.body.dataset.nexusCharacter = "female";
           applyNeonCharacter("female");
           var fMsg = "Neon Kadın #1 ve kadın sesi aktif.";
           addBot("NEXUS GB", [fMsg]);
@@ -1053,7 +1371,6 @@
         }
 
         if (MALE_CMD.test(q)) {
-          document.body.dataset.nexusCharacter = "male";
           applyNeonCharacter("male");
           var mMsg = "Neon Erkek #1 ve erkek sesi aktif.";
           addBot("NEXUS GB", [mMsg]);
@@ -1063,9 +1380,10 @@
         }
 
         if (CHAT_COMMAND_TRIGGER.test(q)) {
-          setVoiceChatMode(true, "Sesli sohbet aktif");
-          var gender = document.body.dataset.nexusCharacter === "male" ? "male" : "female";
-          var cfg = NEON_CHARACTERS[gender] || NEON_CHARACTERS.female;
+          liveCallMicEnabled = true;
+          setVoiceChatMode(true, "Dinleniyor...");
+          openVoiceModal(true);
+          var cfg = NEON_CHARACTERS[activeNeonId] || NEON_CHARACTERS.female;
           var voiceMsg = cfg.label + " ile sesli sohbet modunu açtım. Seni dinliyorum!";
           addBot("NEXUS SESLİ SOHBET", [voiceMsg]);
           chatHistory.push({ role: "model", parts: [{ text: voiceMsg }] });
@@ -1149,6 +1467,9 @@
           return;
         }
 
+        var sourceImgForEdit = mainImg || extraImg || (EDIT_INTENT_TRIGGER.test(q) ? lastEditedImageDataUrl : null);
+        var previousImgForDiff = sourceImgForEdit;
+
         var promptText = q || (extraImg
           ? "Bu iki görseli karşılaştır ve incele; detayları net Türkçe ile açıkla."
           : "Bu görseli incele ve detayları net Türkçe ile açıkla.");
@@ -1160,14 +1481,15 @@
 
         var mainParts = splitDataUrl(mainImg);
         var extraParts = splitDataUrl(extraImg);
-        var isImageQuery = Boolean(mainParts || extraParts);
+        var prevParts = splitDataUrl(sourceImgForEdit);
+        var isImageQuery = Boolean(mainParts || extraParts || (lastEditedImageDataUrl && EDIT_INTENT_TRIGGER.test(q)));
 
         var payload = isImageQuery
           ? {
               action: "chat-image-edit",
               instruction: promptText + "\nBağlam: " + buildEvolutionContext(),
-              imageBase64: mainParts ? mainParts.base64 : (extraParts ? extraParts.base64 : ""),
-              mimeType: mainParts ? mainParts.mimeType : (extraParts ? extraParts.mimeType : "image/png"),
+              imageBase64: mainParts ? mainParts.base64 : (extraParts ? extraParts.base64 : (prevParts ? prevParts.base64 : "")),
+              mimeType: mainParts ? mainParts.mimeType : (extraParts ? extraParts.mimeType : (prevParts ? prevParts.mimeType : "image/png")),
               extraImageBase64: mainParts && extraParts ? extraParts.base64 : "",
               extraMimeType: mainParts && extraParts ? extraParts.mimeType : ""
             }
@@ -1209,11 +1531,25 @@
               triggerSpeakingMotion(2200);
               return;
             }
-            var reply = d.reply || d.text || "Yanıt alındı.";
-            addBot("NEXUS", [reply], { imageDataUrl: d.imageDataUrl || null });
+
+            if (isImageQuery && !d.imageDataUrl) {
+              var warn = d.reply || "Görsel düzenleme çıktısı alınamadı. Worker tarafında görsel modeli/kotası doğrulanmalı.";
+              addBot("NEXUS UYARI", [warn]);
+              return;
+            }
+
+            if (d.imageDataUrl) {
+              lastEditedImageDataUrl = d.imageDataUrl;
+            }
+
+            var reply = d.reply || d.text || "Düzenleme tamamlandı.";
+            addBot("NEXUS", [reply], {
+              imageDataUrl: d.imageDataUrl || null,
+              previousImageDataUrl: d.imageDataUrl ? previousImgForDiff : null
+            });
             chatHistory.push({ role: "model", parts: [{ text: reply }] });
             saveChatHistory();
-            autoEvolveFromTurn(promptText, reply);
+            autoEvolveFromTurn(promptText);
             triggerSpeakingMotion(reply.length * 32);
             speakText(reply);
           })
@@ -1221,6 +1557,7 @@
             setBusy(false, "Hata");
             setNeonSpeaking(false, voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır");
             addBot("NEXUS UYARI", [(err && err.message) || "Bağlantı sırasında bir sorun oluştu."]);
+            if (voiceChatModeActive && liveCallMicEnabled) startLiveRecognition();
           });
       }
 
@@ -1284,14 +1621,10 @@
       }
 
       if (sketchBtn && sketchPanel) {
-        sketchBtn.addEventListener("click", function () {
-          sketchPanel.classList.toggle("active");
-        });
+        sketchBtn.addEventListener("click", function () { sketchPanel.classList.toggle("active"); });
       }
       if (sketchCloseBtn && sketchPanel) {
-        sketchCloseBtn.addEventListener("click", function () {
-          sketchPanel.classList.remove("active");
-        });
+        sketchCloseBtn.addEventListener("click", function () { sketchPanel.classList.remove("active"); });
       }
       if (sketchClearBtn && sketchCtx && sketchCanvas) {
         sketchClearBtn.addEventListener("click", function () {
@@ -1333,11 +1666,7 @@
           voiceOn = !voiceOn;
           voiceEl.textContent = "Ses: " + (voiceOn ? "Açık" : "Kapalı");
           if (!voiceOn) {
-            setVoiceChatMode(false);
-            setNeonSpeaking(false, "Sohbete hazır");
-            if (typeof window.speechSynthesis !== "undefined") {
-              window.speechSynthesis.cancel();
-            }
+            endVoiceCall();
           }
         });
       }
@@ -1354,9 +1683,9 @@
       if (clearEl) {
         clearEl.addEventListener("click", function () {
           chatHistory = [];
+          lastEditedImageDataUrl = null;
           saveChatHistory();
-          setVoiceChatMode(false);
-          setNeonSpeaking(false, "Sohbete hazır");
+          endVoiceCall();
           if (chatEl) chatEl.innerHTML = "";
           addBot("NEXUS GB", [WELCOME_MESSAGE]);
           setStatus("Hazır");
