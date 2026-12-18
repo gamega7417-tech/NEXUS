@@ -1,5 +1,5 @@
 window.NEXUS_CONFIG = {
-  version: "v5",
+  version: "2026.12-mod3",
   workerUrl: "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev",
   workerTimeoutMs: 24000,
   specialSongUrl: "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV",
