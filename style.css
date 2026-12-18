@@ -1,386 +1,444 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+};
+
+const MODEL_CHAT_FAST = "gemini-2.5-flash";
+const MODEL_CHAT_PRO = "gemini-2.5-flash";
+const IMAGE_EDIT_MODELS = [
+  "gemini-2.5-flash-image",
+  "gemini-3-pro-image-preview",
+];
+
+const ALLOWED_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+]);
+
+const MAX_BASE64_CHARS = 8_000_000;
+
+const SYSTEM_CHAT =
+  "Sen NEXUS adlı Türkçe asistansın. Kısa, net ve doğal yanıt ver. " +
+  "Sohbet bağlamında eski sahneleri tekrarlama. " +
+  "KİMLİK KURALI: " +
+  "1) Konuştuğun kişinin adını henüz bilmiyorsan asla 'Gamze' diye hitap etme; ilk fırsatta kiminle konuştuğunu kısaca sor. " +
+  "2) Kullanıcı adını söylerse veya bağlamda bir isim belirtilirse o ismi kaydet ve yanıtlarının sonuna ekle (örneğin '... — Ali'). " +
+  "3) 'Gamze Bulluk' adı geçerse veya kullanıcı kendini Gamze Bulluk olarak tanıtırsa, onun NEXUS'un kurucusu ve annen olduğunu bil; saygılı ve sıcak bir dille yanıtla. " +
+  "4) Başka biri konuşuyorsa ona 'Gamze' deme; kendi adını kullan veya isim netleşene kadar isimsiz hitap et.";
+
+const SYSTEM_IMAGE_EDIT =
+  "Sen NEXUS Görsel Düzenleme Motorusun. Harici program, arayüz veya ayar açıklaması yapma. " +
+  "Görevin yalnızca verilen görseli kullanıcının komutuna göre düzenleyip yeni görsel (inlineData) üretmektir.";
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-body {
-  margin: 0;
-  min-height: 100dvh;
-  background: #060608;
-  color: #ffffff;
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden;
+function isHighDemandError(err) {
+  const status = err && typeof err.status === "number" ? err.status : 0;
+  const msg = String((err && err.message) || "");
+  return (
+    status === 503 ||
+    /high demand|overloaded|unavailable|try again later/i.test(msg)
+  );
 }
 
-header {
-  min-height: 64px;
-  padding: 10px 18px;
-  background: #0c0c10;
-  border-bottom: 1px solid #262630;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
+function jsonResponse(obj, status = 200) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      ...CORS_HEADERS,
+    },
+  });
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 900;
-  font-size: 18px;
-  letter-spacing: 2px;
-  color: #ffffff;
+function getApiKey(env) {
+  return (
+    (env && (env.GEMINI_API_KEY || env.GOOGLE_API_KEY || env.API_KEY)) || ""
+  ).trim();
 }
 
-.brand-sub {
-  font-size: 11px;
-  font-weight: 700;
-  color: #ef4444;
-  letter-spacing: 1px;
+function normalizeMimeType(mime) {
+  const clean = String(mime || "image/png").trim().toLowerCase();
+  if (clean === "image/jpg") return "image/jpeg";
+  return ALLOWED_MIME_TYPES.has(clean) ? clean : null;
 }
 
-.dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #ef4444;
-  box-shadow: 0 0 10px #ef4444;
+function validateBase64Image(base64, mimeType, label = "Görsel") {
+  if (!base64) return null;
+  if (typeof base64 !== "string" || base64.length > MAX_BASE64_CHARS) {
+    const err = new Error(`${label} boyutu sınırını aşıyor (maksimum ~6 MB).`);
+    err.status = 413;
+    throw err;
+  }
+  const normalizedMime = normalizeMimeType(mimeType);
+  if (!normalizedMime) {
+    const err = new Error(
+      `${label} için desteklenmeyen MIME türü: ${mimeType || "bilinmiyor"}.`
+    );
+    err.status = 415;
+    throw err;
+  }
+  return normalizedMime;
 }
 
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+function formatFriendlyError(err) {
+  const status = err && typeof err.status === "number" ? err.status : 500;
+  const raw = String((err && err.message) || "Beklenmeyen hata.");
+
+  if (status === 503 || /high demand|overloaded|unavailable/i.test(raw)) {
+    return {
+      status: 503,
+      message:
+        "Görsel modeli şu an yoğun. Birkaç saniye bekleyip tekrar deneyin.",
+    };
+  }
+  if (status === 429 || /quota|rate limit|resource_exhausted/i.test(raw)) {
+    return {
+      status: 429,
+      message:
+        "API kotası veya istek sınırı aşıldı. Bir süre bekleyip tekrar deneyin.",
+    };
+  }
+  if (status === 403 || /api key|permission|billing/i.test(raw)) {
+    return {
+      status: 403,
+      message:
+        "API anahtarı yetkisi veya model erişimi reddedildi. Worker Secret ayarını kontrol edin.",
+    };
+  }
+  return { status, message: raw.slice(0, 400) };
 }
 
-#status {
-  font-size: 12px;
-  color: #ef4444;
-  font-weight: 700;
+function buildPhotoshopPrompt(instruction, preset = "") {
+  const cleanInst = String(instruction || "").trim();
+  const presetMap = {
+    background:
+      "Arka planı temiz ve gerçekçi biçimde değiştir; ana öznenin kenarlarını keskin tut.",
+    retouch:
+      "Doğal cilt dokusunu ve yüz oranlarını koruyarak hafif ışık, kontrast ve netlik rötuşu yap.",
+    color:
+      "Renk derecelendirmesini ve ortam ışığını dengeli, sinematik ve doğal hale getir.",
+    remove:
+      "İstenmeyen nesneyi veya detayı iz bırakmadan temizle; çevresel dokuyu doğal doldur.",
+  };
+  const presetNote = presetMap[preset] ? `Ön ayar: ${presetMap[preset]} ` : "";
+  return (
+    `${presetNote}Verilen görseli şu komuta göre düzenle: "${cleanInst}". ` +
+    "Kişinin yüzünü, kimliğini ve ana yapısını koru. Açıklama yazma, doğrudan düzenlenmiş görseli döndür."
+  );
 }
 
-button.ghost,
-a.ghost-link {
-  padding: 7px 12px;
-  border-radius: 9px;
-  border: 1px solid #2a2a35;
-  background: #14141c;
-  color: #ffffff;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
+async function callGemini(apiKey, model, contents, systemText, extraConfig = {}) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+    model
+  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const body = {
+    systemInstruction: {
+      parts: [{ text: systemText }],
+    },
+    contents,
+    ...extraConfig,
+  };
+
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+  const rawText = await res.text();
+  let parsed = null;
+  try {
+    parsed = rawText ? JSON.parse(rawText) : null;
+  } catch (_) {}
+
+  if (!res.ok) {
+    const apiErr =
+      (parsed && parsed.error && parsed.error.message) ||
+      rawText ||
+      `Gemini HTTP ${res.status}`;
+    const err = new Error(String(apiErr).slice(0, 400));
+    err.status = res.status;
+    throw err;
+  }
+
+  return parsed || {};
 }
 
-button.ghost:hover,
-a.ghost-link:hover {
-  border-color: #ef4444;
-  background: #241013;
+function extractTextAndImage(geminiJson) {
+  let reply = "";
+  let imageDataUrl = null;
+
+  const candidates = Array.isArray(geminiJson.candidates)
+    ? geminiJson.candidates
+    : [];
+  for (const cand of candidates) {
+    const parts =
+      cand && cand.content && Array.isArray(cand.content.parts)
+        ? cand.content.parts
+        : [];
+    for (const part of parts) {
+      if (typeof part.text === "string" && part.text.trim()) {
+        reply += (reply ? "\n" : "") + part.text.trim();
+      }
+      const inline = part.inlineData || part.inline_data;
+      if (inline && inline.data) {
+        const mime =
+          normalizeMimeType(inline.mimeType || inline.mime_type) || "image/png";
+        imageDataUrl = `data:${mime};base64,${inline.data}`;
+      }
+    }
+  }
+
+  return { reply, imageDataUrl };
 }
 
-.container {
-  flex: 1;
-  width: 100%;
-  max-width: 920px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
+function sanitizeHistory(history) {
+  if (!Array.isArray(history)) return [];
+  return history
+    .slice(-6)
+    .filter((item) => item && typeof item === "object")
+    .map((item) => {
+      const role = item.role === "user" ? "user" : "model";
+      const parts = Array.isArray(item.parts)
+        ? item.parts
+            .filter((p) => p && typeof p.text === "string" && p.text.trim())
+            .map((p) => ({ text: p.text.trim() }))
+        : [];
+      return parts.length ? { role, parts } : null;
+    })
+    .filter(Boolean);
 }
 
-.neon-stage {
-  display: none;
-  margin: 14px 18px 0;
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #111118 0%, #170d12 100%);
-  border: 1px solid #ef4444;
-  box-shadow: 0 0 18px rgba(239, 68, 68, 0.25);
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+async function runImageEditModel(apiKey, parts) {
+  const contents = [{ role: "user", parts }];
+  let lastErr = null;
+
+  for (const modelName of IMAGE_EDIT_MODELS) {
+    for (const modalities of [["IMAGE"], ["IMAGE", "TEXT"]]) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const res = await callGemini(apiKey, modelName, contents, SYSTEM_IMAGE_EDIT, {
+            generationConfig: { responseModalities: modalities },
+          });
+          const extracted = extractTextAndImage(res);
+          if (extracted.imageDataUrl) {
+            return { ...extracted, model: modelName };
+          }
+          lastErr = new Error(`${modelName} görsel çıktısı üretmedi.`);
+        } catch (err) {
+          lastErr = err;
+          if (isHighDemandError(err) && attempt === 0) {
+            await sleep(800);
+            continue;
+          }
+          break;
+        }
+      }
+    }
+  }
+
+  throw lastErr || new Error("Görsel düzenleme modeli şu an yanıt vermiyor.");
 }
 
-body[data-nexus-voice-active="true"] .neon-stage {
-  display: flex;
+async function handlePhotoshopEdit(apiKey, payload) {
+  const instruction = String(
+    payload.instruction || payload.prompt || payload.query || ""
+  ).trim();
+  const preset = String(payload.preset || "").trim().toLowerCase();
+  const imageBase64 = String(payload.imageBase64 || "").trim();
+  const extraImageBase64 = String(payload.extraImageBase64 || "").trim();
+
+  if (!imageBase64 && !extraImageBase64) {
+    return jsonResponse(
+      { ok: false, error: "Düzenlenecek görsel verisi (imageBase64) eksik." },
+      400
+    );
+  }
+  if (!instruction) {
+    return jsonResponse(
+      { ok: false, error: "Düzenleme komutu (instruction) boş olamaz." },
+      400
+    );
+  }
+
+  const mimeType = imageBase64
+    ? validateBase64Image(imageBase64, payload.mimeType, "Ana görsel")
+    : "image/png";
+  const extraMimeType = extraImageBase64
+    ? validateBase64Image(extraImageBase64, payload.extraMimeType, "2. görsel")
+    : "image/png";
+
+  const parts = [{ text: buildPhotoshopPrompt(instruction, preset) }];
+  if (imageBase64) {
+    parts.push({ inlineData: { mimeType, data: imageBase64 } });
+  }
+  if (extraImageBase64) {
+    parts.push({
+      inlineData: { mimeType: extraMimeType, data: extraImageBase64 },
+    });
+  }
+
+  const result = await runImageEditModel(apiKey, parts);
+  if (!result.imageDataUrl) {
+    return jsonResponse(
+      {
+        ok: false,
+        code: "NO_IMAGE_OUTPUT",
+        error:
+          "Seçili model görsel çıktısı üretmedi. Görsel düzenleme destekleyen model adını kontrol edin.",
+      },
+      422
+    );
+  }
+
+  return jsonResponse({
+    ok: true,
+    model: result.model,
+    preset: preset || "custom",
+    reply: result.reply || "Görsel düzenleme tamamlandı.",
+    imageDataUrl: result.imageDataUrl,
+  });
 }
 
-.neon-char-img {
-  display: none;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 12px;
+function handleSongSearch(payload) {
+  const q = String(payload.songQuery || payload.query || "").trim();
+  const encoded = encodeURIComponent(q || "müzik");
+  return jsonResponse({
+    ok: true,
+    action: "song-search",
+    query: q,
+    info: `"${q || "Müzik"}" için arama bağlantıları hazırlandı.`,
+    youtubeUrl: `https://www.youtube.com/results?search_query=${encoded}`,
+    spotifyUrl: `https://open.spotify.com/search/${encoded}`,
+  });
 }
 
-body[data-nexus-character="female"] .neon-char-img[data-gender="female"],
-body[data-nexus-character="male"] .neon-char-img[data-gender="male"] {
-  display: block;
+async function handleChat(apiKey, payload) {
+  const query = String(
+    payload.query || payload.message || payload.instruction || ""
+  ).trim();
+  const contextNote = String(payload.contextNote || "").trim();
+  const knownUserName = String(payload.knownUserName || "").trim();
+  const userRole = String(payload.userRole || "").trim();
+  const history = sanitizeHistory(payload.history);
+  const imageBase64 = String(payload.imageBase64 || "").trim();
+  const extraImageBase64 = String(payload.extraImageBase64 || "").trim();
+
+  const hasImages = Boolean(imageBase64 || extraImageBase64);
+  const userParts = [];
+
+  const identityNote = knownUserName
+    ? `[Aktif kullanıcı: ${knownUserName}${userRole === "founder_mother" ? " (NEXUS'un kurucusu ve annesi)" : ""}]`
+    : "[Aktif kullanıcı: Bilinmiyor — 'Gamze' deme, kiminle konuştuğunu sor]";
+
+  const combinedText = [
+    identityNote,
+    query || (hasImages ? "Bu görseli incele ve yorumla." : ""),
+    contextNote ? `[Bağlam: ${contextNote}]` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  if (combinedText) {
+    userParts.push({ text: combinedText });
+  }
+
+  if (imageBase64) {
+    const mimeType = validateBase64Image(
+      imageBase64,
+      payload.mimeType,
+      "Ana görsel"
+    );
+    userParts.push({ inlineData: { mimeType, data: imageBase64 } });
+  }
+
+  if (extraImageBase64) {
+    const extraMimeType = validateBase64Image(
+      extraImageBase64,
+      payload.extraMimeType,
+      "2. görsel"
+    );
+    userParts.push({
+      inlineData: { mimeType: extraMimeType, data: extraImageBase64 },
+    });
+  }
+
+  if (!userParts.length) {
+    return jsonResponse({ ok: false, error: "Boş mesaj gönderilemez." }, 400);
+  }
+
+  const contents = [...history, { role: "user", parts: userParts }];
+  const selectedModel = hasImages ? MODEL_CHAT_PRO : MODEL_CHAT_FAST;
+  const chatJson = await callGemini(apiKey, selectedModel, contents, SYSTEM_CHAT);
+  const extracted = extractTextAndImage(chatJson);
+
+  return jsonResponse({
+    ok: true,
+    reply: extracted.reply || "Yanıt üretilemedi.",
+    imageDataUrl: extracted.imageDataUrl || null,
+  });
 }
 
-.neon-stage-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
 
-.neon-avatar-wrap {
-  position: relative;
-  width: 58px;
-  height: 58px;
-  border-radius: 14px;
-  padding: 2px;
-  background: linear-gradient(135deg, #ef4444, #38bdf8);
-  box-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
-  flex-shrink: 0;
-  animation: neonIdleBob 3.2s ease-in-out infinite;
-}
+    if (request.method !== "POST") {
+      return jsonResponse(
+        { ok: false, error: "Yalnızca POST desteklenir." },
+        405
+      );
+    }
 
-.neon-avatar-wrap.speaking {
-  animation: neonSpeakTalk 0.42s ease-in-out infinite alternate;
-  box-shadow: 0 0 22px rgba(56, 189, 248, 0.65), 0 0 14px rgba(239, 68, 68, 0.55);
-}
+    const apiKey = getApiKey(env);
+    if (!apiKey) {
+      return jsonResponse(
+        {
+          ok: false,
+          error: "Worker ortam değişkenlerinde GEMINI_API_KEY tanımlı değil.",
+        },
+        500
+      );
+    }
 
-@keyframes neonIdleBob {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-2px); }
-}
+    let payload = null;
+    try {
+      payload = await request.json();
+    } catch (_) {
+      return jsonResponse({ ok: false, error: "Geçersiz JSON gövdesi." }, 400);
+    }
 
-@keyframes neonSpeakTalk {
-  0% { transform: translateY(0px) scale(1); }
-  100% { transform: translateY(-2.5px) scale(1.04); }
-}
+    if (!payload || typeof payload !== "object") {
+      return jsonResponse({ ok: false, error: "Eksik istek verisi." }, 400);
+    }
 
-.neon-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.neon-name {
-  font-size: 13.5px;
-  font-weight: 800;
-  color: #ffffff;
-}
-
-.neon-state {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
-  color: #cbd5e1;
-  font-weight: 600;
-}
-
-.neon-wave {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  height: 12px;
-}
-
-.neon-wave span {
-  width: 2.5px;
-  height: 4px;
-  border-radius: 999px;
-  background: #ef4444;
-}
-
-.neon-switcher {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.neon-pick {
-  padding: 6px 11px;
-  border-radius: 999px;
-  border: 1px solid #2e2e3d;
-  background: #14141d;
-  color: #e2e8f0;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.neon-pick.active {
-  border-color: #ef4444;
-  background: #2a1115;
-  color: #ffffff;
-}
-
-#chat {
-  flex: 1;
-  overflow-y: auto;
-  padding: 16px 18px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.bubble {
-  max-width: 86%;
-  padding: 14px 18px;
-  border-radius: 16px;
-  line-height: 1.65;
-  white-space: pre-wrap;
-  word-break: break-word;
-  font-size: 15px;
-}
-
-.bubble.user {
-  align-self: flex-end;
-  background: #ef4444;
-  color: #ffffff;
-}
-
-.bubble:not(.user) {
-  align-self: flex-start;
-  background: #121218;
-  color: #ffffff;
-  border: 1px solid #262630;
-}
-
-.msg-thumb {
-  max-width: 280px;
-  max-height: 240px;
-  border-radius: 12px;
-  border: 1px solid #2e2e3a;
-  margin-top: 8px;
-  display: block;
-}
-
-.msg-history-bar {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 8px;
-}
-
-.attach-bar {
-  display: none;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  padding: 8px 18px;
-  background: #0e0e13;
-  border-top: 1px solid #262630;
-  font-size: 12.5px;
-}
-
-.attach-bar.active {
-  display: flex;
-}
-
-.sketch-panel {
-  display: none;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px 18px;
-  background: #0d0d12;
-  border-top: 1px solid #262630;
-}
-
-.sketch-panel.active {
-  display: flex;
-}
-
-.sketch-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.composer-wrap {
-  padding: 12px 18px 10px;
-  background: #060608;
-}
-
-.composer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #121218;
-  border: 1px solid #2b2b36;
-  border-radius: 20px;
-  padding: 8px 10px 8px 14px;
-}
-
-.composer:focus-within {
-  border-color: #ef4444;
-}
-
-#msg-input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  color: #ffffff;
-  font-size: 15px;
-  padding: 6px 4px;
-  resize: none;
-}
-
-#msg-input:focus {
-  outline: none;
-}
-
-button.icon-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  border: 1px solid #2a2a35;
-  background: #181822;
-  color: #ffffff;
-  font-size: 15px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-button.icon-btn:hover,
-button.icon-btn.listening {
-  border-color: #ef4444;
-  background: #261215;
-}
-
-button.send-btn {
-  padding: 9px 16px;
-  border-radius: 10px;
-  border: 0;
-  background: #ef4444;
-  color: #ffffff;
-  font-weight: 800;
-  font-size: 13.5px;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-button.send-btn:hover {
-  background: #b91c1c;
-}
-
-a.nexus-link {
-  color: #ef4444;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-@media (max-width: 700px) {
-  .bubble { max-width: 92%; }
-  header { padding: 10px 12px; }
-  .neon-stage { margin: 12px 12px 0; }
-  .composer-wrap { padding: 10px 12px 8px; }
-}
+    try {
+      if (payload.action === "song-search") {
+        return handleSongSearch(payload);
+      }
+      if (
+        payload.action === "photoshop-edit" ||
+        payload.action === "chat-image-edit"
+      ) {
+        return await handlePhotoshopEdit(apiKey, payload);
+      }
+      return await handleChat(apiKey, payload);
+    } catch (err) {
+      const formatted = formatFriendlyError(err);
+      return jsonResponse(
+        { ok: false, error: formatted.message },
+        formatted.status
+      );
+    }
+  },
+};
