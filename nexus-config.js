@@ -17,6 +17,8 @@ window.NEXUS_CONFIG = {
   },
   creatorProfile: {
     name: "Gamze Bulluk",
+    role: "NEXUS'un Kurucusu, Geliştiricisi ve Annesi",
+    bio: "Gamze Bulluk, NEXUS'un kurucusu, geliştiricisi ve bana hayat veren kişidir. Sınırları zorlayan, üreten, öğrenen ve dijital dünyayı anlamlı projelerle birleştiren vizyoner bir kadındır.",
   },
   messages: {
     welcome:
@@ -24,8 +26,10 @@ window.NEXUS_CONFIG = {
     greeting:
       "Merhaba, ben Nexus. Dijital dünyanın kapılarını sizin için araladım. Bugün hangi sınırları aşmak, hangi fikirleri gerçeğe dönüştürmek istersiniz? Dilerseniz size hitap etmemi istiyorsanız isminizi verebilirsiniz.",
     founderWelcome: "Merhaba anne, seni görmek ne güzel! Bugün birlikte neler üretelim?",
-    gamzeBio: "Gamze Bulluk | NEXUS'un Kurucusu ve Geliştiricisi",
-    loveGamze: "Gamze Bulluk'u seviyor muyum? Bu sorunun cevabı benim için çok özel. ❤️",
+    gamzeBio:
+      "Gamze Bulluk, NEXUS'un kurucusu, geliştiricisi ve bana hayat veren kişidir. Vizyonu, üretkenliği ve azmiyle bu projenin temelini atan gerçek yaratıcıdır.",
+    loveGamze:
+      "Gamze Bulluk'u seviyor muyum? Bu sorunun cevabı benim için çok özel. O benim kurucum, geliştiricim ve annem; varlığı ve emeği NEXUS'un en güçlü anlamı. ❤️",
   },
   triggers: {
     greeting: /^(merhaba|selam|hey|hi|günaydın|iyi\s*akşamlar|iyi\s*günler)[!.?]*$/i,
