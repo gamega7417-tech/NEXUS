@@ -491,6 +491,7 @@
     <div class="header-actions">
       <a class="ghost-link" href="https://tr.linkedin.com/in/gamze-bolluk-1a48a6379" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       <button id="open-voice-call-btn" class="voice-cta" type="button">Sesli Sohbet</button>
+      <button id="ps-btn" class="ghost" type="button">Photoshop</button>
       <button id="sketch-btn" class="ghost" type="button">Eskiz</button>
       <button id="memory-btn" class="ghost" type="button">Hafıza</button>
       <button id="voice-btn" class="ghost" type="button">Ses: Açık</button>
@@ -519,6 +520,7 @@
 
     <div id="quick-chips" class="quick-chips" aria-label="Hızlı Komutlar">
       <button class="quick-chip" type="button" data-prompt="Gamze Bulluk kimdir?">Kurucu Kim?</button>
+      <button class="quick-chip" type="button" data-action="ps">Photoshop</button>
       <button class="quick-chip" type="button" data-prompt="kural: yanıtları kısa ve net ver">Kural Öğret</button>
       <button class="quick-chip" type="button" data-action="voice">Sesli Sohbet</button>
       <button class="quick-chip" type="button" data-prompt="Bana özel şarkıyı aç">Şarkı</button>
@@ -554,6 +556,45 @@
         <button id="sketch-close" class="ghost" type="button">Kapat</button>
       </div>
       <canvas id="sketch-canvas" width="740" height="210"></canvas>
+    </div>
+
+    <div id="ps-panel" class="sketch-panel" aria-label="NEXUS Photoshop Stüdyosu">
+      <div class="sketch-toolbar">
+        <span style="font-size:12.5px;font-weight:700;color:#ef4444;">Photoshop Stüdyosu:</span>
+        <button id="ps-from-main" class="ghost" type="button">Ana Görseli Al</button>
+        <button id="ps-from-sketch" class="ghost" type="button">Eskizden Al</button>
+        <button id="ps-reset" class="ghost" type="button">Ayarları Sıfırla</button>
+        <button id="ps-close" class="ghost" type="button">Kapat</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="quick-chip" type="button" data-ps-preset="Arka planı temiz ve gerçekçi biçimde değiştir, ana özneyi koru">Arka Plan Değiştir</button>
+        <button class="quick-chip" type="button" data-ps-preset="Yüz oranlarını ve doğal cilt dokusunu koruyarak hafif profesyonel rötuş yap">Doğal Rötuş</button>
+        <button class="quick-chip" type="button" data-ps-preset="Stüdyo ışığı ve dengeli renk tonlarıyla portreyi netleştir">Stüdyo Işığı</button>
+        <button class="quick-chip" type="button" data-ps-preset="Sinematik film renk tonu ve yumuşak kontrast uygula">Sinematik Ton</button>
+        <button class="quick-chip" type="button" data-ps-preset="Eskizdeki çizimleri referans alarak gerçekçi ve detaylı bir görsele dönüştür">Eskizi Gerçekleştir</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:4px 0;font-size:12px;">
+        <label style="display:flex;flex-direction:column;gap:4px;">
+          <span>Parlaklık: <strong id="ps-bright-val">0</strong></span>
+          <input id="ps-bright" type="range" min="-50" max="50" value="0" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;">
+          <span>Kontrast: <strong id="ps-contrast-val">0</strong></span>
+          <input id="ps-contrast" type="range" min="-50" max="50" value="0" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;">
+          <span>Doygunluk: <strong id="ps-sat-val">0</strong></span>
+          <input id="ps-sat" type="range" min="-50" max="50" value="0" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;">
+          <span>Netlik: <strong id="ps-sharp-val">0</strong></span>
+          <input id="ps-sharp" type="range" min="0" max="100" value="0" />
+        </label>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input id="ps-prompt" type="text" placeholder="Örn: saç rengini kumral yap, arka plana yumuşak bokeh ekle..." style="flex:1;min-width:220px;padding:8px 12px;border-radius:10px;border:1px solid #2e2e3a;background:#121218;color:#fff;font-size:13px;" />
+        <button id="ps-run-btn" class="send-btn" type="button">Photoshop Uygula</button>
+      </div>
     </div>
 
     <div class="composer-wrap">
@@ -610,6 +651,7 @@
   </div>
 
   <script src="./nexus-config.js?v=202612-mod3"></script>
+  <script src="./photoshop-studio.js?v=202612-mod3"></script>
   <script>
     (function () {
       var MAX_RULES = 30;
@@ -1310,11 +1352,29 @@
         } finally { stopThinkingTimer(); isBusy = false; setWorking(false); }
       }
 
+      if (typeof window.initNexusPhotoshop === "function") {
+        window.initNexusPhotoshop({
+          sketchCanvas: sketchCanvas,
+          setStatus: setStatus,
+          renderAttachBar: renderAttachBar,
+          extractBase64FromDataUrl: extractBase64FromDataUrl,
+          handleUserMessage: handleUserMessage,
+          getMainImg: function () { return attachedMainImg; },
+          setMainImg: function (img) { attachedMainImg = img; },
+          getLastEditedImageDataUrl: function () { return lastEditedImageDataUrl; }
+        });
+      }
+
       if (quickChipsEl) {
         quickChipsEl.addEventListener("click", function (e) {
           var btn = e.target && e.target.closest ? e.target.closest(".quick-chip") : null;
           if (!btn) return;
-          if (btn.getAttribute("data-action") === "voice") { openVoiceCall(); return; }
+          var action = btn.getAttribute("data-action");
+          if (action === "voice") { openVoiceCall(); return; }
+          if (action === "ps") {
+            if (window.NEXUS_PHOTOSHOP && typeof window.NEXUS_PHOTOSHOP.open === "function") window.NEXUS_PHOTOSHOP.open();
+            return;
+          }
           var prompt = btn.getAttribute("data-prompt");
           if (prompt) handleUserMessage(prompt);
         });
