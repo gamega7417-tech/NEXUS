@@ -7,7 +7,6 @@
     var psCloseBtn = document.getElementById("ps-close");
     var psResetBtn = document.getElementById("ps-reset");
     var psFromMainBtn = document.getElementById("ps-from-main");
-    var psFromSketchBtn = document.getElementById("ps-from-sketch");
     var psPromptEl = document.getElementById("ps-prompt");
     var psRunBtn = document.getElementById("ps-run-btn");
 
@@ -74,28 +73,7 @@
           }
         }
         ctx.renderAttachBar();
-        ctx.setStatus(ctx.getMainImg() ? "Ana görsel hazır" : "Önce görsel ekle");
-      });
-    }
-
-    if (psFromSketchBtn && ctx.sketchCanvas) {
-      psFromSketchBtn.addEventListener("click", function () {
-        var dataUrl = ctx.sketchCanvas.toDataURL("image/png");
-        ctx.setMainImg({
-          dataUrl: dataUrl,
-          base64: dataUrl.split(",")[1] || "",
-          mimeType: "image/png"
-        });
-        ctx.renderAttachBar();
-        ctx.setStatus("Eskiz Photoshop'a aktarıldı");
-      });
-    }
-
-    if (psPanel) {
-      psPanel.addEventListener("click", function (e) {
-        var presetBtn = e.target && e.target.closest ? e.target.closest("[data-ps-preset]") : null;
-        if (!presetBtn) return;
-        if (psPromptEl) psPromptEl.value = presetBtn.getAttribute("data-ps-preset") || "";
+        ctx.setStatus(ctx.getMainImg() ? "Görsel hazır" : "Önce görsel ekle");
       });
     }
 
@@ -110,25 +88,31 @@
       if (c) adj.push("kontrast " + (c > 0 ? "+" + c : c));
       if (s) adj.push("doygunluk " + (s > 0 ? "+" + s : s));
       if (sh) adj.push("netlik +" + sh);
-      var base = userPrompt || "Görseli profesyonel Photoshop kalitesinde düzenle";
+      var base = userPrompt || "Görseli doğal ve profesyonel şekilde düzenle";
       return adj.length ? base + " (" + adj.join(", ") + ")" : base;
+    }
+
+    if (psPanel) {
+      psPanel.addEventListener("click", function (e) {
+        var presetBtn = e.target && e.target.closest ? e.target.closest("[data-ps-preset]") : null;
+        if (!presetBtn) return;
+        var presetText = presetBtn.getAttribute("data-ps-preset") || "";
+        if (psPromptEl) psPromptEl.value = presetText;
+        if (psPanel) psPanel.classList.remove("active");
+        ctx.handleUserMessage(presetText || buildInstruction(), { forcePhotoshop: true });
+      });
     }
 
     if (psRunBtn) {
       psRunBtn.addEventListener("click", function () {
         var src = ctx.getMainImg() || (ctx.getLastEditedImageDataUrl() ? ctx.extractBase64FromDataUrl(ctx.getLastEditedImageDataUrl()) : null);
-        if (!src && ctx.sketchCanvas) {
-          var d = ctx.sketchCanvas.toDataURL("image/png");
-          ctx.setMainImg({
-            dataUrl: d,
-            base64: d.split(",")[1] || "",
-            mimeType: "image/png"
-          });
-          ctx.renderAttachBar();
+        if (!src) {
+          ctx.setStatus("Önce görsel ekle");
+          return;
         }
         var instruction = buildInstruction();
         if (psPanel) psPanel.classList.remove("active");
-        ctx.handleUserMessage(instruction);
+        ctx.handleUserMessage(instruction, { forcePhotoshop: true });
       });
     }
 
