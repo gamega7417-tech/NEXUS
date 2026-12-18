@@ -1,6 +1,5 @@
-*,
-*::before,
-*::after {
+/* NEXUS GB — Temiz ve Layout-Güvenli Stil (v22) */
+*, *::before, *::after {
   box-sizing: border-box;
   font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
 }
@@ -30,78 +29,11 @@ header {
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   font-weight: 900;
   font-size: 18px;
   letter-spacing: 2px;
   color: #ffffff;
-}
-
-.brand-logo,
-.nexus-emblem {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  object-fit: contain;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: #050507;
-  padding: 2px;
-  box-shadow: 0 0 14px rgba(255, 255, 255, 0.12);
-}
-
-.brand-logo svg,
-.nexus-emblem svg,
-.bot-head svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.nexus-emblem.sm {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  padding: 1px;
-}
-
-.nexus-emblem.lg {
-  width: 112px;
-  height: 112px;
-  border-radius: 22px;
-  padding: 3px;
-}
-
-.nexus-emblem svg g[filter="url(#starGlow)"],
-.bot-head svg g[filter="url(#starGlow)"],
-.nexus-eye {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: nexusBlink 4.2s ease-in-out infinite;
-}
-
-body.is-working .nexus-emblem svg g[filter="url(#starGlow)"],
-body.is-speaking .nexus-emblem svg g[filter="url(#starGlow)"],
-body.nexus-speaking .nexus-emblem svg g[filter="url(#starGlow)"],
-body.is-working .bot-head svg g[filter="url(#starGlow)"],
-body.is-speaking .bot-head svg g[filter="url(#starGlow)"],
-body.is-working .nexus-eye,
-body.is-speaking .nexus-eye {
-  animation: nexusWorkPulse 0.55s ease-in-out infinite alternate;
-}
-
-@keyframes nexusBlink {
-  0%, 92%, 100% { transform: scaleY(1); }
-  96% { transform: scaleY(0.08); }
-}
-
-@keyframes nexusWorkPulse {
-  0% { transform: scaleY(1); }
-  100% { transform: scaleY(0.42); }
 }
 
 .brand-sub {
@@ -109,14 +41,6 @@ body.is-speaking .nexus-eye {
   font-weight: 700;
   color: #ef4444;
   letter-spacing: 1px;
-}
-
-.dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #ef4444;
-  box-shadow: 0 0 10px #ef4444;
 }
 
 .header-actions {
@@ -132,7 +56,7 @@ body.is-speaking .nexus-eye {
   font-weight: 700;
 }
 
-button.ghost {
+button.ghost, a.ghost-link {
   padding: 7px 12px;
   border-radius: 9px;
   border: 1px solid #2a2a35;
@@ -141,12 +65,29 @@ button.ghost {
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
 }
 
-button.ghost:hover {
+button.ghost:hover, a.ghost-link:hover {
   border-color: #ef4444;
   background: #241013;
+}
+
+button.voice-cta {
+  padding: 7px 13px;
+  border-radius: 9px;
+  border: 1px solid #ef4444;
+  background: #2a1014;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button.voice-cta:hover {
+  background: #ef4444;
 }
 
 .container {
@@ -162,7 +103,7 @@ button.ghost:hover {
 #chat {
   flex: 1;
   overflow-y: auto;
-  padding: 20px 18px;
+  padding: 16px 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -192,186 +133,61 @@ button.ghost:hover {
   border: 1px solid #262630;
 }
 
-.bot-head {
+.quick-chips {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  font-weight: 800;
-  font-size: 13.5px;
-  color: #ef4444;
-  letter-spacing: 0.5px;
-}
-
-.bot-head img,
-.bot-head .nexus-emblem {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  object-fit: contain;
-  background: #050507;
-  padding: 1px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-}
-
-.msg-thumb {
-  max-width: 280px;
-  max-height: 240px;
-  border-radius: 12px;
-  border: 1px solid #2e2e3a;
-  margin-top: 8px;
-  display: block;
-}
-
-.attach-bar {
-  display: none;
   flex-wrap: wrap;
   gap: 8px;
-  align-items: center;
-  padding: 8px 18px;
-  background: #0e0e13;
-  border-top: 1px solid #262630;
-  font-size: 12.5px;
+  padding: 0 18px 8px;
 }
 
-.attach-bar.active {
-  display: flex;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: #171720;
-  border: 1px solid #ef4444;
+.quick-chip {
+  padding: 6px 11px;
   border-radius: 999px;
-  padding: 4px 10px;
+  border: 1px solid #2a2a35;
+  background: #121218;
+  color: #e4e4e7;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quick-chip:hover {
+  border-color: #ef4444;
+  background: #241013;
   color: #ffffff;
 }
 
-.chip img {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  object-fit: cover;
+.voice-hint {
+  font-size: 12px;
+  color: #fca5a5;
+  text-align: center;
+  min-height: 18px;
+  line-height: 1.4;
 }
 
-.sketch-panel {
-  display: none;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px 18px;
-  background: #0d0d12;
-  border-top: 1px solid #262630;
-}
-
-.sketch-panel.active {
-  display: flex;
-}
-
-.sketch-toolbar {
+.ad-grid {
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  justify-content: center;
   align-items: center;
-}
-
-#sketch-canvas {
-  width: 100%;
-  max-width: 740px;
-  height: 220px;
-  background: #14141c;
-  border: 1px solid #2e2e3a;
-  border-radius: 12px;
-  cursor: crosshair;
-  touch-action: none;
-}
-
-.composer-wrap {
-  padding: 12px 18px 18px;
+  gap: 12px;
+  padding: 6px 12px 14px;
   background: #060608;
 }
 
-.composer {
+.ad-wrap {
+  min-width: 320px;
+  min-height: 54px;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #121218;
-  border: 1px solid #2b2b36;
-  border-radius: 20px;
-  padding: 8px 10px 8px 14px;
-}
-
-.composer:focus-within {
-  border-color: #ef4444;
-}
-
-#msg-input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  color: #ffffff;
-  font-size: 15px;
-  padding: 6px 4px;
-}
-
-#msg-input::placeholder {
-  color: #9ca3af;
-}
-
-#msg-input:focus {
-  outline: none;
-}
-
-button.icon-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  border: 1px solid #2a2a35;
-  background: #181822;
-  color: #ffffff;
-  font-size: 15px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  align-items: center;
 }
 
-button.icon-btn:hover {
-  border-color: #ef4444;
-  background: #261215;
+body.is-working #status {
+  color: #fbbf24;
 }
 
-button.send-btn {
-  padding: 9px 16px;
-  border-radius: 10px;
-  border: 0;
-  background: #ef4444;
-  color: #ffffff;
-  font-weight: 800;
-  font-size: 13.5px;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-button.send-btn:hover {
-  background: #b91c1c;
-}
-
-a.nexus-link {
-  color: #ef4444;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-a.nexus-link:hover {
-  text-decoration: underline;
-}
-
-@media (max-width: 700px) {
-  .msg { max-width: 92%; }
-  header { padding: 10px 12px; }
-  .composer-wrap { padding: 10px 12px 14px; }
+body.is-speaking .nexus-emblem {
+  box-shadow: 0 0 22px rgba(239, 68, 68, 0.75);
 }
