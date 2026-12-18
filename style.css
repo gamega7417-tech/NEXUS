@@ -1,55 +1,59 @@
-/* NEXUS GB SVG - Tam logo çerçevesi ve konuşurken göz kırpma */
+/* NEXUS GB SVG - style.css çerçeve ve konuşurken yıldız kırpma */
+.nexus-emblem-wrap,
 .nexus-logo-frame {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 16px;
   background: #06070a;
   box-shadow: 0 0 18px rgba(255, 255, 255, 0.14);
 }
 
+.nexus-emblem-wrap svg,
 .nexus-logo-frame svg {
   width: 100%;
   height: 100%;
   display: block;
 }
 
-.nexus-logo-frame.header-logo {
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-}
-
-.nexus-logo-frame.welcome-logo {
-  width: 148px;
-  height: 148px;
-  border-radius: 26px;
-  margin: 6px auto 12px;
-  box-shadow: 0 0 28px rgba(255, 255, 255, 0.22);
-}
-
+.nexus-emblem-wrap.sm,
 .nexus-logo-frame.msg-logo {
   width: 26px;
   height: 26px;
   border-radius: 8px;
-  flex-shrink: 0;
 }
 
-/* Senin NEXUS GB SVG logondaki (256, 108) yıldızın kırpması */
+.nexus-logo-frame.header-logo {
+  width: 42px;
+  height: 42px;
+}
+
+.nexus-emblem-wrap.lg,
+.nexus-logo-frame.welcome-logo {
+  width: 148px;
+  height: 148px;
+  border-radius: 26px;
+}
+
+/* Senin SVG'indeki (256, 108) yıldız grubu */
+.nexus-emblem-wrap svg g[transform="translate(256, 108)"],
 .nexus-logo-frame svg g[transform="translate(256, 108)"],
-.nexus-logo-frame svg .nexus-star-blink {
+.nexus-star-blink {
   transform-box: fill-box;
   transform-origin: center;
 }
 
+body.nexus-speaking .nexus-emblem-wrap svg g[transform="translate(256, 108)"],
+body.is-speaking .nexus-emblem-wrap svg g[transform="translate(256, 108)"],
+body.is-working .nexus-emblem-wrap svg g[transform="translate(256, 108)"],
 body.nexus-speaking .nexus-logo-frame svg g[transform="translate(256, 108)"],
 body.is-speaking .nexus-logo-frame svg g[transform="translate(256, 108)"],
 body.is-working .nexus-logo-frame svg g[transform="translate(256, 108)"],
-body.nexus-speaking .nexus-logo-frame svg .nexus-star-blink,
-body.is-speaking .nexus-logo-frame svg .nexus-star-blink,
-body.is-working .nexus-logo-frame svg .nexus-star-blink {
+body.nexus-speaking .nexus-star-blink,
+body.is-speaking .nexus-star-blink,
+body.is-working .nexus-star-blink {
   animation: nexusStarBlink 1.7s ease-in-out infinite;
 }
 
