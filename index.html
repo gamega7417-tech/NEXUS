@@ -11,7 +11,6 @@
   <link rel="canonical" href="https://gamega7417-tech.github.io/NEXUS/" />
   <meta name="theme-color" content="#ef4444" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="stylesheet" href="./style.css?v=21" />
   <style>
@@ -718,7 +717,7 @@
       var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
       var STORAGE_KEY = "nexus_self_evolution_memory_v13";
       var HISTORY_KEY = "nexus_chat_history_v13";
-      var USER_NAME_KEY = "nexus_active_user_name_v2";
+      var USER_NAME_KEY = "nexus_active_user_name_v3";
       var WORKER_TIMEOUT_MS = 10000;
       var SPECIAL_SONG_URL = "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV";
       var SPECIAL_SONG_NOTE = "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
@@ -738,18 +737,12 @@
         '</span>';
 
       var WELCOME_MESSAGE =
-        "Merhaba! Ben Nexus. 🖤\n\n" +
-        "Dijital dünyadaki yol arkadaşınız, fikirlerinize güç katan ve ihtiyaçlarınıza çözüm üreten yapay zekâ asistanınızım.\n\n" +
-        "İster bir sorunuz olsun, ister yeni bir fikir üretmek isteyin; buradayım.\n" +
-        "Nexus daima yanınızda. ✨";
+        "Dijital dünyanın kapılarını aralayan, sınırları aşan ve imkansızı yeniden tanımlayan bir zeka. Burada her fikir bir başlangıç, her soru yeni bir keşif, her hayal ise gerçeğe dönüşebilecek bir olasılık. GB";
 
-      var CREATOR_PROFILE = {
-        name: "Gamze Bulluk",
-        birthDate: "23 Mart 1999",
-        birthPlace: "Adana",
-        role: "Ağız ve Diş Sağlığı / Dental Asistan ve Yazılımcı",
-        linkedin: "https://tr.linkedin.com/in/gamze-bolluk-1a48a6379"
-      };
+      var GREETING_MESSAGE =
+        "Merhaba, ben Nexus. Dijital dünyanın kapılarını sizin için araladım. Bugün hangi sınırları aşmak, hangi fikirleri gerçeğe dönüştürmek istersiniz? Dilerseniz size hitap etmemi istiyorsanız isminizi verebilirsiniz.";
+
+      var CREATOR_NAME = "Gamze Bulluk";
 
       var chatEl = document.getElementById("chat");
       var inputEl = document.getElementById("msg-input");
@@ -796,6 +789,7 @@
       var evolvedMemory = loadMemory();
       var chatHistory = loadChatHistory();
       var knownUserName = loadUserName();
+      var isFounderVerified = false;
       var attachedMainImg = null;
       var attachedExtraImg = null;
       var lastEditedImageDataUrl = null;
@@ -804,26 +798,25 @@
       var liveRec = null;
       var thinkingTimer = null;
 
+      var GREETING_TRIGGER = /^(merhaba|selam|hey|hi|günaydın|iyi\s*akşamlar|iyi\s*günler)[!.?]*$/i;
       var CHAT_COMMAND_TRIGGER = /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i;
-      var INTRO_TRIGGER = /(sen\s*kimsin|kendini\s*tanıt|kimsin\s*sen|ne\s*iş\s*yaparsın)/i;
       var WHO_IS_GAMZE_TRIGGER = /gamze\s*(bulluk|bolluk)\s*(kim|kimdir|ne\s*iş\s*yapar)/i;
       var CREATOR_TRIGGER = /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|kurucun\s*kim)/i;
-      var LOVES_ME_TRIGGER = /(beni\s*seviyor\s*mu|gamze\s*beni\s*seviyor\s*mu)/i;
-      var LOVE_GAMZE_TRIGGER = /(gamze('?yi)?\s*seviyor\s*musun|anneni\s*seviyor\s*musun|kurucunu\s*seviyor\s*musun)/i;
       var SONG_REQUEST_TRIGGER = /(şarkı|parça|müzik|çal|dinlet|söyle)/i;
       var EDIT_INTENT_TRIGGER = /(arka\s*plan|kaldır|sil|ekle|değiştir|renk|saç|göz|kıyafet|portre|stil|iyileştir|paris|neon|aydınlat|ışık|rötuş|düzenle|photoshop)/i;
       var LEARN_TRIGGER = /^(şunu hatırla|bunu öğren|kural:\s*|not al:\s*|bundan sonra\s+)(.+)/i;
       var SHOW_MEMORY_TRIGGER = /^(öğrendiklerin|hafızan|kuralların|neleri biliyorsun|gelişimin)\??$/i;
 
-      function isFounderName(name) {
-        return /gamze\s*(bulluk|bolluk)/i.test(String(name || ""));
+      function isFounderText(text) {
+        return /\bgamze\s*(bulluk|bolluk)\b/i.test(String(text || ""));
       }
 
       function loadUserName() {
         try {
           localStorage.removeItem("nexus_active_user_name_v1");
+          localStorage.removeItem("nexus_active_user_name_v2");
           var saved = (localStorage.getItem(USER_NAME_KEY) || "").trim();
-          if (isFounderName(saved)) {
+          if (isFounderText(saved)) {
             localStorage.removeItem(USER_NAME_KEY);
             return "";
           }
@@ -831,9 +824,9 @@
         } catch (e) { return ""; }
       }
 
-      function saveUserName(name, allowFounder) {
+      function saveUserName(name) {
         var clean = String(name || "").trim();
-        if (isFounderName(clean) && !allowFounder) clean = "";
+        if (isFounderText(clean)) clean = "";
         knownUserName = clean;
         try {
           if (knownUserName) localStorage.setItem(USER_NAME_KEY, knownUserName);
@@ -841,30 +834,34 @@
         } catch (e) {}
       }
 
-      function detectUserName(text) {
+      function detectSelfIntro(text) {
         var clean = String(text || "").trim();
-        if (!clean) return "";
-        if (WHO_IS_GAMZE_TRIGGER.test(clean) || /\?/.test(clean)) return "";
+        if (!clean) return null;
+        if (WHO_IS_GAMZE_TRIGGER.test(clean) || /\?/.test(clean)) return null;
+
         if (/(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)?gamze\s*(bulluk|bolluk)/i.test(clean)) {
-          return "Gamze Bulluk";
+          return { isFounder: true, name: CREATOR_NAME };
         }
+
         var m = clean.match(/(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)([a-zçğıöşü]+(?:\s+[a-zçğıöşü]+)?)/i);
         if (m && m[1]) {
           var cand = m[1].trim();
           if (!/kim|ne|nasıl|burada|hazır|kurucu|anne/i.test(cand)) {
-            return cand.split(/\s+/).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }).join(" ");
+            var formatted = cand.split(/\s+/).map(function (w) {
+              return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+            }).join(" ");
+            return { isFounder: false, name: formatted };
           }
         }
-        return "";
+        return null;
       }
 
-      function appendUserName(text) {
+      function appendGivenName(text) {
         var t = String(text || "").trim();
-        if (!t) return t;
-        if (!knownUserName || isFounderName(knownUserName)) return t;
+        if (!t || !knownUserName || isFounderVerified) return t;
         var esc = knownUserName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         if (new RegExp("\\b" + esc + "\\b", "i").test(t)) return t;
-        return t + " — " + knownUserName;
+        return t + " " + knownUserName;
       }
 
       function loadMemory() {
@@ -1008,13 +1005,12 @@
         voiceChatModeActive = true;
         if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Açık";
         if (voiceCallModal) voiceCallModal.classList.add("open");
-        var isFounderMother = isFounderName(knownUserName);
-        var greet = isFounderMother
-          ? "Merhaba kurucum, hoş geldin! Seni dinliyorum. — Gamze Bulluk"
+        var greet = isFounderVerified
+          ? "Sesli görüşme başladı. " + CREATOR_NAME
           : knownUserName
-            ? "Merhaba " + knownUserName + ", seni dinliyorum."
-            : "Sesli görüşme başladı. Kiminle konuştuğumu söylersen sevinirim.";
-        addBotMessage(greet, { speakText: false, skipAppendName: true });
+            ? "Sesli görüşme başladı. " + knownUserName
+            : "Sesli görüşme başladı.";
+        addBotMessage(greet, { speakText: false, rawText: true });
         speak(greet, function () { startLiveRecognition(); });
       }
 
@@ -1050,7 +1046,7 @@
 
       function addBotMessage(text, opts) {
         opts = opts || {};
-        var finalText = opts.skipAppendName ? String(text || "").trim() : appendUserName(text);
+        var finalText = opts.rawText ? String(text || "").trim() : appendGivenName(text);
         var d = document.createElement("div");
         d.className = "msg bot";
         d.innerHTML = '<div class="bot-head">' + EMBLEM_SM_HTML + '<span>NEXUS</span></div>';
@@ -1214,18 +1210,14 @@
 
       function buildContextNote() {
         var parts = [];
-        if (knownUserName) {
-          parts.push("Kullanıcı adı: " + knownUserName);
-          if (isFounderName(knownUserName)) {
-            parts.push("Rol: founder_mother");
-          } else {
-            parts.push("Rol: guest — bu kişiye kendi adıyla hitap et, asla kurucum veya annem deme");
-          }
+        if (isFounderVerified) {
+          parts.push("Rol: founder_mother");
+        } else if (knownUserName) {
+          parts.push("Kullanıcı adı: " + knownUserName + " | Rol: guest");
         } else {
-          parts.push("Kullanıcı adı bilinmiyor. Asla Gamze, kurucum veya annem deme; kiminle konuştuğunu sor.");
+          parts.push("Kullanıcı adı yok | Rol: guest — hitap etme");
         }
         if (evolvedMemory.rules.length) parts.push("Kurallar: " + evolvedMemory.rules.slice(-5).join(" | "));
-        if (evolvedMemory.facts.length) parts.push("Bilgiler: " + evolvedMemory.facts.slice(-5).join(" | "));
         return parts.join(" || ");
       }
 
@@ -1256,7 +1248,7 @@
           return data;
         } catch (err) {
           if (err && err.name === "AbortError") {
-            throw new Error("Yanıt süresi doldu (10 sn). Worker model adını kontrol et.");
+            throw new Error("Yanıt süresi doldu (10 sn).");
           }
           throw err;
         } finally {
@@ -1274,16 +1266,20 @@
         if (!clean && !hasNewImages) return;
         if (isBusy) return;
 
-        var detected = detectUserName(clean);
+        var intro = detectSelfIntro(clean);
         var justIntroducedAsFounder = false;
         var justIntroducedAsGuest = "";
-        if (detected) {
-          var founderIntro = isFounderName(detected);
-          saveUserName(detected, founderIntro);
-          if (founderIntro) justIntroducedAsFounder = true;
-          else justIntroducedAsGuest = detected;
+        if (intro) {
+          if (intro.isFounder) {
+            isFounderVerified = true;
+            saveUserName("");
+            justIntroducedAsFounder = true;
+          } else {
+            isFounderVerified = false;
+            saveUserName(intro.name);
+            justIntroducedAsGuest = intro.name;
+          }
         }
-        var isFounderMother = isFounderName(knownUserName);
 
         var previewImgs = [];
         if (mainImg && mainImg.dataUrl) previewImgs.push(mainImg.dataUrl);
@@ -1301,50 +1297,24 @@
           openVoiceCall();
           return;
         }
-        if (justIntroducedAsFounder) {
-          addBotMessage("Merhaba kurucum, hoş geldin! Seninle olmak harika. Bugün nasıl yardımcı olabilirim? — Gamze Bulluk", { speakText: !opts.fromVoiceCall, skipAppendName: true });
-          return;
-        }
-        if (justIntroducedAsGuest) {
-          addBotMessage("Merhaba " + justIntroducedAsGuest + ", memnun oldum. Bugün nasıl yardımcı olabilirim?", { speakText: !opts.fromVoiceCall });
-          return;
-        }
         if (WHO_IS_GAMZE_TRIGGER.test(clean)) {
-          addBotMessage(
-            CREATOR_PROFILE.name + " NEXUS'un kurucusu ve geliştiricisidir (" + CREATOR_PROFILE.role + ").",
-            { speakText: !opts.fromVoiceCall, skipAppendName: true }
-          );
+          addBotMessage("O benim kurucum, annemdir.", { speakText: !opts.fromVoiceCall, rawText: true });
           return;
         }
         if (CREATOR_TRIGGER.test(clean)) {
-          addBotMessage(
-            isFounderMother
-              ? "Beni " + CREATOR_PROFILE.name + " geliştirdi; o benim kurucum ve annem."
-              : "Beni " + CREATOR_PROFILE.name + " geliştirdi.",
-            { speakText: !opts.fromVoiceCall, skipAppendName: true }
-          );
+          addBotMessage("O benim kurucum, annemdir.", { speakText: !opts.fromVoiceCall, rawText: true });
           return;
         }
-        if (LOVES_ME_TRIGGER.test(clean)) {
-          addBotMessage(
-            isFounderMother
-              ? CREATOR_PROFILE.name + " seni çok seviyor."
-              : "Bu konuda yorum yapamam; önce kiminle konuştuğumu bilmem gerekir.",
-            { speakText: !opts.fromVoiceCall, skipAppendName: true }
-          );
+        if (justIntroducedAsFounder) {
+          addBotMessage("Hoş geldiniz. " + CREATOR_NAME, { speakText: !opts.fromVoiceCall, rawText: true });
           return;
         }
-        if (LOVE_GAMZE_TRIGGER.test(clean)) {
-          addBotMessage(
-            isFounderMother
-              ? "Evet, " + CREATOR_PROFILE.name + " benim kurucum ve annem; onu çok seviyorum."
-              : CREATOR_PROFILE.name + " NEXUS'un kurucusudur.",
-            { speakText: !opts.fromVoiceCall, skipAppendName: true }
-          );
+        if (justIntroducedAsGuest) {
+          addBotMessage("Tamamdır. " + justIntroducedAsGuest, { speakText: !opts.fromVoiceCall, rawText: true });
           return;
         }
-        if (INTRO_TRIGGER.test(clean)) {
-          addBotMessage("Ben NEXUS; " + CREATOR_PROFILE.name + " tarafından geliştirilen çok modlu yapay zekâ asistanıyım.", { speakText: !opts.fromVoiceCall, skipAppendName: true });
+        if (GREETING_TRIGGER.test(clean)) {
+          addBotMessage(GREETING_MESSAGE, { speakText: !opts.fromVoiceCall, rawText: true });
           return;
         }
         var learnMatch = clean.match(LEARN_TRIGGER);
@@ -1353,13 +1323,13 @@
           if (ruleText) {
             evolvedMemory.rules.push(ruleText);
             saveMemory();
-            addBotMessage("Kuralı kaydettim: " + ruleText, { speakText: !opts.fromVoiceCall });
+            addBotMessage("Kural kaydedildi.", { speakText: !opts.fromVoiceCall });
             return;
           }
         }
         if (SHOW_MEMORY_TRIGGER.test(clean)) {
-          var memSummary = "Kayıtlı kurallar: " + (evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Henüz yok");
-          addBotMessage(memSummary, { speakText: !opts.fromVoiceCall });
+          var memSummary = evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Kayıtlı kural yok.";
+          addBotMessage(memSummary, { speakText: !opts.fromVoiceCall, rawText: true });
           return;
         }
         if (SONG_REQUEST_TRIGGER.test(clean) && !hasNewImages) {
@@ -1390,8 +1360,8 @@
               mimeType: editSource.mimeType,
               extraImageBase64: extraImg ? extraImg.base64 : "",
               extraMimeType: extraImg ? extraImg.mimeType : "image/png",
-              knownUserName: knownUserName,
-              userRole: isFounderMother ? "founder_mother" : "guest"
+              knownUserName: isFounderVerified ? CREATOR_NAME : knownUserName,
+              userRole: isFounderVerified ? "founder_mother" : "guest"
             });
 
             lastEditedImageDataUrl = editData.imageDataUrl;
@@ -1406,8 +1376,8 @@
             var chatData = await callWorker({
               query: clean,
               contextNote: buildContextNote(),
-              knownUserName: knownUserName,
-              userRole: isFounderMother ? "founder_mother" : "guest",
+              knownUserName: isFounderVerified ? CREATOR_NAME : knownUserName,
+              userRole: isFounderVerified ? "founder_mother" : "guest",
               history: chatHistory.slice(-4),
               imageBase64: mainImg ? mainImg.base64 : "",
               mimeType: mainImg ? mainImg.mimeType : "image/png"
@@ -1428,6 +1398,7 @@
           setStatus("Hata");
           addBotMessage("Hata: " + err.message, {
             speakText: false,
+            rawText: true,
             onSpeakDone: function () { if (voiceChatModeActive && liveCallMicEnabled) startLiveRecognition(); }
           });
         } finally {
@@ -1457,11 +1428,15 @@
         clearEl.addEventListener("click", function () {
           chatHistory = [];
           lastEditedImageDataUrl = null;
+          isFounderVerified = false;
           saveChatHistory();
-          try { localStorage.removeItem("nexus_active_user_name_v1"); } catch (e) {}
-          saveUserName("", false);
+          try {
+            localStorage.removeItem("nexus_active_user_name_v1");
+            localStorage.removeItem("nexus_active_user_name_v2");
+          } catch (e) {}
+          saveUserName("");
           chatEl.innerHTML = "";
-          addBotMessage(WELCOME_MESSAGE, { speakText: false, skipAppendName: true });
+          addBotMessage(WELCOME_MESSAGE, { speakText: false, rawText: true });
           setStatus("Temizlendi");
         });
       }
@@ -1479,7 +1454,8 @@
 
       if (memoryEl) {
         memoryEl.addEventListener("click", function () {
-          addBotMessage("Kullanıcı: " + (knownUserName || "Bilinmiyor") + " | Kurallar: " + (evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Yok"), { speakText: false, skipAppendName: true });
+          var who = isFounderVerified ? CREATOR_NAME : (knownUserName || "Yok");
+          addBotMessage("Kullanıcı: " + who + " | Kurallar: " + (evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Yok"), { speakText: false, rawText: true });
         });
       }
 
@@ -1528,7 +1504,7 @@
         });
       }
 
-      addBotMessage(WELCOME_MESSAGE, { speakText: false, skipAppendName: true });
+      addBotMessage(WELCOME_MESSAGE, { speakText: false, rawText: true });
     })();
   </script>
 </body>
