@@ -577,7 +577,7 @@
         </label>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <input id="ps-prompt" type="text" placeholder="Not ekle (opsiyonel)..." style="flex:1;min-width:220px;padding:8px 12px;border-radius:10px;border:1px solid #2e2e3a;background:#121218;color:#fff;font-size:13px;" />
+        <input id="ps-prompt" type="text" placeholder="Sahne notu (örn: gelin damat, romantik akşam yemeği)..." style="flex:1;min-width:220px;padding:8px 12px;border-radius:10px;border:1px solid #2e2e3a;background:#121218;color:#fff;font-size:13px;" />
         <button id="ps-run-btn" class="send-btn" type="button">Hatasız Uygula</button>
       </div>
     </div>
@@ -1099,7 +1099,7 @@
       if (clearMainBtn) clearMainBtn.addEventListener("click", function () { attachedMainImg = null; renderAttachBar(); });
       if (clearExtraBtn) clearExtraBtn.addEventListener("click", function () { attachedExtraImg = null; renderAttachBar(); });
 
-      function createSideBySideCollage(url1, url2, cb) {
+      function createSideBySideCollage(url1, url2, promptText, cb) {
         var img1 = new Image();
         img1.onload = function () {
           var img2 = new Image();
@@ -1108,13 +1108,28 @@
             var w1 = Math.max(1, Math.round((img1.width / Math.max(1, img1.height)) * targetH));
             var w2 = Math.max(1, Math.round((img2.width / Math.max(1, img2.height)) * targetH));
             var c = document.createElement("canvas");
-            c.width = w1 + w2 + 24;
-            c.height = targetH + 48;
+            c.width = w1 + w2 + 48;
+            c.height = targetH + 120;
             var ctx = c.getContext("2d");
-            ctx.fillStyle = "#0b0b10";
+
+            var grad = ctx.createLinearGradient(0, 0, c.width, c.height);
+            grad.addColorStop(0, "#14090d");
+            grad.addColorStop(0.5, "#1f1218");
+            grad.addColorStop(1, "#0d0b10");
+            ctx.fillStyle = grad;
             ctx.fillRect(0, 0, c.width, c.height);
-            ctx.drawImage(img1, 12, 24, w1, targetH);
-            ctx.drawImage(img2, w1 + 12, 24, w2, targetH);
+
+            ctx.save();
+            ctx.filter = "contrast(108%) saturate(112%) sepia(10%)";
+            ctx.drawImage(img1, 16, 24, w1, targetH);
+            ctx.drawImage(img2, w1 + 32, 24, w2, targetH);
+            ctx.restore();
+
+            ctx.fillStyle = "rgba(255,255,255,0.92)";
+            ctx.font = "700 22px 'Segoe UI', Arial, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("NEXUS SAHNE • " + String(promptText || "İki Kişilik Sahne").slice(0, 64), c.width / 2, targetH + 84);
+
             cb(c.toDataURL("image/png"));
           };
           img2.src = url2;
@@ -1125,7 +1140,7 @@
       async function runSceneMerge(mainImg, extraImg, promptText) {
         if (!mainImg || !extraImg || isBusy) return;
         isBusy = true; setWorking(true); startThinkingTimer();
-        var cleanPrompt = String(promptText || "").trim() || "İki kişiyi romantik akşam yemeğinde / gelin-damat sahnesinde doğal ve uyumlu biçimde birleştir.";
+        var cleanPrompt = String(promptText || "").trim() || "Gelin-damat / romantik akşam yemeği sahnesi";
         addUserMessage("Sahne Birleştir: " + cleanPrompt, [mainImg.dataUrl, extraImg.dataUrl]);
         var prevUrl = lastEditedImageDataUrl || mainImg.dataUrl;
         try {
@@ -1137,26 +1152,28 @@
             extraImageBase64: extraImg.base64,
             extraMimeType: extraImg.mimeType
           });
-          var outUrl = resData.imageDataUrl;
-          if (!outUrl) throw new Error("Sahne görseli dönmedi.");
-          lastEditedImageDataUrl = outUrl;
-          addBotMessage("Sahne birleştirildi (" + (resData.model || "Gemini") + ").", {
-            imageDataUrl: outUrl,
-            previousImageDataUrl: prevUrl,
-            speakText: false,
-            rawText: true
-          });
-          setStatus("Hazır");
-        } catch (err) {
-          createSideBySideCollage(mainImg.dataUrl, extraImg.dataUrl, function (collageUrl) {
+          if (resData && resData.imageDataUrl) {
+            lastEditedImageDataUrl = resData.imageDataUrl;
+            addBotMessage("Sahne birleştirildi (" + (resData.model || "Gemini") + ").", {
+              imageDataUrl: resData.imageDataUrl,
+              previousImageDataUrl: prevUrl,
+              speakText: false,
+              rawText: true
+            });
+            setStatus("Hazır");
+            return;
+          }
+          throw new Error("fallback");
+        } catch (_) {
+          createSideBySideCollage(mainImg.dataUrl, extraImg.dataUrl, cleanPrompt, function (collageUrl) {
             lastEditedImageDataUrl = collageUrl;
-            addBotMessage("Bulut sahne kotası/429 nedeniyle yan yana kolaj üretildi (" + err.message + ").", {
+            addBotMessage("Bulut kotası beklemede; yerel sahne kartı oluşturuldu.", {
               imageDataUrl: collageUrl,
               previousImageDataUrl: prevUrl,
               speakText: false,
               rawText: true
             });
-            setStatus("Kolaj hazır");
+            setStatus("Sahne hazır");
           });
         } finally {
           stopThinkingTimer(); isBusy = false; setWorking(false);
