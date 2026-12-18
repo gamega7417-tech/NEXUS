@@ -2,7 +2,7 @@
   "use strict";
 
   var NEXUS_CONFIG = {
-    version: "nexus-gb-2026.12-mod2",
+    version: "nexus-gb-2026.12-mod3",
     workerUrl: "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev",
     workerTimeoutMs: 10000,
     linkedinUrl: "https://tr.linkedin.com/in/gamze-bolluk-1a48a6379",
