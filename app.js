@@ -2,6 +2,46 @@
   if (window.__NEXUS_INLINE_READY__) return;
   window.__NEXUS_INLINE_READY__ = true;
 
+  const FALLBACK_AVATAR_SVG =
+    "data:image/svg+xml;utf8," +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="20" fill="#121218"/><circle cx="64" cy="50" r="22" fill="#ef4444"/><path d="M24 110c6-22 23-32 40-32s34 10 40 32" fill="#38bdf8"/></svg>'
+    );
+
+  function installImageFallbacks() {
+    const applyFallback = (img) => {
+      if (!img || img.dataset.nexusFallbackDone === "1") return;
+      img.dataset.nexusFallbackDone = "1";
+      img.src = FALLBACK_AVATAR_SVG;
+    };
+
+    document.querySelectorAll("img").forEach((img) => {
+      img.addEventListener("error", () => applyFallback(img), { once: true });
+      if (img.complete && img.naturalWidth === 0) applyFallback(img);
+    });
+
+    const observer = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        for (const node of m.addedNodes) {
+          if (!node || node.nodeType !== 1) continue;
+          if (node.tagName === "IMG") {
+            node.addEventListener("error", () => applyFallback(node), { once: true });
+          } else if (typeof node.querySelectorAll === "function") {
+            node.querySelectorAll("img").forEach((img) => {
+              img.addEventListener("error", () => applyFallback(img), { once: true });
+            });
+          }
+        }
+      }
+    });
+
+    if (document.body) {
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  installImageFallbacks();
+
   const promptBox = document.getElementById("prompt") || document.getElementById("msg-input");
   const chat = document.getElementById("chat");
   const hero = document.getElementById("hero") || document.getElementById("neon-stage");
@@ -10,6 +50,7 @@
   const settings = document.getElementById("settingsDialog");
   const sendBtn = document.getElementById("send") || document.getElementById("send-btn");
   const settingsBtn = document.getElementById("settingsBtn");
+  const clearBtn = document.getElementById("clear-btn");
   const voiceSelect = document.getElementById("voiceSelect");
   const rateInput = document.getElementById("rate");
   const settingsCard = document.querySelector(".settings-card");
@@ -19,6 +60,16 @@
   const neonCharName = document.getElementById("neon-char-name");
   const neonStateText = document.getElementById("neon-state-text");
   const neonAvatarWrap = document.getElementById("neon-avatar-wrap");
+
+  const attachBar = document.getElementById("attach-bar");
+  const photoInput = document.getElementById("photo-input");
+  const pickPhotoBtn = document.getElementById("pick-photo-btn");
+  const attachInfo = document.getElementById("attach-info");
+
+  const psPanel = document.getElementById("ps-panel");
+  const psPrompt = document.getElementById("ps-prompt");
+  const psRunBtn = document.getElementById("ps-run-btn");
+  const psCloseBtn = document.getElementById("ps-close-btn");
 
   const WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
   const HISTORY_STORAGE_KEY = "nexus_chat_history_v13";
@@ -40,6 +91,7 @@
   let availableVoices = [];
   let chatHistory = loadHistory();
   let lastEditedImageDataUrl = null;
+  let attachedImage = null;
   let knownUserName = loadUserName();
 
   function loadUserName() {
@@ -71,7 +123,7 @@
       if (!/kim|ne|nasıl|burada|hazır|kurucu|anne/i.test(candidate)) {
         return candidate
           .split(/\s+/)
-          .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
           .join(" ");
       }
     }
@@ -148,7 +200,9 @@
     if (neonStateText) {
       neonStateText.textContent = active
         ? "Konuşuyor..."
-        : (voiceChatActive ? "Sesli sohbet aktif" : "Sohbete hazır");
+        : voiceChatActive
+        ? "Sesli sohbet aktif"
+        : "Sohbete hazır";
     }
   }
 
@@ -174,7 +228,7 @@
 
   function pickVoiceByGender(gender) {
     if (!availableVoices.length) refreshVoices();
-    const trVoices = availableVoices.filter(v => v && /tr/i.test(v.lang || ""));
+    const trVoices = availableVoices.filter((v) => v && /tr/i.test(v.lang || ""));
     const pool = trVoices.length ? trVoices : availableVoices;
     if (!pool.length) return null;
 
@@ -182,20 +236,21 @@
     const maleRegex = /(male|erkek|man|ahmet|mehmet|tolga|cem|emre|burak)/i;
 
     if (gender === "male") {
-      return pool.find(v => maleRegex.test(v.name || "")) ||
-        pool.find(v => !femaleRegex.test(v.name || "")) ||
-        null;
+      return (
+        pool.find((v) => maleRegex.test(v.name || "")) ||
+        pool.find((v) => !femaleRegex.test(v.name || "")) ||
+        null
+      );
     }
-    return pool.find(v => femaleRegex.test(v.name || "")) ||
-      pool.find(v => !maleRegex.test(v.name || "")) ||
-      null;
+    return (
+      pool.find((v) => femaleRegex.test(v.name || "")) ||
+      pool.find((v) => !maleRegex.test(v.name || "")) ||
+      null
+    );
   }
 
   function say(text) {
-    if (!("speechSynthesis" in window)) {
-      setStatus("Bu tarayıcı sesli okumayı desteklemiyor.");
-      return;
-    }
+    if (!("speechSynthesis" in window)) return;
     try {
       const gender = document.body.dataset.nexusCharacter === "male" ? "male" : "female";
       window.speechSynthesis.cancel();
@@ -299,9 +354,9 @@
 
   function restoreHistoryBubbles() {
     if (!Array.isArray(chatHistory) || !chatHistory.length) return;
-    chatHistory.forEach(item => {
+    chatHistory.forEach((item) => {
       const text = Array.isArray(item.parts)
-        ? item.parts.map(p => p.text || "").join("").trim()
+        ? item.parts.map((p) => p.text || "").join("").trim()
         : "";
       if (!text) return;
       addBubble(text, item.role === "user" ? "user" : "");
@@ -331,8 +386,8 @@
         instruction: String(instructionText || "").trim(),
         preset,
         imageBase64: base64,
-        mimeType: mime
-      })
+        mimeType: mime,
+      }),
     });
 
     const rawText = await response.text();
@@ -361,7 +416,6 @@
 
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     const timeoutId = controller ? setTimeout(() => controller.abort(), 25000) : null;
-
     const isFounderMother = /gamze\s*bulluk/i.test(knownUserName);
 
     try {
@@ -376,8 +430,8 @@
           userRole: isFounderMother ? "founder_mother" : "guest",
           character: document.body.dataset.nexusCharacter || selectedVoice,
           voiceActive: document.body.dataset.nexusVoiceActive === "true",
-          history: chatHistory.slice(-8)
-        })
+          history: chatHistory.slice(-8),
+        }),
       });
 
       if (timeoutId) clearTimeout(timeoutId);
@@ -402,7 +456,7 @@
         else if (typeof data.response === "string") reply = data.response;
         else if (typeof data.text === "string") reply = data.text;
         else if (Array.isArray(data.candidates?.[0]?.content?.parts)) {
-          reply = data.candidates[0].content.parts.map(p => p.text || "").join("");
+          reply = data.candidates[0].content.parts.map((p) => p.text || "").join("");
         }
       }
 
@@ -458,14 +512,11 @@
       return;
     }
     if (PHOTOSHOP_TRIGGER.test(text)) {
-      const psBtnEl = document.getElementById("ps-btn");
-      const psPanelEl = document.getElementById("ps-panel");
-      const psPromptEl = document.getElementById("ps-prompt");
-      if (psPanelEl && !psPanelEl.classList.contains("active")) psPanelEl.classList.add("active");
-      else if (psBtnEl && !psPanelEl) psBtnEl.click();
-      if (psPromptEl) {
-        psPromptEl.value = text;
-        psPromptEl.focus();
+      if (attachBar) attachBar.classList.add("active");
+      if (psPanel) psPanel.classList.add("active");
+      if (psPrompt) {
+        psPrompt.value = text;
+        psPrompt.focus();
       }
       setStatus("AI Photoshop hazır");
       addBubble(
@@ -501,7 +552,7 @@
 
   if (sendBtn) sendBtn.onclick = () => send();
   if (promptBox) {
-    promptBox.addEventListener("keydown", e => {
+    promptBox.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
         send();
@@ -513,10 +564,63 @@
     });
   }
 
+  if (clearBtn) {
+    clearBtn.onclick = () => {
+      chatHistory = [];
+      lastEditedImageDataUrl = null;
+      saveHistory();
+      if (chat) chat.innerHTML = "";
+      setStatus("Temizlendi");
+    };
+  }
+
+  if (pickPhotoBtn && photoInput) {
+    pickPhotoBtn.onclick = () => photoInput.click();
+    photoInput.onchange = () => {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || "");
+        const idx = result.indexOf("base64,");
+        if (idx === -1) return;
+        attachedImage = {
+          mimeType: file.type || "image/png",
+          base64: result.slice(idx + 7),
+        };
+        if (attachInfo) attachInfo.textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    };
+  }
+
+  if (psCloseBtn && psPanel) {
+    psCloseBtn.onclick = () => psPanel.classList.remove("active");
+  }
+
+  if (psRunBtn) {
+    psRunBtn.onclick = async () => {
+      const inst = psPrompt ? psPrompt.value.trim() : "";
+      if (!inst) return;
+      setStatus("Görsel düzenleniyor…");
+      try {
+        await sendPhotoshopEdit(
+          inst,
+          attachedImage ? attachedImage.base64 : "",
+          attachedImage ? attachedImage.mimeType : "image/png"
+        );
+        setStatus("Hazır");
+      } catch (err) {
+        setStatus("Düzenleme hatası");
+        addBubble("Hata: " + err.message, "");
+      }
+    };
+  }
+
   function setupRecognition() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      setStatus("Ses tanıma bu tarayıcıda desteklenmiyor. Chrome veya Edge deneyebilirsin.");
+      setStatus("Ses tanıma bu tarayıcıda desteklenmiyor.");
       return null;
     }
     const r = new SR();
@@ -533,15 +637,12 @@
       if (mic) mic.classList.remove("listening");
       if (statusText && statusText.textContent === "NEXUS seni dinliyor…") setStatus("Dinleme sona erdi.");
     };
-    r.onerror = e => {
+    r.onerror = (e) => {
       listening = false;
       if (mic) mic.classList.remove("listening");
-      if (e.error === "not-allowed") setStatus("Mikrofon izni verilmedi. Tarayıcı ve sistem izinlerini kontrol et.");
-      else if (e.error === "network") setStatus("Ses tanıma servisine bağlanılamadı.");
-      else if (e.error === "no-speech") setStatus("Ses algılanmadı. Tekrar dene.");
-      else setStatus("Ses tanıma hatası: " + e.error);
+      setStatus("Ses tanıma hatası: " + e.error);
     };
-    r.onresult = e => {
+    r.onresult = (e) => {
       const heard = e.results[0][0].transcript;
       if (promptBox) promptBox.value = heard;
       send(heard);
@@ -557,15 +658,15 @@
         recognition.stop();
         return;
       }
-      try { recognition.start(); } catch (_) { setStatus("Mikrofon başlatılamadı. Tekrar dene."); }
+      try { recognition.start(); } catch (_) { setStatus("Mikrofon başlatılamadı."); }
     };
   }
 
   if (pickFemaleBtn) pickFemaleBtn.addEventListener("click", () => applyCharacter("female", false));
   if (pickMaleBtn) pickMaleBtn.addEventListener("click", () => applyCharacter("male", false));
   if (settingsBtn && settings && typeof settings.showModal === "function") settingsBtn.onclick = () => settings.showModal();
-  if (voiceSelect) voiceSelect.onchange = e => applyCharacter(e.target.value, false);
-  if (rateInput) rateInput.oninput = e => { speechRate = Number(e.target.value); };
+  if (voiceSelect) voiceSelect.onchange = (e) => applyCharacter(e.target.value, false);
+  if (rateInput) rateInput.oninput = (e) => { speechRate = Number(e.target.value); };
   if (settingsCard) {
     settingsCard.addEventListener("submit", () => {
       if (voiceSelect) applyCharacter(voiceSelect.value, false);
@@ -574,12 +675,21 @@
     });
   }
 
-  document.querySelectorAll(".tool").forEach(b => {
+  document.querySelectorAll(".tool").forEach((b) => {
     b.onclick = () => {
-      if (b.dataset.mode === "voice") { if (mic) mic.click(); }
-      else if (b.dataset.mode === "search") {
-        if (promptBox) { promptBox.value = "İnternette araştır: "; promptBox.focus(); }
-      } else if (promptBox) promptBox.focus();
+      if (b.dataset.mode === "voice") {
+        if (mic) mic.click();
+      } else if (b.dataset.mode === "photo") {
+        if (attachBar) attachBar.classList.toggle("active");
+        if (psPanel) psPanel.classList.toggle("active");
+      } else if (b.dataset.mode === "search") {
+        if (promptBox) {
+          promptBox.value = "İnternette araştır: ";
+          promptBox.focus();
+        }
+      } else if (promptBox) {
+        promptBox.focus();
+      }
     };
   });
 
@@ -588,8 +698,4 @@
   applyCharacter(document.body.dataset.nexusCharacter || "female", false);
   setVoiceChatActive(false);
   restoreHistoryBubbles();
-
-  if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
-    setStatus("Mikrofon için güvenli bağlantı (HTTPS veya localhost) gerekir.");
-  }
 })();
