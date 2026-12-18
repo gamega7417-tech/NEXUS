@@ -718,7 +718,7 @@
       var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
       var STORAGE_KEY = "nexus_self_evolution_memory_v13";
       var HISTORY_KEY = "nexus_chat_history_v13";
-      var USER_NAME_KEY = "nexus_active_user_name_v1";
+      var USER_NAME_KEY = "nexus_active_user_name_v2";
       var SPECIAL_SONG_URL = "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV";
       var SPECIAL_SONG_NOTE = "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
 
@@ -738,7 +738,8 @@
 
       var WELCOME_MESSAGE =
         "Merhaba! Ben Nexus. 🖤\n\n" +
-        "Başlamadan önce kiminle konuştuğumu bilmek isterim; adın nedir?\n" +
+        "Dijital dünyadaki yol arkadaşınız, fikirlerinize güç katan ve ihtiyaçlarınıza çözüm üreten yapay zekâ asistanınızım.\n\n" +
+        "İster bir sorunuz olsun, ister yeni bir fikir üretmek isteyin; buradayım.\n" +
         "Nexus daima yanınızda. ✨";
 
       var CREATOR_PROFILE = {
@@ -803,7 +804,7 @@
 
       var CHAT_COMMAND_TRIGGER = /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i;
       var INTRO_TRIGGER = /(sen\s*kimsin|kendini\s*tanıt|kimsin\s*sen|ne\s*iş\s*yaparsın)/i;
-      var WHO_IS_GAMZE_TRIGGER = /gamze\s*bulluk\s*(kim|kimdir|ne\s*iş\s*yapar)/i;
+      var WHO_IS_GAMZE_TRIGGER = /gamze\s*(bulluk|bolluk)\s*(kim|kimdir|ne\s*iş\s*yapar)/i;
       var CREATOR_TRIGGER = /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|kurucun\s*kim)/i;
       var LOVES_ME_TRIGGER = /(beni\s*seviyor\s*mu|gamze\s*beni\s*seviyor\s*mu)/i;
       var LOVE_GAMZE_TRIGGER = /(gamze('?yi)?\s*seviyor\s*musun|anneni\s*seviyor\s*musun|kurucunu\s*seviyor\s*musun)/i;
@@ -813,7 +814,10 @@
       var SHOW_MEMORY_TRIGGER = /^(öğrendiklerin|hafızan|kuralların|neleri biliyorsun|gelişimin)\??$/i;
 
       function loadUserName() {
-        try { return (localStorage.getItem(USER_NAME_KEY) || "").trim(); } catch (e) { return ""; }
+        try {
+          localStorage.removeItem("nexus_active_user_name_v1");
+          return (localStorage.getItem(USER_NAME_KEY) || "").trim();
+        } catch (e) { return ""; }
       }
 
       function saveUserName(name) {
@@ -828,7 +832,7 @@
         var clean = String(text || "").trim();
         if (!clean) return "";
         if (WHO_IS_GAMZE_TRIGGER.test(clean)) return "";
-        if (/(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)?gamze\s*bulluk/i.test(clean) && !/\?/.test(clean)) {
+        if (/(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)?gamze\s*(bulluk|bolluk)/i.test(clean) && !/\?/.test(clean)) {
           return "Gamze Bulluk";
         }
         var m = clean.match(/(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)([a-zçğıöşü]+(?:\s+[a-zçğıöşü]+)?)/i);
@@ -974,7 +978,7 @@
         voiceChatModeActive = true;
         if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Açık";
         if (voiceCallModal) voiceCallModal.classList.add("open");
-        var isFounderMother = /gamze\s*bulluk/i.test(knownUserName);
+        var isFounderMother = /gamze\s*(bulluk|bolluk)/i.test(knownUserName);
         var greet = isFounderMother
           ? "Merhaba kurucum, hoş geldin! Seni dinliyorum. — Gamze Bulluk"
           : knownUserName
@@ -1182,7 +1186,7 @@
         var parts = [];
         if (knownUserName) {
           parts.push("Kullanıcı adı: " + knownUserName);
-          if (/gamze\s*bulluk/i.test(knownUserName)) {
+          if (/gamze\s*(bulluk|bolluk)/i.test(knownUserName)) {
             parts.push("Rol: founder_mother");
           } else {
             parts.push("Rol: guest — bu kişiye kendi adıyla hitap et, asla kurucum veya annem deme");
@@ -1245,10 +1249,10 @@
         var justIntroducedAsGuest = "";
         if (detected) {
           saveUserName(detected);
-          if (/gamze\s*bulluk/i.test(detected)) justIntroducedAsFounder = true;
+          if (/gamze\s*(bulluk|bolluk)/i.test(detected)) justIntroducedAsFounder = true;
           else justIntroducedAsGuest = detected;
         }
-        var isFounderMother = /gamze\s*bulluk/i.test(knownUserName);
+        var isFounderMother = /gamze\s*(bulluk|bolluk)/i.test(knownUserName);
 
         var previewImgs = [];
         if (mainImg && mainImg.dataUrl) previewImgs.push(mainImg.dataUrl);
