@@ -304,6 +304,27 @@
       object-fit: cover;
     }
 
+    .rule-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #171720;
+      border: 1px solid #2e2e3a;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: #e4e4e7;
+    }
+
+    .rule-pill button {
+      border: 0;
+      background: transparent;
+      color: #fca5a5;
+      cursor: pointer;
+      font-weight: 700;
+      padding: 0 2px;
+    }
+
     .quick-chips {
       display: flex;
       flex-wrap: wrap;
@@ -483,6 +504,7 @@
 
     <div id="memory-drawer" class="attach-bar" style="flex-direction:column;align-items:flex-start;gap:8px;">
       <div id="memory-summary" style="font-size:12.5px;color:#e4e4e7;"></div>
+      <div id="memory-rules-list" style="display:flex;flex-wrap:wrap;gap:6px;width:100%;"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button id="mem-undo-btn" class="ghost" type="button">Son Kuralı Sil</button>
         <button id="mem-copy-btn" class="ghost" type="button">Yedek Kopyala</button>
@@ -525,6 +547,8 @@
         <span style="font-size:12.5px;font-weight:700;color:#ffffff;">Eskiz Alanı:</span>
         <input id="sketch-color" type="color" value="#ffffff" />
         <input id="sketch-size" type="range" min="2" max="20" value="4" style="width:95px;" />
+        <button id="sketch-eraser" class="ghost" type="button">Silgi: Kapalı</button>
+        <button id="sketch-undo" class="ghost" type="button">Geri Al</button>
         <button id="sketch-apply" class="send-btn" type="button">Eskizi Ekle</button>
         <button id="sketch-clear" class="ghost" type="button">Temizle</button>
         <button id="sketch-close" class="ghost" type="button">Kapat</button>
@@ -610,6 +634,8 @@
         version: "2026.12-mod3",
         workerUrl: "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev",
         workerTimeoutMs: 24000,
+        voiceRate: 1.0,
+        maxImageDimension: 1280,
         specialSongUrl: "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV",
         specialSongNote: "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.",
         storageKeys: {
@@ -680,6 +706,7 @@
       var memoryEl = document.getElementById("memory-btn");
       var memoryDrawer = document.getElementById("memory-drawer");
       var memorySummary = document.getElementById("memory-summary");
+      var memoryRulesList = document.getElementById("memory-rules-list");
       var memUndoBtn = document.getElementById("mem-undo-btn");
       var memCopyBtn = document.getElementById("mem-copy-btn");
       var memImportBtn = document.getElementById("mem-import-btn");
@@ -720,6 +747,8 @@
       var sketchCtx = sketchCanvas && sketchCanvas.getContext ? sketchCanvas.getContext("2d") : null;
       var sketchColor = document.getElementById("sketch-color");
       var sketchSize = document.getElementById("sketch-size");
+      var sketchEraserBtn = document.getElementById("sketch-eraser");
+      var sketchUndoBtn = document.getElementById("sketch-undo");
       var sketchApplyBtn = document.getElementById("sketch-apply");
       var sketchClearBtn = document.getElementById("sketch-clear");
       var sketchCloseBtn = document.getElementById("sketch-close");
@@ -736,6 +765,8 @@
       var attachedExtraImg = null;
       var lastEditedImageDataUrl = null;
       var drawing = false;
+      var eraserMode = false;
+      var sketchHistory = [];
       var lastPt = null;
       var liveRec = null;
       var thinkingTimer = null;
@@ -795,11 +826,41 @@
       function setSpeakingState(s) { document.body.classList.toggle("is-speaking", Boolean(s)); }
 
       function refreshMemoryDrawer() {
-        if (!memorySummary) return;
-        var roleLabel = isFounderVerified ? "founder_mother" : "guest";
-        var userLabel = isFounderVerified ? CFG.creatorProfile.name : (knownUserName || "Yok");
-        var rulesLabel = evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Yok";
-        memorySummary.textContent = "Rol: " + roleLabel + " | Kullanıcı: " + userLabel + " | Etkileşim: " + evolvedMemory.interactions + " | Kurallar (" + evolvedMemory.rules.length + "/" + MAX_RULES + "): " + rulesLabel;
+        if (memorySummary) {
+          var roleLabel = isFounderVerified ? "founder_mother" : "guest";
+          var userLabel = isFounderVerified ? CFG.creatorProfile.name : (knownUserName || "Yok");
+          memorySummary.textContent = "Rol: " + roleLabel + " | Kullanıcı: " + userLabel + " | Etkileşim: " + evolvedMemory.interactions + " | Kurallar: " + evolvedMemory.rules.length + "/" + MAX_RULES;
+        }
+        if (memoryRulesList) {
+          memoryRulesList.innerHTML = "";
+          if (!evolvedMemory.rules.length) {
+            var empty = document.createElement("span");
+            empty.style.color = "#9ca3af";
+            empty.style.fontSize = "12px";
+            empty.textContent = "Henüz kayıtlı kural yok.";
+            memoryRulesList.appendChild(empty);
+            return;
+          }
+          evolvedMemory.rules.forEach(function (rule, idx) {
+            var pill = document.createElement("span");
+            pill.className = "rule-pill";
+            var label = document.createElement("span");
+            label.textContent = rule;
+            var del = document.createElement("button");
+            del.type = "button";
+            del.textContent = "✕";
+            del.title = "Kuralı sil";
+            del.addEventListener("click", function () {
+              evolvedMemory.rules.splice(idx, 1);
+              saveMemory();
+              refreshMemoryDrawer();
+              setStatus("Kural silindi");
+            });
+            pill.appendChild(label);
+            pill.appendChild(del);
+            memoryRulesList.appendChild(pill);
+          });
+        }
       }
 
       function startThinkingTimer() {
@@ -886,6 +947,7 @@
             }
             var u = new SpeechSynthesisUtterance(chunks[idx++]);
             u.lang = "tr-TR";
+            u.rate = Number(CFG.voiceRate) || 1.0;
             u.onstart = function () { if (currentToken === speakToken) setSpeakingState(true); };
             u.onend = function () { if (currentToken === speakToken) nextChunk(); };
             u.onerror = function () { if (currentToken === speakToken) nextChunk(); };
@@ -966,27 +1028,39 @@
         if (attachBar) attachBar.classList.toggle("active", hasMain || hasExtra);
       }
 
-      function fileToAttachment(file, cb) {
+      function compressImageFile(file, cb) {
+        var maxDim = Number(CFG.maxImageDimension) || 1280;
         var reader = new FileReader();
         reader.onload = function () {
-          var dataUrl = String(reader.result || "");
-          var parts = dataUrl.split(",");
-          if (parts.length < 2) return;
-          if (parts[1].length > MAX_BASE64_CHARS) {
-            setStatus("Görsel çok büyük");
-            addBotMessage("Bu görsel Worker boyut sınırını aşıyor. Lütfen daha küçük bir görsel seç.", { speakText: false, rawText: true });
-            return;
-          }
-          var mimeMatch = parts[0].match(/data:([^;]+);base64/i);
-          cb({ dataUrl: dataUrl, base64: parts[1], mimeType: mimeMatch ? mimeMatch[1] : (file.type || "image/png") });
+          var img = new Image();
+          img.onload = function () {
+            var w = img.width || 1, h = img.height || 1;
+            var scale = Math.min(1, maxDim / Math.max(w, h));
+            var cw = Math.max(1, Math.round(w * scale));
+            var ch = Math.max(1, Math.round(h * scale));
+            var c = document.createElement("canvas");
+            c.width = cw; c.height = ch;
+            var ctx = c.getContext("2d");
+            ctx.drawImage(img, 0, 0, cw, ch);
+            var mime = file.type === "image/png" ? "image/png" : "image/jpeg";
+            var dataUrl = c.toDataURL(mime, mime === "image/jpeg" ? 0.85 : undefined);
+            var base64 = dataUrl.split(",")[1] || "";
+            if (base64.length > MAX_BASE64_CHARS) {
+              setStatus("Görsel çok büyük");
+              addBotMessage("Bu görsel Worker boyut sınırını aşıyor. Lütfen daha küçük bir görsel seç.", { speakText: false, rawText: true });
+              return;
+            }
+            cb({ dataUrl: dataUrl, base64: base64, mimeType: mime });
+          };
+          img.src = String(reader.result || "");
         };
         reader.readAsDataURL(file);
       }
 
       if (attachBtn && imgFileEl) attachBtn.addEventListener("click", function () { imgFileEl.click(); });
       if (extraBtn && extraFileEl) extraBtn.addEventListener("click", function () { extraFileEl.click(); });
-      if (imgFileEl) imgFileEl.addEventListener("change", function () { var f = imgFileEl.files && imgFileEl.files[0]; if (!f) return; fileToAttachment(f, function (att) { attachedMainImg = att; renderAttachBar(); setStatus("Görsel hazır"); }); imgFileEl.value = ""; });
-      if (extraFileEl) extraFileEl.addEventListener("change", function () { var f = extraFileEl.files && extraFileEl.files[0]; if (!f) return; fileToAttachment(f, function (att) { attachedExtraImg = att; renderAttachBar(); }); extraFileEl.value = ""; });
+      if (imgFileEl) imgFileEl.addEventListener("change", function () { var f = imgFileEl.files && imgFileEl.files[0]; if (!f) return; compressImageFile(f, function (att) { attachedMainImg = att; renderAttachBar(); setStatus("Görsel hazır"); }); imgFileEl.value = ""; });
+      if (extraFileEl) extraFileEl.addEventListener("change", function () { var f = extraFileEl.files && extraFileEl.files[0]; if (!f) return; compressImageFile(f, function (att) { attachedExtraImg = att; renderAttachBar(); }); extraFileEl.value = ""; });
       if (clearMainBtn) clearMainBtn.addEventListener("click", function () { attachedMainImg = null; renderAttachBar(); });
       if (clearExtraBtn) clearExtraBtn.addEventListener("click", function () { attachedExtraImg = null; renderAttachBar(); });
 
@@ -1004,18 +1078,49 @@
         var src = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
         return { x: ((src.clientX - rect.left) / rect.width) * sketchCanvas.width, y: ((src.clientY - rect.top) / rect.height) * sketchCanvas.height };
       }
+      function pushSketchSnapshot() {
+        if (!sketchCanvas || !sketchCtx) return;
+        try {
+          sketchHistory.push(sketchCtx.getImageData(0, 0, sketchCanvas.width, sketchCanvas.height));
+          if (sketchHistory.length > 15) sketchHistory.shift();
+        } catch (e) {}
+      }
       if (sketchBtn && sketchPanel) sketchBtn.addEventListener("click", function () { sketchPanel.classList.toggle("active"); });
       if (sketchCloseBtn && sketchPanel) sketchPanel.addEventListener("click", function () { sketchPanel.classList.remove("active"); });
-      if (sketchClearBtn && sketchCtx) sketchClearBtn.addEventListener("click", function () { sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height); });
+      if (sketchClearBtn && sketchCtx) {
+        sketchClearBtn.addEventListener("click", function () {
+          pushSketchSnapshot();
+          sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height);
+        });
+      }
+      if (sketchEraserBtn) {
+        sketchEraserBtn.addEventListener("click", function () {
+          eraserMode = !eraserMode;
+          sketchEraserBtn.textContent = eraserMode ? "Silgi: Açık" : "Silgi: Kapalı";
+        });
+      }
+      if (sketchUndoBtn && sketchCtx) {
+        sketchUndoBtn.addEventListener("click", function () {
+          if (!sketchHistory.length) return;
+          sketchCtx.putImageData(sketchHistory.pop(), 0, 0);
+          setStatus("Geri alındı");
+        });
+      }
       if (sketchCanvas && sketchCtx) {
-        sketchCanvas.addEventListener("pointerdown", function (e) { drawing = true; lastPt = getCanvasPoint(e); });
+        sketchCanvas.addEventListener("pointerdown", function (e) {
+          pushSketchSnapshot();
+          drawing = true;
+          lastPt = getCanvasPoint(e);
+        });
         sketchCanvas.addEventListener("pointermove", function (e) {
           if (!drawing || !lastPt) return;
           var pt = getCanvasPoint(e);
+          sketchCtx.globalCompositeOperation = eraserMode ? "destination-out" : "source-over";
           sketchCtx.strokeStyle = sketchColor ? sketchColor.value : "#ffffff";
           sketchCtx.lineWidth = sketchSize ? Number(sketchSize.value) : 4;
           sketchCtx.lineCap = "round";
           sketchCtx.beginPath(); sketchCtx.moveTo(lastPt.x, lastPt.y); sketchCtx.lineTo(pt.x, pt.y); sketchCtx.stroke();
+          sketchCtx.globalCompositeOperation = "source-over";
           lastPt = pt;
         });
         window.addEventListener("pointerup", function () { drawing = false; lastPt = null; });
@@ -1057,10 +1162,16 @@
           });
           var raw = await res.text(); var data = null;
           try { data = raw ? JSON.parse(raw) : null; } catch (e) {}
-          if (!res.ok || !data || data.ok === false) throw new Error((data && data.error) || raw || ("HTTP " + res.status));
+          if (!res.ok || !data || data.ok === false) {
+            var msg = (data && data.error) || raw || ("HTTP " + res.status);
+            if (res.status === 429 || /kota|quota|rate limit/i.test(String(msg))) {
+              msg = "API kotası şu an dolu. Biraz bekleyip tekrar dene.";
+            }
+            throw new Error(msg);
+          }
           return data;
         } catch (err) {
-          if (err && err.name === "AbortError") throw new Error("Yanıt süresi doldu (" + Math.round(timeoutMs / 1000) + " sn).");
+          if (err && err.name === "AbortError") throw new Error("Yanıt süresi doldu (" + Math.round(timeoutMs / 1000) + " sn). Tekrar dene.");
           throw err;
         } finally { if (timer) clearTimeout(timer); }
       }
@@ -1072,6 +1183,9 @@
         var hasNewImages = Boolean(mainImg || extraImg);
         if (!clean && !hasNewImages) return;
         if (isBusy) return;
+
+        speakToken++;
+        if (typeof window.speechSynthesis !== "undefined") { try { window.speechSynthesis.cancel(); } catch (e) {} }
 
         var intro = CFG.detectSelfIntro(clean);
         var justIntroducedAsFounder = false; var justIntroducedAsGuest = "";
@@ -1262,6 +1376,8 @@
         micEl.addEventListener("click", function () {
           var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!SpeechRec) return setStatus("Ses tanıma desteklenmiyor.");
+          speakToken++;
+          if (typeof window.speechSynthesis !== "undefined") { try { window.speechSynthesis.cancel(); } catch (e) {} }
           stopLiveRecognition(); stopMicBtnRecognition();
           var rec = new SpeechRec(); window.__nexusBtnRec = rec; rec.lang = "tr-TR"; rec.interimResults = false;
           rec.onstart = function () { micEl.classList.add("listening"); setStatus("Dinleniyor..."); };
