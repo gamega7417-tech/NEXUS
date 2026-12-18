@@ -738,7 +738,6 @@
 
       var WELCOME_MESSAGE =
         "Merhaba! Ben Nexus. 🖤\n\n" +
-        "Dijital dünyadaki yol arkadaşınız, fikirlerinize güç katan ve ihtiyaçlarınıza çözüm üreten yapay zekâ asistanınızım.\n\n" +
         "Başlamadan önce kiminle konuştuğumu bilmek isterim; adın nedir?\n" +
         "Nexus daima yanınızda. ✨";
 
@@ -829,7 +828,7 @@
         var clean = String(text || "").trim();
         if (!clean) return "";
         if (WHO_IS_GAMZE_TRIGGER.test(clean)) return "";
-        if (/(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)gamze\s*bulluk/i.test(clean)) {
+        if (/(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)?gamze\s*bulluk/i.test(clean) && !/\?/.test(clean)) {
           return "Gamze Bulluk";
         }
         var m = clean.match(/(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)([a-zçğıöşü]+(?:\s+[a-zçğıöşü]+)?)/i);
@@ -975,9 +974,12 @@
         voiceChatModeActive = true;
         if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Açık";
         if (voiceCallModal) voiceCallModal.classList.add("open");
-        var greet = knownUserName
-          ? appendUserName("Sesli görüşme başladı. Seni dinliyorum.")
-          : "Sesli görüşme başladı. Kiminle konuştuğumu söylersen sevinirim.";
+        var isFounderMother = /gamze\s*bulluk/i.test(knownUserName);
+        var greet = isFounderMother
+          ? "Merhaba kurucum, hoş geldin! Seni dinliyorum. — Gamze Bulluk"
+          : knownUserName
+            ? "Merhaba " + knownUserName + ", seni dinliyorum."
+            : "Sesli görüşme başladı. Kiminle konuştuğumu söylersen sevinirim.";
         addBotMessage(greet, { speakText: false });
         speak(greet, function () { startLiveRecognition(); });
       }
@@ -1181,9 +1183,9 @@
         if (knownUserName) {
           parts.push("Kullanıcı adı: " + knownUserName);
           if (/gamze\s*bulluk/i.test(knownUserName)) {
-            parts.push("Rol: NEXUS'un kurucusu ve annesi");
+            parts.push("Rol: founder_mother");
           } else {
-            parts.push("Rol: guest");
+            parts.push("Rol: guest — bu kişiye kendi adıyla hitap et, asla kurucum veya annem deme");
           }
         } else {
           parts.push("Kullanıcı adı bilinmiyor. Asla Gamze, kurucum veya annem deme; kiminle konuştuğunu sor.");
@@ -1240,9 +1242,11 @@
 
         var detected = detectUserName(clean);
         var justIntroducedAsFounder = false;
+        var justIntroducedAsGuest = "";
         if (detected) {
           saveUserName(detected);
           if (/gamze\s*bulluk/i.test(detected)) justIntroducedAsFounder = true;
+          else justIntroducedAsGuest = detected;
         }
         var isFounderMother = /gamze\s*bulluk/i.test(knownUserName);
 
@@ -1263,7 +1267,11 @@
           return;
         }
         if (justIntroducedAsFounder) {
-          addBotMessage("Hoş geldin " + CREATOR_PROFILE.name + ", seni tanıdım. Nasıl yardımcı olabilirim?", { speakText: !opts.fromVoiceCall });
+          addBotMessage("Merhaba kurucum, hoş geldin! Seninle olmak harika. Bugün nasıl yardımcı olabilirim?", { speakText: !opts.fromVoiceCall });
+          return;
+        }
+        if (justIntroducedAsGuest) {
+          addBotMessage("Merhaba " + justIntroducedAsGuest + ", memnun oldum. Bugün nasıl yardımcı olabilirim?", { speakText: !opts.fromVoiceCall });
           return;
         }
         if (WHO_IS_GAMZE_TRIGGER.test(clean)) {
@@ -1414,6 +1422,7 @@
           chatHistory = [];
           lastEditedImageDataUrl = null;
           saveChatHistory();
+          saveUserName("");
           chatEl.innerHTML = "";
           addBotMessage(WELCOME_MESSAGE, { speakText: false });
           setStatus("Temizlendi");
