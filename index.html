@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEXUS — GB</title>
-  <link rel="manifest" href="./manifest.json?v=16" />
+  <link rel="manifest" href="./manifest.json?v=18" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="./sitemap.xml" />
@@ -13,11 +13,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="./style.css?v=16" />
+  <link rel="stylesheet" href="./style.css?v=18" />
   <style>
-    *,
-    *::before,
-    *::after {
+    *, *::before, *::after {
       box-sizing: border-box;
       font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     }
@@ -47,23 +45,67 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       font-weight: 900;
       font-size: 18px;
       letter-spacing: 2px;
       color: #ffffff;
     }
 
-    .brand-logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      object-fit: cover;
-      display: block;
+    .nexus-emblem {
+      width: 34px;
+      height: 34px;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: #140b0e;
       border: 1.5px solid #ef4444;
-      background: #0b0b0e;
-      box-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+    }
+
+    .nexus-emblem.sm {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border-width: 1px;
+      box-shadow: none;
+    }
+
+    .nexus-emblem.lg {
+      width: 84px;
+      height: 84px;
+      border-radius: 20px;
+      border-width: 2px;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.45);
+    }
+
+    .nexus-emblem svg {
+      width: 82%;
+      height: 82%;
+      overflow: visible;
+    }
+
+    .nexus-eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nexusBlink 4.2s ease-in-out infinite;
+    }
+
+    body.is-working .nexus-eye,
+    body.is-speaking .nexus-eye {
+      animation: nexusWorkPulse 0.55s ease-in-out infinite alternate;
+    }
+
+    @keyframes nexusBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.08); }
+    }
+
+    @keyframes nexusWorkPulse {
+      0% { transform: scaleY(1); }
+      100% { transform: scaleY(0.42); }
     }
 
     .brand-sub {
@@ -71,14 +113,6 @@
       font-weight: 700;
       color: #ef4444;
       letter-spacing: 1px;
-    }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #ef4444;
-      box-shadow: 0 0 10px #ef4444;
     }
 
     .header-actions {
@@ -94,8 +128,7 @@
       font-weight: 700;
     }
 
-    button.ghost,
-    a.ghost-link {
+    button.ghost, a.ghost-link {
       padding: 7px 12px;
       border-radius: 9px;
       border: 1px solid #2a2a35;
@@ -109,8 +142,7 @@
       align-items: center;
     }
 
-    button.ghost:hover,
-    a.ghost-link:hover {
+    button.ghost:hover, a.ghost-link:hover {
       border-color: #ef4444;
       background: #241013;
     }
@@ -140,163 +172,6 @@
       min-height: 0;
     }
 
-    .neon-stage {
-      display: none;
-      margin: 14px 18px 0;
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #111118 0%, #170d12 100%);
-      border: 1px solid #ef4444;
-      box-shadow: 0 0 18px rgba(239, 68, 68, 0.25);
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    body[data-nexus-voice-active="true"] .neon-stage {
-      display: flex;
-    }
-
-    #neon-female-art,
-    #neon-male-art {
-      display: none;
-      width: 100%;
-      height: 100%;
-    }
-
-    body[data-nexus-character="female"] #neon-female-art {
-      display: block;
-    }
-
-    body[data-nexus-character="male"] #neon-male-art {
-      display: block;
-    }
-
-    .neon-char-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 12px;
-      display: block;
-    }
-
-    .neon-stage-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .neon-avatar-wrap {
-      position: relative;
-      width: 58px;
-      height: 58px;
-      border-radius: 14px;
-      padding: 2px;
-      background: linear-gradient(135deg, #ef4444, #38bdf8);
-      box-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
-      flex-shrink: 0;
-      animation: neonIdleBob 3.2s ease-in-out infinite;
-    }
-
-    body[data-nexus-voice-active="true"] .neon-avatar-wrap {
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.65), 0 0 16px rgba(239, 68, 68, 0.55);
-    }
-
-    .neon-avatar-wrap.speaking {
-      animation: neonSpeakTalk 0.42s ease-in-out infinite alternate;
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.65), 0 0 14px rgba(239, 68, 68, 0.55);
-    }
-
-    @keyframes neonIdleBob {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-2px); }
-    }
-
-    @keyframes neonSpeakTalk {
-      0% { transform: translateY(0px) scale(1); }
-      100% { transform: translateY(-2.5px) scale(1.04); }
-    }
-
-    .neon-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .neon-name {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: #ffffff;
-      letter-spacing: 0.4px;
-    }
-
-    .neon-state {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
-      color: #cbd5e1;
-      font-weight: 600;
-    }
-
-    .neon-wave {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      height: 12px;
-    }
-
-    .neon-wave span {
-      width: 2.5px;
-      height: 4px;
-      border-radius: 999px;
-      background: #ef4444;
-      transition: height 0.2s ease, background 0.2s ease;
-    }
-
-    .neon-stage.speaking .neon-wave span {
-      background: #38bdf8;
-      animation: neonBarPulse 0.45s ease-in-out infinite;
-    }
-
-    .neon-stage.speaking .neon-wave span:nth-child(2) { animation-delay: 0.12s; }
-    .neon-stage.speaking .neon-wave span:nth-child(3) { animation-delay: 0.24s; }
-
-    @keyframes neonBarPulse {
-      0%, 100% { height: 4px; }
-      50% { height: 12px; }
-    }
-
-    .neon-switcher {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .neon-pick {
-      padding: 6px 11px;
-      border-radius: 999px;
-      border: 1px solid #2e2e3d;
-      background: #14141d;
-      color: #e2e8f0;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .neon-pick:hover {
-      border-color: #ef4444;
-    }
-
-    .neon-pick.active {
-      border-color: #ef4444;
-      background: #2a1115;
-      color: #ffffff;
-      box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
-    }
-
     .voice-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -308,96 +183,29 @@
       z-index: 999;
     }
 
-    .voice-modal-backdrop.open {
-      display: flex;
-    }
+    .voice-modal-backdrop.open { display: flex; }
 
     .voice-modal-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 390px;
       background: #0e0e14;
       border: 1px solid #ef4444;
       border-radius: 18px;
-      padding: 20px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 14px;
       box-shadow: 0 0 32px rgba(239, 68, 68, 0.25);
     }
 
     .voice-modal-head {
+      width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-weight: 800;
       font-size: 15px;
-    }
-
-    .voice-char-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .voice-char-card {
-      background: #14141c;
-      border: 1px solid #2b2b38;
-      border-radius: 14px;
-      padding: 10px;
-      color: #ffffff;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 12.5px;
-    }
-
-    .voice-char-card.selected {
-      border-color: #ef4444;
-      background: #271014;
-    }
-
-    .voice-char-card img {
-      width: 72px;
-      height: 72px;
-      border-radius: 12px;
-      object-fit: cover;
-    }
-
-    .voice-stage-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 0;
-    }
-
-    .voice-live-avatar {
-      width: 132px;
-      height: 132px;
-      border-radius: 22px;
-      padding: 3px;
-      background: linear-gradient(135deg, #ef4444, #38bdf8);
-      animation: nexusBlink 4.4s infinite;
-    }
-
-    .voice-live-avatar.speaking {
-      animation: neonSpeakTalk 0.35s ease-in-out infinite alternate;
-    }
-
-    @keyframes nexusBlink {
-      0%, 93%, 100% { transform: scaleY(1); }
-      96.5% { transform: scaleY(0.12); }
-    }
-
-    .voice-live-avatar img {
-      width: 100%;
-      height: 100%;
-      border-radius: 19px;
-      object-fit: cover;
-      display: block;
     }
 
     .voice-controls-row {
@@ -461,17 +269,9 @@
       letter-spacing: 0.5px;
     }
 
-    .bot-head img {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      object-fit: cover;
-      border: 1px solid #ef4444;
-    }
-
     .msg-thumb {
-      max-width: 280px;
-      max-height: 240px;
+      max-width: 340px;
+      max-height: 300px;
       border-radius: 12px;
       border: 1px solid #2e2e3a;
       margin-top: 8px;
@@ -496,9 +296,7 @@
       font-size: 12.5px;
     }
 
-    .attach-bar.active {
-      display: flex;
-    }
+    .attach-bar.active { display: flex; }
 
     .chip {
       display: inline-flex;
@@ -527,9 +325,7 @@
       border-top: 1px solid #262630;
     }
 
-    .sketch-panel.active {
-      display: flex;
-    }
+    .sketch-panel.active { display: flex; }
 
     .sketch-toolbar {
       display: flex;
@@ -541,7 +337,7 @@
     #sketch-canvas {
       width: 100%;
       max-width: 740px;
-      height: 220px;
+      height: 210px;
       background: #14141c;
       border: 1px solid #2e2e3a;
       border-radius: 12px;
@@ -564,9 +360,7 @@
       padding: 8px 10px 8px 14px;
     }
 
-    .composer:focus-within {
-      border-color: #ef4444;
-    }
+    .composer:focus-within { border-color: #ef4444; }
 
     #msg-input {
       flex: 1;
@@ -578,13 +372,8 @@
       padding: 6px 4px;
     }
 
-    #msg-input::placeholder {
-      color: #9ca3af;
-    }
-
-    #msg-input:focus {
-      outline: none;
-    }
+    #msg-input::placeholder { color: #9ca3af; }
+    #msg-input:focus { outline: none; }
 
     button.icon-btn {
       width: 36px;
@@ -601,8 +390,7 @@
       flex-shrink: 0;
     }
 
-    button.icon-btn:hover,
-    button.icon-btn.listening {
+    button.icon-btn:hover, button.icon-btn.listening {
       border-color: #ef4444;
       background: #261215;
     }
@@ -619,14 +407,8 @@
       flex-shrink: 0;
     }
 
-    button.send-btn:hover {
-      background: #b91c1c;
-    }
-
-    button.send-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+    button.send-btn:hover { background: #b91c1c; }
+    button.send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .ad-wrap {
       width: 100%;
@@ -644,32 +426,29 @@
       text-decoration: none;
     }
 
-    a.nexus-link:hover {
-      text-decoration: underline;
-    }
+    a.nexus-link:hover { text-decoration: underline; }
 
     @media (max-width: 700px) {
       .msg { max-width: 92%; }
       header { padding: 10px 12px; }
-      .neon-stage { margin: 12px 12px 0; }
       .composer-wrap { padding: 10px 12px 8px; }
     }
   </style>
 </head>
-<body data-nexus-character="female" data-nexus-voice-active="false">
+<body>
   <header>
     <div class="brand">
-      <img
-        alt="NEXUS GB Logo"
-        class="brand-logo"
-        data-nexus-avatar="female"
-        src="data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22128%22 height=%22128%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2220%22 fill=%22%23160d1c%22/%3E%3Ccircle cx=%2264%22 cy=%2250%22 r=%2222%22 fill=%22%23ef4444%22/%3E%3Cpath d=%22M24 112c6-22 23-32 40-32s34 10 40 32%22 fill=%22%2338bdf8%22/%3E%3C/svg%3E"
-      />
+      <span class="nexus-emblem" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <polygon points="16,3 28,10 28,22 16,29 4,22 4,10" stroke="#ef4444" stroke-width="2.2" fill="#1a0d11" />
+          <path d="M10 22V10L22 22V10" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <ellipse class="nexus-eye" cx="16" cy="16" rx="3.4" ry="2.2" fill="#ef4444" />
+        </svg>
+      </span>
       <div>
         <div>NEXUS</div>
         <div class="brand-sub">GB • KENDİNİ GELİŞTİREN YZ</div>
       </div>
-      <span class="dot"></span>
     </div>
     <div class="header-actions">
       <a class="ghost-link" href="https://tr.linkedin.com/in/gamze-bolluk-1a48a6379" target="_blank" rel="noopener noreferrer">LinkedIn</a>
@@ -683,42 +462,6 @@
   </header>
 
   <div class="container">
-    <div id="neon-stage" class="neon-stage">
-      <div class="neon-stage-left">
-        <div id="neon-avatar-wrap" class="neon-avatar-wrap">
-          <div id="neon-female-art">
-            <img
-              alt="Neon Kadın #1"
-              class="neon-char-img"
-              data-nexus-avatar="female"
-              src="data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22128%22 height=%22128%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2220%22 fill=%22%23160d1c%22/%3E%3Ccircle cx=%2264%22 cy=%2250%22 r=%2222%22 fill=%22%23ef4444%22/%3E%3Cpath d=%22M24 112c6-22 23-32 40-32s34 10 40 32%22 fill=%22%2338bdf8%22/%3E%3C/svg%3E"
-            />
-          </div>
-          <div id="neon-male-art">
-            <img
-              alt="Neon Erkek #1"
-              class="neon-char-img"
-              data-nexus-avatar="male"
-              src="data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22128%22 height=%22128%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2220%22 fill=%22%230d1522%22/%3E%3Ccircle cx=%2264%22 cy=%2250%22 r=%2222%22 fill=%22%2338bdf8%22/%3E%3Cpath d=%22M22 112c7-22 25-32 42-32s35 10 42 32%22 fill=%22%23ef4444%22/%3E%3C/svg%3E"
-            />
-          </div>
-        </div>
-        <div class="neon-meta">
-          <div id="neon-char-name" class="neon-name">Neon Kadın #1</div>
-          <div class="neon-state">
-            <span id="neon-state-text">Sohbete hazır</span>
-            <span class="neon-wave" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </span>
-          </div>
-        </div>
-      </div>
-      <div class="neon-switcher">
-        <button id="pick-neon-female" class="neon-pick active" type="button">Neon Kadın #1</button>
-        <button id="pick-neon-male" class="neon-pick" type="button">Neon Erkek #1</button>
-      </div>
-    </div>
-
     <div id="chat"></div>
 
     <div id="attach-bar" class="attach-bar">
@@ -743,7 +486,7 @@
         <button id="sketch-clear" class="ghost" type="button">Temizle</button>
         <button id="sketch-close" class="ghost" type="button">Kapat</button>
       </div>
-      <canvas id="sketch-canvas" width="740" height="220"></canvas>
+      <canvas id="sketch-canvas" width="740" height="210"></canvas>
     </div>
 
     <div class="composer-wrap">
@@ -772,6 +515,7 @@
     </div>
   </div>
 
+  <!-- Canlı Sesli Sohbet Modalı (Amblemli) -->
   <div id="voice-call-modal" class="voice-modal-backdrop" role="dialog" aria-modal="true" aria-label="Sesli Sohbet">
     <div class="voice-modal-card">
       <div class="voice-modal-head">
@@ -779,48 +523,19 @@
         <button id="close-voice-modal-btn" class="ghost" type="button">✕</button>
       </div>
 
-      <div id="voice-picker-view">
-        <div style="font-size:12.5px;color:#cbd5e1;margin-bottom:8px;">Karakter seç ve görüşmeyi başlat:</div>
-        <div class="voice-char-grid">
-          <button id="modal-pick-female" class="voice-char-card selected" type="button">
-            <img
-              alt="Kadın Karakter"
-              data-nexus-avatar="female"
-              src="data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22128%22 height=%22128%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2220%22 fill=%22%23160d1c%22/%3E%3Ccircle cx=%2264%22 cy=%2250%22 r=%2222%22 fill=%22%23ef4444%22/%3E%3Cpath d=%22M24 112c6-22 23-32 40-32s34 10 40 32%22 fill=%22%2338bdf8%22/%3E%3C/svg%3E"
-            />
-            <span>Kadın Karakter</span>
-          </button>
-          <button id="modal-pick-male" class="voice-char-card" type="button">
-            <img
-              alt="Erkek Karakter"
-              data-nexus-avatar="male"
-              src="data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22128%22 height=%22128%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2220%22 fill=%22%230d1522%22/%3E%3Ccircle cx=%2264%22 cy=%2250%22 r=%2222%22 fill=%22%2338bdf8%22/%3E%3Cpath d=%22M22 112c7-22 25-32 42-32s35 10 42 32%22 fill=%22%23ef4444%22/%3E%3C/svg%3E"
-            />
-            <span>Erkek Karakter</span>
-          </button>
-        </div>
-        <div class="voice-controls-row" style="margin-top:12px;">
-          <button id="start-voice-call-btn" class="send-btn" type="button">Görüşmeyi Başlat</button>
-        </div>
-      </div>
+      <span class="nexus-emblem lg" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <polygon points="16,3 28,10 28,22 16,29 4,22 4,10" stroke="#ef4444" stroke-width="2.2" fill="#1a0d11" />
+          <path d="M10 22V10L22 22V10" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <ellipse class="nexus-eye" cx="16" cy="16" rx="3.4" ry="2.2" fill="#ef4444" />
+        </svg>
+      </span>
 
-      <div id="voice-live-view" style="display:none;">
-        <div class="voice-stage-center">
-          <div id="voice-live-avatar" class="voice-live-avatar">
-            <img
-              id="voice-live-img"
-              alt="Aktif Karakter"
-              data-nexus-avatar="female"
-              src="data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22128%22 height=%22128%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2220%22 fill=%22%23160d1c%22/%3E%3Ccircle cx=%2264%22 cy=%2250%22 r=%2222%22 fill=%22%23ef4444%22/%3E%3Cpath d=%22M24 112c6-22 23-32 40-32s34 10 40 32%22 fill=%22%2338bdf8%22/%3E%3C/svg%3E"
-            />
-          </div>
-          <div id="voice-live-name" style="font-weight:800;font-size:15px;">Neon Kadın #1</div>
-          <div id="voice-live-status" style="font-size:12.5px;color:#38bdf8;">Dinleniyor...</div>
-        </div>
-        <div class="voice-controls-row">
-          <button id="voice-toggle-mic-btn" class="ghost" type="button">Mikrofon: Açık</button>
-          <button id="end-voice-call-btn" class="voice-end-btn" type="button">Görüşmeyi Bitir</button>
-        </div>
+      <div id="voice-live-status" style="font-size:13px;color:#ef4444;font-weight:700;">Dinleniyor...</div>
+
+      <div class="voice-controls-row">
+        <button id="voice-toggle-mic-btn" class="ghost" type="button">Mikrofon: Açık</button>
+        <button id="end-voice-call-btn" class="voice-end-btn" type="button">Görüşmeyi Bitir</button>
       </div>
     </div>
   </div>
@@ -834,13 +549,14 @@
       var SPECIAL_SONG_URL = "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV";
       var SPECIAL_SONG_NOTE = "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
 
-      var SVG_FEMALE = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="20" fill="#160d1c"/><circle cx="64" cy="50" r="22" fill="#ef4444"/><path d="M24 112c6-22 23-32 40-32s34 10 40 32" fill="#38bdf8"/></svg>');
-      var SVG_MALE = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="20" fill="#0d1522"/><circle cx="64" cy="50" r="22" fill="#38bdf8"/><path d="M22 112c7-22 25-32 42-32s35 10 42 32" fill="#ef4444"/></svg>');
-
-      var NEON_CHARACTERS = {
-        female: { id: "female", label: "Neon Kadın #1", voicePitch: 1.18, voiceRate: 1.02, img: SVG_FEMALE },
-        male: { id: "male", label: "Neon Erkek #1", voicePitch: 0.82, voiceRate: 0.98, img: SVG_MALE }
-      };
+      var EMBLEM_SM_HTML =
+        '<span class="nexus-emblem sm" aria-hidden="true">' +
+          '<svg viewBox="0 0 32 32" fill="none">' +
+            '<polygon points="16,3 28,10 28,22 16,29 4,22 4,10" stroke="#ef4444" stroke-width="2.2" fill="#1a0d11" />' +
+            '<path d="M10 22V10L22 22V10" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />' +
+            '<ellipse class="nexus-eye" cx="16" cy="16" rx="3.4" ry="2.2" fill="#ef4444" />' +
+          '</svg>' +
+        '</span>';
 
       var WELCOME_MESSAGE =
         "Merhaba! Ben Nexus. 🖤\n\n" +
@@ -870,24 +586,9 @@
       var openVoiceCallBtn = document.getElementById("open-voice-call-btn");
       var voiceCallModal = document.getElementById("voice-call-modal");
       var closeVoiceModalBtn = document.getElementById("close-voice-modal-btn");
-      var voicePickerView = document.getElementById("voice-picker-view");
-      var voiceLiveView = document.getElementById("voice-live-view");
-      var modalPickFemale = document.getElementById("modal-pick-female");
-      var modalPickMale = document.getElementById("modal-pick-male");
-      var startVoiceCallBtn = document.getElementById("start-voice-call-btn");
-      var voiceLiveAvatar = document.getElementById("voice-live-avatar");
-      var voiceLiveImg = document.getElementById("voice-live-img");
-      var voiceLiveName = document.getElementById("voice-live-name");
       var voiceLiveStatus = document.getElementById("voice-live-status");
       var voiceToggleMicBtn = document.getElementById("voice-toggle-mic-btn");
       var endVoiceCallBtn = document.getElementById("end-voice-call-btn");
-
-      var neonStageEl = document.getElementById("neon-stage");
-      var neonAvatarWrapEl = document.getElementById("neon-avatar-wrap");
-      var neonCharNameEl = document.getElementById("neon-char-name");
-      var neonStateTextEl = document.getElementById("neon-state-text");
-      var pickNeonFemaleEl = document.getElementById("pick-neon-female");
-      var pickNeonMaleEl = document.getElementById("pick-neon-male");
 
       var imgFileEl = document.getElementById("img-file");
       var extraFileEl = document.getElementById("extra-file");
@@ -911,10 +612,8 @@
       var sketchClearBtn = document.getElementById("sketch-clear");
       var sketchCloseBtn = document.getElementById("sketch-close");
 
-      var activeNeonId = "female";
       var voiceChatModeActive = false;
       var liveCallMicEnabled = true;
-      var speakTimer = null;
       var voiceOn = true;
       var isBusy = false;
       var evolvedMemory = loadMemory();
@@ -925,18 +624,15 @@
       var lastEditedImageDataUrl = null;
       var drawing = false;
       var lastPt = null;
-      var availableVoices = [];
       var liveRec = null;
 
       var CHAT_COMMAND_TRIGGER = /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i;
-      var FEMALE_CMD = /^(kadın(\s*(sesi|karakter|ol))?|kadın\s*sesiyle\s*konuş)$/i;
-      var MALE_CMD = /^(erkek(\s*(sesi|karakter|ol))?|erkek\s*sesiyle\s*konuş)$/i;
       var INTRO_TRIGGER = /(sen\s*kimsin|kendini\s*tanıt|kimsin\s*sen|ne\s*iş\s*yaparsın)/i;
       var CREATOR_TRIGGER = /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|kurucun\s*kim|gamze\s*bulluk)/i;
       var LOVES_ME_TRIGGER = /(beni\s*seviyor\s*mu|gamze\s*beni\s*seviyor\s*mu)/i;
       var LOVE_GAMZE_TRIGGER = /(gamze('?yi)?\s*seviyor\s*musun|anneni\s*seviyor\s*musun|kurucunu\s*seviyor\s*musun)/i;
       var SONG_REQUEST_TRIGGER = /(şarkı|parça|müzik|çal|dinlet|söyle)/i;
-      var EDIT_INTENT_TRIGGER = /(arka\s*plan|kaldır|sil|ekle|değiştir|renk|saç|göz|kıyafet|portre|stil|iyileştir|paris|neon|aydınlat|ışık|rötuş|düzenle)/i;
+      var EDIT_INTENT_TRIGGER = /(arka\s*plan|kaldır|sil|ekle|değiştir|renk|saç|göz|kıyafet|portre|stil|iyileştir|paris|neon|aydınlat|ışık|rötuş|düzenle|photoshop)/i;
       var LEARN_TRIGGER = /^(şunu hatırla|bunu öğren|kural:\s*|not al:\s*|bundan sonra\s+)(.+)/i;
       var SHOW_MEMORY_TRIGGER = /^(öğrendiklerin|hafızan|kuralların|neleri biliyorsun|gelişimin)\??$/i;
 
@@ -1007,71 +703,9 @@
         try { localStorage.setItem(HISTORY_KEY, JSON.stringify(chatHistory.slice(-20))); } catch (e) {}
       }
 
-      function refreshVoices() {
-        if (typeof window.speechSynthesis === "undefined") return;
-        availableVoices = window.speechSynthesis.getVoices() || [];
-      }
-
-      if (typeof window.speechSynthesis !== "undefined") {
-        refreshVoices();
-        window.speechSynthesis.onvoiceschanged = refreshVoices;
-      }
-
-      function applyNeonCharacter(id) {
-        var nextId = id === "male" ? "male" : "female";
-        var cfg = NEON_CHARACTERS[nextId] || NEON_CHARACTERS.female;
-        activeNeonId = cfg.id;
-        document.body.dataset.nexusCharacter = cfg.id;
-        if (neonCharNameEl) neonCharNameEl.textContent = cfg.label;
-        if (pickNeonFemaleEl) pickNeonFemaleEl.classList.toggle("active", cfg.id === "female");
-        if (pickNeonMaleEl) pickNeonMaleEl.classList.toggle("active", cfg.id === "male");
-        if (modalPickFemale) modalPickFemale.classList.toggle("selected", cfg.id === "female");
-        if (modalPickMale) modalPickMale.classList.toggle("selected", cfg.id === "male");
-        if (voiceLiveName) voiceLiveName.textContent = cfg.label;
-        if (voiceLiveImg) voiceLiveImg.src = cfg.img;
-      }
-
-      function setVoiceChatMode(active, statusLabel) {
-        voiceChatModeActive = Boolean(active);
-        document.body.dataset.nexusVoiceActive = voiceChatModeActive ? "true" : "false";
-        if (!voiceChatModeActive && neonStateTextEl) {
-          neonStateTextEl.textContent = statusLabel || "Sohbete hazır";
-        }
-      }
-
-      function setNeonSpeaking(active, text) {
-        if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
-        var label = text || (active ? "Konuşuyor..." : (voiceChatModeActive ? "Sesli sohbet aktif" : "Sohbete hazır"));
-        if (neonStageEl) neonStageEl.classList.toggle("speaking", Boolean(active));
-        if (neonAvatarWrapEl) neonAvatarWrapEl.classList.toggle("speaking", Boolean(active));
-        if (voiceLiveAvatar) voiceLiveAvatar.classList.toggle("speaking", Boolean(active));
-        if (neonStateTextEl) neonStateTextEl.textContent = label;
-        if (voiceLiveStatus) voiceLiveStatus.textContent = label;
-      }
-
-      function triggerSpeakingMotion(durationMs) {
-        setNeonSpeaking(true, "Konuşuyor...");
-        var wait = Math.min(Math.max(Number(durationMs) || 2400, 1200), 6000);
-        speakTimer = setTimeout(function () {
-          setNeonSpeaking(false, voiceChatModeActive ? (liveCallMicEnabled ? "Dinleniyor..." : "Mikrofon kapalı") : "Sohbete hazır");
-        }, wait);
-      }
-
-      function pickCharacterVoice(gender) {
-        if (typeof window.speechSynthesis === "undefined") return null;
-        if (!availableVoices.length) refreshVoices();
-        var trVoices = availableVoices.filter(function (v) { return v && /tr/i.test(v.lang || ""); });
-        var pool = trVoices.length ? trVoices : availableVoices;
-        if (!pool.length) return null;
-        var femaleRegex = /(female|kadın|woman|gamze|didem|gizem|yelda|seda|deniz|zeynep|siri|google türkçe)/i;
-        var maleRegex = /(male|erkek|man|ahmet|mehmet|tolga|cem|emre|burak)/i;
-        if (gender === "male") {
-          return pool.find(function (v) { return maleRegex.test(v.name || ""); }) ||
-            pool.find(function (v) { return !femaleRegex.test(v.name || ""); }) || null;
-        }
-        return pool.find(function (v) { return femaleRegex.test(v.name || ""); }) ||
-          pool.find(function (v) { return !maleRegex.test(v.name || ""); }) || null;
-      }
+      function setStatus(t) { if (statusEl) statusEl.textContent = t; }
+      function setWorking(w) { document.body.classList.toggle("is-working", Boolean(w)); }
+      function setSpeakingState(s) { document.body.classList.toggle("is-speaking", Boolean(s)); }
 
       function stopLiveRecognition() {
         if (liveRec) {
@@ -1092,9 +726,7 @@
         liveRec.lang = "tr-TR";
         liveRec.interimResults = false;
         liveRec.onstart = function () {
-          if (voiceLiveStatus && !voiceLiveAvatar.classList.contains("speaking")) {
-            voiceLiveStatus.textContent = "Dinleniyor...";
-          }
+          if (voiceLiveStatus) voiceLiveStatus.textContent = "Dinleniyor...";
         };
         liveRec.onresult = function (event) {
           var transcript = event && event.results && event.results[0] && event.results[0][0]
@@ -1120,74 +752,56 @@
 
       function speak(text, onDone) {
         if (!voiceOn || typeof window.speechSynthesis === "undefined") {
-          triggerSpeakingMotion(String(text || "").length * 55);
-          if (typeof onDone === "function") setTimeout(onDone, 600);
+          if (typeof onDone === "function") setTimeout(onDone, 400);
           return;
         }
         try {
           window.speechSynthesis.cancel();
-          var cfg = NEON_CHARACTERS[activeNeonId] || NEON_CHARACTERS.female;
           var u = new SpeechSynthesisUtterance(String(text || "").slice(0, 420));
           u.lang = "tr-TR";
-          u.pitch = cfg.voicePitch;
-          u.rate = cfg.voiceRate;
-          var chosen = pickCharacterVoice(cfg.id);
-          if (chosen) u.voice = chosen;
-          u.onstart = function () { setNeonSpeaking(true, "Konuşuyor..."); };
+          u.onstart = function () {
+            setSpeakingState(true);
+            if (voiceLiveStatus && voiceChatModeActive) voiceLiveStatus.textContent = "Konuşuyor...";
+          };
           u.onend = function () {
-            setNeonSpeaking(false, voiceChatModeActive ? (liveCallMicEnabled ? "Dinleniyor..." : "Mikrofon kapalı") : "Sohbete hazır");
+            setSpeakingState(false);
+            if (voiceLiveStatus && voiceChatModeActive) {
+              voiceLiveStatus.textContent = liveCallMicEnabled ? "Dinleniyor..." : "Mikrofon kapalı";
+            }
             if (typeof onDone === "function") onDone();
           };
           u.onerror = function () {
-            setNeonSpeaking(false, voiceChatModeActive ? "Dinleniyor..." : "Sohbete hazır");
+            setSpeakingState(false);
             if (typeof onDone === "function") onDone();
           };
           window.speechSynthesis.speak(u);
         } catch (e) {
-          setNeonSpeaking(false);
+          setSpeakingState(false);
           if (typeof onDone === "function") onDone();
         }
       }
 
-      function openVoiceModal() {
-        if (!voiceCallModal) return;
-        voiceCallModal.classList.add("open");
-        if (!voiceChatModeActive) {
-          if (voicePickerView) voicePickerView.style.display = "block";
-          if (voiceLiveView) voiceLiveView.style.display = "none";
-        }
-      }
-
-      function closeVoiceModalOnly() {
-        if (voiceCallModal) voiceCallModal.classList.remove("open");
-      }
-
-      function startVoiceCall() {
+      function openVoiceCall() {
         stopLiveRecognition();
         liveCallMicEnabled = true;
+        voiceChatModeActive = true;
         if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Açık";
-        setVoiceChatMode(true, "Sesli sohbet aktif");
-        if (voicePickerView) voicePickerView.style.display = "none";
-        if (voiceLiveView) voiceLiveView.style.display = "block";
-        applyNeonCharacter(activeNeonId);
-        var cfg = NEON_CHARACTERS[activeNeonId] || NEON_CHARACTERS.female;
-        var greet = appendUserName(cfg.label + " ile sesli görüşme başladı. Seni dinliyorum.");
+        if (voiceCallModal) voiceCallModal.classList.add("open");
+        var greet = appendUserName("Sesli görüşme başladı. Seni dinliyorum.");
         addBotMessage(greet, { speakText: false });
         speak(greet, function () { startLiveRecognition(); });
       }
 
       function endVoiceCall() {
         stopLiveRecognition();
+        voiceChatModeActive = false;
+        setSpeakingState(false);
         if (typeof window.speechSynthesis !== "undefined") {
           try { window.speechSynthesis.cancel(); } catch (e) {}
         }
-        setVoiceChatMode(false, "Görüşme sonlandı");
-        setNeonSpeaking(false, "Sohbete hazır");
-        closeVoiceModalOnly();
+        if (voiceCallModal) voiceCallModal.classList.remove("open");
         setStatus("Hazır");
       }
-
-      function setStatus(t) { if (statusEl) statusEl.textContent = t; }
 
       function addUserMessage(text, imgs) {
         var d = document.createElement("div");
@@ -1212,8 +826,7 @@
         var finalText = appendUserName(text);
         var d = document.createElement("div");
         d.className = "msg bot";
-        var avatarSrc = activeNeonId === "male" ? SVG_MALE : SVG_FEMALE;
-        d.innerHTML = '<div class="bot-head"><img src="' + avatarSrc + '" alt="NEXUS" /><span>NEXUS</span></div>';
+        d.innerHTML = '<div class="bot-head">' + EMBLEM_SM_HTML + '<span>NEXUS</span></div>';
         var body = document.createElement("div");
         body.textContent = finalText;
         d.appendChild(body);
@@ -1310,7 +923,7 @@
           fileToAttachment(f, function (att) {
             attachedMainImg = att;
             renderAttachBar();
-            setStatus("Görsel hazır — düzenleme komutunu yazıp Gönder'e bas");
+            setStatus("Görsel hazır — komut yazıp Gönder'e bas");
           });
           imgFileEl.value = "";
         });
@@ -1344,10 +957,7 @@
       }
 
       if (sketchCanvas && sketchCtx) {
-        sketchCanvas.addEventListener("pointerdown", function (e) {
-          drawing = true;
-          lastPt = getCanvasPoint(e);
-        });
+        sketchCanvas.addEventListener("pointerdown", function (e) { drawing = true; lastPt = getCanvasPoint(e); });
         sketchCanvas.addEventListener("pointermove", function (e) {
           if (!drawing || !lastPt) return;
           var pt = getCanvasPoint(e);
@@ -1438,19 +1048,8 @@
         evolvedMemory.interactions += 1;
         saveMemory();
 
-        if (FEMALE_CMD.test(clean)) {
-          applyNeonCharacter("female");
-          addBotMessage("Kadın karakter ve sesi aktif.", { speakText: !opts.fromVoiceCall });
-          return;
-        }
-        if (MALE_CMD.test(clean)) {
-          applyNeonCharacter("male");
-          addBotMessage("Erkek karakter ve sesi aktif.", { speakText: !opts.fromVoiceCall });
-          return;
-        }
         if (CHAT_COMMAND_TRIGGER.test(clean)) {
-          openVoiceModal();
-          startVoiceCall();
+          openVoiceCall();
           return;
         }
         if (CREATOR_TRIGGER.test(clean)) {
@@ -1490,9 +1089,9 @@
         }
 
         isBusy = true;
+        setWorking(true);
         stopLiveRecognition();
         setStatus("NEXUS düşünüyor...");
-        setNeonSpeaking(true, "Düşünüyor...");
 
         try {
           var prevEdited = lastEditedImageDataUrl;
@@ -1554,7 +1153,7 @@
           });
         } finally {
           isBusy = false;
-          setNeonSpeaking(false, voiceChatModeActive ? (liveCallMicEnabled ? "Dinleniyor..." : "Mikrofon kapalı") : "Sohbete hazır");
+          setWorking(false);
         }
       }
 
@@ -1591,7 +1190,7 @@
           voiceEl.textContent = voiceOn ? "Ses: Açık" : "Ses: Kapalı";
           if (!voiceOn && typeof window.speechSynthesis !== "undefined") {
             try { window.speechSynthesis.cancel(); } catch (e) {}
-            setNeonSpeaking(false);
+            setSpeakingState(false);
           }
         });
       }
@@ -1619,13 +1218,8 @@
         });
       }
 
-      if (pickNeonFemaleEl) pickNeonFemaleEl.addEventListener("click", function () { applyNeonCharacter("female"); });
-      if (pickNeonMaleEl) pickNeonMaleEl.addEventListener("click", function () { applyNeonCharacter("male"); });
-      if (modalPickFemale) modalPickFemale.addEventListener("click", function () { applyNeonCharacter("female"); });
-      if (modalPickMale) modalPickMale.addEventListener("click", function () { applyNeonCharacter("male"); });
-      if (openVoiceCallBtn) openVoiceCallBtn.addEventListener("click", openVoiceModal);
-      if (closeVoiceModalBtn) closeVoiceModalBtn.addEventListener("click", closeVoiceModalOnly);
-      if (startVoiceCallBtn) startVoiceCallBtn.addEventListener("click", startVoiceCall);
+      if (openVoiceCallBtn) openVoiceCallBtn.addEventListener("click", openVoiceCall);
+      if (closeVoiceModalBtn) closeVoiceModalBtn.addEventListener("click", endVoiceCall);
       if (endVoiceCallBtn) endVoiceCallBtn.addEventListener("click", endVoiceCall);
       if (voiceToggleMicBtn) {
         voiceToggleMicBtn.addEventListener("click", function () {
@@ -1636,7 +1230,6 @@
         });
       }
 
-      applyNeonCharacter("female");
       addBotMessage(WELCOME_MESSAGE, { speakText: false });
     })();
   </script>
