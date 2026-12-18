@@ -53,46 +53,53 @@
     }
 
     .nexus-emblem {
-      width: 34px;
-      height: 34px;
+      width: 38px;
+      height: 38px;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
       border-radius: 10px;
-      background: #140b0e;
+      background: #020203;
       border: 1.5px solid #ef4444;
       box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
     }
 
     .nexus-emblem.sm {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 7px;
       border-width: 1px;
       box-shadow: none;
     }
 
     .nexus-emblem.lg {
-      width: 84px;
-      height: 84px;
+      width: 96px;
+      height: 96px;
       border-radius: 20px;
       border-width: 2px;
       box-shadow: 0 0 24px rgba(239, 68, 68, 0.45);
     }
 
     .nexus-emblem svg {
-      width: 82%;
-      height: 82%;
+      width: 100%;
+      height: 100%;
+      display: block;
       overflow: visible;
     }
 
+    /* Senin SVG'indeki (256, 108) yıldız/göz grubunun animasyonu */
+    .nexus-emblem svg g[filter="url(#starGlow)"],
     .nexus-eye {
       transform-box: fill-box;
       transform-origin: center;
       animation: nexusBlink 4.2s ease-in-out infinite;
     }
 
+    body.is-working .nexus-emblem svg g[filter="url(#starGlow)"],
+    body.is-speaking .nexus-emblem svg g[filter="url(#starGlow)"],
+    body.nexus-speaking .nexus-emblem svg g[filter="url(#starGlow)"],
     body.is-working .nexus-eye,
     body.is-speaking .nexus-eye {
       animation: nexusWorkPulse 0.55s ease-in-out infinite alternate;
@@ -233,6 +240,8 @@
       flex-direction: column;
       gap: 14px;
     }
+  </style>
+</head>
 
     .msg {
       max-width: 86%;
