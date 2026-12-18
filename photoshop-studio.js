@@ -6,9 +6,25 @@
   }
 
   function applyCanvasAdjustments(dataUrl, opts, cb) {
+    var safeOpts = opts && typeof opts === "object" ? opts : {};
+    var done = typeof cb === "function" ? cb : function () {};
+
+    if (!dataUrl || typeof dataUrl !== "string") {
+      done(dataUrl || null);
+      return;
+    }
+
     var img = new Image();
+    if (!dataUrl.startsWith("data:") && !dataUrl.startsWith("blob:")) {
+      img.crossOrigin = "anonymous";
+    }
+
+    img.onerror = function () {
+      done(dataUrl);
+    };
+
     img.onload = function () {
-      var angle = ((Number(opts.rotate) || 0) % 360 + 360) % 360;
+      var angle = ((Number(safeOpts.rotate) || 0) % 360 + 360) % 360;
       var swap = angle === 90 || angle === 270;
       var w = swap ? img.height : img.width;
       var h = swap ? img.width : img.height;
@@ -18,15 +34,15 @@
       canvas.height = Math.max(1, h);
       var ctx = canvas.getContext("2d");
 
-      var bright = 100 + clamp(opts.brightness, -50, 50);
-      var contrast = 100 + clamp(opts.contrast, -50, 50);
-      var sat = 100 + clamp(opts.saturation, -50, 50);
-      var sepia = clamp(opts.warmth, 0, 60);
+      var bright = 100 + clamp(safeOpts.brightness, -50, 50);
+      var contrast = 100 + clamp(safeOpts.contrast, -50, 50);
+      var sat = 100 + clamp(safeOpts.saturation, -50, 50);
+      var sepia = clamp(safeOpts.warmth, 0, 60);
 
       ctx.save();
       ctx.translate(canvas.width / 2, canvas.height / 2);
       ctx.rotate((angle * Math.PI) / 180);
-      if (opts.flipX) ctx.scale(-1, 1);
+      if (safeOpts.flipX) ctx.scale(-1, 1);
 
       ctx.filter =
         "brightness(" + bright + "%) " +
@@ -37,7 +53,7 @@
       ctx.drawImage(img, -img.width / 2, -img.height / 2, img.width, img.height);
       ctx.restore();
 
-      var sharp = clamp(opts.sharpness, 0, 100);
+      var sharp = clamp(safeOpts.sharpness, 0, 100);
       if (sharp > 0) {
         var sCanvas = document.createElement("canvas");
         sCanvas.width = canvas.width;
@@ -51,7 +67,7 @@
         ctx.restore();
       }
 
-      var vignette = clamp(opts.vignette, 0, 100);
+      var vignette = clamp(safeOpts.vignette, 0, 100);
       if (vignette > 0) {
         var cx = canvas.width / 2;
         var cy = canvas.height / 2;
@@ -63,8 +79,13 @@
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
-      cb(canvas.toDataURL("image/png"));
+      try {
+        done(canvas.toDataURL("image/png"));
+      } catch (_) {
+        done(dataUrl);
+      }
     };
+
     img.src = dataUrl;
   }
 
