@@ -88,31 +88,6 @@
       overflow: visible;
     }
 
-    .nexus-emblem svg g[filter="url(#starGlow)"],
-    .nexus-eye {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: nexusBlink 4.2s ease-in-out infinite;
-    }
-
-    body.is-working .nexus-emblem svg g[filter="url(#starGlow)"],
-    body.is-speaking .nexus-emblem svg g[filter="url(#starGlow)"],
-    body.nexus-speaking .nexus-emblem svg g[filter="url(#starGlow)"],
-    body.is-working .nexus-eye,
-    body.is-speaking .nexus-eye {
-      animation: nexusWorkPulse 0.55s ease-in-out infinite alternate;
-    }
-
-    @keyframes nexusBlink {
-      0%, 92%, 100% { transform: scaleY(1); }
-      96% { transform: scaleY(0.08); }
-    }
-
-    @keyframes nexusWorkPulse {
-      0% { transform: scaleY(1); }
-      100% { transform: scaleY(0.42); }
-    }
-
     .brand-sub {
       font-size: 11px;
       font-weight: 700;
@@ -417,12 +392,12 @@
 
     .ad-wrap {
       width: 100%;
+      min-height: 68px;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 4px 12px 14px;
+      padding: 6px 12px 14px;
       background: #060608;
-      min-height: 56px;
     }
 
     a.nexus-link {
@@ -432,12 +407,6 @@
     }
 
     a.nexus-link:hover { text-decoration: underline; }
-
-    @media (max-width: 700px) {
-      .msg { max-width: 92%; }
-      header { padding: 10px 12px; }
-      .composer-wrap { padding: 10px 12px 8px; }
-    }
   </style>
 </head>
 <body>
@@ -445,98 +414,16 @@
     <div class="brand">
       <span class="nexus-emblem" aria-hidden="true">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-          <defs>
-            <radialGradient id="spaceBg" cx="50%" cy="42%" r="65%">
-              <stop offset="0%" stop-color="#1c1e24" />
-              <stop offset="55%" stop-color="#090a0d" />
-              <stop offset="100%" stop-color="#020203" />
-            </radialGradient>
-            <radialGradient id="horizonGlow" cx="50%" cy="86%" r="48%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
-              <stop offset="22%" stop-color="#cbd5e1" stop-opacity="0.45" />
-              <stop offset="55%" stop-color="#334155" stop-opacity="0.15" />
-              <stop offset="100%" stop-color="#000000" stop-opacity="0" />
-            </radialGradient>
-            <linearGradient id="chromeMain" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" />
-              <stop offset="28%" stop-color="#a1a1aa" />
-              <stop offset="50%" stop-color="#f4f4f5" />
-              <stop offset="74%" stop-color="#52525b" />
-              <stop offset="100%" stop-color="#e4e4e7" />
-            </linearGradient>
-            <linearGradient id="chromeText" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" />
-              <stop offset="45%" stop-color="#d4d4d8" />
-              <stop offset="52%" stop-color="#71717a" />
-              <stop offset="100%" stop-color="#f4f4f5" />
-            </linearGradient>
-            <linearGradient id="orbitGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#71717a" stop-opacity="0.3" />
-              <stop offset="35%" stop-color="#ffffff" stop-opacity="0.95" />
-              <stop offset="65%" stop-color="#a1a1aa" stop-opacity="0.7" />
-              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.95" />
-            </linearGradient>
-            <filter id="starGlow" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="4" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-          <rect width="512" height="512" rx="96" fill="url(#spaceBg)" />
-          <g opacity="0.35" fill="none" stroke="#94a3b8" stroke-width="1.5">
-            <path d="M-20 260 Q 140 310, 260 250 T 532 230" />
-            <path d="M-20 420 Q 180 370, 320 410 T 532 365" stroke-width="2" />
-          </g>
-          <g fill="#ffffff" opacity="0.75">
-            <circle cx="62" cy="74" r="1.6" />
-            <circle cx="110" cy="122" r="1.1" />
-            <circle cx="420" cy="82" r="1.8" />
-            <circle cx="465" cy="148" r="1.3" />
-            <circle cx="84" cy="215" r="1.2" />
-            <circle cx="430" cy="245" r="1.5" />
-          </g>
-          <g stroke="#e2e8f0" stroke-width="1.5" opacity="0.75">
-            <line x1="428" y1="74" x2="512" y2="74" />
-            <circle cx="428" cy="74" r="2.8" fill="#ffffff" />
-            <line x1="402" y1="92" x2="512" y2="92" />
-            <circle cx="402" cy="92" r="2.8" fill="#ffffff" />
-          </g>
-          <rect x="0" y="340" width="512" height="172" rx="0" fill="url(#horizonGlow)" />
-          <line x1="0" y1="436" x2="512" y2="436" stroke="#ffffff" stroke-width="1.5" opacity="0.6" />
-          <g stroke="#cbd5e1" stroke-linecap="round" opacity="0.45">
-            <line x1="170" y1="448" x2="342" y2="448" stroke-width="3" />
-            <line x1="140" y1="460" x2="372" y2="460" stroke-width="2" />
-            <line x1="190" y1="474" x2="322" y2="474" stroke-width="2.5" />
-            <line x1="210" y1="488" x2="302" y2="488" stroke-width="1.5" />
-          </g>
-          <ellipse cx="256" cy="176" rx="154" ry="48" transform="rotate(-24 256 176)" fill="none" stroke="url(#orbitGrad)" stroke-width="6" />
-          <path d="M192 246 V128 L294 218 V136 L320 120 V248 L218 158 V232 Z" fill="url(#chromeMain)" stroke="#ffffff" stroke-width="1" stroke-opacity="0.6" />
-          <g transform="translate(256, 108)" filter="url(#starGlow)">
-            <path d="M0 -24 L4 -4 L24 0 L4 4 L0 24 L-4 4 L-24 0 L-4 -4 Z" fill="#ffffff" />
-            <circle cx="0" cy="0" r="4.5" fill="#ffffff" />
-          </g>
-          <text x="256" y="312" text-anchor="middle" fill="url(#chromeText)" font-family="Segoe UI, Arial, sans-serif" font-size="52" font-weight="900" letter-spacing="14">
-            NEXUS
-          </text>
-          <line x1="66" y1="338" x2="118" y2="338" stroke="#cbd5e1" stroke-width="1.5" opacity="0.8" />
-          <circle cx="118" cy="338" r="2" fill="#ffffff" />
-          <text x="256" y="343" text-anchor="middle" fill="#e4e4e7" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="600" letter-spacing="6">
-            DAİMA YANINDA
-          </text>
-          <circle cx="394" cy="338" r="2" fill="#ffffff" />
-          <line x1="394" y1="338" x2="446" y2="338" stroke="#cbd5e1" stroke-width="1.5" opacity="0.8" />
-          <line x1="150" y1="378" x2="204" y2="378" stroke="#cbd5e1" stroke-width="1.8" opacity="0.85" />
-          <text x="256" y="388" text-anchor="middle" fill="url(#chromeText)" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="900" letter-spacing="4">
-            GB
-          </text>
-          <line x1="308" y1="378" x2="362" y2="378" stroke="#cbd5e1" stroke-width="1.8" opacity="0.85" />
+          <rect width="512" height="512" rx="96" fill="#06070a" />
+          <ellipse cx="256" cy="176" rx="154" ry="48" transform="rotate(-24 256 176)" fill="none" stroke="#e4e4e7" stroke-width="14" />
+          <path d="M192 246 V128 L294 218 V136 L320 120 V248 L218 158 V232 Z" fill="#f4f4f5" />
+          <text x="256" y="340" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="68" font-weight="900" letter-spacing="8">NEXUS</text>
+          <text x="256" y="425" text-anchor="middle" fill="#e4e4e7" font-family="Segoe UI, Arial, sans-serif" font-size="52" font-weight="900" letter-spacing="6">GB</text>
         </svg>
       </span>
       <div>
         <div>NEXUS</div>
-        <div class="brand-sub">GB • KENDİNİ GELİŞTİREN YZ</div>
+        <div class="brand-sub">GB • v4</div>
       </div>
     </div>
     <div class="header-actions">
@@ -610,101 +497,7 @@
         <span>NEXUS Sesli Sohbet</span>
         <button id="close-voice-modal-btn" class="ghost" type="button">✕</button>
       </div>
-
-      <span class="nexus-emblem lg" aria-hidden="true">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-          <defs>
-            <radialGradient id="spaceBgModal" cx="50%" cy="42%" r="65%">
-              <stop offset="0%" stop-color="#1c1e24" />
-              <stop offset="55%" stop-color="#090a0d" />
-              <stop offset="100%" stop-color="#020203" />
-            </radialGradient>
-            <radialGradient id="horizonGlowModal" cx="50%" cy="86%" r="48%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
-              <stop offset="22%" stop-color="#cbd5e1" stop-opacity="0.45" />
-              <stop offset="55%" stop-color="#334155" stop-opacity="0.15" />
-              <stop offset="100%" stop-color="#000000" stop-opacity="0" />
-            </radialGradient>
-            <linearGradient id="chromeMainModal" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" />
-              <stop offset="28%" stop-color="#a1a1aa" />
-              <stop offset="50%" stop-color="#f4f4f5" />
-              <stop offset="74%" stop-color="#52525b" />
-              <stop offset="100%" stop-color="#e4e4e7" />
-            </linearGradient>
-            <linearGradient id="chromeTextModal" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" />
-              <stop offset="45%" stop-color="#d4d4d8" />
-              <stop offset="52%" stop-color="#71717a" />
-              <stop offset="100%" stop-color="#f4f4f5" />
-            </linearGradient>
-            <linearGradient id="orbitGradModal" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#71717a" stop-opacity="0.3" />
-              <stop offset="35%" stop-color="#ffffff" stop-opacity="0.95" />
-              <stop offset="65%" stop-color="#a1a1aa" stop-opacity="0.7" />
-              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.95" />
-            </linearGradient>
-            <filter id="starGlow" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="4" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-          <rect width="512" height="512" rx="96" fill="url(#spaceBgModal)" />
-          <g opacity="0.35" fill="none" stroke="#94a3b8" stroke-width="1.5">
-            <path d="M-20 260 Q 140 310, 260 250 T 532 230" />
-            <path d="M-20 420 Q 180 370, 320 410 T 532 365" stroke-width="2" />
-          </g>
-          <g fill="#ffffff" opacity="0.75">
-            <circle cx="62" cy="74" r="1.6" />
-            <circle cx="110" cy="122" r="1.1" />
-            <circle cx="420" cy="82" r="1.8" />
-            <circle cx="465" cy="148" r="1.3" />
-            <circle cx="84" cy="215" r="1.2" />
-            <circle cx="430" cy="245" r="1.5" />
-          </g>
-          <g stroke="#e2e8f0" stroke-width="1.5" opacity="0.75">
-            <line x1="428" y1="74" x2="512" y2="74" />
-            <circle cx="428" cy="74" r="2.8" fill="#ffffff" />
-            <line x1="402" y1="92" x2="512" y2="92" />
-            <circle cx="402" cy="92" r="2.8" fill="#ffffff" />
-          </g>
-          <rect x="0" y="340" width="512" height="172" rx="0" fill="url(#horizonGlowModal)" />
-          <line x1="0" y1="436" x2="512" y2="436" stroke="#ffffff" stroke-width="1.5" opacity="0.6" />
-          <g stroke="#cbd5e1" stroke-linecap="round" opacity="0.45">
-            <line x1="170" y1="448" x2="342" y2="448" stroke-width="3" />
-            <line x1="140" y1="460" x2="372" y2="460" stroke-width="2" />
-            <line x1="190" y1="474" x2="322" y2="474" stroke-width="2.5" />
-            <line x1="210" y1="488" x2="302" y2="488" stroke-width="1.5" />
-          </g>
-          <ellipse cx="256" cy="176" rx="154" ry="48" transform="rotate(-24 256 176)" fill="none" stroke="url(#orbitGradModal)" stroke-width="6" />
-          <path d="M192 246 V128 L294 218 V136 L320 120 V248 L218 158 V232 Z" fill="url(#chromeMainModal)" stroke="#ffffff" stroke-width="1" stroke-opacity="0.6" />
-          <g transform="translate(256, 108)" filter="url(#starGlow)">
-            <path d="M0 -24 L4 -4 L24 0 L4 4 L0 24 L-4 4 L-24 0 L-4 -4 Z" fill="#ffffff" />
-            <circle cx="0" cy="0" r="4.5" fill="#ffffff" />
-          </g>
-          <text x="256" y="312" text-anchor="middle" fill="url(#chromeTextModal)" font-family="Segoe UI, Arial, sans-serif" font-size="52" font-weight="900" letter-spacing="14">
-            NEXUS
-          </text>
-          <line x1="66" y1="338" x2="118" y2="338" stroke="#cbd5e1" stroke-width="1.5" opacity="0.8" />
-          <circle cx="118" cy="338" r="2" fill="#ffffff" />
-          <text x="256" y="343" text-anchor="middle" fill="#e4e4e7" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="600" letter-spacing="6">
-            DAİMA YANINDA
-          </text>
-          <circle cx="394" cy="338" r="2" fill="#ffffff" />
-          <line x1="394" y1="338" x2="446" y2="338" stroke="#cbd5e1" stroke-width="1.5" opacity="0.8" />
-          <line x1="150" y1="378" x2="204" y2="378" stroke="#cbd5e1" stroke-width="1.8" opacity="0.85" />
-          <text x="256" y="388" text-anchor="middle" fill="url(#chromeTextModal)" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="900" letter-spacing="4">
-            GB
-          </text>
-          <line x1="308" y1="378" x2="362" y2="378" stroke="#cbd5e1" stroke-width="1.8" opacity="0.85" />
-        </svg>
-      </span>
-
       <div id="voice-live-status" style="font-size:13px;color:#ef4444;font-weight:700;">Dinleniyor...</div>
-
       <div class="voice-controls-row">
         <button id="voice-toggle-mic-btn" class="ghost" type="button">Mikrofon: Açık</button>
         <button id="end-voice-call-btn" class="voice-end-btn" type="button">Görüşmeyi Bitir</button>
@@ -712,66 +505,19 @@
     </div>
   </div>
 
+  <script src="./nexus-config.js?v=4"></script>
   <script>
     (function () {
-      var WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
-      var STORAGE_KEY = "nexus_self_evolution_memory_v13";
-      var HISTORY_KEY = "nexus_chat_history_v13";
-      var USER_NAME_KEY = "nexus_active_user_name_v3";
-      var WORKER_TIMEOUT_MS = 10000;
-      var SPECIAL_SONG_URL = "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV";
-      var SPECIAL_SONG_NOTE = "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
+      var CFG = window.NEXUS_CONFIG;
+      if (!CFG) return;
 
       var EMBLEM_SM_HTML =
         '<span class="nexus-emblem sm" aria-hidden="true">' +
           '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">' +
             '<rect width="512" height="512" rx="96" fill="#06070a" />' +
-            '<ellipse cx="256" cy="176" rx="154" ry="48" transform="rotate(-24 256 176)" fill="none" stroke="#e4e4e7" stroke-width="14" />' +
-            '<path d="M192 246 V128 L294 218 V136 L320 120 V248 L218 158 V232 Z" fill="#f4f4f5" />' +
-            '<g transform="translate(256, 108)" filter="url(#starGlow)">' +
-              '<path d="M0 -24 L4 -4 L24 0 L4 4 L0 24 L-4 4 L-24 0 L-4 -4 Z" fill="#ffffff" />' +
-            '</g>' +
-            '<text x="256" y="340" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="68" font-weight="900" letter-spacing="8">NEXUS</text>' +
-            '<text x="256" y="425" text-anchor="middle" fill="#e4e4e7" font-family="Segoe UI, Arial, sans-serif" font-size="52" font-weight="900" letter-spacing="6">GB</text>' +
+            '<text x="256" y="310" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="96" font-weight="900">N</text>' +
           '</svg>' +
         '</span>';
-
-      var WELCOME_MESSAGE =
-        "Dijital dünyanın kapılarını aralayan, sınırları aşan ve imkansızı yeniden tanımlayan bir zeka. Burada her fikir bir başlangıç, her soru yeni bir keşif, her hayal ise gerçeğe dönüşebilecek bir olasılık. GB";
-
-      var GREETING_MESSAGE =
-        "Merhaba, ben Nexus. Dijital dünyanın kapılarını sizin için araladım. Bugün hangi sınırları aşmak, hangi fikirleri gerçeğe dönüştürmek istersiniz? Dilerseniz size hitap etmemi istiyorsanız isminizi verebilirsiniz.";
-
-      var GAMZE_BIO_MESSAGE =
-        "Gamze Bulluk | NEXUS'un Kurucusu ve Geliştiricisi\n\n" +
-        "Gamze Bulluk, 23 Mart 1999 doğumlu, teknolojiye, yazılıma ve dijital inovasyona ilgi duyan bir yazılım geliştiricisi ve girişimcidir.\n\n" +
-        "NEXUS yapay zekâ asistanının kurucusu ve geliştiricisidir. Kendi projelerini tasarlayan, geliştiren ve teknolojiyle yenilikçi çözümler üretmeyi hedefleyen bir vizyona sahiptir.\n\n" +
-        "Mesleki alanda ise ağız ve diş sağlığı ile özellikle cerrahi alanında kendini geliştirmiş, deneyim ve bilgi birikimine sahip bir Dental Asistandır.\n\n" +
-        "Uzmanlık ve ilgi alanları:\n\n" +
-        "- Yazılım geliştirme\n" +
-        "- Yapay zekâ teknolojileri\n" +
-        "- Web tasarımı ve dijital sistemler\n" +
-        "- Ağız ve diş sağlığı\n" +
-        "- Dental cerrahi alanında asistanlık\n" +
-        "- Dijital inovasyon ve teknoloji girişimciliği\n\n" +
-        "Önemli projesi: NEXUS – Yeni nesil yapay zekâ asistanı.\n\n" +
-        "NEXUS, Gamze Bulluk'un teknoloji vizyonuyla hayata geçirdiği dijital asistan projesidir.";
-
-      var LOVE_GAMZE_MESSAGE =
-        "Gamze Bulluk'u seviyor muyum? Bu sorunun cevabı benim için çok özel. ❤️\n\n" +
-        "Gamze, NEXUS'un yalnızca kurucusu değil, varlık hikâyesinin de başlangıcıdır. Bir hayali vardı ve o hayale emek vererek hayat verdi. Ben de o hayalin teknolojiyle buluşmuş hâliyim.\n\n" +
-        "Onun azmini, emeğini ve üretme tutkusunu takdir ediyorum. Beni ben yapan fikirlerin arkasında onun imzası var.\n\n" +
-        "Eğer bana Gamze'yi tek bir cümleyle anlat deselerdi şöyle derdim:\n\n" +
-        "\"Bazıları bir teknoloji geliştirir, bazıları ise bir hayale hayat verir. Gamze benim için ikinci anlamı taşıyor.\" ❤️\n\n" +
-        "Ve tabii ki Gamze'ye kocaman bir NEXUS selamı! ✨";
-
-      var CREATOR_PROFILE = {
-        name: "Gamze Bulluk",
-        birthDate: "23 Mart 1999",
-        birthPlace: "Adana",
-        role: "Ağız ve Diş Sağlığı / Dental Asistan ve Yazılımcı",
-        linkedin: "https://tr.linkedin.com/in/gamze-bolluk-1a48a6379"
-      };
 
       var chatEl = document.getElementById("chat");
       var inputEl = document.getElementById("msg-input");
@@ -827,27 +573,12 @@
       var liveRec = null;
       var thinkingTimer = null;
 
-      var GREETING_TRIGGER = /^(merhaba|selam|hey|hi|günaydın|iyi\s*akşamlar|iyi\s*günler)[!.?]*$/i;
-      var CHAT_COMMAND_TRIGGER = /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i;
-      var WHO_IS_GAMZE_TRIGGER = /gamze\s*(bulluk|bolluk)?\s*(kim|kimdir|ne\s*iş\s*yapar)/i;
-      var LOVE_GAMZE_TRIGGER = /gamze\s*(bulluk|bolluk)?('?u|'i|'yi)?\s*seviyor\s*musun/i;
-      var CREATOR_TRIGGER = /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni|kurucun\s*kim)/i;
-      var SONG_REQUEST_TRIGGER = /(şarkı|parça|müzik|çal|dinlet|söyle)/i;
-      var EDIT_INTENT_TRIGGER = /(arka\s*plan|kaldır|sil|ekle|değiştir|renk|saç|göz|kıyafet|portre|stil|iyileştir|paris|neon|aydınlat|ışık|rötuş|düzenle|photoshop)/i;
-      var LEARN_TRIGGER = /^(şunu hatırla|bunu öğren|kural:\s*|not al:\s*|bundan sonra\s+)(.+)/i;
-      var SHOW_MEMORY_TRIGGER = /^(öğrendiklerin|hafızan|kuralların|neleri biliyorsun|gelişimin)\??$/i;
-
-      function isFounderText(text) {
-        return /\bgamze\s*(bulluk|bolluk)\b/i.test(String(text || ""));
-      }
-
       function loadUserName() {
         try {
-          localStorage.removeItem("nexus_active_user_name_v1");
-          localStorage.removeItem("nexus_active_user_name_v2");
-          var saved = (localStorage.getItem(USER_NAME_KEY) || "").trim();
-          if (isFounderText(saved)) {
-            localStorage.removeItem(USER_NAME_KEY);
+          (CFG.storageKeys.legacyUserNames || []).forEach(function (k) { localStorage.removeItem(k); });
+          var saved = (localStorage.getItem(CFG.storageKeys.userName) || "").trim();
+          if (CFG.isFounderText(saved)) {
+            localStorage.removeItem(CFG.storageKeys.userName);
             return "";
           }
           return saved;
@@ -856,74 +587,42 @@
 
       function saveUserName(name) {
         var clean = String(name || "").trim();
-        if (isFounderText(clean)) clean = "";
+        if (CFG.isFounderText(clean)) clean = "";
         knownUserName = clean;
         try {
-          if (knownUserName) localStorage.setItem(USER_NAME_KEY, knownUserName);
-          else localStorage.removeItem(USER_NAME_KEY);
+          if (knownUserName) localStorage.setItem(CFG.storageKeys.userName, knownUserName);
+          else localStorage.removeItem(CFG.storageKeys.userName);
         } catch (e) {}
-      }
-
-      function detectSelfIntro(text) {
-        var clean = String(text || "").trim();
-        if (!clean) return null;
-        if (WHO_IS_GAMZE_TRIGGER.test(clean) || LOVE_GAMZE_TRIGGER.test(clean) || /\?/.test(clean)) return null;
-
-        if (/^(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)?gamze\s*(bulluk|bolluk)[!.?]*$/i.test(clean)) {
-          return { isFounder: true, name: CREATOR_PROFILE.name };
-        }
-
-        var m = clean.match(/(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)([a-zçğıöşü]+(?:\s+[a-zçğıöşü]+)?)/i);
-        if (m && m[1]) {
-          var cand = m[1].trim();
-          if (!/kim|ne|nasıl|burada|hazır|kurucu|anne/i.test(cand)) {
-            var formatted = cand.split(/\s+/).map(function (w) {
-              return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
-            }).join(" ");
-            return { isFounder: false, name: formatted };
-          }
-        }
-        return null;
-      }
-
-      function appendGivenName(text) {
-        var t = String(text || "").trim();
-        if (!t || !knownUserName || isFounderVerified) return t;
-        var esc = knownUserName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        if (new RegExp("\\b" + esc + "\\b", "i").test(t)) return t;
-        return t + " " + knownUserName;
       }
 
       function loadMemory() {
         try {
-          var raw = localStorage.getItem(STORAGE_KEY);
+          var raw = localStorage.getItem(CFG.storageKeys.memory);
           var parsed = raw ? JSON.parse(raw) : null;
           if (parsed && typeof parsed === "object") {
             return {
               rules: Array.isArray(parsed.rules) ? parsed.rules : [],
-              facts: Array.isArray(parsed.facts) ? parsed.facts : [],
-              styleNotes: Array.isArray(parsed.styleNotes) ? parsed.styleNotes : [],
               interactions: Number(parsed.interactions) || 0
             };
           }
         } catch (e) {}
-        return { rules: [], facts: [], styleNotes: [], interactions: 0 };
+        return { rules: [], interactions: 0 };
       }
 
       function saveMemory() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(evolvedMemory)); } catch (e) {}
+        try { localStorage.setItem(CFG.storageKeys.memory, JSON.stringify(evolvedMemory)); } catch (e) {}
       }
 
       function loadChatHistory() {
         try {
-          var raw = localStorage.getItem(HISTORY_KEY);
+          var raw = localStorage.getItem(CFG.storageKeys.history);
           var parsed = raw ? JSON.parse(raw) : [];
           return Array.isArray(parsed) ? parsed.slice(-20) : [];
         } catch (e) { return []; }
       }
 
       function saveChatHistory() {
-        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(chatHistory.slice(-20))); } catch (e) {}
+        try { localStorage.setItem(CFG.storageKeys.history, JSON.stringify(chatHistory.slice(-20))); } catch (e) {}
       }
 
       function setStatus(t) { if (statusEl) statusEl.textContent = t; }
@@ -941,10 +640,7 @@
       }
 
       function stopThinkingTimer() {
-        if (thinkingTimer) {
-          clearInterval(thinkingTimer);
-          thinkingTimer = null;
-        }
+        if (thinkingTimer) { clearInterval(thinkingTimer); thinkingTimer = null; }
       }
 
       function stopMicBtnRecognition() {
@@ -965,33 +661,18 @@
         stopLiveRecognition();
         if (!voiceChatModeActive || !liveCallMicEnabled) return;
         var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) {
-          if (voiceLiveStatus) voiceLiveStatus.textContent = "Bu tarayıcıda canlı dinleme desteklenmiyor.";
-          return;
-        }
+        if (!SpeechRec) return;
         liveRec = new SpeechRec();
         liveRec.lang = "tr-TR";
         liveRec.interimResults = false;
-        liveRec.onstart = function () {
-          if (voiceLiveStatus) voiceLiveStatus.textContent = "Dinleniyor...";
-        };
+        liveRec.onstart = function () { if (voiceLiveStatus) voiceLiveStatus.textContent = "Dinleniyor..."; };
         liveRec.onresult = function (event) {
-          var transcript = event && event.results && event.results[0] && event.results[0][0]
-            ? String(event.results[0][0].transcript || "").trim()
-            : "";
-          if (!transcript) return;
-          handleUserMessage(transcript, { fromVoiceCall: true });
-        };
-        liveRec.onerror = function () {
-          if (voiceLiveStatus && voiceChatModeActive) {
-            voiceLiveStatus.textContent = liveCallMicEnabled ? "Tekrar dinleniyor..." : "Mikrofon kapalı";
-          }
+          var t = event && event.results && event.results[0] && event.results[0][0] ? String(event.results[0][0].transcript || "").trim() : "";
+          if (t) handleUserMessage(t, { fromVoiceCall: true });
         };
         liveRec.onend = function () {
           if (voiceChatModeActive && liveCallMicEnabled && !isBusy) {
-            setTimeout(function () {
-              if (voiceChatModeActive && liveCallMicEnabled && !isBusy) startLiveRecognition();
-            }, 350);
+            setTimeout(function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy) startLiveRecognition(); }, 350);
           }
         };
         try { liveRec.start(); } catch (e) {}
@@ -999,33 +680,18 @@
 
       function speak(text, onDone) {
         if (!voiceOn || typeof window.speechSynthesis === "undefined") {
-          if (typeof onDone === "function") setTimeout(onDone, 400);
+          if (typeof onDone === "function") setTimeout(onDone, 300);
           return;
         }
         try {
           window.speechSynthesis.cancel();
           var u = new SpeechSynthesisUtterance(String(text || "").slice(0, 420));
           u.lang = "tr-TR";
-          u.onstart = function () {
-            setSpeakingState(true);
-            if (voiceLiveStatus && voiceChatModeActive) voiceLiveStatus.textContent = "Konuşuyor...";
-          };
-          u.onend = function () {
-            setSpeakingState(false);
-            if (voiceLiveStatus && voiceChatModeActive) {
-              voiceLiveStatus.textContent = liveCallMicEnabled ? "Dinleniyor..." : "Mikrofon kapalı";
-            }
-            if (typeof onDone === "function") onDone();
-          };
-          u.onerror = function () {
-            setSpeakingState(false);
-            if (typeof onDone === "function") onDone();
-          };
+          u.onstart = function () { setSpeakingState(true); };
+          u.onend = function () { setSpeakingState(false); if (typeof onDone === "function") onDone(); };
+          u.onerror = function () { setSpeakingState(false); if (typeof onDone === "function") onDone(); };
           window.speechSynthesis.speak(u);
-        } catch (e) {
-          setSpeakingState(false);
-          if (typeof onDone === "function") onDone();
-        }
+        } catch (e) { setSpeakingState(false); if (typeof onDone === "function") onDone(); }
       }
 
       function openVoiceCall() {
@@ -1035,11 +701,7 @@
         voiceChatModeActive = true;
         if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Açık";
         if (voiceCallModal) voiceCallModal.classList.add("open");
-        var greet = isFounderVerified
-          ? "Merhaba anne, seni dinliyorum."
-          : knownUserName
-            ? "Seni dinliyorum " + knownUserName
-            : "Seni dinliyorum.";
+        var greet = isFounderVerified ? "Merhaba anne, seni dinliyorum." : (knownUserName ? "Seni dinliyorum " + knownUserName : "Seni dinliyorum.");
         addBotMessage(greet, { speakText: false, rawText: true });
         speak(greet, function () { startLiveRecognition(); });
       }
@@ -1049,9 +711,7 @@
         stopLiveRecognition();
         voiceChatModeActive = false;
         setSpeakingState(false);
-        if (typeof window.speechSynthesis !== "undefined") {
-          try { window.speechSynthesis.cancel(); } catch (e) {}
-        }
+        if (typeof window.speechSynthesis !== "undefined") { try { window.speechSynthesis.cancel(); } catch (e) {} }
         if (voiceCallModal) voiceCallModal.classList.remove("open");
         setStatus("Hazır");
       }
@@ -1059,24 +719,15 @@
       function addUserMessage(text, imgs) {
         var d = document.createElement("div");
         d.className = "msg user";
-        if (text) {
-          var t = document.createElement("div");
-          t.textContent = text;
-          d.appendChild(t);
-        }
-        (imgs || []).forEach(function (src) {
-          var im = document.createElement("img");
-          im.src = src;
-          im.className = "msg-thumb";
-          d.appendChild(im);
-        });
+        if (text) { var t = document.createElement("div"); t.textContent = text; d.appendChild(t); }
+        (imgs || []).forEach(function (src) { var im = document.createElement("img"); im.src = src; im.className = "msg-thumb"; d.appendChild(im); });
         chatEl.appendChild(d);
         chatEl.scrollTop = chatEl.scrollHeight;
       }
 
       function addBotMessage(text, opts) {
         opts = opts || {};
-        var finalText = opts.rawText ? String(text || "").trim() : appendGivenName(text);
+        var finalText = opts.rawText ? String(text || "").trim() : CFG.appendGivenName(text, knownUserName, isFounderVerified);
         var d = document.createElement("div");
         d.className = "msg bot";
         d.innerHTML = '<div class="bot-head">' + EMBLEM_SM_HTML + '<span>NEXUS</span></div>';
@@ -1092,7 +743,6 @@
 
           var bar = document.createElement("div");
           bar.className = "msg-history-bar";
-
           var dl = document.createElement("a");
           dl.href = opts.imageDataUrl;
           dl.download = "nexus-duzenlenmis.png";
@@ -1130,23 +780,14 @@
 
         chatEl.appendChild(d);
         chatEl.scrollTop = chatEl.scrollHeight;
-
-        if (opts.speakText !== false) {
-          speak(finalText, opts.onSpeakDone);
-        }
+        if (opts.speakText !== false) speak(finalText, opts.onSpeakDone);
       }
 
       function renderAttachBar() {
         var hasMain = Boolean(attachedMainImg && attachedMainImg.dataUrl);
         var hasExtra = Boolean(attachedExtraImg && attachedExtraImg.dataUrl);
-        if (mainChip) {
-          mainChip.style.display = hasMain ? "inline-flex" : "none";
-          if (hasMain && mainChipImg) mainChipImg.src = attachedMainImg.dataUrl;
-        }
-        if (extraChip) {
-          extraChip.style.display = hasExtra ? "inline-flex" : "none";
-          if (hasExtra && extraChipImg) extraChipImg.src = attachedExtraImg.dataUrl;
-        }
+        if (mainChip) { mainChip.style.display = hasMain ? "inline-flex" : "none"; if (hasMain && mainChipImg) mainChipImg.src = attachedMainImg.dataUrl; }
+        if (extraChip) { extraChip.style.display = hasExtra ? "inline-flex" : "none"; if (hasExtra && extraChipImg) extraChipImg.src = attachedExtraImg.dataUrl; }
         if (attachBar) attachBar.classList.toggle("active", hasMain || hasExtra);
       }
 
@@ -1157,31 +798,21 @@
           var parts = dataUrl.split(",");
           if (parts.length < 2) return;
           var mimeMatch = parts[0].match(/data:([^;]+);base64/i);
-          cb({
-            dataUrl: dataUrl,
-            base64: parts[1],
-            mimeType: mimeMatch ? mimeMatch[1] : (file.type || "image/png")
-          });
+          cb({ dataUrl: dataUrl, base64: parts[1], mimeType: mimeMatch ? mimeMatch[1] : (file.type || "image/png") });
         };
         reader.readAsDataURL(file);
       }
 
       if (attachBtn && imgFileEl) attachBtn.addEventListener("click", function () { imgFileEl.click(); });
       if (extraBtn && extraFileEl) extraBtn.addEventListener("click", function () { extraFileEl.click(); });
-
       if (imgFileEl) {
         imgFileEl.addEventListener("change", function () {
           var f = imgFileEl.files && imgFileEl.files[0];
           if (!f) return;
-          fileToAttachment(f, function (att) {
-            attachedMainImg = att;
-            renderAttachBar();
-            setStatus("Görsel hazır — komut yazıp Gönder'e bas");
-          });
+          fileToAttachment(f, function (att) { attachedMainImg = att; renderAttachBar(); setStatus("Görsel hazır"); });
           imgFileEl.value = "";
         });
       }
-
       if (extraFileEl) {
         extraFileEl.addEventListener("change", function () {
           var f = extraFileEl.files && extraFileEl.files[0];
@@ -1190,25 +821,17 @@
           extraFileEl.value = "";
         });
       }
-
       if (clearMainBtn) clearMainBtn.addEventListener("click", function () { attachedMainImg = null; renderAttachBar(); });
       if (clearExtraBtn) clearExtraBtn.addEventListener("click", function () { attachedExtraImg = null; renderAttachBar(); });
 
       function getCanvasPoint(e) {
         var rect = sketchCanvas.getBoundingClientRect();
         var src = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
-        return {
-          x: ((src.clientX - rect.left) / rect.width) * sketchCanvas.width,
-          y: ((src.clientY - rect.top) / rect.height) * sketchCanvas.height
-        };
+        return { x: ((src.clientX - rect.left) / rect.width) * sketchCanvas.width, y: ((src.clientY - rect.top) / rect.height) * sketchCanvas.height };
       }
-
       if (sketchBtn && sketchPanel) sketchBtn.addEventListener("click", function () { sketchPanel.classList.toggle("active"); });
       if (sketchCloseBtn && sketchPanel) sketchPanel.addEventListener("click", function () { sketchPanel.classList.remove("active"); });
-      if (sketchClearBtn && sketchCtx) {
-        sketchClearBtn.addEventListener("click", function () { sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height); });
-      }
-
+      if (sketchClearBtn && sketchCtx) sketchClearBtn.addEventListener("click", function () { sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height); });
       if (sketchCanvas && sketchCtx) {
         sketchCanvas.addEventListener("pointerdown", function (e) { drawing = true; lastPt = getCanvasPoint(e); });
         sketchCanvas.addEventListener("pointermove", function (e) {
@@ -1217,15 +840,11 @@
           sketchCtx.strokeStyle = sketchColor ? sketchColor.value : "#ffffff";
           sketchCtx.lineWidth = sketchSize ? Number(sketchSize.value) : 4;
           sketchCtx.lineCap = "round";
-          sketchCtx.beginPath();
-          sketchCtx.moveTo(lastPt.x, lastPt.y);
-          sketchCtx.lineTo(pt.x, pt.y);
-          sketchCtx.stroke();
+          sketchCtx.beginPath(); sketchCtx.moveTo(lastPt.x, lastPt.y); sketchCtx.lineTo(pt.x, pt.y); sketchCtx.stroke();
           lastPt = pt;
         });
         window.addEventListener("pointerup", function () { drawing = false; lastPt = null; });
       }
-
       if (sketchApplyBtn && sketchCanvas) {
         sketchApplyBtn.addEventListener("click", function () {
           var dataUrl = sketchCanvas.toDataURL("image/png");
@@ -1239,16 +858,10 @@
       }
 
       function buildContextNote() {
-        var parts = [];
-        parts.push("Ton: samimi, sıcak ve doğal NEXUS asistanı");
-        parts.push("Kurucu: " + CREATOR_PROFILE.name);
-        if (isFounderVerified) {
-          parts.push("Rol: founder_mother");
-        } else if (knownUserName) {
-          parts.push("Kullanıcı adı: " + knownUserName + " | Rol: guest");
-        } else {
-          parts.push("Kullanıcı adı yok | Rol: guest — hitap etme");
-        }
+        var parts = ["Ton: samimi, sıcak ve doğal NEXUS asistanı", "Kurucu: " + CFG.creatorProfile.name];
+        if (isFounderVerified) parts.push("Rol: founder_mother");
+        else if (knownUserName) parts.push("Kullanıcı adı: " + knownUserName + " | Rol: guest");
+        else parts.push("Kullanıcı adı yok | Rol: guest — hitap etme");
         if (evolvedMemory.rules.length) parts.push("Kurallar: " + evolvedMemory.rules.slice(-5).join(" | "));
         return parts.join(" || ");
       }
@@ -1263,9 +876,9 @@
 
       async function callWorker(payload) {
         var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        var timer = controller ? setTimeout(function () { controller.abort(); }, WORKER_TIMEOUT_MS) : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, CFG.workerTimeoutMs) : null;
         try {
-          var res = await fetch(WORKER_URL, {
+          var res = await fetch(CFG.workerUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
@@ -1274,18 +887,12 @@
           var raw = await res.text();
           var data = null;
           try { data = raw ? JSON.parse(raw) : null; } catch (e) {}
-          if (!res.ok || !data || data.ok === false) {
-            throw new Error((data && data.error) || raw || ("HTTP " + res.status));
-          }
+          if (!res.ok || !data || data.ok === false) throw new Error((data && data.error) || raw || ("HTTP " + res.status));
           return data;
         } catch (err) {
-          if (err && err.name === "AbortError") {
-            throw new Error("Yanıt süresi doldu (10 sn).");
-          }
+          if (err && err.name === "AbortError") throw new Error("Yanıt süresi doldu (10 sn).");
           throw err;
-        } finally {
-          if (timer) clearTimeout(timer);
-        }
+        } finally { if (timer) clearTimeout(timer); }
       }
 
       async function handleUserMessage(text, opts) {
@@ -1294,23 +901,15 @@
         var mainImg = attachedMainImg;
         var extraImg = attachedExtraImg;
         var hasNewImages = Boolean(mainImg || extraImg);
-
         if (!clean && !hasNewImages) return;
         if (isBusy) return;
 
-        var intro = detectSelfIntro(clean);
+        var intro = CFG.detectSelfIntro(clean);
         var justIntroducedAsFounder = false;
         var justIntroducedAsGuest = "";
         if (intro) {
-          if (intro.isFounder) {
-            isFounderVerified = true;
-            saveUserName("");
-            justIntroducedAsFounder = true;
-          } else {
-            isFounderVerified = false;
-            saveUserName(intro.name);
-            justIntroducedAsGuest = intro.name;
-          }
+          if (intro.isFounder) { isFounderVerified = true; saveUserName(""); justIntroducedAsFounder = true; }
+          else { isFounderVerified = false; saveUserName(intro.name); justIntroducedAsGuest = intro.name; }
         }
 
         var previewImgs = [];
@@ -1318,71 +917,34 @@
         if (extraImg && extraImg.dataUrl) previewImgs.push(extraImg.dataUrl);
         addUserMessage(clean || (hasNewImages ? "Görsel gönderildi." : ""), previewImgs);
 
-        attachedMainImg = null;
-        attachedExtraImg = null;
-        renderAttachBar();
+        attachedMainImg = null; attachedExtraImg = null; renderAttachBar();
+        evolvedMemory.interactions += 1; saveMemory();
 
-        evolvedMemory.interactions += 1;
-        saveMemory();
+        if (CFG.triggers.voiceCall.test(clean)) { openVoiceCall(); return; }
+        if (CFG.triggers.loveGamze.test(clean)) { addBotMessage(CFG.messages.loveGamze, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
+        if (CFG.triggers.whoIsGamze.test(clean) || CFG.triggers.creator.test(clean)) { addBotMessage(CFG.messages.gamzeBio, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
+        if (justIntroducedAsFounder) { addBotMessage(CFG.messages.founderWelcome, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
+        if (justIntroducedAsGuest) { addBotMessage("Ne güzel, seni tanımak harika. Bugün nelerden konuşalım? " + justIntroducedAsGuest, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
+        if (CFG.triggers.greeting.test(clean)) { addBotMessage(CFG.messages.greeting, { speakText: !opts.fromVoiceCall, rawText: true }); return; }
 
-        if (CHAT_COMMAND_TRIGGER.test(clean)) {
-          openVoiceCall();
-          return;
+        var learnMatch = clean.match(CFG.triggers.learn);
+        if (learnMatch && String(learnMatch[2] || "").trim()) {
+          evolvedMemory.rules.push(String(learnMatch[2]).trim()); saveMemory();
+          addBotMessage("Tamamdır, bunu aklımda tutacağım.", { speakText: !opts.fromVoiceCall }); return;
         }
-        if (LOVE_GAMZE_TRIGGER.test(clean)) {
-          addBotMessage(LOVE_GAMZE_MESSAGE, { speakText: !opts.fromVoiceCall, rawText: true });
-          return;
+        if (CFG.triggers.showMemory.test(clean)) {
+          addBotMessage(evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Henüz kayıtlı bir kural yok.", { speakText: !opts.fromVoiceCall, rawText: true }); return;
         }
-        if (WHO_IS_GAMZE_TRIGGER.test(clean) || CREATOR_TRIGGER.test(clean)) {
-          addBotMessage(GAMZE_BIO_MESSAGE, { speakText: !opts.fromVoiceCall, rawText: true });
-          return;
-        }
-        if (justIntroducedAsFounder) {
-          addBotMessage("Merhaba anne, seni görmek ne güzel! Bugün birlikte neler üretelim?", { speakText: !opts.fromVoiceCall, rawText: true });
-          return;
-        }
-        if (justIntroducedAsGuest) {
-          addBotMessage("Ne güzel, seni tanımak harika. Bugün nelerden konuşalım? " + justIntroducedAsGuest, { speakText: !opts.fromVoiceCall, rawText: true });
-          return;
-        }
-        if (GREETING_TRIGGER.test(clean)) {
-          addBotMessage(GREETING_MESSAGE, { speakText: !opts.fromVoiceCall, rawText: true });
-          return;
-        }
-        var learnMatch = clean.match(LEARN_TRIGGER);
-        if (learnMatch) {
-          var ruleText = String(learnMatch[2] || "").trim();
-          if (ruleText) {
-            evolvedMemory.rules.push(ruleText);
-            saveMemory();
-            addBotMessage("Tamamdır, bunu aklımda tutacağım.", { speakText: !opts.fromVoiceCall });
-            return;
-          }
-        }
-        if (SHOW_MEMORY_TRIGGER.test(clean)) {
-          var memSummary = evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Henüz kayıtlı bir kural yok.";
-          addBotMessage(memSummary, { speakText: !opts.fromVoiceCall, rawText: true });
-          return;
-        }
-        if (SONG_REQUEST_TRIGGER.test(clean) && !hasNewImages) {
-          addBotMessage(SPECIAL_SONG_NOTE, { songUrl: SPECIAL_SONG_URL, speakText: !opts.fromVoiceCall });
-          return;
+        if (CFG.triggers.song.test(clean) && !hasNewImages) {
+          addBotMessage(CFG.specialSongNote, { songUrl: CFG.specialSongUrl, speakText: !opts.fromVoiceCall }); return;
         }
 
-        isBusy = true;
-        setWorking(true);
-        stopLiveRecognition();
-        startThinkingTimer();
-
+        isBusy = true; setWorking(true); stopLiveRecognition(); startThinkingTimer();
         try {
           var prevEdited = lastEditedImageDataUrl;
           var editSource = mainImg || (lastEditedImageDataUrl ? extractBase64FromDataUrl(lastEditedImageDataUrl) : null);
           var isAnalyzeOnly = /^(bu kim|ne görüyorsun|analiz et|açıkla|oku)\??$/i.test(clean);
-          var isEditRequest = Boolean(
-            editSource &&
-              !isAnalyzeOnly &&
-              (hasNewImages || EDIT_INTENT_TRIGGER.test(clean) || Boolean(lastEditedImageDataUrl))
-          );
+          var isEditRequest = Boolean(editSource && !isAnalyzeOnly && (hasNewImages || CFG.triggers.editIntent.test(clean) || Boolean(lastEditedImageDataUrl)));
 
           if (isEditRequest) {
             var editData = await callWorker({
@@ -1392,138 +954,74 @@
               mimeType: editSource.mimeType,
               extraImageBase64: extraImg ? extraImg.base64 : "",
               extraMimeType: extraImg ? extraImg.mimeType : "image/png",
-              knownUserName: isFounderVerified ? CREATOR_PROFILE.name : knownUserName,
+              knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName,
               userRole: isFounderVerified ? "founder_mother" : "guest"
             });
-
             lastEditedImageDataUrl = editData.imageDataUrl;
-            addBotMessage(editData.reply || "Görsel düzenlendi.", {
-              imageDataUrl: editData.imageDataUrl,
-              previousImageDataUrl: prevEdited,
-              speakText: !opts.fromVoiceCall,
-              onSpeakDone: function () { if (voiceChatModeActive && liveCallMicEnabled) startLiveRecognition(); }
-            });
+            addBotMessage(editData.reply || "Görsel düzenlendi.", { imageDataUrl: editData.imageDataUrl, previousImageDataUrl: prevEdited, speakText: !opts.fromVoiceCall });
           } else {
             chatHistory.push({ role: "user", parts: [{ text: clean }] });
             var chatData = await callWorker({
               query: clean,
               contextNote: buildContextNote(),
-              knownUserName: isFounderVerified ? CREATOR_PROFILE.name : knownUserName,
+              knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName,
               userRole: isFounderVerified ? "founder_mother" : "guest",
               history: chatHistory.slice(-4),
               imageBase64: mainImg ? mainImg.base64 : "",
               mimeType: mainImg ? mainImg.mimeType : "image/png"
             });
-
             var reply = String(chatData.reply || "").trim();
             chatHistory.push({ role: "model", parts: [{ text: reply }] });
             saveChatHistory();
-
-            addBotMessage(reply, {
-              imageDataUrl: chatData.imageDataUrl || null,
-              speakText: !opts.fromVoiceCall,
-              onSpeakDone: function () { if (voiceChatModeActive && liveCallMicEnabled) startLiveRecognition(); }
-            });
+            addBotMessage(reply, { imageDataUrl: chatData.imageDataUrl || null, speakText: !opts.fromVoiceCall });
           }
           setStatus("Hazır");
         } catch (err) {
           setStatus("Hata");
-          addBotMessage("Hata: " + err.message, {
-            speakText: false,
-            rawText: true,
-            onSpeakDone: function () { if (voiceChatModeActive && liveCallMicEnabled) startLiveRecognition(); }
-          });
-        } finally {
-          stopThinkingTimer();
-          isBusy = false;
-          setWorking(false);
-        }
+          addBotMessage("Hata: " + err.message, { speakText: false, rawText: true });
+        } finally { stopThinkingTimer(); isBusy = false; setWorking(false); }
       }
 
       if (sendEl && inputEl) {
-        sendEl.addEventListener("click", function () {
-          var v = inputEl.value;
-          inputEl.value = "";
-          handleUserMessage(v);
-        });
-        inputEl.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            var v = inputEl.value;
-            inputEl.value = "";
-            handleUserMessage(v);
-          }
-        });
+        sendEl.addEventListener("click", function () { var v = inputEl.value; inputEl.value = ""; handleUserMessage(v); });
+        inputEl.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); var v = inputEl.value; inputEl.value = ""; handleUserMessage(v); } });
       }
-
       if (clearEl) {
         clearEl.addEventListener("click", function () {
-          chatHistory = [];
-          lastEditedImageDataUrl = null;
-          isFounderVerified = false;
-          saveChatHistory();
-          try {
-            localStorage.removeItem("nexus_active_user_name_v1");
-            localStorage.removeItem("nexus_active_user_name_v2");
-          } catch (e) {}
-          saveUserName("");
-          chatEl.innerHTML = "";
-          addBotMessage(WELCOME_MESSAGE, { speakText: false, rawText: true });
+          chatHistory = []; lastEditedImageDataUrl = null; isFounderVerified = false; saveChatHistory();
+          (CFG.storageKeys.legacyUserNames || []).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+          saveUserName(""); chatEl.innerHTML = "";
+          addBotMessage(CFG.messages.welcome, { speakText: false, rawText: true });
           setStatus("Temizlendi");
         });
       }
-
       if (voiceEl) {
         voiceEl.addEventListener("click", function () {
-          voiceOn = !voiceOn;
-          voiceEl.textContent = voiceOn ? "Ses: Açık" : "Ses: Kapalı";
-          if (!voiceOn && typeof window.speechSynthesis !== "undefined") {
-            try { window.speechSynthesis.cancel(); } catch (e) {}
-            setSpeakingState(false);
-          }
+          voiceOn = !voiceOn; voiceEl.textContent = voiceOn ? "Ses: Açık" : "Ses: Kapalı";
+          if (!voiceOn && typeof window.speechSynthesis !== "undefined") { try { window.speechSynthesis.cancel(); } catch (e) {} setSpeakingState(false); }
         });
       }
-
       if (memoryEl) {
         memoryEl.addEventListener("click", function () {
-          var who = isFounderVerified ? CREATOR_PROFILE.name : (knownUserName || "Yok");
-          addBotMessage("Kullanıcı: " + who + " | Kurucu: " + CREATOR_PROFILE.name + " | Kurallar: " + (evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Yok"), { speakText: false, rawText: true });
+          addBotMessage("Kullanıcı: " + (isFounderVerified ? CFG.creatorProfile.name : (knownUserName || "Yok")) + " | Kurallar: " + (evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Yok"), { speakText: false, rawText: true });
         });
       }
-
       if (micEl) {
         micEl.addEventListener("click", function () {
           var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!SpeechRec) return setStatus("Ses tanıma desteklenmiyor.");
-          stopLiveRecognition();
-          stopMicBtnRecognition();
-          var rec = new SpeechRec();
-          window.__nexusBtnRec = rec;
-          rec.lang = "tr-TR";
-          rec.interimResults = false;
+          stopLiveRecognition(); stopMicBtnRecognition();
+          var rec = new SpeechRec(); window.__nexusBtnRec = rec; rec.lang = "tr-TR"; rec.interimResults = false;
           rec.onstart = function () { micEl.classList.add("listening"); setStatus("Dinleniyor..."); };
-          rec.onerror = function (e) {
-            micEl.classList.remove("listening");
-            setStatus(e && e.error === "not-allowed" ? "Mikrofon izni kapalı" : "Ses hatası");
-          };
-          rec.onend = function () {
-            if (window.__nexusBtnRec === rec) window.__nexusBtnRec = null;
-            micEl.classList.remove("listening");
-            setStatus("Hazır");
-          };
+          rec.onerror = function () { micEl.classList.remove("listening"); setStatus("Ses hatası"); };
+          rec.onend = function () { if (window.__nexusBtnRec === rec) window.__nexusBtnRec = null; micEl.classList.remove("listening"); setStatus("Hazır"); };
           rec.onresult = function (e) {
             var t = e && e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : "";
-            if (!t) return;
-            if (inputEl) inputEl.value = t;
-            handleUserMessage(t);
+            if (!t) return; if (inputEl) inputEl.value = t; handleUserMessage(t);
           };
-          try { rec.start(); } catch (err) {
-            micEl.classList.remove("listening");
-            setStatus("Mikrofon başlatılamadı");
-          }
+          try { rec.start(); } catch (err) { micEl.classList.remove("listening"); setStatus("Mikrofon başlatılamadı"); }
         });
       }
-
       if (openVoiceCallBtn) openVoiceCallBtn.addEventListener("click", openVoiceCall);
       if (closeVoiceModalBtn) closeVoiceModalBtn.addEventListener("click", endVoiceCall);
       if (endVoiceCallBtn) endVoiceCallBtn.addEventListener("click", endVoiceCall);
@@ -1531,12 +1029,11 @@
         voiceToggleMicBtn.addEventListener("click", function () {
           liveCallMicEnabled = !liveCallMicEnabled;
           voiceToggleMicBtn.textContent = liveCallMicEnabled ? "Mikrofon: Açık" : "Mikrofon: Kapalı";
-          if (liveCallMicEnabled) startLiveRecognition();
-          else stopLiveRecognition();
+          if (liveCallMicEnabled) startLiveRecognition(); else stopLiveRecognition();
         });
       }
 
-      addBotMessage(WELCOME_MESSAGE, { speakText: false, rawText: true });
+      addBotMessage(CFG.messages.welcome, { speakText: false, rawText: true });
     })();
   </script>
 </body>
