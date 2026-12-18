@@ -13,7 +13,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="./style.css?v=18" />
+  <link rel="stylesheet" href="./style.css?v=21" />
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -89,7 +89,6 @@
       overflow: visible;
     }
 
-    /* Senin SVG'indeki (256, 108) yıldız/göz grubunun animasyonu */
     .nexus-emblem svg g[filter="url(#starGlow)"],
     .nexus-eye {
       transform-box: fill-box;
@@ -606,7 +605,6 @@
     </div>
   </div>
 
-  <!-- Canlı Sesli Sohbet Modalı (Amblemli) -->
   <div id="voice-call-modal" class="voice-modal-backdrop" role="dialog" aria-modal="true" aria-label="Sesli Sohbet">
     <div class="voice-modal-card">
       <div class="voice-modal-head">
@@ -887,6 +885,13 @@
       function setWorking(w) { document.body.classList.toggle("is-working", Boolean(w)); }
       function setSpeakingState(s) { document.body.classList.toggle("is-speaking", Boolean(s)); }
 
+      function stopMicBtnRecognition() {
+        if (window.__nexusBtnRec) {
+          try { window.__nexusBtnRec.onend = null; window.__nexusBtnRec.stop(); } catch (e) {}
+          window.__nexusBtnRec = null;
+        }
+      }
+
       function stopLiveRecognition() {
         if (liveRec) {
           try { liveRec.onend = null; liveRec.stop(); } catch (e) {}
@@ -962,6 +967,7 @@
       }
 
       function openVoiceCall() {
+        stopMicBtnRecognition();
         stopLiveRecognition();
         liveCallMicEnabled = true;
         voiceChatModeActive = true;
@@ -973,6 +979,7 @@
       }
 
       function endVoiceCall() {
+        stopMicBtnRecognition();
         stopLiveRecognition();
         voiceChatModeActive = false;
         setSpeakingState(false);
@@ -1171,9 +1178,11 @@
           parts.push("Kullanıcı adı: " + knownUserName);
           if (/gamze\s*bulluk/i.test(knownUserName)) {
             parts.push("Rol: NEXUS'un kurucusu ve annesi");
+          } else {
+            parts.push("Rol: guest");
           }
         } else {
-          parts.push("Kullanıcı adı bilinmiyor. Asla Gamze deme; kiminle konuştuğunu sor.");
+          parts.push("Kullanıcı adı bilinmiyor. Asla Gamze, kurucum veya annem deme; kiminle konuştuğunu sor.");
         }
         if (evolvedMemory.rules.length) parts.push("Kurallar: " + evolvedMemory.rules.slice(-5).join(" | "));
         if (evolvedMemory.facts.length) parts.push("Bilgiler: " + evolvedMemory.facts.slice(-5).join(" | "));
@@ -1215,6 +1224,8 @@
 
         var detected = detectUserName(clean);
         if (detected) saveUserName(detected);
+
+        var isFounderMother = /gamze\s*bulluk/i.test(knownUserName);
 
         var previewImgs = [];
         if (mainImg && mainImg.dataUrl) previewImgs.push(mainImg.dataUrl);
@@ -1292,7 +1303,7 @@
               extraImageBase64: extraImg ? extraImg.base64 : "",
               extraMimeType: extraImg ? extraImg.mimeType : "image/png",
               knownUserName: knownUserName,
-              userRole: /gamze\s*bulluk/i.test(knownUserName) ? "founder_mother" : "guest"
+              userRole: isFounderMother ? "founder_mother" : "guest"
             });
 
             lastEditedImageDataUrl = editData.imageDataUrl;
@@ -1308,7 +1319,7 @@
               query: clean,
               contextNote: buildContextNote(),
               knownUserName: knownUserName,
-              userRole: /gamze\s*bulluk/i.test(knownUserName) ? "founder_mother" : "guest",
+              userRole: isFounderMother ? "founder_mother" : "guest",
               history: chatHistory.slice(-8),
               imageBase64: mainImg ? mainImg.base64 : "",
               mimeType: mainImg ? mainImg.mimeType : "image/png"
@@ -1385,16 +1396,32 @@
         micEl.addEventListener("click", function () {
           var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!SpeechRec) return setStatus("Ses tanıma desteklenmiyor.");
+          stopLiveRecognition();
+          stopMicBtnRecognition();
           var rec = new SpeechRec();
+          window.__nexusBtnRec = rec;
           rec.lang = "tr-TR";
+          rec.interimResults = false;
           rec.onstart = function () { micEl.classList.add("listening"); setStatus("Dinleniyor..."); };
-          rec.onend = function () { micEl.classList.remove("listening"); setStatus("Hazır"); };
+          rec.onerror = function (e) {
+            micEl.classList.remove("listening");
+            setStatus(e && e.error === "not-allowed" ? "Mikrofon izni kapalı" : "Ses hatası");
+          };
+          rec.onend = function () {
+            if (window.__nexusBtnRec === rec) window.__nexusBtnRec = null;
+            micEl.classList.remove("listening");
+            setStatus("Hazır");
+          };
           rec.onresult = function (e) {
-            var t = e.results[0][0].transcript;
+            var t = e && e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : "";
+            if (!t) return;
             if (inputEl) inputEl.value = t;
             handleUserMessage(t);
           };
-          rec.start();
+          try { rec.start(); } catch (err) {
+            micEl.classList.remove("listening");
+            setStatus("Mikrofon başlatılamadı");
+          }
         });
       }
 
