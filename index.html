@@ -138,9 +138,7 @@
       cursor: pointer;
     }
 
-    button.voice-cta:hover {
-      background: #ef4444;
-    }
+    button.voice-cta:hover { background: #ef4444; }
 
     .container {
       flex: 1;
@@ -516,10 +514,17 @@
 
     <div id="attach-bar" class="attach-bar">
       <div id="main-chip" class="chip" style="display:none;">
-        <img id="main-chip-img" alt="Görsel" />
-        <span>Ana Görsel</span>
+        <img id="main-chip-img" alt="Görsel 1" />
+        <span>1. Görsel</span>
         <button id="clear-main" class="ghost" type="button">✕</button>
       </div>
+      <div id="extra-chip" class="chip" style="display:none;">
+        <img id="extra-chip-img" alt="Görsel 2" />
+        <span>2. Görsel</span>
+        <button id="clear-extra" class="ghost" type="button">✕</button>
+      </div>
+      <button id="add-extra-btn" class="ghost" type="button">+ 2. Görsel Ekle</button>
+      <button id="merge-scene-btn" class="voice-cta" type="button" style="display:none;">Sahne Birleştir</button>
       <div id="preset-chips" style="display:none;gap:6px;flex-wrap:wrap;">
         <button class="quick-chip" type="button" data-ps-preset="retouch">Doğal Rötuş</button>
         <button class="quick-chip" type="button" data-ps-preset="studio-light">Stüdyo Işığı</button>
@@ -579,9 +584,10 @@
 
     <div class="composer-wrap">
       <input id="img-file" type="file" accept="image/*" style="display:none;" />
+      <input id="extra-img-file" type="file" accept="image/*" style="display:none;" />
       <div class="composer">
-        <button id="attach-btn" class="icon-btn" type="button" title="Görsel Ekle">📎</button>
-        <input id="msg-input" type="text" placeholder="Soru sor, kural öğret veya görsel yükle..." autocomplete="off" />
+        <button id="attach-btn" class="icon-btn" type="button" title="1. Görsel Ekle">📎</button>
+        <input id="msg-input" type="text" placeholder="Soru sor, 2 görselle 'gelin damat yap' de..." autocomplete="off" />
         <button id="mic-btn" class="icon-btn" type="button" title="Sesli Yaz">🎙️</button>
         <button id="send-btn" class="send-btn" type="button">Gönder</button>
       </div>
@@ -652,7 +658,7 @@
       var FALLBACK_CFG = {
         version: "2026.12-ps-local",
         workerUrl: "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev",
-        workerTimeoutMs: 24000,
+        workerTimeoutMs: 28000,
         voiceRate: 1.0,
         maxImageDimension: 1280,
         specialSongUrl: "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV",
@@ -748,11 +754,17 @@
       var endVoiceCallBtn = document.getElementById("end-voice-call-btn");
 
       var imgFileEl = document.getElementById("img-file");
+      var extraImgFileEl = document.getElementById("extra-img-file");
       var attachBtn = document.getElementById("attach-btn");
+      var addExtraBtn = document.getElementById("add-extra-btn");
+      var mergeSceneBtn = document.getElementById("merge-scene-btn");
       var attachBar = document.getElementById("attach-bar");
       var mainChip = document.getElementById("main-chip");
       var mainChipImg = document.getElementById("main-chip-img");
       var clearMainBtn = document.getElementById("clear-main");
+      var extraChip = document.getElementById("extra-chip");
+      var extraChipImg = document.getElementById("extra-chip-img");
+      var clearExtraBtn = document.getElementById("clear-extra");
 
       var psBtn = document.getElementById("ps-btn");
       var psPanel = document.getElementById("ps-panel");
@@ -785,6 +797,7 @@
       var knownUserName = loadUserName();
       var isFounderVerified = false;
       var attachedMainImg = null;
+      var attachedExtraImg = null;
       var lastEditedImageDataUrl = null;
       var psRotateDeg = 0;
       var psFlipX = false;
@@ -1024,9 +1037,13 @@
 
       function renderAttachBar() {
         var hasMain = Boolean(attachedMainImg && attachedMainImg.dataUrl);
+        var hasExtra = Boolean(attachedExtraImg && attachedExtraImg.dataUrl);
         if (mainChip) { mainChip.style.display = hasMain ? "inline-flex" : "none"; if (hasMain && mainChipImg) mainChipImg.src = attachedMainImg.dataUrl; }
-        if (presetChipsEl) presetChipsEl.style.display = hasMain ? "flex" : "none";
-        if (attachBar) attachBar.classList.toggle("active", hasMain);
+        if (extraChip) { extraChip.style.display = hasExtra ? "inline-flex" : "none"; if (hasExtra && extraChipImg) extraChipImg.src = attachedExtraImg.dataUrl; }
+        if (addExtraBtn) addExtraBtn.style.display = (hasMain && !hasExtra) ? "inline-flex" : "none";
+        if (mergeSceneBtn) mergeSceneBtn.style.display = (hasMain && hasExtra) ? "inline-flex" : "none";
+        if (presetChipsEl) presetChipsEl.style.display = (hasMain && !hasExtra) ? "flex" : "none";
+        if (attachBar) attachBar.classList.toggle("active", hasMain || hasExtra);
       }
 
       function compressImageFile(file, cb) {
@@ -1057,16 +1074,105 @@
       }
 
       if (attachBtn && imgFileEl) attachBtn.addEventListener("click", function () { imgFileEl.click(); });
+      if (addExtraBtn && extraImgFileEl) addExtraBtn.addEventListener("click", function () { extraImgFileEl.click(); });
+
       if (imgFileEl) imgFileEl.addEventListener("change", function () {
         var f = imgFileEl.files && imgFileEl.files[0]; if (!f) return;
         compressImageFile(f, function (att) {
           attachedMainImg = att;
           renderAttachBar();
-          setStatus("Görsel hazır — ton seç veya Hatasız Uygula");
+          setStatus("1. görsel hazır — 2. görsel ekleyip birleştirebilirsin");
         });
         imgFileEl.value = "";
       });
+
+      if (extraImgFileEl) extraImgFileEl.addEventListener("change", function () {
+        var f = extraImgFileEl.files && extraImgFileEl.files[0]; if (!f) return;
+        compressImageFile(f, function (att) {
+          attachedExtraImg = att;
+          renderAttachBar();
+          setStatus("2 görsel hazır — Sahne Birleştir'e bas veya komut yaz");
+        });
+        extraImgFileEl.value = "";
+      });
+
       if (clearMainBtn) clearMainBtn.addEventListener("click", function () { attachedMainImg = null; renderAttachBar(); });
+      if (clearExtraBtn) clearExtraBtn.addEventListener("click", function () { attachedExtraImg = null; renderAttachBar(); });
+
+      function createSideBySideCollage(url1, url2, cb) {
+        var img1 = new Image();
+        img1.onload = function () {
+          var img2 = new Image();
+          img2.onload = function () {
+            var targetH = 720;
+            var w1 = Math.max(1, Math.round((img1.width / Math.max(1, img1.height)) * targetH));
+            var w2 = Math.max(1, Math.round((img2.width / Math.max(1, img2.height)) * targetH));
+            var c = document.createElement("canvas");
+            c.width = w1 + w2 + 24;
+            c.height = targetH + 48;
+            var ctx = c.getContext("2d");
+            ctx.fillStyle = "#0b0b10";
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img1, 12, 24, w1, targetH);
+            ctx.drawImage(img2, w1 + 12, 24, w2, targetH);
+            cb(c.toDataURL("image/png"));
+          };
+          img2.src = url2;
+        };
+        img1.src = url1;
+      }
+
+      async function runSceneMerge(mainImg, extraImg, promptText) {
+        if (!mainImg || !extraImg || isBusy) return;
+        isBusy = true; setWorking(true); startThinkingTimer();
+        var cleanPrompt = String(promptText || "").trim() || "İki kişiyi romantik akşam yemeğinde / gelin-damat sahnesinde doğal ve uyumlu biçimde birleştir.";
+        addUserMessage("Sahne Birleştir: " + cleanPrompt, [mainImg.dataUrl, extraImg.dataUrl]);
+        var prevUrl = lastEditedImageDataUrl || mainImg.dataUrl;
+        try {
+          var resData = await callWorker({
+            action: "photoshop-edit",
+            instruction: cleanPrompt,
+            imageBase64: mainImg.base64,
+            mimeType: mainImg.mimeType,
+            extraImageBase64: extraImg.base64,
+            extraMimeType: extraImg.mimeType
+          });
+          var outUrl = resData.imageDataUrl;
+          if (!outUrl) throw new Error("Sahne görseli dönmedi.");
+          lastEditedImageDataUrl = outUrl;
+          addBotMessage("Sahne birleştirildi (" + (resData.model || "Gemini") + ").", {
+            imageDataUrl: outUrl,
+            previousImageDataUrl: prevUrl,
+            speakText: false,
+            rawText: true
+          });
+          setStatus("Hazır");
+        } catch (err) {
+          createSideBySideCollage(mainImg.dataUrl, extraImg.dataUrl, function (collageUrl) {
+            lastEditedImageDataUrl = collageUrl;
+            addBotMessage("Bulut sahne kotası/429 nedeniyle yan yana kolaj üretildi (" + err.message + ").", {
+              imageDataUrl: collageUrl,
+              previousImageDataUrl: prevUrl,
+              speakText: false,
+              rawText: true
+            });
+            setStatus("Kolaj hazır");
+          });
+        } finally {
+          stopThinkingTimer(); isBusy = false; setWorking(false);
+        }
+      }
+
+      if (mergeSceneBtn) {
+        mergeSceneBtn.addEventListener("click", function () {
+          if (!attachedMainImg || !attachedExtraImg) { setStatus("2 görsel seç"); return; }
+          var m = attachedMainImg, e = attachedExtraImg;
+          attachedMainImg = null; attachedExtraImg = null; renderAttachBar();
+          var note = (inputEl && inputEl.value.trim()) || (psPromptEl && psPromptEl.value.trim()) || "İki kişiyi romantik akşam yemeği / gelin-damat sahnesinde birleştir.";
+          if (inputEl) inputEl.value = "";
+          runSceneMerge(m, e, note);
+        });
+      }
 
       function syncPsLabels() {
         if (psBrightVal && psBright) psBrightVal.textContent = psBright.value;
@@ -1081,18 +1187,12 @@
 
       function presetToOpts(preset) {
         switch (preset) {
-          case "retouch":
-            return { brightness: 6, contrast: 8, saturation: 6, sharpness: 15, warmth: 5, vignette: 8 };
-          case "studio-light":
-            return { brightness: 12, contrast: 18, saturation: 4, sharpness: 25, warmth: 0, vignette: 18 };
-          case "cinematic":
-            return { brightness: -4, contrast: 22, saturation: -10, sharpness: 20, warmth: 18, vignette: 35 };
-          case "color":
-            return { brightness: 5, contrast: 12, saturation: 24, sharpness: 15, warmth: 8, vignette: 0 };
-          case "bw":
-            return { brightness: 4, contrast: 24, saturation: -100, sharpness: 20, warmth: 0, vignette: 20 };
-          default:
-            return null;
+          case "retouch": return { brightness: 6, contrast: 8, saturation: 6, sharpness: 15, warmth: 5, vignette: 8 };
+          case "studio-light": return { brightness: 12, contrast: 18, saturation: 4, sharpness: 25, warmth: 0, vignette: 18 };
+          case "cinematic": return { brightness: -4, contrast: 22, saturation: -10, sharpness: 20, warmth: 18, vignette: 35 };
+          case "color": return { brightness: 5, contrast: 12, saturation: 24, sharpness: 15, warmth: 8, vignette: 0 };
+          case "bw": return { brightness: 4, contrast: 24, saturation: -100, sharpness: 20, warmth: 0, vignette: 20 };
+          default: return null;
         }
       }
 
@@ -1212,6 +1312,13 @@
 
       if (psRunBtn) {
         psRunBtn.addEventListener("click", function () {
+          if (attachedMainImg && attachedExtraImg) {
+            var m = attachedMainImg, e = attachedExtraImg;
+            attachedMainImg = null; attachedExtraImg = null; renderAttachBar();
+            if (psPanel) psPanel.classList.remove("active");
+            runSceneMerge(m, e, (psPromptEl && psPromptEl.value.trim()) || "İki kişiyi birleştir.");
+            return;
+          }
           var src = (attachedMainImg && attachedMainImg.dataUrl) || lastEditedImageDataUrl;
           if (!src) { setStatus("Önce görsel ekle"); return; }
           attachedMainImg = null; renderAttachBar();
@@ -1237,7 +1344,7 @@
       }
 
       async function callWorker(payload) {
-        var timeoutMs = Number(CFG.workerTimeoutMs) || 24000;
+        var timeoutMs = Number(CFG.workerTimeoutMs) || 28000;
         var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
         var timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs) : null;
         try {
@@ -1258,10 +1365,17 @@
         opts = opts || {};
         var clean = String(text || "").trim();
         var mainImg = attachedMainImg;
-        if (!clean && !mainImg) return;
+        var extraImg = attachedExtraImg;
+        if (!clean && !mainImg && !extraImg) return;
         if (isBusy) return;
 
         cancelSpeech(true);
+
+        if (mainImg && extraImg) {
+          attachedMainImg = null; attachedExtraImg = null; renderAttachBar();
+          await runSceneMerge(mainImg, extraImg, clean);
+          return;
+        }
 
         var intro = CFG.detectSelfIntro(clean);
         var justIntroducedAsFounder = false; var justIntroducedAsGuest = "";
@@ -1345,7 +1459,7 @@
       }
       if (clearEl) {
         clearEl.addEventListener("click", function () {
-          chatHistory = []; lastEditedImageDataUrl = null; psRotateDeg = 0; psFlipX = false; isFounderVerified = false; saveChatHistory();
+          chatHistory = []; lastEditedImageDataUrl = null; attachedExtraImg = null; psRotateDeg = 0; psFlipX = false; isFounderVerified = false; saveChatHistory();
           (CFG.storageKeys.legacyUserNames || []).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
           saveUserName(""); chatEl.innerHTML = "";
           addBotMessage(CFG.messages.welcome, { speakText: false, rawText: true }); setStatus("Temizlendi");
