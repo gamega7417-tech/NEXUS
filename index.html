@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEXUS — GB</title>
-  <link rel="manifest" href="./manifest.json?v=15" />
+  <link rel="manifest" href="./manifest.json?v=16" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="./sitemap.xml" />
@@ -659,7 +659,12 @@
 <body data-nexus-character="female" data-nexus-voice-active="false">
   <header>
     <div class="brand">
-      <img src="./icon-512.png" alt="NEXUS GB Logo" class="brand-logo" />
+      <img
+        alt="NEXUS GB Logo"
+        class="brand-logo"
+        data-nexus-avatar="female"
+        src="data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22128%22 height=%22128%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2220%22 fill=%22%23160d1c%22/%3E%3Ccircle cx=%2264%22 cy=%2250%22 r=%2222%22 fill=%22%23ef4444%22/%3E%3Cpath d=%22M24 112c6-22 23-32 40-32s34 10 40 32%22 fill=%22%2338bdf8%22/%3E%3C/svg%3E"
+      />
       <div>
         <div>NEXUS</div>
         <div class="brand-sub">GB • KENDİNİ GELİŞTİREN YZ</div>
@@ -683,18 +688,18 @@
         <div id="neon-avatar-wrap" class="neon-avatar-wrap">
           <div id="neon-female-art">
             <img
-              src="./neon-female.webp"
               alt="Neon Kadın #1"
               class="neon-char-img"
               data-nexus-avatar="female"
+              src="data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22128%22 height=%22128%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2220%22 fill=%22%23160d1c%22/%3E%3Ccircle cx=%2264%22 cy=%2250%22 r=%2222%22 fill=%22%23ef4444%22/%3E%3Cpath d=%22M24 112c6-22 23-32 40-32s34 10 40 32%22 fill=%22%2338bdf8%22/%3E%3C/svg%3E"
             />
           </div>
           <div id="neon-male-art">
             <img
-              src="./neon-male.webp"
               alt="Neon Erkek #1"
               class="neon-char-img"
               data-nexus-avatar="male"
+              src="data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22128%22 height=%22128%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2220%22 fill=%22%230d1522%22/%3E%3Ccircle cx=%2264%22 cy=%2250%22 r=%2222%22 fill=%22%2338bdf8%22/%3E%3Cpath d=%22M22 112c7-22 25-32 42-32s35 10 42 32%22 fill=%22%23ef4444%22/%3E%3C/svg%3E"
             />
           </div>
         </div>
@@ -779,11 +784,19 @@
         <div style="font-size:12.5px;color:#cbd5e1;margin-bottom:8px;">Karakter seç ve görüşmeyi başlat:</div>
         <div class="voice-char-grid">
           <button id="modal-pick-female" class="voice-char-card selected" type="button">
-            <img src="./neon-female.webp" alt="Kadın Karakter" data-nexus-avatar="female" />
+            <img
+              alt="Kadın Karakter"
+              data-nexus-avatar="female"
+              src="data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22128%22 height=%22128%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2220%22 fill=%22%23160d1c%22/%3E%3Ccircle cx=%2264%22 cy=%2250%22 r=%2222%22 fill=%22%23ef4444%22/%3E%3Cpath d=%22M24 112c6-22 23-32 40-32s34 10 40 32%22 fill=%22%2338bdf8%22/%3E%3C/svg%3E"
+            />
             <span>Kadın Karakter</span>
           </button>
           <button id="modal-pick-male" class="voice-char-card" type="button">
-            <img src="./neon-male.webp" alt="Erkek Karakter" data-nexus-avatar="male" />
+            <img
+              alt="Erkek Karakter"
+              data-nexus-avatar="male"
+              src="data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22128%22 height=%22128%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2220%22 fill=%22%230d1522%22/%3E%3Ccircle cx=%2264%22 cy=%2250%22 r=%2222%22 fill=%22%2338bdf8%22/%3E%3Cpath d=%22M22 112c7-22 25-32 42-32s35 10 42 32%22 fill=%22%23ef4444%22/%3E%3C/svg%3E"
+            />
             <span>Erkek Karakter</span>
           </button>
         </div>
@@ -795,7 +808,12 @@
       <div id="voice-live-view" style="display:none;">
         <div class="voice-stage-center">
           <div id="voice-live-avatar" class="voice-live-avatar">
-            <img id="voice-live-img" src="./neon-female.webp" alt="Aktif Karakter" data-nexus-avatar="female" />
+            <img
+              id="voice-live-img"
+              alt="Aktif Karakter"
+              data-nexus-avatar="female"
+              src="data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22128%22 height=%22128%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2220%22 fill=%22%23160d1c%22/%3E%3Ccircle cx=%2264%22 cy=%2250%22 r=%2222%22 fill=%22%23ef4444%22/%3E%3Cpath d=%22M24 112c6-22 23-32 40-32s34 10 40 32%22 fill=%22%2338bdf8%22/%3E%3C/svg%3E"
+            />
           </div>
           <div id="voice-live-name" style="font-weight:800;font-size:15px;">Neon Kadın #1</div>
           <div id="voice-live-status" style="font-size:12.5px;color:#38bdf8;">Dinleniyor...</div>
@@ -820,20 +838,9 @@
       var SVG_FEMALE = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="20" fill="#160d1c"/><circle cx="64" cy="50" r="22" fill="#ef4444"/><path d="M24 112c6-22 23-32 40-32s34 10 40 32" fill="#38bdf8"/></svg>');
       var SVG_MALE = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="20" fill="#0d1522"/><circle cx="64" cy="50" r="22" fill="#38bdf8"/><path d="M22 112c7-22 25-32 42-32s35 10 42 32" fill="#ef4444"/></svg>');
 
-      function applyImgFallback(img) {
-        if (!img || img.dataset.nexusFallbackDone === "1") return;
-        img.dataset.nexusFallbackDone = "1";
-        img.src = img.dataset.nexusAvatar === "male" ? SVG_MALE : SVG_FEMALE;
-      }
-
-      document.querySelectorAll("img").forEach(function (img) {
-        img.addEventListener("error", function () { applyImgFallback(img); }, { once: true });
-        if (img.complete && img.naturalWidth === 0) applyImgFallback(img);
-      });
-
       var NEON_CHARACTERS = {
-        female: { id: "female", label: "Neon Kadın #1", voicePitch: 1.18, voiceRate: 1.02, img: "./neon-female.webp" },
-        male: { id: "male", label: "Neon Erkek #1", voicePitch: 0.82, voiceRate: 0.98, img: "./neon-male.webp" }
+        female: { id: "female", label: "Neon Kadın #1", voicePitch: 1.18, voiceRate: 1.02, img: SVG_FEMALE },
+        male: { id: "male", label: "Neon Erkek #1", voicePitch: 0.82, voiceRate: 0.98, img: SVG_MALE }
       };
 
       var WELCOME_MESSAGE =
@@ -1022,11 +1029,7 @@
         if (modalPickFemale) modalPickFemale.classList.toggle("selected", cfg.id === "female");
         if (modalPickMale) modalPickMale.classList.toggle("selected", cfg.id === "male");
         if (voiceLiveName) voiceLiveName.textContent = cfg.label;
-        if (voiceLiveImg) {
-          voiceLiveImg.dataset.nexusAvatar = cfg.id;
-          voiceLiveImg.dataset.nexusFallbackDone = "0";
-          voiceLiveImg.src = cfg.img;
-        }
+        if (voiceLiveImg) voiceLiveImg.src = cfg.img;
       }
 
       function setVoiceChatMode(active, statusLabel) {
@@ -1187,14 +1190,6 @@
 
       function setStatus(t) { if (statusEl) statusEl.textContent = t; }
 
-      function escapeHtml(s) {
-        return String(s || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
       function addUserMessage(text, imgs) {
         var d = document.createElement("div");
         d.className = "msg user";
@@ -1207,7 +1202,6 @@
           var im = document.createElement("img");
           im.src = src;
           im.className = "msg-thumb";
-          im.addEventListener("error", function () { applyImgFallback(im); }, { once: true });
           d.appendChild(im);
         });
         chatEl.appendChild(d);
@@ -1341,7 +1335,7 @@
       }
 
       if (sketchBtn && sketchPanel) sketchBtn.addEventListener("click", function () { sketchPanel.classList.toggle("active"); });
-      if (sketchCloseBtn && sketchPanel) sketchPanel.addEventListener("click", function () { sketchPanel.classList.remove("active"); });
+      if (sketchCloseBtn && sketchPanel) sketchCloseBtn.addEventListener("click", function () { sketchPanel.classList.remove("active"); });
       if (sketchClearBtn && sketchCtx) {
         sketchClearBtn.addEventListener("click", function () { sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height); });
       }
