@@ -449,6 +449,16 @@
   <div class="container">
     <div id="chat"></div>
 
+    <div id="memory-drawer" class="attach-bar" style="flex-direction:column;align-items:flex-start;gap:8px;">
+      <div id="memory-summary" style="font-size:12.5px;color:#e4e4e7;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="mem-undo-btn" class="ghost" type="button">Son Kuralı Sil</button>
+        <button id="mem-copy-btn" class="ghost" type="button">Yedek Kopyala</button>
+        <button id="mem-reset-btn" class="ghost" type="button">Kuralları Sıfırla</button>
+        <button id="mem-close-btn" class="ghost" type="button">Kapat</button>
+      </div>
+    </div>
+
     <div id="attach-bar" class="attach-bar">
       <div id="main-chip" class="chip" style="display:none;">
         <img id="main-chip-img" alt="Görsel" />
@@ -596,6 +606,12 @@
       var sendEl = document.getElementById("send-btn");
       var statusEl = document.getElementById("status");
       var memoryEl = document.getElementById("memory-btn");
+      var memoryDrawer = document.getElementById("memory-drawer");
+      var memorySummary = document.getElementById("memory-summary");
+      var memUndoBtn = document.getElementById("mem-undo-btn");
+      var memCopyBtn = document.getElementById("mem-copy-btn");
+      var memResetBtn = document.getElementById("mem-reset-btn");
+      var memCloseBtn = document.getElementById("mem-close-btn");
       var voiceEl = document.getElementById("voice-btn");
       var clearEl = document.getElementById("clear-btn");
       var micEl = document.getElementById("mic-btn");
@@ -690,6 +706,14 @@
       function setStatus(t) { if (statusEl) statusEl.textContent = t; }
       function setWorking(w) { document.body.classList.toggle("is-working", Boolean(w)); }
       function setSpeakingState(s) { document.body.classList.toggle("is-speaking", Boolean(s)); }
+
+      function refreshMemoryDrawer() {
+        if (!memorySummary) return;
+        var roleLabel = isFounderVerified ? "founder_mother" : "guest";
+        var userLabel = isFounderVerified ? CFG.creatorProfile.name : (knownUserName || "Yok");
+        var rulesLabel = evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Yok";
+        memorySummary.textContent = "Rol: " + roleLabel + " | Kullanıcı: " + userLabel + " | Etkileşim: " + evolvedMemory.interactions + " | Kurallar: " + rulesLabel;
+      }
 
       function startThinkingTimer() {
         stopThinkingTimer();
@@ -835,7 +859,7 @@
         return { x: ((src.clientX - rect.left) / rect.width) * sketchCanvas.width, y: ((src.clientY - rect.top) / rect.height) * sketchCanvas.height };
       }
       if (sketchBtn && sketchPanel) sketchBtn.addEventListener("click", function () { sketchPanel.classList.toggle("active"); });
-      if (sketchCloseBtn && sketchPanel) sketchCloseBtn.addEventListener("click", function () { sketchPanel.classList.remove("active"); });
+      if (sketchCloseBtn && sketchPanel) sketchPanel.addEventListener("click", function () { sketchPanel.classList.remove("active"); });
       if (sketchClearBtn && sketchCtx) sketchClearBtn.addEventListener("click", function () { sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height); });
       if (sketchCanvas && sketchCtx) {
         sketchCanvas.addEventListener("pointerdown", function (e) { drawing = true; lastPt = getCanvasPoint(e); });
@@ -991,6 +1015,7 @@
           (CFG.storageKeys.legacyUserNames || []).forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
           saveUserName(""); chatEl.innerHTML = "";
           addBotMessage(CFG.messages.welcome, { speakText: false, rawText: true }); setStatus("Temizlendi");
+          if (memoryDrawer && memoryDrawer.classList.contains("active")) refreshMemoryDrawer();
         });
       }
       if (voiceEl) {
@@ -999,9 +1024,21 @@
           if (!voiceOn && typeof window.speechSynthesis !== "undefined") { try { window.speechSynthesis.cancel(); } catch (e) {} setSpeakingState(false); }
         });
       }
-      if (memoryEl) {
+      if (memoryEl && memoryDrawer) {
         memoryEl.addEventListener("click", function () {
-          addBotMessage("Rol: " + (isFounderVerified ? "founder_mother" : "guest") + " | Kullanıcı: " + (isFounderVerified ? CFG.creatorProfile.name : (knownUserName || "Yok")) + " | Kurallar: " + (evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Yok"), { speakText: false, rawText: true });
+          var open = !memoryDrawer.classList.contains("active");
+          memoryDrawer.classList.toggle("active", open);
+          if (open) refreshMemoryDrawer();
+        });
+      }
+      if (memCloseBtn && memoryDrawer) memCloseBtn.addEventListener("click", function () { memoryDrawer.classList.remove("active"); });
+      if (memUndoBtn) memUndoBtn.addEventListener("click", function () { evolvedMemory.rules.pop(); saveMemory(); refreshMemoryDrawer(); setStatus("Son kural silindi"); });
+      if (memResetBtn) memResetBtn.addEventListener("click", function () { evolvedMemory.rules = []; saveMemory(); refreshMemoryDrawer(); setStatus("Kurallar sıfırlandı"); });
+      if (memCopyBtn && navigator.clipboard) {
+        memCopyBtn.addEventListener("click", function () {
+          navigator.clipboard.writeText(JSON.stringify({ memory: evolvedMemory, userRole: isFounderVerified ? "founder_mother" : "guest" }))
+            .then(function () { setStatus("Hafıza kopyalandı"); })
+            .catch(function () { setStatus("Kopyalanamadı"); });
         });
       }
       if (micEl) {
