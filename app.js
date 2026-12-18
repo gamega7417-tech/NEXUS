@@ -22,6 +22,7 @@
 
   const WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
   const HISTORY_STORAGE_KEY = "nexus_chat_history_v13";
+  const USER_NAME_STORAGE_KEY = "nexus_active_user_name_v1";
   const SPECIAL_SONG_URL = "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV";
   const SPECIAL_SONG_NOTE =
     "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
@@ -39,6 +40,54 @@
   let availableVoices = [];
   let chatHistory = loadHistory();
   let lastEditedImageDataUrl = null;
+  let knownUserName = loadUserName();
+
+  function loadUserName() {
+    try {
+      return (localStorage.getItem(USER_NAME_STORAGE_KEY) || "").trim();
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function saveUserName(name) {
+    knownUserName = String(name || "").trim();
+    try {
+      if (knownUserName) localStorage.setItem(USER_NAME_STORAGE_KEY, knownUserName);
+      else localStorage.removeItem(USER_NAME_STORAGE_KEY);
+    } catch (_) {}
+  }
+
+  function detectUserNameFromText(text) {
+    const clean = String(text || "").trim();
+    if (!clean) return "";
+    if (/gamze\s*bulluk/i.test(clean)) return "Gamze Bulluk";
+
+    const match = clean.match(
+      /(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)([a-zçğıöşü]+(?:\s+[a-zçğıöşü]+)?)/i
+    );
+    if (match && match[1]) {
+      const candidate = match[1].trim();
+      if (!/kim|ne|nasıl|burada|hazır|kurucu|anne/i.test(candidate)) {
+        return candidate
+          .split(/\s+/)
+          .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+          .join(" ");
+      }
+    }
+    return "";
+  }
+
+  function appendNameToReply(reply) {
+    const text = String(reply || "").trim();
+    if (!text) return text;
+    if (!knownUserName) {
+      return `${text} — Kiminle konuştuğumu da söylersen sevinirim.`;
+    }
+    const escaped = knownUserName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (new RegExp(`\\b${escaped}\\b`, "i").test(text)) return text;
+    return `${text} — ${knownUserName}`;
+  }
 
   function refreshVoices() {
     if (!("speechSynthesis" in window)) return;
@@ -62,10 +111,11 @@
     if (pickMaleBtn) pickMaleBtn.classList.toggle("active", selectedVoice === "male");
 
     if (speakConfirm) {
-      const msg =
+      const base =
         selectedVoice === "male"
           ? "Erkek karakter ve erkek sesi aktif."
           : "Kadın karakter ve kadın sesi aktif.";
+      const msg = appendNameToReply(base);
       addBubble(msg, "");
       say(msg);
     }
@@ -74,9 +124,7 @@
   function setVoiceChatActive(active) {
     voiceChatActive = Boolean(active);
     document.body.dataset.nexusVoiceActive = voiceChatActive ? "true" : "false";
-    if (voiceChatActive && hero) {
-      hero.style.display = "flex";
-    }
+    if (voiceChatActive && hero) hero.style.display = "flex";
     if (neonStateText) {
       neonStateText.textContent = voiceChatActive ? "Sesli sohbet aktif" : "Sohbete hazır";
     }
@@ -186,7 +234,7 @@
     div.className = "bubble";
 
     const textNode = document.createElement("div");
-    textNode.textContent = replyText || "Görsel düzenleme tamamlandı.";
+    textNode.textContent = appendNameToReply(replyText || "Görsel düzenleme tamamlandı.");
     div.appendChild(textNode);
 
     const img = document.createElement("img");
@@ -231,7 +279,7 @@
     div.className = "bubble";
 
     const textNode = document.createElement("div");
-    textNode.textContent = SPECIAL_SONG_NOTE;
+    textNode.textContent = appendNameToReply(SPECIAL_SONG_NOTE);
     div.appendChild(textNode);
 
     const link = document.createElement("a");
@@ -246,7 +294,7 @@
 
     chat.appendChild(div);
     div.scrollIntoView({ behavior: "smooth", block: "end" });
-    say(SPECIAL_SONG_NOTE);
+    say(textNode.textContent);
   }
 
   function restoreHistoryBubbles() {
@@ -260,7 +308,7 @@
     });
   }
 
-  async function sendPhotoshopEdit(instructionText, imageBase64, mimeType = "image/png") {
+  async function sendPhotoshopEdit(instructionText, imageBase64, mimeType = "image/png", preset = "") {
     let base64 = imageBase64;
     let mime = mimeType;
     let prevDataUrl = null;
@@ -281,6 +329,7 @@
       body: JSON.stringify({
         action: "photoshop-edit",
         instruction: String(instructionText || "").trim(),
+        preset,
         imageBase64: base64,
         mimeType: mime
       })
@@ -288,11 +337,7 @@
 
     const rawText = await response.text();
     let data = null;
-    try {
-      data = rawText ? JSON.parse(rawText) : null;
-    } catch (_) {
-      data = null;
-    }
+    try { data = rawText ? JSON.parse(rawText) : null; } catch (_) { data = null; }
 
     if (!response.ok || !data || data.ok === false || !data.imageDataUrl) {
       const errMsg =
@@ -317,6 +362,8 @@
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     const timeoutId = controller ? setTimeout(() => controller.abort(), 25000) : null;
 
+    const isFounderMother = /gamze\s*bulluk/i.test(knownUserName);
+
     try {
       const response = await fetch(WORKER_URL, {
         method: "POST",
@@ -325,17 +372,11 @@
         body: JSON.stringify({
           prompt: userMessage,
           message: userMessage,
+          knownUserName,
+          userRole: isFounderMother ? "founder_mother" : "guest",
           character: document.body.dataset.nexusCharacter || selectedVoice,
           voiceActive: document.body.dataset.nexusVoiceActive === "true",
-          systemInstruction: {
-            parts: [
-              {
-                text: "Sen NEXUS adlı, Türkçe konuşan, samimi, sıcak ve yardımcı bir yapay zekâ asistanısın. Gerçek duygulara sahipmiş gibi davranma ama sohbete anlayışlı, doğal ve keyifli eşlik et; emin olmadığın veya doğrulanmamış konularda uydurma yapma. Güncel hava durumu, haber ve canlı bilgilerde arama aracını kullan. Seni kim geliştirdi, kim yaptı veya yaratıcın kim diye sorulduğunda şu bilgiyi ver: Beni Gamze Bulluk geliştirdi; 23 Mart 1999 doğumlu, Adanalı, ağız ve diş sağlığı dental asistan ve yazılımcıdır. LinkedIn hesabı: https://tr.linkedin.com/in/gamze-bolluk-1a48a6379"
-              }
-            ]
-          },
-          contents: chatHistory.slice(-20),
-          tools: [{ google_search: {} }]
+          history: chatHistory.slice(-8)
         })
       });
 
@@ -345,9 +386,13 @@
       let data = null;
       try { data = rawText ? JSON.parse(rawText) : null; } catch (_) { data = null; }
 
-      if (!response.ok) {
+      if (!response.ok || (data && data.ok === false)) {
         chatHistory.pop();
-        const errMsg = data?.error?.message || data?.error || rawText || `API hatası (${response.status})`;
+        const errMsg =
+          data?.error?.message ||
+          data?.error ||
+          rawText ||
+          `API hatası (${response.status})`;
         throw new Error(String(errMsg).slice(0, 240));
       }
 
@@ -382,6 +427,9 @@
   }
 
   async function respond(text) {
+    const detected = detectUserNameFromText(text);
+    if (detected) saveUserName(detected);
+
     if (FEMALE_VOICE_CMD.test(text)) {
       setStatus("Hazır");
       applyCharacter("female", true);
@@ -394,10 +442,11 @@
     }
     if (CHAT_COMMAND_TRIGGER.test(text)) {
       setVoiceChatActive(true);
-      const intro =
+      const introBase =
         selectedVoice === "female"
           ? "Kadın karakter ile sesli sohbet açıldı, seni dinliyorum."
           : "Erkek karakter ile sesli sohbet açıldı, seni dinliyorum.";
+      const intro = appendNameToReply(introBase);
       setStatus("Sesli sohbet aktif");
       addBubble(intro, "");
       say(intro);
@@ -419,16 +468,20 @@
         psPromptEl.focus();
       }
       setStatus("AI Photoshop hazır");
-      addBubble("AI Photoshop paneli açıldı; düzenleyeceğin fotoğrafı yükleyip komutu onaylayabilirsin.", "");
+      addBubble(
+        appendNameToReply("AI Photoshop paneli açıldı; düzenleyeceğin fotoğrafı yükleyip komutu onaylayabilirsin."),
+        ""
+      );
       return;
     }
 
     setStatus("NEXUS düşünüyor…");
     try {
       const answer = await askNexus(text);
+      const finalReply = appendNameToReply(answer);
       setStatus("Hazır");
-      addBubble(answer, "");
-      say(answer);
+      addBubble(finalReply, "");
+      say(finalReply);
     } catch (err) {
       setStatus("Bağlantı hatası");
       addBubble("Hata: " + err.message, "");
