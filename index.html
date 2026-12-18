@@ -614,6 +614,7 @@
     (function () {
       var MAX_RULES = 30;
       var MAX_BASE64_CHARS = 8000000;
+      var SKETCH_BG = "#14141c";
 
       var FULL_GAMZE_BIO =
         "Gamze Bulluk | NEXUS'un Kurucusu ve Geliştiricisi\n\n" +
@@ -773,8 +774,42 @@
       var silenceRetryTimer = null;
       var speakToken = 0;
 
+      function normalizeRules(arr) {
+        var seen = Object.create(null);
+        var out = [];
+        (Array.isArray(arr) ? arr : []).forEach(function (item) {
+          var clean = String(item || "").trim();
+          if (!clean) return;
+          var key = clean.toLowerCase();
+          if (seen[key]) return;
+          seen[key] = true;
+          out.push(clean);
+        });
+        return out.slice(-MAX_RULES);
+      }
+
+      function addRule(ruleText) {
+        var clean = String(ruleText || "").trim();
+        if (!clean) return false;
+        var next = evolvedMemory.rules.filter(function (r) {
+          return r.toLowerCase() !== clean.toLowerCase();
+        });
+        next.push(clean);
+        evolvedMemory.rules = next.slice(-MAX_RULES);
+        saveMemory();
+        return true;
+      }
+
       function setVoiceHint(msg) { if (voiceLiveHint) voiceLiveHint.textContent = msg || ""; }
       function clearSilenceRetry() { if (silenceRetryTimer) { clearTimeout(silenceRetryTimer); silenceRetryTimer = null; } }
+
+      function cancelSpeech(invalidateToken) {
+        if (invalidateToken) speakToken++;
+        if (typeof window.speechSynthesis !== "undefined") {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        setSpeakingState(false);
+      }
 
       function loadUserName() {
         try {
@@ -800,14 +835,14 @@
           var raw = localStorage.getItem(CFG.storageKeys.memory);
           var parsed = raw ? JSON.parse(raw) : null;
           if (parsed && typeof parsed === "object") {
-            return { rules: Array.isArray(parsed.rules) ? parsed.rules.slice(-MAX_RULES) : [], interactions: Number(parsed.interactions) || 0 };
+            return { rules: normalizeRules(parsed.rules), interactions: Number(parsed.interactions) || 0 };
           }
         } catch (e) {}
         return { rules: [], interactions: 0 };
       }
 
       function saveMemory() {
-        evolvedMemory.rules = evolvedMemory.rules.slice(-MAX_RULES);
+        evolvedMemory.rules = normalizeRules(evolvedMemory.rules);
         try { localStorage.setItem(CFG.storageKeys.memory, JSON.stringify(evolvedMemory)); } catch (e) {}
       }
 
@@ -883,7 +918,7 @@
 
       function startLiveRecognition() {
         stopLiveRecognition();
-        if (!voiceChatModeActive || !liveCallMicEnabled) return;
+        if (!voiceChatModeActive || !liveCallMicEnabled || isBusy) return;
         var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRec) {
           if (voiceLiveStatus) voiceLiveStatus.textContent = "Tarayıcı desteklemiyor";
@@ -927,10 +962,9 @@
           return;
         }
         try {
-          window.speechSynthesis.cancel();
+          cancelSpeech(false);
           var raw = String(text || "").replace(/\s+/g, " ").trim();
           if (!raw) {
-            setSpeakingState(false);
             if (typeof onDone === "function") onDone();
             return;
           }
@@ -971,11 +1005,10 @@
       }
 
       function endVoiceCall() {
-        speakToken++;
         stopMicBtnRecognition(); stopLiveRecognition();
         setVoiceHint("");
-        voiceChatModeActive = false; setSpeakingState(false);
-        if (typeof window.speechSynthesis !== "undefined") { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        voiceChatModeActive = false;
+        cancelSpeech(true);
         if (voiceCallModal) voiceCallModal.classList.remove("open");
         setStatus("Hazır");
       }
@@ -1073,6 +1106,16 @@
         });
       }
 
+      function fillSketchBg() {
+        if (!sketchCanvas || !sketchCtx) return;
+        sketchCtx.save();
+        sketchCtx.globalCompositeOperation = "source-over";
+        sketchCtx.fillStyle = SKETCH_BG;
+        sketchCtx.fillRect(0, 0, sketchCanvas.width, sketchCanvas.height);
+        sketchCtx.restore();
+      }
+      fillSketchBg();
+
       function getCanvasPoint(e) {
         var rect = sketchCanvas.getBoundingClientRect();
         var src = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
@@ -1090,7 +1133,7 @@
       if (sketchClearBtn && sketchCtx) {
         sketchClearBtn.addEventListener("click", function () {
           pushSketchSnapshot();
-          sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height);
+          fillSketchBg();
         });
       }
       if (sketchEraserBtn) {
@@ -1115,12 +1158,11 @@
         sketchCanvas.addEventListener("pointermove", function (e) {
           if (!drawing || !lastPt) return;
           var pt = getCanvasPoint(e);
-          sketchCtx.globalCompositeOperation = eraserMode ? "destination-out" : "source-over";
-          sketchCtx.strokeStyle = sketchColor ? sketchColor.value : "#ffffff";
+          sketchCtx.globalCompositeOperation = "source-over";
+          sketchCtx.strokeStyle = eraserMode ? SKETCH_BG : (sketchColor ? sketchColor.value : "#ffffff");
           sketchCtx.lineWidth = sketchSize ? Number(sketchSize.value) : 4;
           sketchCtx.lineCap = "round";
           sketchCtx.beginPath(); sketchCtx.moveTo(lastPt.x, lastPt.y); sketchCtx.lineTo(pt.x, pt.y); sketchCtx.stroke();
-          sketchCtx.globalCompositeOperation = "source-over";
           lastPt = pt;
         });
         window.addEventListener("pointerup", function () { drawing = false; lastPt = null; });
@@ -1184,8 +1226,7 @@
         if (!clean && !hasNewImages) return;
         if (isBusy) return;
 
-        speakToken++;
-        if (typeof window.speechSynthesis !== "undefined") { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        cancelSpeech(true);
 
         var intro = CFG.detectSelfIntro(clean);
         var justIntroducedAsFounder = false; var justIntroducedAsGuest = "";
@@ -1211,7 +1252,7 @@
 
         var learnMatch = clean.match(CFG.triggers.learn);
         if (learnMatch && String(learnMatch[2] || "").trim()) {
-          evolvedMemory.rules.push(String(learnMatch[2]).trim()); saveMemory();
+          addRule(String(learnMatch[2]).trim());
           addBotMessage("Tamamdır, bunu aklımda tutacağım.", { speakText: !opts.fromVoiceCall });
           if (memoryDrawer && memoryDrawer.classList.contains("active")) refreshMemoryDrawer();
           return;
@@ -1241,21 +1282,22 @@
             lastEditedImageDataUrl = editData.imageDataUrl;
             addBotMessage(editData.reply || "Görsel düzenlendi.", {
               imageDataUrl: editData.imageDataUrl, previousImageDataUrl: prevEdited, speakText: !opts.fromVoiceCall,
-              onSpeakDone: function () { if (voiceChatModeActive && liveCallMicEnabled) startLiveRecognition(); }
+              onSpeakDone: function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy) startLiveRecognition(); }
             });
           } else {
-            chatHistory.push({ role: "user", parts: [{ text: clean }] });
+            var nextHistory = chatHistory.concat([{ role: "user", parts: [{ text: clean }] }]).slice(-20);
             var chatData = await callWorker({
               query: clean, contextNote: buildContextNote(),
               knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName,
               userRole: isFounderVerified ? "founder_mother" : "guest",
-              history: chatHistory.slice(-4), imageBase64: mainImg ? mainImg.base64 : "", mimeType: mainImg ? mainImg.mimeType : "image/png"
+              history: nextHistory.slice(-4), imageBase64: mainImg ? mainImg.base64 : "", mimeType: mainImg ? mainImg.mimeType : "image/png"
             });
             var reply = String(chatData.reply || "").trim();
-            chatHistory.push({ role: "model", parts: [{ text: reply }] }); saveChatHistory();
+            chatHistory = nextHistory.concat([{ role: "model", parts: [{ text: reply }] }]).slice(-20);
+            saveChatHistory();
             addBotMessage(reply, {
               imageDataUrl: chatData.imageDataUrl || null, speakText: !opts.fromVoiceCall,
-              onSpeakDone: function () { if (voiceChatModeActive && liveCallMicEnabled) startLiveRecognition(); }
+              onSpeakDone: function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy) startLiveRecognition(); }
             });
           }
           setStatus("Hazır");
@@ -1263,7 +1305,7 @@
           setStatus("Hata");
           addBotMessage("Hata: " + err.message, {
             speakText: false, rawText: true,
-            onSpeakDone: function () { if (voiceChatModeActive && liveCallMicEnabled) startLiveRecognition(); }
+            onSpeakDone: function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy) startLiveRecognition(); }
           });
         } finally { stopThinkingTimer(); isBusy = false; setWorking(false); }
       }
@@ -1294,7 +1336,7 @@
       if (voiceEl) {
         voiceEl.addEventListener("click", function () {
           voiceOn = !voiceOn; voiceEl.textContent = voiceOn ? "Ses: Açık" : "Ses: Kapalı";
-          if (!voiceOn && typeof window.speechSynthesis !== "undefined") { speakToken++; try { window.speechSynthesis.cancel(); } catch (e) {} setSpeakingState(false); }
+          if (!voiceOn) cancelSpeech(true);
         });
       }
       if (memoryEl && memoryDrawer) {
@@ -1322,7 +1364,7 @@
             var parsed = JSON.parse(raw);
             var mem = parsed && parsed.memory ? parsed.memory : parsed;
             if (!mem || !Array.isArray(mem.rules)) throw new Error("Geçersiz biçim");
-            evolvedMemory.rules = mem.rules.map(function (r) { return String(r || "").trim(); }).filter(Boolean).slice(-MAX_RULES);
+            evolvedMemory.rules = normalizeRules(mem.rules);
             if (typeof mem.interactions === "number" && mem.interactions >= 0) evolvedMemory.interactions = mem.interactions;
             saveMemory(); refreshMemoryDrawer(); setStatus("Yedek yüklendi");
           } catch (e) { setStatus("Geçersiz yedek JSON"); }
@@ -1364,7 +1406,7 @@
               var parsed = JSON.parse(String(reader.result || ""));
               var mem = parsed && parsed.memory ? parsed.memory : parsed;
               if (!mem || !Array.isArray(mem.rules)) throw new Error("Geçersiz biçim");
-              evolvedMemory.rules = mem.rules.map(function (r) { return String(r || "").trim(); }).filter(Boolean).slice(-MAX_RULES);
+              evolvedMemory.rules = normalizeRules(mem.rules);
               if (typeof mem.interactions === "number" && mem.interactions >= 0) evolvedMemory.interactions = mem.interactions;
               saveMemory(); refreshMemoryDrawer(); setStatus("JSON yüklendi");
             } catch (e) { setStatus("Geçersiz JSON dosyası"); }
@@ -1376,8 +1418,7 @@
         micEl.addEventListener("click", function () {
           var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!SpeechRec) return setStatus("Ses tanıma desteklenmiyor.");
-          speakToken++;
-          if (typeof window.speechSynthesis !== "undefined") { try { window.speechSynthesis.cancel(); } catch (e) {} }
+          cancelSpeech(true);
           stopLiveRecognition(); stopMicBtnRecognition();
           var rec = new SpeechRec(); window.__nexusBtnRec = rec; rec.lang = "tr-TR"; rec.interimResults = false;
           rec.onstart = function () { micEl.classList.add("listening"); setStatus("Dinleniyor..."); };
