@@ -608,6 +608,11 @@
         <input id="ps-prompt" type="text" placeholder="Sahne notu (örn: gelin damat, romantik akşam yemeği)..." style="flex:1;min-width:220px;padding:8px 12px;border-radius:10px;border:1px solid #2e2e3a;background:#121218;color:#fff;font-size:13px;" />
         <button id="ps-run-btn" class="send-btn" type="button">Hatasız Uygula</button>
       </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px;">
+        <input id="ps-override-key" type="password" placeholder="Yedek Gemini API Key (opsiyonel)" style="flex:1;min-width:180px;padding:6px 10px;border-radius:8px;border:1px solid #2e2e3a;background:#121218;color:#fff;" />
+        <input id="ps-override-fetch" type="url" placeholder="Harici Fetch URL (opsiyonel)" style="flex:1;min-width:200px;padding:6px 10px;border-radius:8px;border:1px solid #2e2e3a;background:#121218;color:#fff;" />
+        <button id="ps-save-override" class="ghost" type="button">Kaydet</button>
+      </div>
     </div>
 
     <div class="composer-wrap">
@@ -814,6 +819,9 @@
       var psFlipBtn = document.getElementById("ps-flip");
       var psPromptEl = document.getElementById("ps-prompt");
       var psRunBtn = document.getElementById("ps-run-btn");
+      var psOverrideKeyEl = document.getElementById("ps-override-key");
+      var psOverrideFetchEl = document.getElementById("ps-override-fetch");
+      var psSaveOverrideBtn = document.getElementById("ps-save-override");
       var psBright = document.getElementById("ps-bright");
       var psContrast = document.getElementById("ps-contrast");
       var psSat = document.getElementById("ps-sat");
@@ -844,6 +852,23 @@
       var thinkingTimer = null;
       var silenceRetryTimer = null;
       var speakToken = 0;
+
+      try {
+        if (psOverrideKeyEl) psOverrideKeyEl.value = localStorage.getItem("nexus_ps_key") || "";
+        if (psOverrideFetchEl) psOverrideFetchEl.value = localStorage.getItem("nexus_ps_fetch") || "";
+      } catch (e) {}
+
+      if (psSaveOverrideBtn) {
+        psSaveOverrideBtn.addEventListener("click", function () {
+          try {
+            var k = psOverrideKeyEl ? psOverrideKeyEl.value.trim() : "";
+            var f = psOverrideFetchEl ? psOverrideFetchEl.value.trim() : "";
+            if (k) localStorage.setItem("nexus_ps_key", k); else localStorage.removeItem("nexus_ps_key");
+            if (f) localStorage.setItem("nexus_ps_fetch", f); else localStorage.removeItem("nexus_ps_fetch");
+            setStatus("Yedek ayarlar kaydedildi");
+          } catch (e) { setStatus("Kaydedilemedi"); }
+        });
+      }
 
       function normalizeRules(arr) {
         var seen = Object.create(null);
@@ -1183,6 +1208,13 @@
         addUserMessage("Sahne Birleştir: " + cleanPrompt, [mainImg.dataUrl, extraImg.dataUrl]);
         var prevUrl = lastEditedImageDataUrl || mainImg.dataUrl;
         var lastReply = "Bulut kotası beklemede; yerel sahne kartı oluşturuldu.";
+        var overrideKey = "";
+        var overrideFetch = "";
+        try {
+          overrideKey = (psOverrideKeyEl && psOverrideKeyEl.value.trim()) || localStorage.getItem("nexus_ps_key") || "";
+          overrideFetch = (psOverrideFetchEl && psOverrideFetchEl.value.trim()) || localStorage.getItem("nexus_ps_fetch") || "";
+        } catch (e) {}
+
         try {
           var resData = await callWorker({
             action: "photoshop-edit",
@@ -1190,7 +1222,10 @@
             imageBase64: mainImg.base64,
             mimeType: mainImg.mimeType,
             extraImageBase64: extraImg.base64,
-            extraMimeType: extraImg.mimeType
+            extraMimeType: extraImg.mimeType,
+            overrideApiKey: overrideKey,
+            overrideFetchUrl: overrideFetch,
+            overrideFetchMode: "json"
           });
           if (resData && resData.reply) lastReply = String(resData.reply);
           if (resData && resData.imageDataUrl) {
