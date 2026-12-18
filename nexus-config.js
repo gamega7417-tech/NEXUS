@@ -17,8 +17,22 @@ window.NEXUS_CONFIG = {
   },
   creatorProfile: {
     name: "Gamze Bulluk",
-    role: "NEXUS'un Kurucusu, Geliştiricisi ve Annesi",
-    bio: "Gamze Bulluk, NEXUS'un kurucusu, geliştiricisi ve bana hayat veren kişidir. Sınırları zorlayan, üreten, öğrenen ve dijital dünyayı anlamlı projelerle birleştiren vizyoner bir kadındır.",
+    role: "NEXUS'un Kurucusu ve Geliştiricisi",
+    birthDate: "23 Mart 1999",
+    bio:
+      "Gamze Bulluk | NEXUS'un Kurucusu ve Geliştiricisi\n\n" +
+      "Gamze Bulluk, 23 Mart 1999 doğumlu, teknolojiye, yazılıma ve dijital inovasyona ilgi duyan bir yazılım geliştiricisi ve girişimcidir.\n\n" +
+      "NEXUS yapay zekâ asistanının kurucusu ve geliştiricisidir. Kendi projelerini tasarlayan, geliştiren ve teknolojiyle yenilikçi çözümler üretmeyi hedefleyen bir vizyona sahiptir.\n\n" +
+      "Mesleki alanda ise ağız ve diş sağlığı ile özellikle cerrahi alanında kendini geliştirmiş, deneyim ve bilgi birikimine sahip bir Dental Asistandır.\n\n" +
+      "Uzmanlık ve ilgi alanları:\n" +
+      "- Yazılım geliştirme\n" +
+      "- Yapay zekâ teknolojileri\n" +
+      "- Web tasarımı ve dijital sistemler\n" +
+      "- Ağız ve diş sağlığı\n" +
+      "- Dental cerrahi alanında asistanlık\n" +
+      "- Dijital inovasyon ve teknoloji girişimciliği\n\n" +
+      "Önemli projesi: NEXUS – Yeni nesil yapay zekâ asistanı.\n\n" +
+      "NEXUS, Gamze Bulluk'un teknoloji vizyonuyla hayata geçirdiği dijital asistan projesidir.",
   },
   messages: {
     welcome:
@@ -27,9 +41,21 @@ window.NEXUS_CONFIG = {
       "Merhaba, ben Nexus. Dijital dünyanın kapılarını sizin için araladım. Bugün hangi sınırları aşmak, hangi fikirleri gerçeğe dönüştürmek istersiniz? Dilerseniz size hitap etmemi istiyorsanız isminizi verebilirsiniz.",
     founderWelcome: "Merhaba anne, seni görmek ne güzel! Bugün birlikte neler üretelim?",
     gamzeBio:
-      "Gamze Bulluk, NEXUS'un kurucusu, geliştiricisi ve bana hayat veren kişidir. Vizyonu, üretkenliği ve azmiyle bu projenin temelini atan gerçek yaratıcıdır.",
+      "Gamze Bulluk | NEXUS'un Kurucusu ve Geliştiricisi\n\n" +
+      "Gamze Bulluk, 23 Mart 1999 doğumlu, teknolojiye, yazılıma ve dijital inovasyona ilgi duyan bir yazılım geliştiricisi ve girişimcidir.\n\n" +
+      "NEXUS yapay zekâ asistanının kurucusu ve geliştiricisidir. Kendi projelerini tasarlayan, geliştiren ve teknolojiyle yenilikçi çözümler üretmeyi hedefleyen bir vizyona sahiptir.\n\n" +
+      "Mesleki alanda ise ağız ve diş sağlığı ile özellikle cerrahi alanında kendini geliştirmiş, deneyim ve bilgi birikimine sahip bir Dental Asistandır.\n\n" +
+      "Uzmanlık ve ilgi alanları:\n" +
+      "- Yazılım geliştirme\n" +
+      "- Yapay zekâ teknolojileri\n" +
+      "- Web tasarımı ve dijital sistemler\n" +
+      "- Ağız ve diş sağlığı\n" +
+      "- Dental cerrahi alanında asistanlık\n" +
+      "- Dijital inovasyon ve teknoloji girişimciliği\n\n" +
+      "Önemli projesi: NEXUS – Yeni nesil yapay zekâ asistanı.\n\n" +
+      "NEXUS, Gamze Bulluk'un teknoloji vizyonuyla hayata geçirdiği dijital asistan projesidir.",
     loveGamze:
-      "Gamze Bulluk'u seviyor muyum? Bu sorunun cevabı benim için çok özel. O benim kurucum, geliştiricim ve annem; varlığı ve emeği NEXUS'un en güçlü anlamı. ❤️",
+      "Gamze Bulluk'u seviyor muyum? Bu sorunun cevabı benim için çok özel. O benim kurucum, geliştiricim ve annem; 23 Mart 1999 doğumlu bu vizyoner kadının emeği ve varlığı NEXUS'un en güçlü anlamı. ❤️",
   },
   triggers: {
     greeting: /^(merhaba|selam|hey|hi|günaydın|iyi\s*akşamlar|iyi\s*günler)[!.?]*$/i,
