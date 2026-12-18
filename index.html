@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEXUS — GB</title>
-  <link rel="manifest" href="./manifest.json?v=18" />
+  <link rel="manifest" href="./manifest.json?v=19" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="./sitemap.xml" />
@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#ef4444" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="./style.css?v=21" />
+  <link rel="stylesheet" href="./style.css?v=22" />
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -486,6 +486,7 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button id="mem-undo-btn" class="ghost" type="button">Son Kuralı Sil</button>
         <button id="mem-copy-btn" class="ghost" type="button">Yedek Kopyala</button>
+        <button id="mem-import-btn" class="ghost" type="button">Yedek Yükle</button>
         <button id="mem-reset-btn" class="ghost" type="button">Kuralları Sıfırla</button>
         <button id="mem-close-btn" class="ghost" type="button">Kapat</button>
       </div>
@@ -508,6 +509,11 @@
         <img id="extra-chip-img" alt="2. Görsel" />
         <span>2. Görsel</span>
         <button id="clear-extra" class="ghost" type="button">✕</button>
+      </div>
+      <div id="preset-chips" style="display:none;gap:6px;flex-wrap:wrap;">
+        <button class="quick-chip" type="button" data-preset="Arka planı temiz ve gerçekçi biçimde değiştir">Arka Planı Temizle</button>
+        <button class="quick-chip" type="button" data-preset="Doğal cilt dokusunu ve yüz oranlarını koruyarak hafif rötuş yap">Doğal Rötuş</button>
+        <button class="quick-chip" type="button" data-preset="Renk dengesini ve ışığı doğal hale getir">Işığı Dengele</button>
       </div>
     </div>
 
@@ -579,6 +585,9 @@
   <script src="./nexus-config.js?v=4"></script>
   <script>
     (function () {
+      var MAX_RULES = 30;
+      var MAX_BASE64_CHARS = 8000000;
+
       var FALLBACK_CFG = {
         version: "fallback-v4",
         workerUrl: "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev",
@@ -650,9 +659,11 @@
       var memorySummary = document.getElementById("memory-summary");
       var memUndoBtn = document.getElementById("mem-undo-btn");
       var memCopyBtn = document.getElementById("mem-copy-btn");
+      var memImportBtn = document.getElementById("mem-import-btn");
       var memResetBtn = document.getElementById("mem-reset-btn");
       var memCloseBtn = document.getElementById("mem-close-btn");
       var quickChipsEl = document.getElementById("quick-chips");
+      var presetChipsEl = document.getElementById("preset-chips");
       var voiceEl = document.getElementById("voice-btn");
       var clearEl = document.getElementById("clear-btn");
       var micEl = document.getElementById("mic-btn");
@@ -731,13 +742,16 @@
           var raw = localStorage.getItem(CFG.storageKeys.memory);
           var parsed = raw ? JSON.parse(raw) : null;
           if (parsed && typeof parsed === "object") {
-            return { rules: Array.isArray(parsed.rules) ? parsed.rules : [], interactions: Number(parsed.interactions) || 0 };
+            return { rules: Array.isArray(parsed.rules) ? parsed.rules.slice(-MAX_RULES) : [], interactions: Number(parsed.interactions) || 0 };
           }
         } catch (e) {}
         return { rules: [], interactions: 0 };
       }
 
-      function saveMemory() { try { localStorage.setItem(CFG.storageKeys.memory, JSON.stringify(evolvedMemory)); } catch (e) {} }
+      function saveMemory() {
+        evolvedMemory.rules = evolvedMemory.rules.slice(-MAX_RULES);
+        try { localStorage.setItem(CFG.storageKeys.memory, JSON.stringify(evolvedMemory)); } catch (e) {}
+      }
 
       function loadChatHistory() {
         try {
@@ -758,7 +772,7 @@
         var roleLabel = isFounderVerified ? "founder_mother" : "guest";
         var userLabel = isFounderVerified ? CFG.creatorProfile.name : (knownUserName || "Yok");
         var rulesLabel = evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Yok";
-        memorySummary.textContent = "Rol: " + roleLabel + " | Kullanıcı: " + userLabel + " | Etkileşim: " + evolvedMemory.interactions + " | Kurallar: " + rulesLabel;
+        memorySummary.textContent = "Rol: " + roleLabel + " | Kullanıcı: " + userLabel + " | Etkileşim: " + evolvedMemory.interactions + " | Kurallar (" + evolvedMemory.rules.length + "/" + MAX_RULES + "): " + rulesLabel;
       }
 
       function startThinkingTimer() {
@@ -897,6 +911,7 @@
         var hasExtra = Boolean(attachedExtraImg && attachedExtraImg.dataUrl);
         if (mainChip) { mainChip.style.display = hasMain ? "inline-flex" : "none"; if (hasMain && mainChipImg) mainChipImg.src = attachedMainImg.dataUrl; }
         if (extraChip) { extraChip.style.display = hasExtra ? "inline-flex" : "none"; if (hasExtra && extraChipImg) extraChipImg.src = attachedExtraImg.dataUrl; }
+        if (presetChipsEl) presetChipsEl.style.display = (hasMain || hasExtra) ? "flex" : "none";
         if (attachBar) attachBar.classList.toggle("active", hasMain || hasExtra);
       }
 
@@ -906,6 +921,11 @@
           var dataUrl = String(reader.result || "");
           var parts = dataUrl.split(",");
           if (parts.length < 2) return;
+          if (parts[1].length > MAX_BASE64_CHARS) {
+            setStatus("Görsel çok büyük");
+            addBotMessage("Bu görsel Worker boyut sınırını aşıyor. Lütfen daha küçük bir görsel seç.", { speakText: false, rawText: true });
+            return;
+          }
           var mimeMatch = parts[0].match(/data:([^;]+);base64/i);
           cb({ dataUrl: dataUrl, base64: parts[1], mimeType: mimeMatch ? mimeMatch[1] : (file.type || "image/png") });
         };
@@ -919,13 +939,22 @@
       if (clearMainBtn) clearMainBtn.addEventListener("click", function () { attachedMainImg = null; renderAttachBar(); });
       if (clearExtraBtn) clearExtraBtn.addEventListener("click", function () { attachedExtraImg = null; renderAttachBar(); });
 
+      if (presetChipsEl) {
+        presetChipsEl.addEventListener("click", function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest("[data-preset]") : null;
+          if (!btn) return;
+          var cmd = btn.getAttribute("data-preset");
+          if (cmd) handleUserMessage(cmd);
+        });
+      }
+
       function getCanvasPoint(e) {
         var rect = sketchCanvas.getBoundingClientRect();
         var src = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
         return { x: ((src.clientX - rect.left) / rect.width) * sketchCanvas.width, y: ((src.clientY - rect.top) / rect.height) * sketchCanvas.height };
       }
       if (sketchBtn && sketchPanel) sketchBtn.addEventListener("click", function () { sketchPanel.classList.toggle("active"); });
-      if (sketchCloseBtn && sketchPanel) sketchPanel.addEventListener("click", function () { sketchPanel.classList.remove("active"); });
+      if (sketchCloseBtn && sketchPanel) sketchCloseBtn.addEventListener("click", function () { sketchPanel.classList.remove("active"); });
       if (sketchClearBtn && sketchCtx) sketchClearBtn.addEventListener("click", function () { sketchCtx.clearRect(0, 0, sketchCanvas.width, sketchCanvas.height); });
       if (sketchCanvas && sketchCtx) {
         sketchCanvas.addEventListener("pointerdown", function (e) { drawing = true; lastPt = getCanvasPoint(e); });
@@ -1117,6 +1146,20 @@
           navigator.clipboard.writeText(JSON.stringify({ memory: evolvedMemory, userRole: isFounderVerified ? "founder_mother" : "guest" }))
             .then(function () { setStatus("Hafıza kopyalandı"); })
             .catch(function () { setStatus("Kopyalanamadı"); });
+        });
+      }
+      if (memImportBtn) {
+        memImportBtn.addEventListener("click", function () {
+          var raw = window.prompt("Yedek JSON metnini yapıştır:", "");
+          if (!raw) return;
+          try {
+            var parsed = JSON.parse(raw);
+            var mem = parsed && parsed.memory ? parsed.memory : parsed;
+            if (!mem || !Array.isArray(mem.rules)) throw new Error("Geçersiz biçim");
+            evolvedMemory.rules = mem.rules.map(function (r) { return String(r || "").trim(); }).filter(Boolean).slice(-MAX_RULES);
+            if (typeof mem.interactions === "number" && mem.interactions >= 0) evolvedMemory.interactions = mem.interactions;
+            saveMemory(); refreshMemoryDrawer(); setStatus("Yedek yüklendi");
+          } catch (e) { setStatus("Geçersiz yedek JSON"); }
         });
       }
       if (micEl) {
