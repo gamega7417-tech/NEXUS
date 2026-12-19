@@ -195,7 +195,7 @@
       </span>
       <div>
         <div>NEXUS</div>
-        <div id="build-label" class="brand-sub">GB • 2026.12-ps-local</div>
+        <div id="build-label" class="brand-sub">GB • 2026.12-ps-cloud</div>
       </div>
     </div>
     <div class="header-actions">
@@ -231,7 +231,6 @@
       <button class="quick-chip" type="button" data-prompt="Gamze Bulluk kimdir?">Kurucu Kim?</button>
       <button class="quick-chip" type="button" data-prompt="kural: yanıtları kısa ve net ver">Kural Öğret</button>
       <button class="quick-chip" type="button" data-action="voice">Sesli Sohbet</button>
-      <button class="quick-chip" type="button" data-prompt="yerel rötuş">Yerel Rötuş</button>
     </div>
 
     <div id="attach-bar" class="attach-bar">
@@ -298,7 +297,7 @@
         </label>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <input id="ps-prompt" type="text" placeholder="Sahne notu..." style="flex:1;min-width:220px;padding:8px 12px;border-radius:10px;border:1px solid #2e2e3a;background:#121218;color:#fff;font-size:13px;" />
+        <input id="ps-prompt" type="text" placeholder="Sahne notu (ör: gelinlik ve damatlık giydir)..." style="flex:1;min-width:220px;padding:8px 12px;border-radius:10px;border:1px solid #2e2e3a;background:#121218;color:#fff;font-size:13px;" />
         <button id="ps-run-btn" class="send-btn" type="button">Uygula</button>
       </div>
     </div>
@@ -452,7 +451,7 @@
         "NEXUS yapay zekâ asistanının kurucusu ve geliştiricisidir.";
 
       var FALLBACK_CFG = {
-        version: "2026.12-ps-local",
+        version: "2026.12-ps-cloud",
         workerUrl: "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev",
         workerTimeoutMs: 28000,
         voiceRate: 1.0,
@@ -882,7 +881,7 @@
       }
 
       function isGarmentOrEditText(text) {
-        return /(kıyafet|giydir|elbise|gelin|damat|smokin|abiye|takım\s*elbise|try[\s-]*on|vton|sahne\s*birleştir|arka\s*plan|yüz\s*birleştir|rötuş)/i.test(String(text || ""));
+        return /(kıyafet|giydir|elbise|gelin|damat|smokin|abiye|takım\s*elbise|try[\s-]*on|vton|sahne\s*birleştir|arka\s*plan|yüz\s*birleştir)/i.test(String(text || ""));
       }
 
       function presetToOpts(preset) {
@@ -900,8 +899,8 @@
         function finish(outUrl) {
           var finalUrl = outUrl || sourceDataUrl;
           lastEditedImageDataUrl = finalUrl;
-          addUserMessage(noteText || "Yerel rötuş uygulandı.", [sourceDataUrl]);
-          addBotMessage("Yerel stüdyo düzenlemesi uygulandı.", { imageDataUrl: finalUrl, previousImageDataUrl: prevUrl, speakText: false, rawText: true });
+          addUserMessage(noteText || "Ton ayarı uygulandı.", [sourceDataUrl]);
+          addBotMessage("Renk ve ışık ayarı uygulandı (kıyafet değiştirme için bulut görsel hattı gerekir).", { imageDataUrl: finalUrl, previousImageDataUrl: prevUrl, speakText: false, rawText: true });
           setStatus("Hazır");
         }
         if (window.NEXUS_LOCAL_PHOTOSHOP && typeof window.NEXUS_LOCAL_PHOTOSHOP.apply === "function") {
@@ -911,37 +910,58 @@
         finish(sourceDataUrl);
       }
 
-      async function runSceneMerge(mainImg, extraImg, promptText) {
-        if (!mainImg || !extraImg || isBusy) return;
+      async function runCloudEdit(mainImg, extraImg, promptText) {
+        if (!mainImg || isBusy) return;
         isBusy = true; setWorking(true); startThinkingTimer();
-        var cleanPrompt = String(promptText || "").trim() || "Gelin-damat / romantik akşam yemeği sahnesi";
-        addUserMessage("Sahne Birleştir: " + cleanPrompt, [mainImg.dataUrl, extraImg.dataUrl]);
+        var cleanPrompt = String(promptText || "").trim() || "Gelinlik ve damatlık giydirip doğal sahnede birleştir.";
+        addUserMessage(cleanPrompt, extraImg ? [mainImg.dataUrl, extraImg.dataUrl] : [mainImg.dataUrl]);
         var prevUrl = lastEditedImageDataUrl || mainImg.dataUrl;
         try {
-          var resData = await callWorker({
-            action: "photoshop-edit", instruction: cleanPrompt,
-            imageBase64: mainImg.base64, mimeType: mainImg.mimeType,
-            extraImageBase64: extraImg.base64, extraMimeType: extraImg.mimeType
-          });
+          var payload = {
+            action: "photoshop-edit",
+            instruction: cleanPrompt,
+            imageBase64: mainImg.base64,
+            mimeType: mainImg.mimeType
+          };
+          if (extraImg) {
+            payload.extraImageBase64 = extraImg.base64;
+            payload.extraMimeType = extraImg.mimeType;
+          }
+          var resData = await callWorker(payload);
           if (resData && resData.imageDataUrl) {
             lastEditedImageDataUrl = resData.imageDataUrl;
-            addBotMessage(resData.reply || "Sahne birleştirildi.", {
-              imageDataUrl: resData.imageDataUrl, previousImageDataUrl: prevUrl,
-              diagText: formatDiag(resData), speakText: false, rawText: true
+            addBotMessage(resData.reply || "Görsel düzenlendi.", {
+              imageDataUrl: resData.imageDataUrl,
+              previousImageDataUrl: prevUrl,
+              diagText: formatDiag(resData),
+              speakText: false,
+              rawText: true
             });
             setStatus("Hazır");
             return;
           }
           throw new Error((resData && resData.reply) || "Görsel dönmedi.");
         } catch (err) {
-          createSideBySideCollage(mainImg.dataUrl, extraImg.dataUrl, cleanPrompt, function (collageUrl) {
-            lastEditedImageDataUrl = collageUrl;
-            addBotMessage("Bulut görsel kotası (429/402) nedeniyle yerel sahne kolajı oluşturuldu. İstersen Stüdyo'dan ton/ışık ayarı yapabilirsin.", {
-              imageDataUrl: collageUrl, previousImageDataUrl: prevUrl,
-              diagText: err && err.message ? err.message : "429/402", speakText: false, rawText: true
+          var errMsg = (err && err.message) || "Bulut görsel kotası doldu.";
+          if (extraImg) {
+            createSideBySideCollage(mainImg.dataUrl, extraImg.dataUrl, cleanPrompt, function (collageUrl) {
+              addBotMessage("Kıyafet değiştirilemedi (bulut kota/kredi hatası). Sadece yan yana kolaj oluşturuldu.", {
+                imageDataUrl: collageUrl,
+                previousImageDataUrl: prevUrl,
+                diagText: errMsg,
+                speakText: false,
+                rawText: true
+              });
+              setStatus("Kota/Kredi hatası");
             });
-            setStatus("Yerel kolaj");
-          });
+          } else {
+            addBotMessage("Kıyafet değiştirilemedi: " + errMsg + " (Yerel stüdyo yalnızca renk/ışık ayarı yapar.)", {
+              diagText: errMsg,
+              speakText: false,
+              rawText: true
+            });
+            setStatus("Kota/Kredi hatası");
+          }
         } finally { stopThinkingTimer(); isBusy = false; setWorking(false); }
       }
 
@@ -950,9 +970,9 @@
           if (!attachedMainImg || !attachedExtraImg) { setStatus("2 görsel seç"); return; }
           var m = attachedMainImg, e = attachedExtraImg;
           attachedMainImg = null; attachedExtraImg = null; renderAttachBar();
-          var note = (inputEl && inputEl.value.trim()) || (psPromptEl && psPromptEl.value.trim()) || "İki kişiyi romantik akşam yemeği / gelin-damat sahnesinde birleştir.";
+          var note = (inputEl && inputEl.value.trim()) || (psPromptEl && psPromptEl.value.trim()) || "İki kişiye gelinlik ve damatlık giydirip romantik sahnede birleştir.";
           if (inputEl) inputEl.value = "";
-          runSceneMerge(m, e, note);
+          runCloudEdit(m, e, note);
         });
       }
 
@@ -1013,11 +1033,12 @@
 
       if (psRunBtn) {
         psRunBtn.addEventListener("click", function () {
-          if (attachedMainImg && attachedExtraImg) {
+          var note = (psPromptEl && psPromptEl.value.trim()) || "";
+          if (attachedMainImg && (attachedExtraImg || isGarmentOrEditText(note))) {
             var m = attachedMainImg, e = attachedExtraImg;
             attachedMainImg = null; attachedExtraImg = null; renderAttachBar();
             if (psPanel) psPanel.classList.remove("active");
-            runSceneMerge(m, e, (psPromptEl && psPromptEl.value.trim()) || "İki kişiyi birleştir.");
+            runCloudEdit(m, e, note || "Kıyafet ve sahne düzenlemesi yap.");
             return;
           }
           var src = (attachedMainImg && attachedMainImg.dataUrl) || lastEditedImageDataUrl;
@@ -1028,7 +1049,7 @@
             brightness: psBright ? Number(psBright.value) : 0, contrast: psContrast ? Number(psContrast.value) : 0,
             saturation: psSat ? Number(psSat.value) : 0, sharpness: psSharp ? Number(psSharp.value) : 0,
             warmth: psWarm ? Number(psWarm.value) : 0, vignette: psVig ? Number(psVig.value) : 0
-          }, (psPromptEl && psPromptEl.value.trim()) || "Düzenleme uygulandı.");
+          }, note || "Ton ayarı uygulandı.");
         });
       }
 
@@ -1068,17 +1089,15 @@
 
         cancelSpeech(true);
 
-        if (/^(yerel\s*rötuş|lokal\s*rötuş|studio\s*rötuş)$/i.test(clean)) {
-          var srcLocal = (mainImg && mainImg.dataUrl) || lastEditedImageDataUrl;
+        if (mainImg && extraImg) {
           attachedMainImg = null; attachedExtraImg = null; renderAttachBar();
-          if (!srcLocal) { addBotMessage("Önce bir görsel eklersen yerel rötuş uygulayabilirim.", { speakText: Boolean(opts.forceSpeak || opts.fromVoiceCall) }); return; }
-          applyLocalPhotoshop(srcLocal, presetToOpts("retouch"), "Yerel rötuş");
+          await runCloudEdit(mainImg, extraImg, clean);
           return;
         }
 
-        if (mainImg && extraImg) {
-          attachedMainImg = null; attachedExtraImg = null; renderAttachBar();
-          await runSceneMerge(mainImg, extraImg, clean);
+        if (mainImg && isGarmentOrEditText(clean)) {
+          attachedMainImg = null; renderAttachBar();
+          await runCloudEdit(mainImg, null, clean);
           return;
         }
 
@@ -1122,15 +1141,12 @@
         isBusy = true; setWorking(true); stopLiveRecognition(); startThinkingTimer();
         try {
           var nextHistory = chatHistory.concat([{ role: "user", parts: [{ text: clean || "Görseli incele" }] }]).slice(-20);
-          var isEditReq = Boolean(mainImg && isGarmentOrEditText(clean));
-          var payload = isEditReq
-            ? { action: "photoshop-edit", instruction: clean || "Kıyafet ve sahne düzenlemesi yap.", imageBase64: mainImg.base64, mimeType: mainImg.mimeType }
-            : {
-                query: clean || "Bu görseli kısa ve net açıkla.", contextNote: buildContextNote(),
-                knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName,
-                userRole: isFounderVerified ? "founder_mother" : "guest",
-                history: nextHistory.slice(-4), imageBase64: mainImg ? mainImg.base64 : "", mimeType: mainImg ? mainImg.mimeType : "image/png"
-              };
+          var payload = {
+            query: clean || "Bu görseli kısa ve net açıkla.", contextNote: buildContextNote(),
+            knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName,
+            userRole: isFounderVerified ? "founder_mother" : "guest",
+            history: nextHistory.slice(-4), imageBase64: mainImg ? mainImg.base64 : "", mimeType: mainImg ? mainImg.mimeType : "image/png"
+          };
 
           var chatData = await callWorker(payload);
           var reply = String(chatData.reply || "").trim();
@@ -1144,10 +1160,6 @@
           setStatus("Hazır");
         } catch (err) {
           setStatus("Hata");
-          if (mainImg && isGarmentOrEditText(clean)) {
-            applyLocalPhotoshop(mainImg.dataUrl, presetToOpts("retouch"), clean);
-            return;
-          }
           addBotMessage("Hata: " + err.message, { speakText: false, rawText: true, onSpeakDone: onDoneVoice });
         } finally { stopThinkingTimer(); isBusy = false; setWorking(false); }
       }
@@ -1209,7 +1221,7 @@
       }
       if (memExportFileBtn) {
         memExportFileBtn.addEventListener("click", function () {
-          var payload = JSON.stringify({ version: CFG.version || "2026.12-ps-local", exportedAt: new Date().toISOString(), userRole: isFounderVerified ? "founder_mother" : "guest", memory: evolvedMemory }, null, 2);
+          var payload = JSON.stringify({ version: CFG.version || "2026.12-ps-cloud", exportedAt: new Date().toISOString(), userRole: isFounderVerified ? "founder_mother" : "guest", memory: evolvedMemory }, null, 2);
           var blob = new Blob([payload], { type: "application/json;charset=utf-8" });
           var url = URL.createObjectURL(blob);
           var a = document.createElement("a"); a.href = url; a.download = "nexus-gb-memory.json";
