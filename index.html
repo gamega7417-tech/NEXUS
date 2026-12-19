@@ -310,6 +310,7 @@
       var MAX_RULES = 30;
       var MAX_BASE64_CHARS = 8000000;
       var ACCENT_STORAGE_KEY = "nexus_selected_accent_v1";
+      var ACCENT_CMD_RE = /^(aksan\s*seç|aksan\s*değiştir|dil\s*seç|accent)[!.?]*$/i;
 
       var NEXUS_ACCENTS = {
         tr: { code: "tr", label: "Türkçe", lang: "tr-TR", rate: 1.0, pitch: 1.0 },
@@ -337,7 +338,7 @@
       var FALLBACK_CFG = {
         version: "2026.12-ps-cloud",
         workerUrl: "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev",
-        workerTimeoutMs: 28000,
+        workerTimeoutMs: 75000,
         voiceRate: 1.0,
         maxImageDimension: 1280,
         storageKeys: { memory: "nexus_memory_v4", history: "nexus_history_v4", userName: "nexus_user_name_v4", legacyUserNames: ["nexus_active_user_name_v1", "nexus_active_user_name_v2", "nexus_active_user_name_v3"] },
@@ -352,7 +353,7 @@
         triggers: {
           greeting: /^(merhaba|selam|hey|hi|günaydın|iyi\s*akşamlar|iyi\s*günler)[!.?]*$/i,
           voiceCall: /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i,
-          accentSelect: /^(aksan\s*seç|aksan\s*değiştir|dil\s*seç|accent)$/i,
+          accentSelect: ACCENT_CMD_RE,
           whoIsGamze: /(gamze\s*(bulluk|bolluk)?\s*(kim|kimdir|ne\s*iş\s*yapar)|kurucun\s*kim)/i,
           loveGamze: /(gamze\s*(bulluk|bolluk)?('?u|'i|'yi)?\s*seviyor\s*musun|onu\s*seviyor\s*musun|kurucunu\s*seviyor\s*musun|anneni\s*seviyor\s*musun)/i,
           creator: /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni)/i,
@@ -378,7 +379,13 @@
         }
       };
 
-      var CFG = window.NEXUS_CONFIG || FALLBACK_CFG;
+      var RAW_CFG = window.NEXUS_CONFIG || {};
+      var CFG = Object.assign({}, FALLBACK_CFG, RAW_CFG, {
+        triggers: Object.assign({}, FALLBACK_CFG.triggers, RAW_CFG.triggers || {}),
+        storageKeys: Object.assign({}, FALLBACK_CFG.storageKeys, RAW_CFG.storageKeys || {}),
+        messages: Object.assign({}, FALLBACK_CFG.messages, RAW_CFG.messages || {})
+      });
+
       var buildEl = document.getElementById("build-label");
       if (buildEl && CFG.version) buildEl.textContent = "GB • " + CFG.version;
 
@@ -501,7 +508,10 @@
       }
       function openAccentDrawer() {
         renderAccentDrawer();
-        if (accentDrawer) accentDrawer.classList.add("active");
+        if (accentDrawer) {
+          accentDrawer.classList.add("active");
+          accentDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
       }
 
       function pickVoice(lang) {
@@ -752,9 +762,10 @@
       }
 
       async function callWorker(payload) {
-        var timeoutMs = Number(CFG.workerTimeoutMs) || 28000;
+        var timeoutMs = Math.max(45000, Number(CFG.workerTimeoutMs) || 75000);
         var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        var timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs) : null;
+        var timedOut = false;
+        var timer = controller ? setTimeout(function () { timedOut = true; controller.abort(); }, timeoutMs) : null;
         var bodyObj = Object.assign({}, payload);
         if (!bodyObj.action && !bodyObj.accent) bodyObj.accent = getSelectedAccent();
         try {
@@ -769,6 +780,11 @@
           }
           if (!res.ok || !data || data.ok === false) throw new Error(((data && data.error) || (data && data.reply) || raw || ("HTTP " + res.status)) + errs);
           return data;
+        } catch (err) {
+          if (timedOut || (err && err.name === "AbortError")) {
+            throw new Error("İstek zaman aşımına uğradı (" + Math.round(timeoutMs / 1000) + " sn). Tekrar dene.");
+          }
+          throw err;
         } finally { if (timer) clearTimeout(timer); }
       }
 
@@ -924,7 +940,7 @@
         var onDoneVoice = function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy) startLiveRecognition(); };
 
         if (!mainImg) {
-          if (CFG.triggers.accentSelect && CFG.triggers.accentSelect.test(clean)) {
+          if (ACCENT_CMD_RE.test(clean) || (CFG.triggers.accentSelect && CFG.triggers.accentSelect.test(clean))) {
             openAccentDrawer();
             addBotMessage("Aksan listesini açtım; istediğin dili seçebilirsin.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
             return;
