@@ -77,8 +77,9 @@
     button.send-btn:hover { background: #b91c1c; }
     button.send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     footer.nexus-footer { width: 100%; background: #0c0c10; border-top: 1px solid #262630; padding: 10px 18px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .ad-grid { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
-    .ad-wrap { min-width: 320px; min-height: 54px; display: flex; justify-content: center; align-items: center; }
+    .ad-grid { width: 100%; max-width: 1080px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
+    .ad-wrap { min-width: 320px; min-height: 54px; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+    .ad-wrap-300x250 { min-width: 300px; min-height: 250px; }
     .footer-meta { width: 100%; max-width: 920px; display: flex; justify-content: center; align-items: center; font-size: 12px; color: #9ca3af; }
     a.nexus-link { color: #ef4444; font-weight: 700; text-decoration: none; }
     a.nexus-link:hover { text-decoration: underline; }
@@ -217,7 +218,7 @@
         </script>
         <script data-cfasync="false" src="https://bauval.org/22/7b975014f25aed4660ed0ae6ef85ad30"></script>
       </div>
-      <div id="nexus-ad-slot-secondary" class="ad-wrap" aria-label="Sponsorlu Alan"></div>
+      <div id="nexus-ad-slot-secondary" class="ad-wrap ad-wrap-300x250" aria-label="Sponsorlu Alan"></div>
       <div id="nexus-ad-slot-third" class="ad-wrap" aria-label="Sponsorlu Alan 2"></div>
     </div>
     <div class="footer-meta"><span>NEXUS GB • Kurucu: Gamze Bulluk</span></div>
@@ -229,9 +230,9 @@
         {
           containerId: "nexus-ad-slot-secondary",
           unitId: "32877966",
-          enabled: false,
-          key: "GET_CODE_300X250_KEY",
-          scriptSrc: "GET_CODE_300X250_SCRIPT_SRC",
+          enabled: true,
+          key: "6e9d55c99df88992eb76144733b3d53b",
+          scriptSrc: "https://bauval.org/22/6e9d55c99df88992eb76144733b3d53b",
           width: 300,
           height: 250
         }
