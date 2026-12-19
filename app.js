@@ -283,6 +283,44 @@
     div.scrollIntoView({ behavior: "smooth", block: "end" });
   }
 
+  function addSafetyActionsBubble(safetyMeta) {
+    if (!chat || !safetyMeta || !safetyMeta.emergency) return;
+    const div = document.createElement("div");
+    div.className = "bubble";
+
+    const info = document.createElement("div");
+    info.textContent =
+      "Acil destek yönlendirmesi (155 hattı 112 çatısında birleşmiştir):";
+    div.appendChild(info);
+
+    const bar = document.createElement("div");
+    bar.className = "msg-history-bar";
+
+    const call112 = document.createElement("a");
+    call112.href = "tel:112";
+    call112.textContent = "112 Acil Ara";
+    call112.className = "nexus-link";
+    bar.appendChild(call112);
+
+    const kadesLink = document.createElement("a");
+    kadesLink.href = "https://www.egm.gov.tr/kades";
+    kadesLink.target = "_blank";
+    kadesLink.rel = "noopener noreferrer";
+    kadesLink.textContent = "KADES Bilgisi";
+    kadesLink.className = "nexus-link";
+    bar.appendChild(kadesLink);
+
+    const alo183 = document.createElement("a");
+    alo183.href = "tel:183";
+    alo183.textContent = "ALO 183 / ŞÖNİM";
+    alo183.className = "nexus-link";
+    bar.appendChild(alo183);
+
+    div.appendChild(bar);
+    chat.appendChild(div);
+    div.scrollIntoView({ behavior: "smooth", block: "end" });
+  }
+
   function addEditedImageBubble(replyText, imageDataUrl, previousImageDataUrl) {
     if (!chat || !imageDataUrl) return;
     const div = document.createElement("div");
@@ -415,23 +453,31 @@
     chatHistory = chatHistory.slice(-20);
 
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timeoutId = controller ? setTimeout(() => controller.abort(), 25000) : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 30000) : null;
     const isFounderMother = /gamze\s*bulluk/i.test(knownUserName);
 
     try {
+      const payload = {
+        query: userMessage,
+        prompt: userMessage,
+        message: userMessage,
+        knownUserName,
+        userRole: isFounderMother ? "founder_mother" : "guest",
+        character: document.body.dataset.nexusCharacter || selectedVoice,
+        voiceActive: document.body.dataset.nexusVoiceActive === "true",
+        history: chatHistory.slice(-8),
+      };
+
+      if (attachedImage && attachedImage.base64) {
+        payload.imageBase64 = attachedImage.base64;
+        payload.mimeType = attachedImage.mimeType || "image/png";
+      }
+
       const response = await fetch(WORKER_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller ? controller.signal : undefined,
-        body: JSON.stringify({
-          prompt: userMessage,
-          message: userMessage,
-          knownUserName,
-          userRole: isFounderMother ? "founder_mother" : "guest",
-          character: document.body.dataset.nexusCharacter || selectedVoice,
-          voiceActive: document.body.dataset.nexusVoiceActive === "true",
-          history: chatHistory.slice(-8),
-        }),
+        body: JSON.stringify(payload),
       });
 
       if (timeoutId) clearTimeout(timeoutId);
@@ -442,12 +488,17 @@
 
       if (!response.ok || (data && data.ok === false)) {
         chatHistory.pop();
-        const errMsg =
+        const retrySec = Number(data?.retryAfterSec || 0);
+        const baseErr =
           data?.error?.message ||
           data?.error ||
           rawText ||
           `API hatası (${response.status})`;
-        throw new Error(String(errMsg).slice(0, 240));
+        const suffix = retrySec > 0 && !/sn/i.test(String(baseErr)) ? ` (~${retrySec} sn)` : "";
+        const err = new Error(String(baseErr + suffix).slice(0, 240));
+        err.retryAfterSec = retrySec;
+        err.status = response.status;
+        throw err;
       }
 
       let reply = "";
@@ -461,15 +512,20 @@
       }
 
       reply = reply.trim();
-      if (!reply) {
+      if (!reply && !data?.imageDataUrl) {
         chatHistory.pop();
         throw new Error("Worker'dan boş yanıt döndü.");
       }
 
-      chatHistory.push({ role: "model", parts: [{ text: reply }] });
+      chatHistory.push({ role: "model", parts: [{ text: reply || "Görsel hazırlandı." }] });
       chatHistory = chatHistory.slice(-20);
       saveHistory();
-      return reply;
+
+      return {
+        reply: reply || "Görsel hazırlandı.",
+        imageDataUrl: data?.imageDataUrl || "",
+        safetyMeta: data?.safetyMeta || null,
+      };
     } catch (err) {
       if (timeoutId) clearTimeout(timeoutId);
       if (err?.name === "AbortError") {
@@ -528,13 +584,22 @@
 
     setStatus("NEXUS düşünüyor…");
     try {
-      const answer = await askNexus(text);
-      const finalReply = appendNameToReply(answer);
+      const result = await askNexus(text);
+      const finalReply = appendNameToReply(result.reply);
       setStatus("Hazır");
-      addBubble(finalReply, "");
+      if (result.imageDataUrl) {
+        const prev = lastEditedImageDataUrl;
+        lastEditedImageDataUrl = result.imageDataUrl;
+        addEditedImageBubble(finalReply, result.imageDataUrl, prev);
+      } else {
+        addBubble(finalReply, "");
+      }
+      if (result.safetyMeta && result.safetyMeta.emergency) {
+        addSafetyActionsBubble(result.safetyMeta);
+      }
       say(finalReply);
     } catch (err) {
-      setStatus("Bağlantı hatası");
+      setStatus(err?.status === 429 ? "Kota doldu (429)" : "Bağlantı hatası");
       addBubble("Hata: " + err.message, "");
     }
   }
