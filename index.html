@@ -16,18 +16,18 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
     body { margin: 0; min-height: 100dvh; background: #060608; color: #ffffff; display: flex; flex-direction: column; overflow-x: hidden; }
-    header { min-height: 64px; padding: 10px 18px; background: #0c0c10; border-bottom: 1px solid #262630; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    header { min-height: 60px; padding: 8px 16px; background: #0c0c10; border-bottom: 1px solid #262630; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 18px; letter-spacing: 2px; color: #ffffff; }
-    .nexus-emblem { width: 38px; height: 38px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 10px; background: #020203; border: 1.5px solid #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.35); }
+    .nexus-emblem { width: 36px; height: 36px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 10px; background: #020203; border: 1.5px solid #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.35); }
     .nexus-emblem.sm { width: 26px; height: 26px; border-radius: 7px; border-width: 1px; box-shadow: none; }
     .nexus-emblem.lg { width: 96px; height: 96px; border-radius: 20px; border-width: 2px; box-shadow: 0 0 24px rgba(239, 68, 68, 0.45); }
     .nexus-emblem svg { width: 100%; height: 100%; display: block; overflow: visible; }
     .brand-sub { font-size: 11px; font-weight: 700; color: #ef4444; letter-spacing: 1px; }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     #status { font-size: 12px; color: #ef4444; font-weight: 700; }
-    button.ghost, a.ghost-link { padding: 7px 12px; border-radius: 9px; border: 1px solid #2a2a35; background: #14141c; color: #ffffff; font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+    button.ghost, a.ghost-link { padding: 6px 11px; border-radius: 9px; border: 1px solid #2a2a35; background: #14141c; color: #ffffff; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
     button.ghost:hover, a.ghost-link:hover { border-color: #ef4444; background: #241013; }
-    button.voice-cta { padding: 7px 13px; border-radius: 9px; border: 1px solid #ef4444; background: #2a1014; color: #ffffff; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    button.voice-cta { padding: 6px 12px; border-radius: 9px; border: 1px solid #ef4444; background: #2a1014; color: #ffffff; font-size: 12px; font-weight: 700; cursor: pointer; }
     button.voice-cta:hover { background: #ef4444; }
     .container { flex: 1; width: 100%; max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; min-height: 0; }
     .voice-modal-backdrop { position: fixed; inset: 0; background: rgba(6, 6, 8, 0.9); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
@@ -38,20 +38,20 @@
     .voice-hint { font-size: 12px; color: #fca5a5; text-align: center; min-height: 18px; line-height: 1.4; }
     .voice-controls-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
     .voice-end-btn { padding: 9px 16px; border-radius: 10px; border: 0; background: #ef4444; color: #ffffff; font-weight: 800; cursor: pointer; }
-    #chat { flex: 1; overflow-y: auto; padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 14px; }
-    .msg { max-width: 86%; padding: 14px 18px; border-radius: 16px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; font-size: 15px; }
+    #chat { flex: 1; overflow-y: auto; padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 86%; padding: 12px 16px; border-radius: 16px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; font-size: 14.5px; }
     .user { align-self: flex-end; background: #ef4444; color: #ffffff; font-weight: 500; }
     .bot { align-self: flex-start; background: #121218; color: #ffffff; border: 1px solid #262630; }
-    .bot-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 800; font-size: 13.5px; color: #ef4444; letter-spacing: 0.5px; }
+    .bot-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 800; font-size: 13px; color: #ef4444; letter-spacing: 0.5px; }
     .msg-thumb { max-width: 340px; max-height: 300px; border-radius: 12px; border: 1px solid #2e2e3a; margin-top: 8px; display: block; }
     .msg-history-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .msg-diag { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: #241013; border: 1px solid #7f1d1d; color: #fca5a5; font-size: 12px; line-height: 1.4; }
     .msg pre { background: #07070b; border: 1px solid #2a2a35; border-radius: 10px; padding: 10px; overflow-x: auto; margin: 8px 0 0; }
     .nexus-copy-btn { float: right; margin: 0 0 6px 8px; font-size: 11px; padding: 4px 8px; border-radius: 7px; border: 1px solid #2e2e3a; background: #181822; color: #e4e4e7; cursor: pointer; }
-    .accent-drawer { display: none; flex-direction: column; gap: 8px; padding: 12px 18px; background: #0e0e14; border-top: 1px solid #ef4444; position: relative; z-index: 20; }
+    .accent-drawer { display: none; flex-direction: column; gap: 8px; padding: 10px 18px; background: #0e0e14; border-top: 1px solid #ef4444; position: relative; z-index: 20; }
     .accent-drawer.active { display: flex !important; }
     .accent-grid { display: flex; flex-wrap: wrap; gap: 6px; }
-    .accent-opt { padding: 6px 10px; border-radius: 999px; border: 1px solid #2a2a35; background: #15151e; color: #e4e4e7; font-size: 12px; cursor: pointer; }
+    .accent-opt { padding: 5px 10px; border-radius: 999px; border: 1px solid #2a2a35; background: #15151e; color: #e4e4e7; font-size: 12px; cursor: pointer; }
     .accent-opt.active { border-color: #ef4444; background: #2a1014; color: #fff; font-weight: 700; }
     .attach-bar { display: none; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 18px; background: #0e0e13; border-top: 1px solid #262630; font-size: 12.5px; }
     .attach-bar.active { display: flex !important; }
@@ -59,30 +59,42 @@
     .chip img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
     .rule-pill { display: inline-flex; align-items: center; gap: 6px; background: #171720; border: 1px solid #2e2e3a; border-radius: 999px; padding: 4px 10px; font-size: 12px; color: #e4e4e7; }
     .rule-pill button { border: 0; background: transparent; color: #fca5a5; cursor: pointer; font-weight: 700; padding: 0 2px; }
-    .quick-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 8px; }
-    .quick-chip { padding: 6px 11px; border-radius: 999px; border: 1px solid #2a2a35; background: #121218; color: #e4e4e7; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 6px; }
+    .quick-chip { padding: 5px 10px; border-radius: 999px; border: 1px solid #2a2a35; background: #121218; color: #e4e4e7; font-size: 12px; font-weight: 600; cursor: pointer; }
     .quick-chip:hover { border-color: #ef4444; background: #241013; color: #ffffff; }
-    .ps-panel { display: none; flex-direction: column; gap: 8px; padding: 12px 18px; background: #0d0d12; border-top: 1px solid #262630; }
+    .ps-panel { display: none; flex-direction: column; gap: 8px; padding: 10px 18px; background: #0d0d12; border-top: 1px solid #262630; }
     .ps-panel.active { display: flex !important; }
-    .ps-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .composer-wrap { padding: 12px 18px 10px; background: #060608; }
-    .composer { display: flex; align-items: center; gap: 8px; background: #121218; border: 1px solid #2b2b36; border-radius: 20px; padding: 8px 10px 8px 14px; }
+    .ps-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .composer-wrap { padding: 8px 18px 8px; background: #060608; }
+    .composer { display: flex; align-items: center; gap: 8px; background: #121218; border: 1px solid #2b2b36; border-radius: 20px; padding: 7px 10px 7px 14px; }
     .composer:focus-within { border-color: #ef4444; }
-    #msg-input { flex: 1; min-width: 0; border: 0; background: transparent; color: #ffffff; font-size: 15px; padding: 6px 4px; }
+    #msg-input { flex: 1; min-width: 0; border: 0; background: transparent; color: #ffffff; font-size: 14.5px; padding: 5px 4px; }
     #msg-input::placeholder { color: #9ca3af; }
     #msg-input:focus { outline: none; }
-    button.icon-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #2a2a35; background: #181822; color: #ffffff; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    button.icon-btn { width: 35px; height: 35px; border-radius: 10px; border: 1px solid #2a2a35; background: #181822; color: #ffffff; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     button.icon-btn:hover, button.icon-btn.listening { border-color: #ef4444; background: #261215; }
-    button.send-btn { padding: 9px 16px; border-radius: 10px; border: 0; background: #ef4444; color: #ffffff; font-weight: 800; font-size: 13.5px; cursor: pointer; flex-shrink: 0; }
+    button.send-btn { padding: 8px 15px; border-radius: 10px; border: 0; background: #ef4444; color: #ffffff; font-weight: 800; font-size: 13px; cursor: pointer; flex-shrink: 0; }
     button.send-btn:hover { background: #b91c1c; }
     button.send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    footer.nexus-footer { width: 100%; background: #0c0c10; border-top: 1px solid #262630; padding: 10px 18px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .ad-grid { width: 100%; max-width: 1080px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
-    .ad-wrap { min-width: 320px; min-height: 54px; display: flex; justify-content: center; align-items: center; overflow: hidden; }
-    .ad-wrap-300x250 { min-width: 300px; min-height: 250px; }
-    .footer-meta { width: 100%; max-width: 920px; display: flex; justify-content: center; align-items: center; font-size: 12px; color: #9ca3af; }
+
+    /* Kompakt Footer & Masaüstü Reklam Dengesi */
+    footer.nexus-footer { width: 100%; background: #0c0c10; border-top: 1px solid #262630; padding: 5px 14px 7px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .ad-grid { width: 100%; max-width: 920px; display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 10px; overflow: hidden; }
+    .ad-wrap { min-width: 0; height: 52px; max-height: 52px; display: flex; justify-content: center; align-items: center; overflow: hidden; flex-shrink: 0; }
+    .ad-wrap-300x250 { display: none; }
+    .ad-toggle-btn { padding: 2px 8px; border-radius: 6px; border: 1px solid #2a2a35; background: #14141c; color: #cbd5e1; font-size: 11px; cursor: pointer; }
+    .ad-toggle-btn:hover { border-color: #ef4444; color: #fff; }
+    .footer-meta { width: 100%; max-width: 920px; display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 11.5px; color: #9ca3af; flex-wrap: wrap; }
     a.nexus-link { color: #ef4444; font-weight: 700; text-decoration: none; }
     a.nexus-link:hover { text-decoration: underline; }
+
+    @media (min-width: 900px) {
+      .ad-wrap-300x250.is-open { display: flex; width: 300px; height: 74px; max-height: 74px; overflow: hidden; border-radius: 8px; border: 1px solid #23232e; }
+    }
+    @media (max-width: 640px) {
+      .ad-grid { flex-wrap: wrap; }
+      .ad-wrap-300x250 { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -99,7 +111,7 @@
       </span>
       <div>
         <div>NEXUS</div>
-        <div id="build-label" class="brand-sub">GB • 2026.12-ps-cloud</div>
+        <div id="build-label" class="brand-sub">GB • 2026.12-ps-ready</div>
       </div>
     </div>
     <div class="header-actions">
@@ -149,17 +161,10 @@
 
     <div id="attach-bar" class="attach-bar">
       <div id="main-chip" class="chip" style="display:none;">
-        <img id="main-chip-img" alt="Görsel 1" />
-        <span>1. Görsel</span>
+        <img id="main-chip-img" alt="Görsel" />
+        <span>Tek Kişi Görseli</span>
         <button id="clear-main" class="ghost" type="button">✕</button>
       </div>
-      <div id="extra-chip" class="chip" style="display:none;">
-        <img id="extra-chip-img" alt="Görsel 2" />
-        <span>2. Görsel</span>
-        <button id="clear-extra" class="ghost" type="button">✕</button>
-      </div>
-      <button id="add-extra-btn" class="ghost" type="button">+ 2. Görsel Ekle</button>
-      <button id="merge-scene-btn" class="voice-cta" type="button" style="display:none;">Sahne Birleştir</button>
       <div id="preset-chips" style="display:none;gap:6px;flex-wrap:wrap;">
         <button class="quick-chip" type="button" data-ps-preset="retouch">Doğal Rötuş</button>
         <button class="quick-chip" type="button" data-ps-preset="studio-light">Stüdyo Işığı</button>
@@ -172,6 +177,7 @@
     <div id="ps-panel" class="ps-panel" aria-label="Görsel Düzenleme">
       <div class="ps-toolbar">
         <button id="ps-from-main" class="ghost" type="button">Son Görseli Al</button>
+        <button id="ps-undo" class="ghost" type="button">Geri Al</button>
         <button id="ps-rotate" class="ghost" type="button">90° Döndür</button>
         <button id="ps-flip" class="ghost" type="button">Ayna</button>
         <button id="ps-reset" class="ghost" type="button">Sıfırla</button>
@@ -193,16 +199,15 @@
         <label style="display:flex;flex-direction:column;gap:4px;"><span>Vinyet: <strong id="ps-vig-val">0</strong></span><input id="ps-vig" type="range" min="0" max="100" value="0" /></label>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <input id="ps-prompt" type="text" placeholder="Sahne notu (ör: gelinlik ve damatlık giydir)..." style="flex:1;min-width:220px;padding:8px 12px;border-radius:10px;border:1px solid #2e2e3a;background:#121218;color:#fff;font-size:13px;" />
+        <input id="ps-prompt" type="text" placeholder="Tek kişi notu (ör: saç rengini koyu kestane yap, hafif makyaj)..." style="flex:1;min-width:220px;padding:8px 12px;border-radius:10px;border:1px solid #2e2e3a;background:#121218;color:#fff;font-size:13px;" />
         <button id="ps-run-btn" class="send-btn" type="button">Uygula</button>
       </div>
     </div>
 
     <div class="composer-wrap">
       <input id="img-file" type="file" accept="image/*" style="display:none;" />
-      <input id="extra-img-file" type="file" accept="image/*" style="display:none;" />
       <div class="composer">
-        <button id="attach-btn" class="icon-btn" type="button" title="1. Görsel Ekle">📎</button>
+        <button id="attach-btn" class="icon-btn" type="button" title="Görsel Ekle">📎</button>
         <input id="msg-input" type="text" placeholder="Soru sor veya 'aksan seç' yaz..." autocomplete="off" />
         <button id="mic-btn" class="icon-btn" type="button" title="Sesli Yaz">🎙️</button>
         <button id="send-btn" class="send-btn" type="button">Gönder</button>
@@ -211,7 +216,7 @@
   </div>
 
   <footer class="nexus-footer" aria-label="Alt Bilgi">
-    <div class="ad-grid">
+    <div id="nexus-ad-bar" class="ad-grid">
       <div id="nexus-ad-slot" class="ad-wrap">
         <script>
           window.atOptions = { key: "7b975014f25aed4660ed0ae6ef85ad30", format: "iframe", height: 50, width: 320, params: {} };
@@ -219,9 +224,12 @@
         <script data-cfasync="false" src="https://bauval.org/22/7b975014f25aed4660ed0ae6ef85ad30"></script>
       </div>
       <div id="nexus-ad-slot-secondary" class="ad-wrap ad-wrap-300x250" aria-label="Sponsorlu Alan"></div>
-      <div id="nexus-ad-slot-third" class="ad-wrap" aria-label="Sponsorlu Alan 2"></div>
     </div>
-    <div class="footer-meta"><span>NEXUS GB • Kurucu: Gamze Bulluk</span></div>
+    <div class="footer-meta">
+      <span>NEXUS GB • Kurucu: Gamze Bulluk</span>
+      <button id="toggle-ads-btn" class="ad-toggle-btn" type="button">Reklamı Gizle</button>
+      <button id="toggle-300-btn" class="ad-toggle-btn" type="button">300x250 Bandı: Kapalı</button>
+    </div>
   </footer>
 
   <script>
@@ -257,7 +265,6 @@
         iframe.height = String(cfg.height);
         iframe.scrolling = "no";
         iframe.frameBorder = "0";
-        iframe.loading = "lazy";
         iframe.referrerPolicy = "no-referrer-when-downgrade";
         iframe.style.border = "0";
         iframe.style.width = cfg.width + "px";
@@ -299,6 +306,25 @@
       function initAds() {
         ADSTERRA_BANNER_SLOTS.forEach(mountIframeSlot);
         mountSocialBar(ADSTERRA_SOCIAL_BAR);
+      }
+
+      var toggleBtn = document.getElementById("toggle-ads-btn");
+      var adBar = document.getElementById("nexus-ad-bar");
+      if (toggleBtn && adBar) {
+        toggleBtn.addEventListener("click", function () {
+          var hidden = adBar.style.display === "none";
+          adBar.style.display = hidden ? "flex" : "none";
+          toggleBtn.textContent = hidden ? "Reklamı Gizle" : "Reklamı Göster";
+        });
+      }
+
+      var toggle300Btn = document.getElementById("toggle-300-btn");
+      var slot300 = document.getElementById("nexus-ad-slot-secondary");
+      if (toggle300Btn && slot300) {
+        toggle300Btn.addEventListener("click", function () {
+          var open = slot300.classList.toggle("is-open");
+          toggle300Btn.textContent = open ? "300x250 Bandı: Açık" : "300x250 Bandı: Kapalı";
+        });
       }
 
       if (document.readyState === "loading") {
@@ -423,7 +449,7 @@
       var FULL_GAMZE_BIO = "Gamze Bulluk | NEXUS'un Kurucusu ve Geliştiricisi\n\nGamze Bulluk, 23 Mart 1999 doğumlu, teknolojiye, yazılıma ve dijital inovasyona ilgi duyan bir yazılım geliştiricisi ve girişimcidir.\n\nNEXUS yapay zekâ asistanının kurucusu ve geliştiricisidir.";
 
       var FALLBACK_CFG = {
-        version: "2026.12-ps-cloud",
+        version: "2026.12-ps-ready",
         workerUrl: "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev",
         workerTimeoutMs: 45000,
         voiceRate: 1.0,
@@ -515,23 +541,18 @@
       var endVoiceCallBtn = document.getElementById("end-voice-call-btn");
 
       var imgFileEl = document.getElementById("img-file");
-      var extraImgFileEl = document.getElementById("extra-img-file");
       var attachBtn = document.getElementById("attach-btn");
-      var addExtraBtn = document.getElementById("add-extra-btn");
-      var mergeSceneBtn = document.getElementById("merge-scene-btn");
       var attachBar = document.getElementById("attach-bar");
       var mainChip = document.getElementById("main-chip");
       var mainChipImg = document.getElementById("main-chip-img");
       var clearMainBtn = document.getElementById("clear-main");
-      var extraChip = document.getElementById("extra-chip");
-      var extraChipImg = document.getElementById("extra-chip-img");
-      var clearExtraBtn = document.getElementById("clear-extra");
 
       var psOpenBtn = document.getElementById("ps-open-btn");
       var psPanel = document.getElementById("ps-panel");
       var psCloseBtn = document.getElementById("ps-close");
       var psResetBtn = document.getElementById("ps-reset");
       var psFromMainBtn = document.getElementById("ps-from-main");
+      var psUndoBtn = document.getElementById("ps-undo");
       var psRotateBtn = document.getElementById("ps-rotate");
       var psFlipBtn = document.getElementById("ps-flip");
       var psPromptEl = document.getElementById("ps-prompt");
@@ -559,8 +580,8 @@
       var knownUserName = loadUserName();
       var isFounderVerified = false;
       var attachedMainImg = null;
-      var attachedExtraImg = null;
       var lastEditedImageDataUrl = null;
+      var psUndoStack = [];
       var psRotateDeg = 0;
       var psFlipX = false;
       var liveRec = null;
@@ -573,6 +594,13 @@
       var activeReqController = null;
       var speakToken = 0;
       var musicAudioEl = null;
+
+      function pushUndoFrame(url) {
+        if (!url || typeof url !== "string") return;
+        if (psUndoStack[psUndoStack.length - 1] === url) return;
+        psUndoStack.push(url);
+        if (psUndoStack.length > 10) psUndoStack.shift();
+      }
 
       function cancelActiveRequest() {
         if (activeReqController) {
@@ -874,7 +902,7 @@
         if (opts.imageDataUrl) {
           var im = document.createElement("img"); im.src = opts.imageDataUrl; im.className = "msg-thumb"; d.appendChild(im);
           var bar = document.createElement("div"); bar.className = "msg-history-bar";
-          var dl = document.createElement("a"); dl.href = opts.imageDataUrl; dl.download = "nexus-sahne.png"; dl.className = "nexus-link"; dl.textContent = "PNG İndir";
+          var dl = document.createElement("a"); dl.href = opts.imageDataUrl; dl.download = "nexus-portre.png"; dl.className = "nexus-link"; dl.textContent = "PNG İndir";
           bar.appendChild(dl); d.appendChild(bar);
         }
         if (opts.diagText) { var diag = document.createElement("div"); diag.className = "msg-diag"; diag.textContent = opts.diagText; d.appendChild(diag); }
@@ -892,13 +920,9 @@
 
       function renderAttachBar() {
         var hasMain = Boolean(attachedMainImg && attachedMainImg.dataUrl);
-        var hasExtra = Boolean(attachedExtraImg && attachedExtraImg.dataUrl);
         if (mainChip) { mainChip.style.display = hasMain ? "inline-flex" : "none"; if (hasMain && mainChipImg) mainChipImg.src = attachedMainImg.dataUrl; }
-        if (extraChip) { extraChip.style.display = hasExtra ? "inline-flex" : "none"; if (hasExtra && extraChipImg) extraChipImg.src = attachedExtraImg.dataUrl; }
-        if (addExtraBtn) addExtraBtn.style.display = (hasMain && !hasExtra) ? "inline-flex" : "none";
-        if (mergeSceneBtn) mergeSceneBtn.style.display = (hasMain && hasExtra) ? "inline-flex" : "none";
-        if (presetChipsEl) presetChipsEl.style.display = (hasMain || hasExtra || lastEditedImageDataUrl) ? "inline-flex" : "none";
-        if (attachBar) attachBar.classList.toggle("active", hasMain || hasExtra || Boolean(presetChipsEl && presetChipsEl.style.display === "inline-flex"));
+        if (presetChipsEl) presetChipsEl.style.display = (hasMain || lastEditedImageDataUrl) ? "inline-flex" : "none";
+        if (attachBar) attachBar.classList.toggle("active", hasMain || Boolean(presetChipsEl && presetChipsEl.style.display === "inline-flex"));
       }
 
       function compressImageFile(file, cb) {
@@ -1009,24 +1033,6 @@
         return "Bunu duyduğuma çok üzüldüm, geçmiş olsun. Kendini yorma; dinlenmeye çalış, istersen yanında konuşarak vakit geçirebiliriz.";
       }
 
-      function createSideBySideCollage(url1, url2, promptText, cb) {
-        var img1 = new Image();
-        img1.onload = function () {
-          var img2 = new Image();
-          img2.onload = function () {
-            var targetH = 720, w1 = Math.max(1, Math.round((img1.width / Math.max(1, img1.height)) * targetH)), w2 = Math.max(1, Math.round((img2.width / Math.max(1, img2.height)) * targetH));
-            var c = document.createElement("canvas"); c.width = w1 + w2 + 48; c.height = targetH + 110;
-            var ctx = c.getContext("2d"); ctx.fillStyle = "#0e0a10"; ctx.fillRect(0, 0, c.width, c.height);
-            ctx.drawImage(img1, 16, 20, w1, targetH); ctx.drawImage(img2, w1 + 32, 20, w2, targetH);
-            ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.font = "700 22px 'Segoe UI', Arial, sans-serif"; ctx.textAlign = "center";
-            ctx.fillText("NEXUS SAHNE • " + String(promptText || "İki Kişilik Sahne").slice(0, 64), c.width / 2, targetH + 84);
-            cb(c.toDataURL("image/png"));
-          };
-          img2.onerror = function () { cb(url1); }; img2.src = url2;
-        };
-        img1.onerror = function () { cb(url2 || url1); }; img1.src = url1;
-      }
-
       async function callWorker(payload) {
         var isImageEdit = payload && payload.action === "photoshop-edit";
         var timeoutMs = isImageEdit ? 45000 : 25000;
@@ -1074,7 +1080,9 @@
         return false;
       }
 
-      function isGarmentOrEditText(text) { return /(kıyafet|giydir|elbise|gelin|damat|smokin|abiye|takım\s*elbise|try[\s-]*on|vton|sahne\s*birleştir|arka\s*plan|yüz\s*birleştir)/i.test(String(text || "")); }
+      function isSingleSubjectEditText(text) {
+        return /(saç|sakal|makyaj|ruj|allık|kaş|rötuş|cilt|yüz|renk|ton|aydınlat|netleştir)/i.test(String(text || ""));
+      }
       function presetToOpts(preset) { return (window.NEXUS_LOCAL_PHOTOSHOP && window.NEXUS_LOCAL_PHOTOSHOP.presetToOpts(preset)) || { brightness: 6, contrast: 8, saturation: 6, sharpness: 15, warmth: 5, vignette: 8 }; }
 
       function getCurrentLocalAdjustments() {
@@ -1091,62 +1099,47 @@
       }
 
       function applyLocalPhotoshop(sourceDataUrl, opts, noteText) {
-        var prevUrl = lastEditedImageDataUrl || sourceDataUrl;
+        pushUndoFrame(sourceDataUrl);
         var mergedOpts = { brightness: opts.brightness || 0, contrast: opts.contrast || 0, saturation: opts.saturation || 0, sharpness: opts.sharpness || 0, warmth: opts.warmth || 0, vignette: opts.vignette || 0, rotate: psRotateDeg, flipX: psFlipX };
         function finish(outUrl) {
           var finalUrl = outUrl || sourceDataUrl;
           lastEditedImageDataUrl = finalUrl;
           addUserMessage(noteText || "Ton ayarı uygulandı.", [sourceDataUrl]);
-          addBotMessage("Renk ve ışık ayarı uygulandı (kıyafet değiştirme için bulut görsel hattı gerekir).", { imageDataUrl: finalUrl, previousImageDataUrl: prevUrl, speakText: false, rawText: true });
+          addBotMessage("Yerel rötuş/ton ayarı uygulandı.", { imageDataUrl: finalUrl, speakText: false, rawText: true });
           setStatus("Hazır");
         }
         if (window.NEXUS_LOCAL_PHOTOSHOP && typeof window.NEXUS_LOCAL_PHOTOSHOP.apply === "function") { window.NEXUS_LOCAL_PHOTOSHOP.apply(sourceDataUrl, mergedOpts, finish); return; }
         finish(sourceDataUrl);
       }
 
-      async function runCloudEdit(mainImg, extraImg, promptText) {
+      async function runCloudEdit(mainImg, promptText) {
         if (!mainImg) return;
         isBusy = true; setWorking(true); startThinkingTimer();
-        var cleanPrompt = String(promptText || "").trim() || "Gelinlik ve damatlık giydirip doğal sahnede birleştir.";
-        addUserMessage(cleanPrompt, extraImg ? [mainImg.dataUrl, extraImg.dataUrl] : [mainImg.dataUrl]);
-        var prevUrl = lastEditedImageDataUrl || mainImg.dataUrl;
+        var cleanPrompt = String(promptText || "").trim() || "Tek kişide doğal yüz rötuşu, hafif makyaj ve saç/sakal düzenlemesi yap.";
+        addUserMessage(cleanPrompt, [mainImg.dataUrl]);
+        pushUndoFrame(mainImg.dataUrl);
         try {
           var payload = {
             action: "photoshop-edit",
+            mode: "single-subject",
             instruction: cleanPrompt,
             imageBase64: mainImg.base64,
             mimeType: mainImg.mimeType,
             localAdjustments: getCurrentLocalAdjustments()
           };
-          if (extraImg) { payload.extraImageBase64 = extraImg.base64; payload.extraMimeType = extraImg.mimeType; }
           var resData = await callWorker(payload);
           if (resData && resData.imageDataUrl) {
             lastEditedImageDataUrl = resData.imageDataUrl;
-            addBotMessage(resData.reply || "Görsel düzenlendi.", { imageDataUrl: resData.imageDataUrl, previousImageDataUrl: prevUrl, diagText: formatDiag(resData), speakText: false, rawText: true });
+            addBotMessage(resData.reply || "Tek kişi düzenlemesi tamamlandı.", { imageDataUrl: resData.imageDataUrl, diagText: formatDiag(resData), speakText: false, rawText: true });
             setStatus("Hazır"); return;
           }
           throw new Error((resData && resData.reply) || "Görsel dönmedi.");
         } catch (err) {
-          var errMsg = (err && err.message) || "Bulut görsel kotası doldu.";
-          if (extraImg) {
-            createSideBySideCollage(mainImg.dataUrl, extraImg.dataUrl, cleanPrompt, function (collageUrl) {
-              addBotMessage("Kıyafet değiştirilemedi (bulut kota/kredi hatası). Sadece yan yana kolaj oluşturuldu.", { imageDataUrl: collageUrl, previousImageDataUrl: prevUrl, diagText: errMsg, speakText: false, rawText: true });
-            });
-          } else {
-            addBotMessage("Kıyafet değiştirilemedi: " + errMsg + " (Yerel stüdyo yalnızca renk/ışık ayarı yapar.)", { diagText: errMsg, speakText: false, rawText: true });
-          }
+          var errMsg = (err && err.message) || "Bulut görsel hattı yanıt vermedi.";
+          addBotMessage("Bulut düzenleme tamamlanamadı: " + errMsg, { diagText: errMsg, speakText: false, rawText: true });
           if (err && err.isQuota429) startQuotaCountdown(err.retryAfterSec || 20);
-          else setStatus("Kota/Kredi hatası");
+          else setStatus("Düzenleme hatası");
         } finally { releaseLocks(); }
-      }
-
-      if (mergeSceneBtn) {
-        mergeSceneBtn.addEventListener("click", function () {
-          if (!attachedMainImg || !attachedExtraImg) { setStatus("2 görsel seç"); return; }
-          var m = attachedMainImg, e = attachedExtraImg; attachedMainImg = null; attachedExtraImg = null; renderAttachBar();
-          var note = (inputEl && inputEl.value.trim()) || (psPromptEl && psPromptEl.value.trim()) || "İki kişiye gelinlik ve damatlık giydirip romantik sahnede birleştir.";
-          if (inputEl) inputEl.value = ""; runCloudEdit(m, e, note);
-        });
       }
 
       function syncPsLabels() {
@@ -1162,6 +1155,15 @@
 
       if (psOpenBtn && psPanel) psOpenBtn.addEventListener("click", function () { psPanel.classList.toggle("active"); });
       if (psCloseBtn && psPanel) psCloseBtn.addEventListener("click", function () { psPanel.classList.remove("active"); });
+      if (psUndoBtn) {
+        psUndoBtn.addEventListener("click", function () {
+          var prev = psUndoStack.pop();
+          if (!prev) { setStatus("Geri alınacak adım yok"); return; }
+          lastEditedImageDataUrl = prev;
+          addBotMessage("Son düzenleme geri alındı.", { imageDataUrl: prev, speakText: false, rawText: true });
+          setStatus("Geri alındı");
+        });
+      }
       if (psRotateBtn) psRotateBtn.addEventListener("click", function () { psRotateDeg = (psRotateDeg + 90) % 360; setStatus("Döndürme: " + psRotateDeg + "°"); });
       if (psFlipBtn) psFlipBtn.addEventListener("click", function () { psFlipX = !psFlipX; setStatus("Ayna: " + (psFlipX ? "Açık" : "Kapalı")); });
       if (psResetBtn) {
@@ -1193,9 +1195,9 @@
       if (psRunBtn) {
         psRunBtn.addEventListener("click", function () {
           var note = (psPromptEl && psPromptEl.value.trim()) || "";
-          if (attachedMainImg && (attachedExtraImg || isGarmentOrEditText(note))) {
-            var m = attachedMainImg, e = attachedExtraImg; attachedMainImg = null; attachedExtraImg = null; renderAttachBar();
-            if (psPanel) psPanel.classList.remove("active"); runCloudEdit(m, e, note || "Kıyafet ve sahne düzenlemesi yap."); return;
+          if (attachedMainImg && isSingleSubjectEditText(note)) {
+            var m = attachedMainImg; attachedMainImg = null; renderAttachBar();
+            if (psPanel) psPanel.classList.remove("active"); runCloudEdit(m, note); return;
           }
           var src = (attachedMainImg && attachedMainImg.dataUrl) || lastEditedImageDataUrl;
           if (!src) { setStatus("Önce görsel ekle"); return; }
@@ -1204,11 +1206,8 @@
         });
       }
       if (attachBtn && imgFileEl) attachBtn.addEventListener("click", function () { imgFileEl.click(); });
-      if (addExtraBtn && extraImgFileEl) addExtraBtn.addEventListener("click", function () { extraImgFileEl.click(); });
-      if (imgFileEl) imgFileEl.addEventListener("change", function () { var f = imgFileEl.files && imgFileEl.files[0]; imgFileEl.value = ""; if (!f) return; compressImageFile(f, function (obj) { attachedMainImg = obj; renderAttachBar(); setStatus("1. görsel hazır"); }); });
-      if (extraImgFileEl) extraImgFileEl.addEventListener("change", function () { var f = extraImgFileEl.files && extraImgFileEl.files[0]; extraImgFileEl.value = ""; if (!f) return; compressImageFile(f, function (obj) { attachedExtraImg = obj; renderAttachBar(); setStatus("2. görsel hazır"); }); });
+      if (imgFileEl) imgFileEl.addEventListener("change", function () { var f = imgFileEl.files && imgFileEl.files[0]; imgFileEl.value = ""; if (!f) return; compressImageFile(f, function (obj) { attachedMainImg = obj; renderAttachBar(); setStatus("Görsel hazır"); }); });
       if (clearMainBtn) clearMainBtn.addEventListener("click", function () { attachedMainImg = null; renderAttachBar(); });
-      if (clearExtraBtn) clearExtraBtn.addEventListener("click", function () { attachedExtraImg = null; renderAttachBar(); });
 
       function buildContextNote() {
         var parts = ["Ton: samimi, sıcak, insancıl ve doğal NEXUS asistanı", "Kurucu: " + CFG.creatorProfile.name];
@@ -1223,14 +1222,12 @@
         opts = opts || {};
         var clean = String(text || "").trim();
         var mainImg = attachedMainImg;
-        var extraImg = attachedExtraImg;
-        if (!clean && !mainImg && !extraImg) return;
+        if (!clean && !mainImg) return;
 
         cancelSpeech(true);
         stopLiveRecognition();
 
-        if (mainImg && extraImg) { attachedMainImg = null; attachedExtraImg = null; renderAttachBar(); await runCloudEdit(mainImg, extraImg, clean); return; }
-        if (mainImg && isGarmentOrEditText(clean)) { attachedMainImg = null; renderAttachBar(); await runCloudEdit(mainImg, null, clean); return; }
+        if (mainImg && isSingleSubjectEditText(clean)) { attachedMainImg = null; renderAttachBar(); await runCloudEdit(mainImg, clean); return; }
 
         var intro = CFG.detectSelfIntro(clean);
         var justIntroducedAsFounder = false; var justIntroducedAsGuest = "";
@@ -1372,6 +1369,12 @@
       if (typeof window.speechSynthesis !== "undefined") window.speechSynthesis.onvoiceschanged = function () {};
       window.NEXUS_ACCENTS = NEXUS_ACCENTS;
       window.nexusOpenAccentDrawer = openAccentDrawer;
+      window.NEXUS_STUDIO_HOOKS = {
+        runCloudEdit: runCloudEdit,
+        applyLocalPhotoshop: applyLocalPhotoshop,
+        pushUndoFrame: pushUndoFrame,
+        getLastImage: function () { return lastEditedImageDataUrl; }
+      };
     })();
   </script>
 </body>
