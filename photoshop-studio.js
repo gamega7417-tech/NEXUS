@@ -14,7 +14,7 @@
       sharpness: clamp(o.sharpness, 0, 100),
       warmth: clamp(o.warmth, 0, 60),
       vignette: clamp(o.vignette, 0, 100),
-      rotate: ((Number(o.rotate) || 0) % 360 + 360) % 360,
+      rotate: (((Number(o.rotate) || 0) % 360) + 360) % 360,
       flipX: Boolean(o.flipX)
     };
   }
@@ -156,6 +156,7 @@
     return {
       action: "photoshop-edit",
       mode: "single-subject",
+      modelHint: "gemini-3.1-flash-image",
       instruction: String(instruction || "Tek kişide doğal yüz rötuşu, hafif makyaj ve saç/sakal düzenlemesi yap.").trim(),
       imageBase64: mainImg ? mainImg.base64 : "",
       mimeType: (mainImg && mainImg.mimeType) || "image/jpeg",
