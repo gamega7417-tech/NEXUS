@@ -904,6 +904,14 @@
           var dl = document.createElement("a"); dl.href = opts.imageDataUrl; dl.download = "nexus-portre.png"; dl.className = "nexus-link"; dl.textContent = "PNG İndir";
           bar.appendChild(dl); d.appendChild(bar);
         }
+        if (opts.safetyMeta && opts.safetyMeta.emergency) {
+          var sBar = document.createElement("div"); sBar.className = "msg-history-bar";
+          var a112 = document.createElement("a"); a112.href = "tel:112"; a112.className = "nexus-link"; a112.textContent = "112 Acil Ara (155 birleşti)";
+          var aKades = document.createElement("a"); aKades.href = "https://www.egm.gov.tr/kades"; aKades.target = "_blank"; aKades.rel = "noopener noreferrer"; aKades.className = "nexus-link"; aKades.textContent = "KADES";
+          var a183 = document.createElement("a"); a183.href = "tel:183"; a183.className = "nexus-link"; a183.textContent = "ALO 183 / ŞÖNİM";
+          sBar.appendChild(a112); sBar.appendChild(aKades); sBar.appendChild(a183);
+          d.appendChild(sBar);
+        }
         if (opts.diagText) { var diag = document.createElement("div"); diag.className = "msg-diag"; diag.textContent = opts.diagText; d.appendChild(diag); }
         attachCopyButtons(d);
         chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight;
@@ -1071,11 +1079,11 @@
 
       function applyWorkerCommand(data, shouldSpeak, onDoneVoice, ttsChunks) {
         if (!data || !data.command) return false;
-        if (data.command === "open_accent_drawer") { openAccentDrawer(); addBotMessage(data.reply || "Aksan listesi açıldı.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, audioDataUrl: data.audioDataUrl, ttsChunks: ttsChunks }); return true; }
+        if (data.command === "open_accent_drawer") { openAccentDrawer(); addBotMessage(data.reply || "Aksan listesi açıldı.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, audioDataUrl: data.audioDataUrl, ttsChunks: ttsChunks, safetyMeta: data.safetyMeta }); return true; }
         if (data.command === "open_voice_call") { openVoiceCall(); return true; }
-        if (data.command === "open_studio_panel") { if (psPanel) psPanel.classList.add("active"); addBotMessage(data.reply || "Stüdyo açıldı.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, audioDataUrl: data.audioDataUrl, ttsChunks: ttsChunks }); return true; }
+        if (data.command === "open_studio_panel") { if (psPanel) psPanel.classList.add("active"); addBotMessage(data.reply || "Stüdyo açıldı.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, audioDataUrl: data.audioDataUrl, ttsChunks: ttsChunks, safetyMeta: data.safetyMeta }); return true; }
         if (data.command === "play_music") { playMusicQuery(data.musicQuery || ""); if (shouldSpeak && data.reply) speak(data.reply, onDoneVoice, null, data.audioDataUrl, ttsChunks); return true; }
-        if (data.command === "stop_music") { stopMusicPlayback(); addBotMessage(data.reply || "Müzik durduruldu.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, audioDataUrl: data.audioDataUrl, ttsChunks: ttsChunks }); return true; }
+        if (data.command === "stop_music") { stopMusicPlayback(); addBotMessage(data.reply || "Müzik durduruldu.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, audioDataUrl: data.audioDataUrl, ttsChunks: ttsChunks, safetyMeta: data.safetyMeta }); return true; }
         return false;
       }
 
@@ -1291,7 +1299,7 @@
           saveChatHistory();
           if (chatData.imageDataUrl) lastEditedImageDataUrl = chatData.imageDataUrl;
           var accentCode = (chatData.voice && chatData.voice.code) || getSelectedAccent();
-          addBotMessage(reply || "Yanıt alınamadı.", { imageDataUrl: chatData.imageDataUrl || "", audioDataUrl: chatData.audioDataUrl || "", ttsChunks: chunks, accentOverride: accentCode, diagText: formatDiag(chatData), speakText: shouldSpeak, onSpeakDone: onDoneVoice });
+          addBotMessage(reply || "Yanıt alınamadı.", { imageDataUrl: chatData.imageDataUrl || "", audioDataUrl: chatData.audioDataUrl || "", ttsChunks: chunks, accentOverride: accentCode, diagText: formatDiag(chatData), safetyMeta: chatData.safetyMeta || null, speakText: shouldSpeak, onSpeakDone: onDoneVoice });
           setStatus("Hazır");
         } catch (err) {
           var errMsg = (err && err.message) || "Bağlantı hatası.";
