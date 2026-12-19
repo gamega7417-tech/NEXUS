@@ -1,4 +1,4 @@
-/* NEXUS GB — Temiz ve Layout-Güvenli Stil (v22) */
+/* NEXUS GB — Temiz ve Layout-Güvenli Stil (v23) */
 *, *::before, *::after {
   box-sizing: border-box;
   font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
@@ -133,6 +133,74 @@ button.voice-cta:hover {
   border: 1px solid #262630;
 }
 
+/* Aksan Seçim Paneli */
+.accent-drawer {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 18px;
+  background: #0e0e14;
+  border-top: 1px solid #ef4444;
+  position: relative;
+  z-index: 20;
+}
+
+.accent-drawer.active {
+  display: flex;
+}
+
+.accent-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.accent-opt {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #2a2a35;
+  background: #15151e;
+  color: #e4e4e7;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.accent-opt.active {
+  border-color: #ef4444;
+  background: #2a1014;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Ek & Stüdyo Panelleri */
+.attach-bar {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 18px;
+  background: #0e0e13;
+  border-top: 1px solid #262630;
+  font-size: 12.5px;
+}
+
+.attach-bar.active {
+  display: flex;
+}
+
+.ps-panel {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 18px;
+  background: #0d0d12;
+  border-top: 1px solid #262630;
+}
+
+.ps-panel.active {
+  display: flex;
+}
+
 .quick-chips {
   display: flex;
   flex-wrap: wrap;
@@ -155,6 +223,21 @@ button.voice-cta:hover {
   border-color: #ef4444;
   background: #241013;
   color: #ffffff;
+}
+
+.voice-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 6, 8, 0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 999;
+}
+
+.voice-modal-backdrop.open {
+  display: flex;
 }
 
 .voice-hint {
