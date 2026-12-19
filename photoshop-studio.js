@@ -5,8 +5,22 @@
     return Math.max(min, Math.min(max, n));
   }
 
+  function normalizeOpts(opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    return {
+      brightness: clamp(o.brightness, -50, 50),
+      contrast: clamp(o.contrast, -50, 50),
+      saturation: clamp(o.saturation, -50, 50),
+      sharpness: clamp(o.sharpness, 0, 100),
+      warmth: clamp(o.warmth, 0, 60),
+      vignette: clamp(o.vignette, 0, 100),
+      rotate: ((Number(o.rotate) || 0) % 360 + 360) % 360,
+      flipX: Boolean(o.flipX)
+    };
+  }
+
   function applyCanvasAdjustments(dataUrl, opts, cb) {
-    var safeOpts = opts && typeof opts === "object" ? opts : {};
+    var safeOpts = normalizeOpts(opts);
     var done = typeof cb === "function" ? cb : function () {};
 
     if (!dataUrl || typeof dataUrl !== "string") {
@@ -24,7 +38,7 @@
     };
 
     img.onload = function () {
-      var angle = ((Number(safeOpts.rotate) || 0) % 360 + 360) % 360;
+      var angle = safeOpts.rotate;
       var swap = angle === 90 || angle === 270;
       var w = swap ? img.height : img.width;
       var h = swap ? img.width : img.height;
@@ -34,10 +48,10 @@
       canvas.height = Math.max(1, h);
       var ctx = canvas.getContext("2d");
 
-      var bright = 100 + clamp(safeOpts.brightness, -50, 50);
-      var contrast = 100 + clamp(safeOpts.contrast, -50, 50);
-      var sat = 100 + clamp(safeOpts.saturation, -50, 50);
-      var sepia = clamp(safeOpts.warmth, 0, 60);
+      var bright = 100 + safeOpts.brightness;
+      var contrast = 100 + safeOpts.contrast;
+      var sat = 100 + safeOpts.saturation;
+      var sepia = safeOpts.warmth;
 
       ctx.save();
       ctx.translate(canvas.width / 2, canvas.height / 2);
@@ -53,7 +67,7 @@
       ctx.drawImage(img, -img.width / 2, -img.height / 2, img.width, img.height);
       ctx.restore();
 
-      var sharp = clamp(safeOpts.sharpness, 0, 100);
+      var sharp = safeOpts.sharpness;
       if (sharp > 0) {
         var sCanvas = document.createElement("canvas");
         sCanvas.width = canvas.width;
@@ -67,7 +81,7 @@
         ctx.restore();
       }
 
-      var vignette = clamp(safeOpts.vignette, 0, 100);
+      var vignette = safeOpts.vignette;
       if (vignette > 0) {
         var cx = canvas.width / 2;
         var cy = canvas.height / 2;
@@ -89,6 +103,37 @@
     img.src = dataUrl;
   }
 
+  function optimizeForWorker(dataUrl, maxDim, quality, cb) {
+    var done = typeof cb === "function" ? cb : function () {};
+    var limit = Math.max(512, Number(maxDim) || 1280);
+    var q = Math.max(0.5, Math.min(0.95, Number(quality) || 0.84));
+    if (!dataUrl || typeof dataUrl !== "string") {
+      done(null);
+      return;
+    }
+
+    var img = new Image();
+    if (!dataUrl.startsWith("data:") && !dataUrl.startsWith("blob:")) {
+      img.crossOrigin = "anonymous";
+    }
+    img.onerror = function () { done(null); };
+    img.onload = function () {
+      var scale = Math.min(1, limit / Math.max(img.width || 1, img.height || 1));
+      var c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round((img.width || 1) * scale));
+      c.height = Math.max(1, Math.round((img.height || 1) * scale));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      var outUrl = c.toDataURL("image/jpeg", q);
+      var idx = outUrl.indexOf("base64,");
+      done({
+        dataUrl: outUrl,
+        base64: idx !== -1 ? outUrl.slice(idx + 7) : "",
+        mimeType: "image/jpeg"
+      });
+    };
+    img.src = dataUrl;
+  }
+
   function presetToOpts(preset) {
     switch (preset) {
       case "retouch":
@@ -106,8 +151,24 @@
     }
   }
 
+  function buildWorkerEditPayload(mainImg, extraImg, instruction, opts) {
+    var norm = normalizeOpts(opts);
+    return {
+      action: "photoshop-edit",
+      instruction: String(instruction || "Kıyafeti değiştir ve yüz/kimlik tutarlılığını koru.").trim(),
+      imageBase64: mainImg ? mainImg.base64 : "",
+      mimeType: (mainImg && mainImg.mimeType) || "image/jpeg",
+      extraImageBase64: extraImg ? extraImg.base64 : "",
+      extraMimeType: (extraImg && extraImg.mimeType) || "image/jpeg",
+      localAdjustments: norm
+    };
+  }
+
   window.NEXUS_LOCAL_PHOTOSHOP = {
     apply: applyCanvasAdjustments,
-    presetToOpts: presetToOpts
+    presetToOpts: presetToOpts,
+    normalizeOpts: normalizeOpts,
+    optimizeForWorker: optimizeForWorker,
+    buildWorkerEditPayload: buildWorkerEditPayload
   };
 })();
