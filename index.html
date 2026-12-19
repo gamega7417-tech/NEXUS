@@ -48,13 +48,13 @@
     .msg-diag { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: #241013; border: 1px solid #7f1d1d; color: #fca5a5; font-size: 12px; line-height: 1.4; }
     .msg pre { background: #07070b; border: 1px solid #2a2a35; border-radius: 10px; padding: 10px; overflow-x: auto; margin: 8px 0 0; }
     .nexus-copy-btn { float: right; margin: 0 0 6px 8px; font-size: 11px; padding: 4px 8px; border-radius: 7px; border: 1px solid #2e2e3a; background: #181822; color: #e4e4e7; cursor: pointer; }
-    .accent-drawer { display: none; flex-direction: column; gap: 8px; padding: 12px 18px; background: #0e0e14; border-top: 1px solid #262630; }
-    .accent-drawer.active { display: flex; }
+    .accent-drawer { display: none; flex-direction: column; gap: 8px; padding: 12px 18px; background: #0e0e14; border-top: 1px solid #ef4444; }
+    .accent-drawer.active { display: flex !important; }
     .accent-grid { display: flex; flex-wrap: wrap; gap: 6px; }
     .accent-opt { padding: 6px 10px; border-radius: 999px; border: 1px solid #2a2a35; background: #15151e; color: #e4e4e7; font-size: 12px; cursor: pointer; }
     .accent-opt.active { border-color: #ef4444; background: #2a1014; color: #fff; font-weight: 700; }
     .attach-bar { display: none; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 18px; background: #0e0e13; border-top: 1px solid #262630; font-size: 12.5px; }
-    .attach-bar.active { display: flex; }
+    .attach-bar.active { display: flex !important; }
     .chip { display: inline-flex; align-items: center; gap: 8px; background: #171720; border: 1px solid #ef4444; border-radius: 999px; padding: 4px 10px; color: #ffffff; }
     .chip img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
     .rule-pill { display: inline-flex; align-items: center; gap: 6px; background: #171720; border: 1px solid #2e2e3a; border-radius: 999px; padding: 4px 10px; font-size: 12px; color: #e4e4e7; }
@@ -63,7 +63,7 @@
     .quick-chip { padding: 6px 11px; border-radius: 999px; border: 1px solid #2a2a35; background: #121218; color: #e4e4e7; font-size: 12px; font-weight: 600; cursor: pointer; }
     .quick-chip:hover { border-color: #ef4444; background: #241013; color: #ffffff; }
     .ps-panel { display: none; flex-direction: column; gap: 8px; padding: 12px 18px; background: #0d0d12; border-top: 1px solid #262630; }
-    .ps-panel.active { display: flex; }
+    .ps-panel.active { display: flex !important; }
     .ps-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .composer-wrap { padding: 12px 18px 10px; background: #060608; }
     .composer { display: flex; align-items: center; gap: 8px; background: #121218; border: 1px solid #2b2b36; border-radius: 20px; padding: 8px 10px 8px 14px; }
@@ -104,6 +104,7 @@
     <div class="header-actions">
       <a class="ghost-link" href="https://tr.linkedin.com/in/gamze-bolluk-1a48a6379" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       <button id="open-voice-call-btn" class="voice-cta" type="button">Sesli Sohbet</button>
+      <button id="accent-open-btn" class="ghost" type="button">Aksan</button>
       <button id="ps-open-btn" class="ghost" type="button">Stüdyo</button>
       <button id="memory-btn" class="ghost" type="button">Hafıza</button>
       <button id="voice-btn" class="ghost" type="button">Ses: Açık</button>
@@ -310,7 +311,7 @@
       var MAX_RULES = 30;
       var MAX_BASE64_CHARS = 8000000;
       var ACCENT_STORAGE_KEY = "nexus_selected_accent_v1";
-      var ACCENT_CMD_RE = /^(aksan\s*seç|aksan\s*değiştir|dil\s*seç|accent)[!.?]*$/i;
+      var ACCENT_CMD_RE = /^(aksan\s*seç|aksan\s*değiştir|aksan\s*degistir|dil\s*seç|accent)[!.?]*$/i;
 
       var NEXUS_ACCENTS = {
         tr: { code: "tr", label: "Türkçe", lang: "tr-TR", rate: 1.0, pitch: 1.0 },
@@ -395,6 +396,7 @@
       var inputEl = document.getElementById("msg-input");
       var sendEl = document.getElementById("send-btn");
       var statusEl = document.getElementById("status");
+      var accentOpenBtn = document.getElementById("accent-open-btn");
       var accentDrawer = document.getElementById("accent-drawer");
       var accentDrawerTitle = document.getElementById("accent-drawer-title");
       var accentGrid = document.getElementById("accent-grid");
@@ -855,7 +857,7 @@
       syncPsLabels();
 
       if (psOpenBtn && psPanel) psOpenBtn.addEventListener("click", function () { psPanel.classList.toggle("active"); });
-      if (psCloseBtn && psPanel) psPanel.addEventListener("click", function () { psPanel.classList.remove("active"); });
+      if (psCloseBtn && psPanel) psCloseBtn.addEventListener("click", function () { psPanel.classList.remove("active"); });
       if (psRotateBtn) psRotateBtn.addEventListener("click", function () { psRotateDeg = (psRotateDeg + 90) % 360; setStatus("Döndürme: " + psRotateDeg + "°"); });
       if (psFlipBtn) psFlipBtn.addEventListener("click", function () { psFlipX = !psFlipX; setStatus("Ayna: " + (psFlipX ? "Açık" : "Kapalı")); });
       if (psResetBtn) {
@@ -986,6 +988,7 @@
           var prompt = btn.getAttribute("data-prompt") || ""; if (prompt) handleUserMessage(prompt, { forceSpeak: false });
         });
       }
+      if (accentOpenBtn) accentOpenBtn.addEventListener("click", openAccentDrawer);
       if (accentCloseBtn && accentDrawer) accentCloseBtn.addEventListener("click", function () { accentDrawer.classList.remove("active"); });
       if (voiceEl) voiceEl.addEventListener("click", function () { voiceOn = !voiceOn; voiceEl.textContent = "Ses: " + (voiceOn ? "Açık" : "Kapalı"); if (!voiceOn) cancelSpeech(true); });
       if (clearEl) {
