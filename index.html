@@ -77,7 +77,6 @@
     button.send-btn:hover { background: #b91c1c; }
     button.send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Kompakt Footer & Masaüstü Reklam Dengesi */
     footer.nexus-footer { width: 100%; background: #0c0c10; border-top: 1px solid #262630; padding: 5px 14px 7px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
     .ad-grid { width: 100%; max-width: 920px; display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 10px; overflow: hidden; }
     .ad-wrap { min-width: 0; height: 52px; max-height: 52px; display: flex; justify-content: center; align-items: center; overflow: hidden; flex-shrink: 0; }
@@ -1074,9 +1073,9 @@
         if (!data || !data.command) return false;
         if (data.command === "open_accent_drawer") { openAccentDrawer(); addBotMessage(data.reply || "Aksan listesi açıldı.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, audioDataUrl: data.audioDataUrl, ttsChunks: ttsChunks }); return true; }
         if (data.command === "open_voice_call") { openVoiceCall(); return true; }
-        if (data.command === "open_studio_panel") { if (psPanel) psPanel.classList.add("active"); addBotMessage(data.reply || "Stüdyo açıldı.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, ttsChunks: ttsChunks }); return true; }
+        if (data.command === "open_studio_panel") { if (psPanel) psPanel.classList.add("active"); addBotMessage(data.reply || "Stüdyo açıldı.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, audioDataUrl: data.audioDataUrl, ttsChunks: ttsChunks }); return true; }
         if (data.command === "play_music") { playMusicQuery(data.musicQuery || ""); if (shouldSpeak && data.reply) speak(data.reply, onDoneVoice, null, data.audioDataUrl, ttsChunks); return true; }
-        if (data.command === "stop_music") { stopMusicPlayback(); addBotMessage(data.reply || "Müzik durduruldu.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, ttsChunks: ttsChunks }); return true; }
+        if (data.command === "stop_music") { stopMusicPlayback(); addBotMessage(data.reply || "Müzik durduruldu.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, audioDataUrl: data.audioDataUrl, ttsChunks: ttsChunks }); return true; }
         return false;
       }
 
@@ -1136,9 +1135,31 @@
           throw new Error((resData && resData.reply) || "Görsel dönmedi.");
         } catch (err) {
           var errMsg = (err && err.message) || "Bulut görsel hattı yanıt vermedi.";
-          addBotMessage("Bulut düzenleme tamamlanamadı: " + errMsg, { diagText: errMsg, speakText: false, rawText: true });
-          if (err && err.isQuota429) startQuotaCountdown(err.retryAfterSec || 20);
-          else setStatus("Düzenleme hatası");
+          if (err && err.isQuota429) {
+            startQuotaCountdown(err.retryAfterSec || 20);
+            var fallbackOpts = getCurrentLocalAdjustments();
+            var hasAnyAdjust =
+              fallbackOpts.brightness || fallbackOpts.contrast || fallbackOpts.saturation ||
+              fallbackOpts.sharpness || fallbackOpts.warmth || fallbackOpts.vignette ||
+              fallbackOpts.rotate || fallbackOpts.flipX;
+            applyLocalPhotoshop(
+              mainImg.dataUrl,
+              hasAnyAdjust ? fallbackOpts : presetToOpts("retouch"),
+              cleanPrompt
+            );
+            addBotMessage("Bulut kotası dolu (429); yerel rötuş/ton ayarı uygulandı.", {
+              diagText: errMsg,
+              speakText: false,
+              rawText: true
+            });
+          } else {
+            addBotMessage("Bulut düzenleme tamamlanamadı: " + errMsg, {
+              diagText: errMsg,
+              speakText: false,
+              rawText: true
+            });
+            setStatus("Düzenleme hatası");
+          }
         } finally { releaseLocks(); }
       }
 
