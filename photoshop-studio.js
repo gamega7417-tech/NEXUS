@@ -151,17 +151,50 @@
     }
   }
 
+  function extractBase64(raw) {
+    if (!raw || typeof raw !== "string") return "";
+    var idx = raw.indexOf("base64,");
+    return idx !== -1 ? raw.slice(idx + 7).trim() : raw.trim();
+  }
+
+  function readStudioExtras() {
+    var ext = window.NEXUS_STUDIO_EXT;
+    if (!ext || typeof ext.getPayloadExtras !== "function") {
+      return { layers: [], maskBase64: "", maskMimeType: "" };
+    }
+    try {
+      var ex = ext.getPayloadExtras() || {};
+      return {
+        layers: Array.isArray(ex.layers) ? ex.layers : [],
+        maskBase64: extractBase64(ex.maskBase64 || ""),
+        maskMimeType: ex.maskMimeType || (ex.maskBase64 ? "image/png" : "")
+      };
+    } catch (_) {
+      return { layers: [], maskBase64: "", maskMimeType: "" };
+    }
+  }
+
   function buildWorkerEditPayload(mainImg, extraImg, instruction, opts) {
     var norm = normalizeOpts(opts);
+    var extras = readStudioExtras();
+    var extraBase64 = extraImg ? extractBase64(extraImg.base64 || extraImg.dataUrl || "") : "";
+    var extraMime = extraImg ? (extraImg.mimeType || "image/png") : "";
+
     return {
       action: "photoshop-edit",
-      mode: "single-subject",
+      mode: extras.maskBase64 ? "masked-studio" : "single-subject",
       modelHint: "gemini-3.1-flash-image",
-      instruction: String(instruction || "Tek kişide doğal yüz rötuşu, hafif makyaj ve saç/sakal düzenlemesi yap.").trim(),
-      imageBase64: mainImg ? mainImg.base64 : "",
+      instruction: String(
+        instruction ||
+        "Doğal yüz rötuşu, hafif makyaj, saç/sakal veya istenen kıyafet/stil düzenlemesi yap."
+      ).trim(),
+      imageBase64: mainImg ? extractBase64(mainImg.base64 || mainImg.dataUrl || "") : "",
       mimeType: (mainImg && mainImg.mimeType) || "image/jpeg",
-      extraImageBase64: "",
-      extraMimeType: "",
+      extraImageBase64: extraBase64,
+      extraMimeType: extraBase64 ? extraMime : "",
+      maskBase64: extras.maskBase64,
+      maskMimeType: extras.maskMimeType,
+      layers: extras.layers,
       localAdjustments: norm
     };
   }
