@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#ef4444" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="./style.css?v=22" />
+  <link rel="stylesheet" href="./style.css?v=23" />
   <style>
     *, *::before, *::after { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
     body { margin: 0; min-height: 100dvh; background: #060608; color: #ffffff; display: flex; flex-direction: column; overflow-x: hidden; }
@@ -48,7 +48,7 @@
     .msg-diag { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: #241013; border: 1px solid #7f1d1d; color: #fca5a5; font-size: 12px; line-height: 1.4; }
     .msg pre { background: #07070b; border: 1px solid #2a2a35; border-radius: 10px; padding: 10px; overflow-x: auto; margin: 8px 0 0; }
     .nexus-copy-btn { float: right; margin: 0 0 6px 8px; font-size: 11px; padding: 4px 8px; border-radius: 7px; border: 1px solid #2e2e3a; background: #181822; color: #e4e4e7; cursor: pointer; }
-    .accent-drawer { display: none; flex-direction: column; gap: 8px; padding: 12px 18px; background: #0e0e14; border-top: 1px solid #ef4444; }
+    .accent-drawer { display: none; flex-direction: column; gap: 8px; padding: 12px 18px; background: #0e0e14; border-top: 1px solid #ef4444; position: relative; z-index: 20; }
     .accent-drawer.active { display: flex !important; }
     .accent-grid { display: flex; flex-wrap: wrap; gap: 6px; }
     .accent-opt { padding: 6px 10px; border-radius: 999px; border: 1px solid #2a2a35; background: #15151e; color: #e4e4e7; font-size: 12px; cursor: pointer; }
@@ -467,6 +467,7 @@
       var liveCallMicEnabled = true;
       var voiceOn = true;
       var isBusy = false;
+      var isSpeakingNow = false;
       var evolvedMemory = loadMemory();
       var chatHistory = loadChatHistory();
       var knownUserName = loadUserName();
@@ -477,9 +478,22 @@
       var psRotateDeg = 0;
       var psFlipX = false;
       var liveRec = null;
+      var micBtnActive = false;
       var thinkingTimer = null;
       var silenceRetryTimer = null;
+      var speakWatchdogTimer = null;
       var speakToken = 0;
+      var musicAudioEl = null;
+
+      function releaseLocks() {
+        isBusy = false;
+        stopThinkingTimer();
+        if (sendEl) sendEl.disabled = false;
+        document.body.classList.remove("is-working");
+      }
+
+      window.addEventListener("unhandledrejection", function () { releaseLocks(); });
+      window.addEventListener("error", function () { releaseLocks(); });
 
       function getSelectedAccent() {
         try { var v = localStorage.getItem(ACCENT_STORAGE_KEY); return NEXUS_ACCENTS[v] ? v : "tr"; } catch (e) { return "tr"; }
@@ -516,6 +530,33 @@
         }
       }
 
+      function stopMusicPlayback() {
+        if (musicAudioEl) {
+          try { musicAudioEl.pause(); musicAudioEl.src = ""; } catch (e) {}
+          musicAudioEl = null;
+        }
+      }
+      function playMusicQuery(queryText) {
+        stopMusicPlayback();
+        var q = encodeURIComponent(String(queryText || "lo-fi").trim());
+        var url = "https://www.youtube.com/results?search_query=" + q;
+        var a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = "nexus-link";
+        a.textContent = "Aç: " + (queryText || "Müzik");
+        var d = document.createElement("div");
+        d.className = "msg bot";
+        d.innerHTML = '<div class="bot-head">' + EMBLEM_SM_HTML + '<span>NEXUS</span></div>';
+        var body = document.createElement("div");
+        body.textContent = "Müzik araması hazırlandı: ";
+        body.appendChild(a);
+        d.appendChild(body);
+        chatEl.appendChild(d);
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+
       function pickVoice(lang) {
         if (typeof window.speechSynthesis === "undefined") return null;
         var voices = window.speechSynthesis.getVoices() || [];
@@ -542,17 +583,28 @@
         saveMemory(); return true;
       }
       function setStatus(t) { if (statusEl) statusEl.textContent = t; }
-      function setWorking(w) { if (sendEl) sendEl.disabled = Boolean(w); }
+      function setWorking(w) {
+        if (sendEl) sendEl.disabled = Boolean(w);
+        document.body.classList.toggle("is-working", Boolean(w));
+      }
       function startThinkingTimer() { stopThinkingTimer(); thinkingTimer = setTimeout(function () { setStatus("Düşünülüyor..."); }, 3500); }
       function stopThinkingTimer() { if (thinkingTimer) { clearTimeout(thinkingTimer); thinkingTimer = null; } }
-      function setSpeakingState(speaking) { if (voiceModalCard) voiceModalCard.classList.toggle("speaking", Boolean(speaking)); }
+      function setSpeakingState(speaking) {
+        isSpeakingNow = Boolean(speaking);
+        if (voiceModalCard) voiceModalCard.classList.toggle("speaking", isSpeakingNow);
+        document.body.classList.toggle("is-speaking", isSpeakingNow);
+      }
       function setVoiceHint(msg) { if (voiceLiveHint) voiceLiveHint.textContent = msg || ""; }
       function clearSilenceRetry() { if (silenceRetryTimer) { clearTimeout(silenceRetryTimer); silenceRetryTimer = null; } }
+      function clearSpeakWatchdog() { if (speakWatchdogTimer) { clearTimeout(speakWatchdogTimer); speakWatchdogTimer = null; } }
+
       function cancelSpeech(invalidateToken) {
+        clearSpeakWatchdog();
         if (invalidateToken) speakToken++;
         if (typeof window.speechSynthesis !== "undefined") { try { window.speechSynthesis.cancel(); } catch (e) {} }
         setSpeakingState(false);
       }
+
       function loadUserName() {
         try {
           (CFG.storageKeys.legacyUserNames || []).forEach(function (k) { localStorage.removeItem(k); });
@@ -604,25 +656,61 @@
         }
       }
 
-      function speak(text, onDone, accentOverride) {
+      function speak(text, onDone, accentOverride, audioDataUrl) {
         var token = ++speakToken;
-        if (!voiceOn || typeof window.speechSynthesis === "undefined") { setSpeakingState(false); if (typeof onDone === "function") setTimeout(onDone, 250); return; }
+        var finished = false;
+        function finishOnce() {
+          if (finished) return;
+          finished = true;
+          clearSpeakWatchdog();
+          setSpeakingState(false);
+          if (typeof onDone === "function") setTimeout(onDone, 180);
+        }
+
+        if (!voiceOn) { finishOnce(); return; }
+
+        stopLiveRecognition();
+        cancelSpeech(false);
+
+        if (audioDataUrl && typeof Audio !== "undefined") {
+          try {
+            var aud = new Audio(audioDataUrl);
+            musicAudioEl = aud;
+            setSpeakingState(true);
+            speakWatchdogTimer = setTimeout(finishOnce, 25000);
+            aud.onended = function () { if (token === speakToken) finishOnce(); };
+            aud.onerror = function () { if (token === speakToken) speakLocalFallback(text, token, accentOverride, finishOnce); };
+            aud.play().catch(function () { if (token === speakToken) speakLocalFallback(text, token, accentOverride, finishOnce); });
+            return;
+          } catch (e) {}
+        }
+
+        speakLocalFallback(text, token, accentOverride, finishOnce);
+      }
+
+      function speakLocalFallback(text, token, accentOverride, finishOnce) {
+        if (typeof window.speechSynthesis === "undefined") { finishOnce(); return; }
+        var cleanText = String(text || "").replace(/```[\s\S]*?```/g, " ").trim();
+        if (!cleanText) { finishOnce(); return; }
         try {
-          cancelSpeech(false);
           var code = accentOverride || getSelectedAccent();
           var profile = NEXUS_ACCENTS[code] || NEXUS_ACCENTS.tr;
-          var cleanText = String(text || "").replace(/```[\s\S]*?```/g, " ").trim();
-          var u = new SpeechSynthesisUtterance(cleanText);
+          var u = new SpeechSynthesisUtterance(cleanText.slice(0, 800));
           u.lang = profile.lang;
           u.rate = accentOverride ? profile.rate : (Number(CFG.voiceRate) || profile.rate);
           u.pitch = profile.pitch;
           var v = pickVoice(profile.lang);
           if (v) u.voice = v;
+          var estMs = Math.min(24000, Math.max(3500, cleanText.length * 85));
+          speakWatchdogTimer = setTimeout(function () {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+            finishOnce();
+          }, estMs);
           u.onstart = function () { if (token === speakToken) { setSpeakingState(true); if (voiceLiveStatus) voiceLiveStatus.textContent = "Konuşuyor..."; } };
-          u.onend = function () { if (token === speakToken) { setSpeakingState(false); if (typeof onDone === "function") onDone(); } };
-          u.onerror = function () { if (token === speakToken) { setSpeakingState(false); if (typeof onDone === "function") onDone(); } };
+          u.onend = function () { if (token === speakToken) finishOnce(); };
+          u.onerror = function () { if (token === speakToken) finishOnce(); };
           window.speechSynthesis.speak(u);
-        } catch (e) { setSpeakingState(false); if (typeof onDone === "function") onDone(); }
+        } catch (e) { finishOnce(); }
       }
 
       function attachCopyButtons(root) {
@@ -662,8 +750,8 @@
         if (opts.diagText) { var diag = document.createElement("div"); diag.className = "msg-diag"; diag.textContent = opts.diagText; d.appendChild(diag); }
         attachCopyButtons(d);
         chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight;
-        if (opts.speakText !== false) speak(finalText, opts.onSpeakDone, opts.accentOverride);
-        else if (typeof opts.onSpeakDone === "function") opts.onSpeakDone();
+        if (opts.speakText !== false) speak(finalText, opts.onSpeakDone, opts.accentOverride, opts.audioDataUrl);
+        else if (typeof opts.onSpeakDone === "function") setTimeout(opts.onSpeakDone, 250);
       }
 
       function formatDiag(resData) {
@@ -703,18 +791,37 @@
         reader.readAsDataURL(file);
       }
 
-      function stopMicBtnRecognition() { if (window.__nexusBtnRec) { try { window.__nexusBtnRec.abort(); } catch (e) {} window.__nexusBtnRec = null; } }
-      function stopLiveRecognition() { clearSilenceRetry(); if (liveRec) { try { liveRec.onend = null; liveRec.abort(); } catch (e) {} liveRec = null; } }
+      function stopMicBtnRecognition() {
+        micBtnActive = false;
+        if (micEl) micEl.classList.remove("listening");
+        if (window.__nexusBtnRec) {
+          try { window.__nexusBtnRec.onresult = null; window.__nexusBtnRec.onend = null; window.__nexusBtnRec.onerror = null; window.__nexusBtnRec.abort(); } catch (e) {}
+          window.__nexusBtnRec = null;
+        }
+      }
+      function stopLiveRecognition() {
+        clearSilenceRetry();
+        if (liveRec) {
+          try { liveRec.onresult = null; liveRec.onend = null; liveRec.onerror = null; liveRec.abort(); } catch (e) {}
+          liveRec = null;
+        }
+      }
 
       function startLiveRecognition() {
-        if (!voiceChatModeActive || !liveCallMicEnabled || isBusy) return;
+        clearSilenceRetry();
+        if (!voiceChatModeActive || !liveCallMicEnabled || isBusy || isSpeakingNow) return;
         var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) { if (voiceLiveStatus) voiceLiveStatus.textContent = "Tarayıcı ses tanımayı desteklemiyor"; return; }
         stopLiveRecognition();
-        liveRec = new SR(); liveRec.lang = "tr-TR"; liveRec.interimResults = true; liveRec.maxAlternatives = 1;
+        var rec = new SR();
+        liveRec = rec;
+        rec.lang = (NEXUS_ACCENTS[getSelectedAccent()] || NEXUS_ACCENTS.tr).lang;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
         var finalTranscript = "";
-        liveRec.onstart = function () { finalTranscript = ""; if (voiceLiveStatus) voiceLiveStatus.textContent = "Dinleniyor..."; setVoiceHint("Konuşabilirsin, seni duyuyorum."); };
-        liveRec.onresult = function (ev) {
+        var submitted = false;
+        rec.onstart = function () { finalTranscript = ""; submitted = false; if (voiceLiveStatus) voiceLiveStatus.textContent = "Dinleniyor..."; setVoiceHint("Konuşabilirsin, seni duyuyorum."); };
+        rec.onresult = function (ev) {
           var interim = "";
           for (var i = ev.resultIndex; i < ev.results.length; i++) {
             var piece = ev.results[i][0] ? String(ev.results[i][0].transcript || "") : "";
@@ -723,19 +830,47 @@
           var liveText = (finalTranscript + interim).trim();
           if (liveText && voiceLiveHint) voiceLiveHint.textContent = liveText;
           var cleanFinal = finalTranscript.trim();
-          if (cleanFinal) { stopLiveRecognition(); if (voiceLiveStatus) voiceLiveStatus.textContent = "Yanıt hazırlanıyor..."; handleUserMessage(cleanFinal, { fromVoiceCall: true, forceSpeak: true }); }
+          if (cleanFinal && !submitted) {
+            submitted = true;
+            stopLiveRecognition();
+            if (voiceLiveStatus) voiceLiveStatus.textContent = "Yanıt hazırlanıyor...";
+            handleUserMessage(cleanFinal, { fromVoiceCall: true, forceSpeak: true });
+          }
         };
-        liveRec.onerror = function (err) {
+        rec.onerror = function (err) {
           var code = err && err.error ? err.error : "unknown";
-          if (code === "not-allowed" || code === "service-not-allowed") { liveCallMicEnabled = false; if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Kapalı"; if (voiceLiveStatus) voiceLiveStatus.textContent = "Mikrofon izni kapalı"; setVoiceHint("Tarayıcı ayarlarından mikrofon izni ver."); return; }
-          if (voiceChatModeActive && liveCallMicEnabled && !isBusy) silenceRetryTimer = setTimeout(startLiveRecognition, 600);
+          if (code === "not-allowed" || code === "service-not-allowed") {
+            liveCallMicEnabled = false;
+            if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Kapalı";
+            if (voiceLiveStatus) voiceLiveStatus.textContent = "Mikrofon izni kapalı";
+            setVoiceHint("Tarayıcı ayarlarından mikrofon izni ver.");
+            return;
+          }
+          if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !isSpeakingNow) silenceRetryTimer = setTimeout(startLiveRecognition, 700);
         };
-        liveRec.onend = function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !finalTranscript.trim()) silenceRetryTimer = setTimeout(startLiveRecognition, 400); };
-        try { liveRec.start(); } catch (e) { silenceRetryTimer = setTimeout(startLiveRecognition, 800); }
+        rec.onend = function () {
+          if (liveRec === rec) liveRec = null;
+          if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !isSpeakingNow && !submitted) silenceRetryTimer = setTimeout(startLiveRecognition, 500);
+        };
+        try { rec.start(); } catch (e) { silenceRetryTimer = setTimeout(startLiveRecognition, 900); }
       }
 
-      function openVoiceCall() { voiceChatModeActive = true; liveCallMicEnabled = true; if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Açık"; if (voiceCallModal) voiceCallModal.classList.add("open"); startLiveRecognition(); }
-      function endVoiceCall() { voiceChatModeActive = false; stopLiveRecognition(); cancelSpeech(true); if (voiceCallModal) voiceCallModal.classList.remove("open"); setStatus("Hazır"); }
+      function openVoiceCall() {
+        stopMicBtnRecognition();
+        voiceChatModeActive = true;
+        liveCallMicEnabled = true;
+        if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Açık";
+        if (voiceCallModal) voiceCallModal.classList.add("open");
+        startLiveRecognition();
+      }
+      function endVoiceCall() {
+        voiceChatModeActive = false;
+        stopLiveRecognition();
+        cancelSpeech(true);
+        releaseLocks();
+        if (voiceCallModal) voiceCallModal.classList.remove("open");
+        setStatus("Hazır");
+      }
 
       function isHealthCareQuery(text) { return /(hasta(yım|sın|landı|olan)?|ateş(im)?|grip|nezle|ağrı(m)?\s*var|midem\s*bulan|başım\s*ağrıyor|ameliyat|hastane|geçmiş\s*olsun|iyi\s*değilim|keyfim\s*yok)/i.test(String(text || "")); }
       function buildWarmHealthReply(text) {
@@ -790,6 +925,35 @@
         } finally { if (timer) clearTimeout(timer); }
       }
 
+      function applyWorkerCommand(data, shouldSpeak, onDoneVoice) {
+        if (!data || !data.command) return false;
+        if (data.command === "open_accent_drawer") {
+          openAccentDrawer();
+          addBotMessage(data.reply || "Aksan listesi açıldı.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, audioDataUrl: data.audioDataUrl });
+          return true;
+        }
+        if (data.command === "open_voice_call") {
+          openVoiceCall();
+          return true;
+        }
+        if (data.command === "open_studio_panel") {
+          if (psPanel) psPanel.classList.add("active");
+          addBotMessage(data.reply || "Stüdyo açıldı.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
+          return true;
+        }
+        if (data.command === "play_music") {
+          playMusicQuery(data.musicQuery || "");
+          if (shouldSpeak && data.reply) speak(data.reply, onDoneVoice, null, data.audioDataUrl);
+          return true;
+        }
+        if (data.command === "stop_music") {
+          stopMusicPlayback();
+          addBotMessage(data.reply || "Müzik durduruldu.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
+          return true;
+        }
+        return false;
+      }
+
       function isGarmentOrEditText(text) { return /(kıyafet|giydir|elbise|gelin|damat|smokin|abiye|takım\s*elbise|try[\s-]*on|vton|sahne\s*birleştir|arka\s*plan|yüz\s*birleştir)/i.test(String(text || "")); }
       function presetToOpts(preset) { return (window.NEXUS_LOCAL_PHOTOSHOP && window.NEXUS_LOCAL_PHOTOSHOP.presetToOpts(preset)) || { brightness: 6, contrast: 8, saturation: 6, sharpness: 15, warmth: 5, vignette: 8 }; }
 
@@ -807,7 +971,8 @@
       }
 
       async function runCloudEdit(mainImg, extraImg, promptText) {
-        if (!mainImg || isBusy) return;
+        if (!mainImg) return;
+        if (isBusy) releaseLocks();
         isBusy = true; setWorking(true); startThinkingTimer();
         var cleanPrompt = String(promptText || "").trim() || "Gelinlik ve damatlık giydirip doğal sahnede birleştir.";
         addUserMessage(cleanPrompt, extraImg ? [mainImg.dataUrl, extraImg.dataUrl] : [mainImg.dataUrl]);
@@ -833,7 +998,7 @@
             addBotMessage("Kıyafet değiştirilemedi: " + errMsg + " (Yerel stüdyo yalnızca renk/ışık ayarı yapar.)", { diagText: errMsg, speakText: false, rawText: true });
             setStatus("Kota/Kredi hatası");
           }
-        } finally { stopThinkingTimer(); isBusy = false; setWorking(false); }
+        } finally { releaseLocks(); }
       }
 
       if (mergeSceneBtn) {
@@ -921,8 +1086,9 @@
         var mainImg = attachedMainImg;
         var extraImg = attachedExtraImg;
         if (!clean && !mainImg && !extraImg) return;
-        if (isBusy) return;
+
         cancelSpeech(true);
+        stopLiveRecognition();
 
         if (mainImg && extraImg) { attachedMainImg = null; attachedExtraImg = null; renderAttachBar(); await runCloudEdit(mainImg, extraImg, clean); return; }
         if (mainImg && isGarmentOrEditText(clean)) { attachedMainImg = null; renderAttachBar(); await runCloudEdit(mainImg, null, clean); return; }
@@ -938,8 +1104,10 @@
         attachedMainImg = null; renderAttachBar();
         evolvedMemory.interactions += 1; saveMemory();
 
-        var shouldSpeak = Boolean(opts.forceSpeak || !opts.fromVoiceCall);
-        var onDoneVoice = function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy) startLiveRecognition(); };
+        var shouldSpeak = Boolean(opts.forceSpeak || !opts.fromVoiceCall || voiceChatModeActive);
+        var onDoneVoice = function () {
+          if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !isSpeakingNow) startLiveRecognition();
+        };
 
         if (!mainImg) {
           if (ACCENT_CMD_RE.test(clean) || (CFG.triggers.accentSelect && CFG.triggers.accentSelect.test(clean))) {
@@ -959,22 +1127,24 @@
           if (CFG.triggers.showMemory.test(clean)) { addBotMessage(evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Henüz kayıtlı bir kural yok.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
         }
 
-        isBusy = true; setWorking(true); stopLiveRecognition(); startThinkingTimer();
+        isBusy = true; setWorking(true); startThinkingTimer();
         try {
           var nextHistory = chatHistory.concat([{ role: "user", parts: [{ text: clean || "Görseli incele" }] }]).slice(-20);
           var payload = { query: clean || "Bu görseli kısa ve net açıkla.", contextNote: buildContextNote(), knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName, userRole: isFounderVerified ? "founder_mother" : "guest", history: nextHistory.slice(-4), accent: getSelectedAccent(), imageBase64: mainImg ? mainImg.base64 : "", mimeType: mainImg ? mainImg.mimeType : "image/png" };
           var chatData = await callWorker(payload);
+          if (applyWorkerCommand(chatData, shouldSpeak, onDoneVoice)) { setStatus("Hazır"); return; }
           var reply = String(chatData.reply || "").trim();
           chatHistory = nextHistory.concat([{ role: "model", parts: [{ text: reply }] }]).slice(-20);
           saveChatHistory();
           if (chatData.imageDataUrl) lastEditedImageDataUrl = chatData.imageDataUrl;
-          addBotMessage(reply || "Yanıt alınamadı.", { imageDataUrl: chatData.imageDataUrl || "", diagText: formatDiag(chatData), speakText: shouldSpeak, onSpeakDone: onDoneVoice });
+          var accentCode = (chatData.voice && chatData.voice.code) || getSelectedAccent();
+          addBotMessage(reply || "Yanıt alınamadı.", { imageDataUrl: chatData.imageDataUrl || "", audioDataUrl: chatData.audioDataUrl || "", accentOverride: accentCode, diagText: formatDiag(chatData), speakText: shouldSpeak, onSpeakDone: onDoneVoice });
           setStatus("Hazır");
         } catch (err) {
           var errMsg = (err && err.message) || "Bağlantı hatası.";
           addBotMessage(errMsg, { diagText: err && err.isQuota429 ? "Not: Yerel stüdyo renk/ışık yapar; bulut kota dolduğunda yedek anahtar gerekir." : "", speakText: false, rawText: true, onSpeakDone: onDoneVoice });
           setStatus(err && err.isQuota429 ? "Kota (429)" : "Hata");
-        } finally { stopThinkingTimer(); isBusy = false; setWorking(false); }
+        } finally { releaseLocks(); }
       }
 
       if (sendEl && inputEl) {
@@ -990,27 +1160,63 @@
       }
       if (accentOpenBtn) accentOpenBtn.addEventListener("click", openAccentDrawer);
       if (accentCloseBtn && accentDrawer) accentCloseBtn.addEventListener("click", function () { accentDrawer.classList.remove("active"); });
-      if (voiceEl) voiceEl.addEventListener("click", function () { voiceOn = !voiceOn; voiceEl.textContent = "Ses: " + (voiceOn ? "Açık" : "Kapalı"); if (!voiceOn) cancelSpeech(true); });
+      if (voiceEl) {
+        voiceEl.addEventListener("click", function () {
+          voiceOn = !voiceOn;
+          voiceEl.textContent = "Ses: " + (voiceOn ? "Açık" : "Kapalı");
+          if (!voiceOn) { cancelSpeech(true); stopMusicPlayback(); }
+          else speak("Ses aktif.", null, getSelectedAccent());
+        });
+      }
       if (clearEl) {
         clearEl.addEventListener("click", function () {
-          cancelSpeech(true); chatHistory = []; saveChatHistory(); if (chatEl) chatEl.innerHTML = "";
+          cancelSpeech(true); stopLiveRecognition(); stopMusicPlayback(); releaseLocks();
+          chatHistory = []; saveChatHistory(); if (chatEl) chatEl.innerHTML = "";
           addBotMessage((CFG.messages && CFG.messages.welcome) || "Hazır.", { speakText: false, rawText: true }); setStatus("Temizlendi");
         });
       }
       if (micEl && inputEl) {
         micEl.addEventListener("click", function () {
-          var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { setStatus("Ses tanıma desteklenmiyor"); return; }
-          stopMicBtnRecognition(); var rec = new SR(); rec.lang = "tr-TR"; window.__nexusBtnRec = rec; micEl.classList.add("listening");
-          rec.onresult = function (ev) { var txt = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : ""; if (txt) inputEl.value = txt; };
-          rec.onend = function () { micEl.classList.remove("listening"); window.__nexusBtnRec = null; };
-          rec.onerror = function () { micEl.classList.remove("listening"); window.__nexusBtnRec = null; };
-          try { rec.start(); } catch (e) { micEl.classList.remove("listening"); }
+          if (micBtnActive) { stopMicBtnRecognition(); setStatus("Hazır"); return; }
+          var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) { setStatus("Ses tanıma desteklenmiyor"); return; }
+          cancelSpeech(true);
+          stopLiveRecognition();
+          stopMicBtnRecognition();
+          var rec = new SR();
+          rec.lang = (NEXUS_ACCENTS[getSelectedAccent()] || NEXUS_ACCENTS.tr).lang;
+          rec.interimResults = false;
+          rec.maxAlternatives = 1;
+          window.__nexusBtnRec = rec;
+          micBtnActive = true;
+          micEl.classList.add("listening");
+          setStatus("Dinleniyor...");
+          rec.onresult = function (ev) {
+            var txt = ev && ev.results && ev.results[0] && ev.results[0][0] ? String(ev.results[0][0].transcript || "").trim() : "";
+            if (txt) { inputEl.value = txt; handleUserMessage(txt, { forceSpeak: true }); }
+          };
+          rec.onerror = function (err) {
+            stopMicBtnRecognition();
+            setStatus(err && err.error === "not-allowed" ? "Mikrofon izni kapalı" : "Hazır");
+          };
+          rec.onend = function () {
+            stopMicBtnRecognition();
+            if (!isBusy) setStatus("Hazır");
+          };
+          try { rec.start(); } catch (e) { stopMicBtnRecognition(); setStatus("Mikrofon açılamadı"); }
         });
       }
       if (openVoiceCallBtn) openVoiceCallBtn.addEventListener("click", openVoiceCall);
       if (closeVoiceModalBtn) closeVoiceModalBtn.addEventListener("click", endVoiceCall);
       if (endVoiceCallBtn) endVoiceCallBtn.addEventListener("click", endVoiceCall);
-      if (voiceToggleMicBtn) voiceToggleMicBtn.addEventListener("click", function () { liveCallMicEnabled = !liveCallMicEnabled; voiceToggleMicBtn.textContent = "Mikrofon: " + (liveCallMicEnabled ? "Açık" : "Kapalı"); if (liveCallMicEnabled) startLiveRecognition(); else stopLiveRecognition(); });
+      if (voiceToggleMicBtn) {
+        voiceToggleMicBtn.addEventListener("click", function () {
+          liveCallMicEnabled = !liveCallMicEnabled;
+          voiceToggleMicBtn.textContent = "Mikrofon: " + (liveCallMicEnabled ? "Açık" : "Kapalı");
+          if (liveCallMicEnabled) startLiveRecognition();
+          else stopLiveRecognition();
+        });
+      }
       if (memoryEl && memoryDrawer) memoryEl.addEventListener("click", function () { memoryDrawer.classList.toggle("active"); if (memoryDrawer.classList.contains("active")) refreshMemoryDrawer(); });
       if (memCloseBtn && memoryDrawer) memoryDrawer.addEventListener("click", function () { memoryDrawer.classList.remove("active"); });
       if (memUndoBtn) memUndoBtn.addEventListener("click", function () { evolvedMemory.rules.pop(); saveMemory(); refreshMemoryDrawer(); });
