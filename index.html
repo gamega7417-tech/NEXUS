@@ -200,6 +200,13 @@
         <span>Tek Kişi Görseli</span>
         <button id="clear-main" class="ghost" type="button">✕</button>
       </div>
+      <div id="extra-chip" class="chip" style="display:none;">
+        <img id="extra-chip-img" alt="Kıyafet Referansı" />
+        <span>Kıyafet Referansı</span>
+        <button id="clear-extra" class="ghost" type="button">✕</button>
+      </div>
+      <button id="pick-extra-btn" class="ghost" type="button">+ Kıyafet Referansı</button>
+      <input id="extra-img-file" type="file" accept="image/*" style="display:none;" />
       <div id="preset-chips" style="display:none;gap:6px;flex-wrap:wrap;">
         <button class="quick-chip" type="button" data-ps-preset="retouch">Doğal Rötuş</button>
         <button class="quick-chip" type="button" data-ps-preset="studio-light">Stüdyo Işığı</button>
@@ -255,7 +262,7 @@
       <input id="img-file" type="file" accept="image/*" style="display:none;" />
       <div class="composer">
         <button id="attach-btn" class="icon-btn" type="button" title="Görsel Ekle">📎</button>
-        <input id="msg-input" type="text" placeholder="Soru sor, 'el falı' veya 'aksan seç' yaz..." autocomplete="off" />
+        <input id="msg-input" type="text" placeholder="Soru sor, 'el falı', 'kod yaz:' veya 'snippetler' yaz..." autocomplete="off" />
         <button id="mic-btn" class="icon-btn" type="button" title="Sesli Yaz">🎙️</button>
         <button id="send-btn" class="send-btn" type="button">Gönder</button>
       </div>
@@ -461,6 +468,7 @@
       var ACCENT_STORAGE_KEY = "nexus_selected_accent_v1";
       var ACCENT_CMD_RE = /^(aksan\s*seç|aksan\s*değiştir|aksan\s*degistir|dil\s*seç|accent)[!.?]*$/i;
       var PALM_CMD_RE = /^(el\s*fal[ıi]|fal[ıi]\s*bak|elime\s*bak|palm(\s*reading)?)[!.?]*$/i;
+      var CLOTHING_CMD_RE = /(kıyafet|elbise|tişört|t-shirt|ceket|takım|pantolon|etek|mont|hırka|kazak|giydir|kombin|kıyafetini\s*değiştir)/i;
 
       var NEXUS_ACCENTS = {
         tr: { code: "tr", label: "Türkçe", lang: "tr-TR", rate: 1.0, pitch: 1.0 },
@@ -596,6 +604,11 @@
       var mainChip = document.getElementById("main-chip");
       var mainChipImg = document.getElementById("main-chip-img");
       var clearMainBtn = document.getElementById("clear-main");
+      var extraChip = document.getElementById("extra-chip");
+      var extraChipImg = document.getElementById("extra-chip-img");
+      var clearExtraBtn = document.getElementById("clear-extra");
+      var pickExtraBtn = document.getElementById("pick-extra-btn");
+      var extraImgFileEl = document.getElementById("extra-img-file");
 
       var psOpenBtn = document.getElementById("ps-open-btn");
       var psPanel = document.getElementById("ps-panel");
@@ -637,8 +650,10 @@
       var knownUserName = loadUserName();
       var isFounderVerified = false;
       var attachedMainImg = null;
+      var attachedExtraImg = null;
       var attachedPalmImg = null;
       var lastEditedImageDataUrl = null;
+      var lastCodeReply = "";
       var psUndoStack = [];
       var psRotateDeg = 0;
       var psFlipX = false;
@@ -1041,6 +1056,20 @@
         });
       }
 
+      async function syncHistoryFromD1() {
+        try {
+          var res = await callWorker({ action: "history", limit: 12 });
+          if (res && Array.isArray(res.messages) && res.messages.length && !chatHistory.length) {
+            var mapped = res.messages.slice().reverse().map(function (m) {
+              return { role: m.role === "assistant" || m.role === "model" ? "model" : "user", parts: [{ text: String(m.content || "") }] };
+            });
+            chatHistory = mapped.slice(-12);
+            saveChatHistory();
+            restoreChatHistoryToDom();
+          }
+        } catch (_) {}
+      }
+
       function refreshMemoryDrawer() {
         if (memorySummary) {
           var userLabel = isFounderVerified ? CFG.creatorProfile.name : (knownUserName || "Yok");
@@ -1116,9 +1145,11 @@
 
       function renderAttachBar() {
         var hasMain = Boolean(attachedMainImg && attachedMainImg.dataUrl);
+        var hasExtra = Boolean(attachedExtraImg && attachedExtraImg.dataUrl);
         if (mainChip) { mainChip.style.display = hasMain ? "inline-flex" : "none"; if (hasMain && mainChipImg) mainChipImg.src = attachedMainImg.dataUrl; }
+        if (extraChip) { extraChip.style.display = hasExtra ? "inline-flex" : "none"; if (hasExtra && extraChipImg) extraChipImg.src = attachedExtraImg.dataUrl; }
         if (presetChipsEl) presetChipsEl.style.display = (hasMain || lastEditedImageDataUrl) ? "inline-flex" : "none";
-        if (attachBar) attachBar.classList.toggle("active", hasMain || Boolean(presetChipsEl && presetChipsEl.style.display === "inline-flex"));
+        if (attachBar) attachBar.classList.toggle("active", hasMain || hasExtra || Boolean(presetChipsEl && presetChipsEl.style.display === "inline-flex"));
       }
 
       function compressImageFile(file, cb) {
@@ -1240,6 +1271,8 @@
         var bodyObj = Object.assign({}, payload);
         if (!bodyObj.action && !bodyObj.accent) bodyObj.accent = getSelectedAccent();
         if (!bodyObj.learnedRules && evolvedMemory.rules.length) bodyObj.learnedRules = evolvedMemory.rules.slice(-8);
+        if (!bodyObj.userRole) bodyObj.userRole = isFounderVerified ? "founder_mother" : "guest";
+        if (!bodyObj.knownUserName) bodyObj.knownUserName = isFounderVerified ? CFG.creatorProfile.name : knownUserName;
         if (Array.isArray(bodyObj.history)) {
           bodyObj.history = bodyObj.history.slice(-3).map(function (item) {
             return { role: item.role === "model" ? "model" : "user", parts: (item.parts || []).slice(0, 1).map(function (p) { return { text: String((p && p.text) || "").slice(0, 450) }; }) };
@@ -1278,7 +1311,7 @@
       }
 
       function isSingleSubjectEditText(text) {
-        return /(saç|sakal|makyaj|ruj|allık|kaş|rötuş|cilt|yüz|renk|ton|aydınlat|netleştir|kıyafet|elbise|tişört|ceket|takım|stil|arka\s*plan)/i.test(String(text || ""));
+        return /(saç|sakal|makyaj|ruj|allık|kaş|rötuş|cilt|yüz|renk|ton|aydınlat|netleştir|kıyafet|elbise|tişört|ceket|takım|stil|arka\s*plan|giydir|kombin)/i.test(String(text || ""));
       }
       function presetToOpts(preset) { return (window.NEXUS_LOCAL_PHOTOSHOP && window.NEXUS_LOCAL_PHOTOSHOP.presetToOpts(preset)) || { brightness: 6, contrast: 8, saturation: 6, sharpness: 15, warmth: 5, vignette: 8 }; }
 
@@ -1313,16 +1346,26 @@
         if (!mainImg) return;
         isBusy = true; setWorking(true); startThinkingTimer();
         var cleanPrompt = String(promptText || "").trim() || "Doğal yüz rötuşu, hafif makyaj, saç/sakal veya istenen kıyafet/stil düzenlemesi yap.";
-        addUserMessage(cleanPrompt, [mainImg.dataUrl]);
+        var isClothing = CLOTHING_CMD_RE.test(cleanPrompt) || Boolean(attachedExtraImg && attachedExtraImg.base64);
+        var extraImg = attachedExtraImg;
+        var thumbs = [mainImg.dataUrl];
+        if (extraImg && extraImg.dataUrl) thumbs.push(extraImg.dataUrl);
+        addUserMessage(cleanPrompt, thumbs);
         pushUndoFrame(mainImg.dataUrl);
         try {
           var maskInfo = getMaskPayload();
+          var modeVal = maskInfo.maskBase64
+            ? (isClothing ? "masked-clothing-edit" : "masked-studio")
+            : (isClothing ? "clothing-edit" : "single-subject");
           var payload = {
             action: "photoshop-edit",
-            mode: maskInfo.maskBase64 ? "masked-studio" : "single-subject",
+            editType: isClothing ? "clothing" : "studio",
+            mode: modeVal,
             instruction: cleanPrompt,
             imageBase64: mainImg.base64,
             mimeType: mainImg.mimeType,
+            extraImageBase64: extraImg ? extraImg.base64 : "",
+            extraMimeType: extraImg ? extraImg.mimeType : "",
             maskBase64: maskInfo.maskBase64,
             maskMimeType: maskInfo.maskMimeType,
             layers: psLayers.slice(),
@@ -1331,7 +1374,9 @@
           var resData = await callWorker(payload);
           if (resData && resData.imageDataUrl) {
             lastEditedImageDataUrl = resData.imageDataUrl;
-            addBotMessage(resData.reply || "Düzenleme tamamlandı.", { imageDataUrl: resData.imageDataUrl, diagText: formatDiag(resData), speakText: false, rawText: true });
+            attachedExtraImg = null;
+            renderAttachBar();
+            addBotMessage(resData.reply || (isClothing ? "Kıyafet düzenlemesi tamamlandı." : "Düzenleme tamamlandı."), { imageDataUrl: resData.imageDataUrl, diagText: formatDiag(resData), speakText: false, rawText: true });
             setStatus("Hazır"); return;
           }
           throw new Error((resData && resData.reply) || "Görsel dönmedi.");
@@ -1440,7 +1485,7 @@
       if (psRunBtn) {
         psRunBtn.addEventListener("click", function () {
           var note = (psPromptEl && psPromptEl.value.trim()) || "";
-          if (attachedMainImg && (isSingleSubjectEditText(note) || psMaskDirty)) {
+          if (attachedMainImg && (isSingleSubjectEditText(note) || psMaskDirty || attachedExtraImg)) {
             var m = attachedMainImg; attachedMainImg = null; renderAttachBar();
             if (psPanel) psPanel.classList.remove("active"); runCloudEdit(m, note); return;
           }
@@ -1453,6 +1498,9 @@
       if (attachBtn && imgFileEl) attachBtn.addEventListener("click", function () { imgFileEl.click(); });
       if (imgFileEl) imgFileEl.addEventListener("change", function () { var f = imgFileEl.files && imgFileEl.files[0]; imgFileEl.value = ""; if (!f) return; compressImageFile(f, function (obj) { attachedMainImg = obj; renderAttachBar(); setStatus("Görsel hazır"); }); });
       if (clearMainBtn) clearMainBtn.addEventListener("click", function () { attachedMainImg = null; renderAttachBar(); });
+      if (pickExtraBtn && extraImgFileEl) pickExtraBtn.addEventListener("click", function () { extraImgFileEl.click(); });
+      if (extraImgFileEl) extraImgFileEl.addEventListener("change", function () { var f = extraImgFileEl.files && extraImgFileEl.files[0]; extraImgFileEl.value = ""; if (!f) return; compressImageFile(f, function (obj) { attachedExtraImg = obj; renderAttachBar(); setStatus("Kıyafet referansı hazır"); }); });
+      if (clearExtraBtn) clearExtraBtn.addEventListener("click", function () { attachedExtraImg = null; renderAttachBar(); });
 
       function buildContextNote() {
         var parts = ["Ton: samimi, sıcak, insancıl ve doğal NEXUS asistanı", "Kurucu: " + CFG.creatorProfile.name];
@@ -1472,7 +1520,7 @@
         cancelSpeech(true);
         stopLiveRecognition();
 
-        if (mainImg && isSingleSubjectEditText(clean)) { attachedMainImg = null; renderAttachBar(); await runCloudEdit(mainImg, clean); return; }
+        if (mainImg && (isSingleSubjectEditText(clean) || attachedExtraImg)) { attachedMainImg = null; renderAttachBar(); await runCloudEdit(mainImg, clean); return; }
 
         var intro = CFG.detectSelfIntro(clean);
         var justIntroducedAsFounder = false; var justIntroducedAsGuest = "";
@@ -1497,21 +1545,75 @@
           if (justIntroducedAsFounder) { addBotMessage(CFG.messages.founderWelcome, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
           if (justIntroducedAsGuest) { addBotMessage("Ne güzel, seni tanımak harika. Bugün nelerden konuşalım? " + justIntroducedAsGuest, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
           if (CFG.triggers.greeting.test(clean)) { addBotMessage(CFG.messages.greeting, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
-          if (isHealthCareQuery(clean)) { addBotMessage(buildWarmHealthReply(clean), { speakText: shouldSpeak, onSpeakDone: onDoneVoice }); return; }
+          if (isHealthCareQuery(clean)) { addBotMessage(buildWarmHealthReply(clean), { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
           var learnMatch = clean.match(CFG.triggers.learn);
           if (learnMatch && String(learnMatch[2] || "").trim()) { addRule(String(learnMatch[2]).trim()); addBotMessage("Tamamdır, bunu aklımda tutacağım.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); if (memoryDrawer && memoryDrawer.classList.contains("active")) refreshMemoryDrawer(); return; }
           if (CFG.triggers.showMemory.test(clean)) { addBotMessage(evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Henüz kayıtlı bir kural yok.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
+
+          if (/^snippetler[!.?]*$/i.test(clean)) {
+            isBusy = true; setWorking(true); startThinkingTimer();
+            try {
+              var sData = await callWorker({ action: "list-snippets", limit: 8 });
+              var list = (sData && Array.isArray(sData.snippets)) ? sData.snippets : [];
+              if (!list.length) addBotMessage("D1'de kayıtlı snippet bulunamadı.", { speakText: false, rawText: true });
+              else {
+                var formatted = list.map(function (it) { return "#" + it.id + " [" + it.language + "] " + it.title + "\n```" + it.language + "\n" + it.code_text + "\n```"; }).join("\n\n");
+                addBotMessage(formatted, { speakText: false, rawText: true });
+              }
+              setStatus("Hazır");
+            } catch (err) {
+              addBotMessage("Snippet listesi alınamadı: " + ((err && err.message) || ""), { speakText: false, rawText: true });
+              setStatus("Hata");
+            } finally { releaseLocks(); }
+            return;
+          }
+
+          if (/^snippet\s+kaydet\b/i.test(clean)) {
+            var codeToSave = lastCodeReply || clean.replace(/^snippet\s+kaydet\s*/i, "").trim();
+            if (!codeToSave) { addBotMessage("Kaydedilecek kod bulunamadı.", { speakText: false, rawText: true }); return; }
+            isBusy = true; setWorking(true); startThinkingTimer();
+            try {
+              var title = clean.replace(/^snippet\s+kaydet\s*/i, "").slice(0, 60) || "NEXUS Snippet";
+              var saveRes = await callWorker({ action: "save-snippet", title: title, language: "js", code: codeToSave });
+              addBotMessage(saveRes && saveRes.ok ? ("Snippet D1'e kaydedildi: " + title) : "Snippet kaydedilemedi.", { speakText: false, rawText: true });
+              setStatus("Hazır");
+            } catch (err) {
+              addBotMessage("Snippet kayıt hatası: " + ((err && err.message) || ""), { speakText: false, rawText: true });
+              setStatus("Hata");
+            } finally { releaseLocks(); }
+            return;
+          }
         }
 
         if (isBusy) cancelActiveRequest();
         isBusy = true; setWorking(true); startThinkingTimer();
         try {
+          var isCodeReq = !mainImg && /^(kod\s*yaz[:\s]+|code[:\s]+|fonksiyon\s*yaz[:\s]+)/i.test(clean);
           var nextHistory = chatHistory.concat([{ role: "user", parts: [{ text: clean || "Görseli incele" }] }]).slice(-12);
-          var payload = { query: clean || "Bu görseli kısa ve net açıkla.", contextNote: buildContextNote(), knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName, userRole: isFounderVerified ? "founder_mother" : "guest", history: nextHistory.slice(-3), learnedRules: evolvedMemory.rules.slice(-8), accent: getSelectedAccent(), imageBase64: mainImg ? mainImg.base64 : "", mimeType: mainImg ? mainImg.mimeType : "image/png" };
+          var payload = isCodeReq
+            ? {
+                action: "code-gen",
+                query: clean.replace(/^(kod\s*yaz[:\s]+|code[:\s]+|fonksiyon\s*yaz[:\s]+)/i, "").trim() || clean,
+                learnedRules: evolvedMemory.rules.slice(-8),
+                userRole: isFounderVerified ? "founder_mother" : "guest",
+                knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName
+              }
+            : {
+                query: clean || "Bu görseli kısa ve net açıkla.",
+                contextNote: buildContextNote(),
+                knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName,
+                userRole: isFounderVerified ? "founder_mother" : "guest",
+                history: nextHistory.slice(-3),
+                learnedRules: evolvedMemory.rules.slice(-8),
+                accent: getSelectedAccent(),
+                imageBase64: mainImg ? mainImg.base64 : "",
+                mimeType: mainImg ? mainImg.mimeType : "image/png"
+              };
           var chatData = await callWorker(payload);
           var chunks = Array.isArray(chatData.ttsChunks) ? chatData.ttsChunks : null;
           if (applyWorkerCommand(chatData, shouldSpeak, onDoneVoice, chunks)) { setStatus("Hazır"); return; }
           var reply = String(chatData.reply || "").trim();
+          if (isCodeReq && reply) lastCodeReply = reply;
           chatHistory = nextHistory.concat([{ role: "model", parts: [{ text: reply }] }]).slice(-12);
           saveChatHistory();
           if (chatData.imageDataUrl) lastEditedImageDataUrl = chatData.imageDataUrl;
@@ -1615,6 +1717,7 @@
       addBotMessage((CFG.messages && CFG.messages.welcome) || "Hazır.", { speakText: false, rawText: true });
       restoreChatHistoryToDom();
       renderAttachBar();
+      syncHistoryFromD1();
       if (typeof window.speechSynthesis !== "undefined") window.speechSynthesis.onvoiceschanged = function () {};
       window.NEXUS_ACCENTS = NEXUS_ACCENTS;
       window.nexusOpenAccentDrawer = openAccentDrawer;
