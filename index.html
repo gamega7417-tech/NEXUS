@@ -223,6 +223,91 @@
     <div class="footer-meta"><span>NEXUS GB • Kurucu: Gamze Bulluk</span></div>
   </footer>
 
+  <script>
+    (function () {
+      var ADSTERRA_BANNER_SLOTS = [
+        {
+          containerId: "nexus-ad-slot-secondary",
+          unitId: "32877966",
+          enabled: false,
+          key: "GET_CODE_300X250_KEY",
+          scriptSrc: "GET_CODE_300X250_SCRIPT_SRC",
+          width: 300,
+          height: 250
+        }
+      ];
+
+      var ADSTERRA_SOCIAL_BAR = {
+        unitId: "32878092",
+        enabled: true,
+        scriptSrc: "https://bauval.org/14/4a8842c21480706c85871529829c63d6"
+      };
+
+      function mountIframeSlot(cfg) {
+        if (!cfg || !cfg.enabled) return;
+        if (!cfg.key || !cfg.scriptSrc || cfg.key.indexOf("GET_CODE_") === 0) return;
+
+        var host = document.getElementById(cfg.containerId);
+        if (!host || host.dataset.nexusAdMounted === "1") return;
+        host.dataset.nexusAdMounted = "1";
+
+        var iframe = document.createElement("iframe");
+        iframe.width = String(cfg.width);
+        iframe.height = String(cfg.height);
+        iframe.scrolling = "no";
+        iframe.frameBorder = "0";
+        iframe.loading = "lazy";
+        iframe.referrerPolicy = "no-referrer-when-downgrade";
+        iframe.style.border = "0";
+        iframe.style.width = cfg.width + "px";
+        iframe.style.height = cfg.height + "px";
+        iframe.style.maxWidth = "100%";
+        iframe.style.background = "transparent";
+
+        var docHtml =
+          "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body>" +
+          "<script>window.atOptions={key:'" + cfg.key + "',format:'iframe',height:" + cfg.height + ",width:" + cfg.width + ",params:{}};</" + "script>" +
+          "<script data-cfasync='false' src='" + cfg.scriptSrc + "'></" + "script>" +
+          "</body></html>";
+
+        host.innerHTML = "";
+        host.appendChild(iframe);
+        try {
+          var idoc = iframe.contentWindow && iframe.contentWindow.document;
+          if (idoc) {
+            idoc.open();
+            idoc.write(docHtml);
+            idoc.close();
+          }
+        } catch (_) {}
+      }
+
+      function mountSocialBar(cfg) {
+        if (!cfg || !cfg.enabled) return;
+        if (!cfg.scriptSrc || cfg.scriptSrc.indexOf("GET_CODE_") === 0) return;
+        if (document.getElementById("nexus-ad-social-bar")) return;
+
+        var s = document.createElement("script");
+        s.id = "nexus-ad-social-bar";
+        s.async = true;
+        s.setAttribute("data-cfasync", "false");
+        s.src = cfg.scriptSrc;
+        document.body.appendChild(s);
+      }
+
+      function initAds() {
+        ADSTERRA_BANNER_SLOTS.forEach(mountIframeSlot);
+        mountSocialBar(ADSTERRA_SOCIAL_BAR);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () { setTimeout(initAds, 450); });
+      } else {
+        setTimeout(initAds, 450);
+      }
+    })();
+  </script>
+
   <div id="voice-call-modal" class="voice-modal-backdrop" role="dialog" aria-modal="true" aria-label="Sesli Sohbet">
     <div id="voice-modal-card" class="voice-modal-card">
       <div class="voice-modal-head">
@@ -991,11 +1076,25 @@
       function isGarmentOrEditText(text) { return /(kıyafet|giydir|elbise|gelin|damat|smokin|abiye|takım\s*elbise|try[\s-]*on|vton|sahne\s*birleştir|arka\s*plan|yüz\s*birleştir)/i.test(String(text || "")); }
       function presetToOpts(preset) { return (window.NEXUS_LOCAL_PHOTOSHOP && window.NEXUS_LOCAL_PHOTOSHOP.presetToOpts(preset)) || { brightness: 6, contrast: 8, saturation: 6, sharpness: 15, warmth: 5, vignette: 8 }; }
 
+      function getCurrentLocalAdjustments() {
+        return {
+          brightness: psBright ? Number(psBright.value) : 0,
+          contrast: psContrast ? Number(psContrast.value) : 0,
+          saturation: psSat ? Number(psSat.value) : 0,
+          sharpness: psSharp ? Number(psSharp.value) : 0,
+          warmth: psWarm ? Number(psWarm.value) : 0,
+          vignette: psVig ? Number(psVig.value) : 0,
+          rotate: psRotateDeg,
+          flipX: psFlipX
+        };
+      }
+
       function applyLocalPhotoshop(sourceDataUrl, opts, noteText) {
         var prevUrl = lastEditedImageDataUrl || sourceDataUrl;
         var mergedOpts = { brightness: opts.brightness || 0, contrast: opts.contrast || 0, saturation: opts.saturation || 0, sharpness: opts.sharpness || 0, warmth: opts.warmth || 0, vignette: opts.vignette || 0, rotate: psRotateDeg, flipX: psFlipX };
         function finish(outUrl) {
-          var finalUrl = outUrl || sourceDataUrl; lastEditedImageDataUrl = finalUrl;
+          var finalUrl = outUrl || sourceDataUrl;
+          lastEditedImageDataUrl = finalUrl;
           addUserMessage(noteText || "Ton ayarı uygulandı.", [sourceDataUrl]);
           addBotMessage("Renk ve ışık ayarı uygulandı (kıyafet değiştirme için bulut görsel hattı gerekir).", { imageDataUrl: finalUrl, previousImageDataUrl: prevUrl, speakText: false, rawText: true });
           setStatus("Hazır");
@@ -1011,7 +1110,13 @@
         addUserMessage(cleanPrompt, extraImg ? [mainImg.dataUrl, extraImg.dataUrl] : [mainImg.dataUrl]);
         var prevUrl = lastEditedImageDataUrl || mainImg.dataUrl;
         try {
-          var payload = { action: "photoshop-edit", instruction: cleanPrompt, imageBase64: mainImg.base64, mimeType: mainImg.mimeType };
+          var payload = {
+            action: "photoshop-edit",
+            instruction: cleanPrompt,
+            imageBase64: mainImg.base64,
+            mimeType: mainImg.mimeType,
+            localAdjustments: getCurrentLocalAdjustments()
+          };
           if (extraImg) { payload.extraImageBase64 = extraImg.base64; payload.extraMimeType = extraImg.mimeType; }
           var resData = await callWorker(payload);
           if (resData && resData.imageDataUrl) {
@@ -1150,7 +1255,7 @@
           if (CFG.triggers.greeting.test(clean)) { addBotMessage(CFG.messages.greeting, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
           if (isHealthCareQuery(clean)) { addBotMessage(buildWarmHealthReply(clean), { speakText: shouldSpeak, onSpeakDone: onDoneVoice }); return; }
           var learnMatch = clean.match(CFG.triggers.learn);
-          if (learnMatch && String(learnMatch[2] || "").trim()) { addRule(String(learnMatch[2]).trim()); addBotMessage("Tamamdır, bunu aklımda tutacağım.", { speakText: shouldSpeak, onSpeakDone: onDoneVoice }); if (memoryDrawer && memoryDrawer.classList.contains("active")) refreshMemoryDrawer(); return; }
+          if (learnMatch && String(learnMatch[2] || "").trim()) { addRule(String(learnMatch[2]).trim()); addBotMessage("Tamamdır, bunu aklımda tutacağım.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); if (memoryDrawer && memoryDrawer.classList.contains("active")) refreshMemoryDrawer(); return; }
           if (CFG.triggers.showMemory.test(clean)) { addBotMessage(evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Henüz kayıtlı bir kural yok.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
         }
 
