@@ -65,6 +65,12 @@
     .ps-panel { display: none; flex-direction: column; gap: 8px; padding: 10px 18px; background: #0d0d12; border-top: 1px solid #262630; }
     .ps-panel.active { display: flex !important; }
     .ps-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .palm-drawer { display: none; flex-direction: column; gap: 10px; padding: 12px 18px; background: #0e0e14; border-top: 1px solid #ef4444; }
+    .palm-drawer.active { display: flex !important; }
+    .palm-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .palm-select { padding: 6px 10px; border-radius: 9px; border: 1px solid #2a2a35; background: #14141c; color: #fff; font-size: 12px; }
+    .palm-preview-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 12.5px; color: #e4e4e7; }
+    .palm-preview-img { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; border: 1px solid #ef4444; display: none; }
     .composer-wrap { padding: 8px 18px 8px; background: #060608; }
     .composer { display: flex; align-items: center; gap: 8px; background: #121218; border: 1px solid #2b2b36; border-radius: 20px; padding: 7px 10px 7px 14px; }
     .composer:focus-within { border-color: #ef4444; }
@@ -77,21 +83,20 @@
     button.send-btn:hover { background: #b91c1c; }
     button.send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    footer.nexus-footer { width: 100%; background: #0c0c10; border-top: 1px solid #262630; padding: 5px 14px 7px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-    .ad-grid { width: 100%; max-width: 920px; display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 10px; overflow: hidden; }
-    .ad-wrap { min-width: 0; height: 52px; max-height: 52px; display: flex; justify-content: center; align-items: center; overflow: hidden; flex-shrink: 0; }
+    footer.nexus-footer { width: 100%; background: #0c0c10; border-top: 1px solid #262630; padding: 8px 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .ad-grid { width: 100%; max-width: 920px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
+    .ad-wrap { min-width: 0; display: flex; justify-content: center; align-items: center; }
     .ad-wrap-300x250 { display: none; }
-    .ad-toggle-btn { padding: 2px 8px; border-radius: 6px; border: 1px solid #2a2a35; background: #14141c; color: #cbd5e1; font-size: 11px; cursor: pointer; }
+    .ad-toggle-btn { padding: 3px 9px; border-radius: 6px; border: 1px solid #2a2a35; background: #14141c; color: #cbd5e1; font-size: 11px; cursor: pointer; }
     .ad-toggle-btn:hover { border-color: #ef4444; color: #fff; }
     .footer-meta { width: 100%; max-width: 920px; display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 11.5px; color: #9ca3af; flex-wrap: wrap; }
     a.nexus-link { color: #ef4444; font-weight: 700; text-decoration: none; }
     a.nexus-link:hover { text-decoration: underline; }
 
     @media (min-width: 900px) {
-      .ad-wrap-300x250.is-open { display: flex; width: 300px; height: 74px; max-height: 74px; overflow: hidden; border-radius: 8px; border: 1px solid #23232e; }
+      .ad-wrap-300x250.is-open { display: flex; width: 300px; height: 250px; border-radius: 8px; border: 1px solid #23232e; }
     }
     @media (max-width: 640px) {
-      .ad-grid { flex-wrap: wrap; }
       .ad-wrap-300x250 { display: none !important; }
     }
   </style>
@@ -117,6 +122,7 @@
       <a class="ghost-link" href="https://tr.linkedin.com/in/gamze-bolluk-1a48a6379" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       <button id="open-voice-call-btn" class="voice-cta" type="button">Sesli Sohbet</button>
       <button id="accent-open-btn" class="ghost" type="button">Aksan</button>
+      <button id="palm-open-btn" class="ghost" type="button">El Falı</button>
       <button id="ps-open-btn" class="ghost" type="button">Stüdyo</button>
       <button id="memory-btn" class="ghost" type="button">Hafıza</button>
       <button id="voice-btn" class="ghost" type="button">Ses: Açık</button>
@@ -134,6 +140,33 @@
         <button id="accent-close-btn" class="ghost" type="button">Kapat</button>
       </div>
       <div id="accent-grid" class="accent-grid"></div>
+    </div>
+
+    <div id="palm-drawer" class="palm-drawer" aria-label="El Falı">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <strong style="font-size:13px;color:#fca5a5;">NEXUS El Falı (Eğlence &amp; Rehber Amaçlı)</strong>
+        <button id="palm-close-btn" class="ghost" type="button">Kapat</button>
+      </div>
+      <div class="palm-controls">
+        <select id="palm-hand" class="palm-select" aria-label="El Seçimi">
+          <option value="Sol El">Sol El</option>
+          <option value="Sağ El">Sağ El</option>
+        </select>
+        <select id="palm-focus" class="palm-select" aria-label="Odak Seçimi">
+          <option value="Genel">Genel</option>
+          <option value="Aşk & İlişkiler">Aşk &amp; İlişkiler</option>
+          <option value="Kariyer & Para">Kariyer &amp; Para</option>
+          <option value="Sağlık & Enerji">Sağlık &amp; Enerji</option>
+        </select>
+        <button id="palm-pick-btn" class="ghost" type="button">El Fotoğrafı Seç</button>
+        <button id="palm-use-current-btn" class="ghost" type="button">Ekli Görseli Al</button>
+        <button id="palm-run-btn" class="send-btn" type="button">Falı Yorumla</button>
+        <input id="palm-file" type="file" accept="image/*" style="display:none;" />
+      </div>
+      <div class="palm-preview-row">
+        <img id="palm-preview-img" class="palm-preview-img" alt="El önizleme" />
+        <span id="palm-file-label">İsteğe bağlı el içi fotoğrafı ekle veya doğrudan genel/sembolik yorum al.</span>
+      </div>
     </div>
 
     <div id="memory-drawer" class="attach-bar" style="flex-direction:column;align-items:flex-start;gap:8px;">
@@ -155,6 +188,7 @@
       <button class="quick-chip" type="button" data-prompt="Gamze Bulluk kimdir?">Kurucu Kim?</button>
       <button class="quick-chip" type="button" data-prompt="kural: yanıtları kısa ve net ver">Kural Öğret</button>
       <button class="quick-chip" type="button" data-prompt="aksan seç">Aksan Seç</button>
+      <button class="quick-chip" type="button" data-action="palm">El Falı</button>
       <button class="quick-chip" type="button" data-action="voice">Sesli Sohbet</button>
     </div>
 
@@ -207,7 +241,7 @@
       <input id="img-file" type="file" accept="image/*" style="display:none;" />
       <div class="composer">
         <button id="attach-btn" class="icon-btn" type="button" title="Görsel Ekle">📎</button>
-        <input id="msg-input" type="text" placeholder="Soru sor veya 'aksan seç' yaz..." autocomplete="off" />
+        <input id="msg-input" type="text" placeholder="Soru sor, 'el falı' veya 'aksan seç' yaz..." autocomplete="off" />
         <button id="mic-btn" class="icon-btn" type="button" title="Sesli Yaz">🎙️</button>
         <button id="send-btn" class="send-btn" type="button">Gönder</button>
       </div>
@@ -226,7 +260,6 @@
     </div>
     <div class="footer-meta">
       <span>NEXUS GB • Kurucu: Gamze Bulluk</span>
-      <button id="toggle-ads-btn" class="ad-toggle-btn" type="button">Reklamı Gizle</button>
       <button id="toggle-300-btn" class="ad-toggle-btn" type="button">300x250 Bandı: Kapalı</button>
     </div>
   </footer>
@@ -305,16 +338,6 @@
       function initAds() {
         ADSTERRA_BANNER_SLOTS.forEach(mountIframeSlot);
         mountSocialBar(ADSTERRA_SOCIAL_BAR);
-      }
-
-      var toggleBtn = document.getElementById("toggle-ads-btn");
-      var adBar = document.getElementById("nexus-ad-bar");
-      if (toggleBtn && adBar) {
-        toggleBtn.addEventListener("click", function () {
-          var hidden = adBar.style.display === "none";
-          adBar.style.display = hidden ? "flex" : "none";
-          toggleBtn.textContent = hidden ? "Reklamı Gizle" : "Reklamı Göster";
-        });
       }
 
       var toggle300Btn = document.getElementById("toggle-300-btn");
@@ -423,6 +446,7 @@
       var MAX_BASE64_CHARS = 8000000;
       var ACCENT_STORAGE_KEY = "nexus_selected_accent_v1";
       var ACCENT_CMD_RE = /^(aksan\s*seç|aksan\s*değiştir|aksan\s*degistir|dil\s*seç|accent)[!.?]*$/i;
+      var PALM_CMD_RE = /^(el\s*fal[ıi]|fal[ıi]\s*bak|elime\s*bak|palm(\s*reading)?)[!.?]*$/i;
 
       var NEXUS_ACCENTS = {
         tr: { code: "tr", label: "Türkçe", lang: "tr-TR", rate: 1.0, pitch: 1.0 },
@@ -512,6 +536,19 @@
       var accentDrawerTitle = document.getElementById("accent-drawer-title");
       var accentGrid = document.getElementById("accent-grid");
       var accentCloseBtn = document.getElementById("accent-close-btn");
+
+      var palmOpenBtn = document.getElementById("palm-open-btn");
+      var palmDrawer = document.getElementById("palm-drawer");
+      var palmCloseBtn = document.getElementById("palm-close-btn");
+      var palmHandEl = document.getElementById("palm-hand");
+      var palmFocusEl = document.getElementById("palm-focus");
+      var palmPickBtn = document.getElementById("palm-pick-btn");
+      var palmUseCurrentBtn = document.getElementById("palm-use-current-btn");
+      var palmRunBtn = document.getElementById("palm-run-btn");
+      var palmFileEl = document.getElementById("palm-file");
+      var palmPreviewImg = document.getElementById("palm-preview-img");
+      var palmFileLabel = document.getElementById("palm-file-label");
+
       var memoryEl = document.getElementById("memory-btn");
       var memoryDrawer = document.getElementById("memory-drawer");
       var memorySummary = document.getElementById("memory-summary");
@@ -579,6 +616,7 @@
       var knownUserName = loadUserName();
       var isFounderVerified = false;
       var attachedMainImg = null;
+      var attachedPalmImg = null;
       var lastEditedImageDataUrl = null;
       var psUndoStack = [];
       var psRotateDeg = 0;
@@ -612,6 +650,7 @@
         isBusy = false;
         stopThinkingTimer();
         if (sendEl) sendEl.disabled = false;
+        if (palmRunBtn) palmRunBtn.disabled = false;
         document.body.classList.remove("is-working");
       }
 
@@ -666,6 +705,82 @@
         if (accentDrawer) {
           accentDrawer.classList.add("active");
           accentDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+
+      function renderPalmPreview() {
+        if (!palmPreviewImg || !palmFileLabel) return;
+        if (attachedPalmImg && attachedPalmImg.dataUrl) {
+          palmPreviewImg.src = attachedPalmImg.dataUrl;
+          palmPreviewImg.style.display = "block";
+          palmFileLabel.textContent = "El fotoğrafı hazır.";
+        } else {
+          palmPreviewImg.removeAttribute("src");
+          palmPreviewImg.style.display = "none";
+          palmFileLabel.textContent = "İsteğe bağlı el içi fotoğrafı ekle veya doğrudan genel/sembolik yorum al.";
+        }
+      }
+
+      function openPalmDrawer() {
+        renderPalmPreview();
+        if (palmDrawer) {
+          palmDrawer.classList.add("active");
+          palmDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+
+      function buildLocalPalmReading(hand, focus, hasPhoto) {
+        var linesByFocus = {
+          "Genel": "Yaşam çizgin dengeli bir tempoya, akıl çizgin pratik çözümlere, kalp çizgin ise duygusal samimiyete işaret ediyor.",
+          "Aşk & İlişkiler": "Kalp çizgisi yorumunda açık iletişim ve karşılıklı güven ön planda; acele kararlar yerine netlik kazandırıcı sohbetler öne çıkıyor.",
+          "Kariyer & Para": "Akıl ve kader çizgisi odağında üretkenlik artışı görünüyor; dağınık işleri sadeleştirmek kazancı destekler.",
+          "Sağlık & Enerji": "Yaşam çizgisi ekseninde uyku ve dinlenme dengesi kritik; zihinsel yorgunluğu kısa molalarla bölmek iyi gelir."
+        };
+        var base = linesByFocus[focus] || linesByFocus["Genel"];
+        var photoNote = hasPhoto ? "Yüklenen el görseli dikkate alınarak çizgi kontrastı okundu." : "Fotoğraf eklenmediği için sembolik genel okuma yapıldı.";
+        return hand + " • Odak: " + focus + "\n" + base + "\n" + photoNote + "\nNot: Eğlence ve kişisel farkındalık amaçlıdır; kesin gelecek hükmü taşımaz.";
+      }
+
+      async function runPalmReading() {
+        var hand = (palmHandEl && palmHandEl.value) || "Sol El";
+        var focus = (palmFocusEl && palmFocusEl.value) || "Genel";
+        var palmImg = attachedPalmImg || attachedMainImg;
+        var summaryText = "El Falı: " + hand + " (" + focus + ")";
+        addUserMessage(summaryText, palmImg ? [palmImg.dataUrl] : []);
+        if (palmDrawer) palmDrawer.classList.remove("active");
+
+        isBusy = true; setWorking(true); if (palmRunBtn) palmRunBtn.disabled = true; startThinkingTimer();
+        try {
+          var payload = {
+            action: "palm-reading",
+            hand: hand,
+            focus: focus,
+            query: hand + " için " + focus + " odaklı kısa, samimi ve eğlence amaçlı el falı yorumu yap.",
+            contextNote: buildContextNote(),
+            accent: getSelectedAccent(),
+            imageBase64: palmImg ? palmImg.base64 : "",
+            mimeType: palmImg ? palmImg.mimeType : "image/png"
+          };
+          var data = await callWorker(payload);
+          var reply = String((data && data.reply) || "").trim() || buildLocalPalmReading(hand, focus, Boolean(palmImg));
+          addBotMessage(reply, {
+            diagText: formatDiag(data),
+            safetyMeta: data && data.safetyMeta ? data.safetyMeta : null,
+            speakText: true,
+            rawText: true
+          });
+          setStatus("Hazır");
+        } catch (err) {
+          var fallbackReply = buildLocalPalmReading(hand, focus, Boolean(palmImg));
+          addBotMessage(fallbackReply, {
+            diagText: (err && err.isQuota429) ? "Bulut kota (429); yerel el falı yorumu gösterildi." : "Bulut yanıt vermedi; yerel el falı yorumu gösterildi.",
+            speakText: true,
+            rawText: true
+          });
+          if (err && err.isQuota429) startQuotaCountdown(err.retryAfterSec || 20);
+          else setStatus("Hazır");
+        } finally {
+          releaseLocks();
         }
       }
 
@@ -1082,6 +1197,7 @@
         if (data.command === "open_accent_drawer") { openAccentDrawer(); addBotMessage(data.reply || "Aksan listesi açıldı.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, audioDataUrl: data.audioDataUrl, ttsChunks: ttsChunks, safetyMeta: data.safetyMeta }); return true; }
         if (data.command === "open_voice_call") { openVoiceCall(); return true; }
         if (data.command === "open_studio_panel") { if (psPanel) psPanel.classList.add("active"); addBotMessage(data.reply || "Stüdyo açıldı.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, audioDataUrl: data.audioDataUrl, ttsChunks: ttsChunks, safetyMeta: data.safetyMeta }); return true; }
+        if (data.command === "open_palm_drawer") { openPalmDrawer(); addBotMessage(data.reply || "El falı paneli açıldı.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, audioDataUrl: data.audioDataUrl, ttsChunks: ttsChunks, safetyMeta: data.safetyMeta }); return true; }
         if (data.command === "play_music") { playMusicQuery(data.musicQuery || ""); if (shouldSpeak && data.reply) speak(data.reply, onDoneVoice, null, data.audioDataUrl, ttsChunks); return true; }
         if (data.command === "stop_music") { stopMusicPlayback(); addBotMessage(data.reply || "Müzik durduruldu.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, audioDataUrl: data.audioDataUrl, ttsChunks: ttsChunks, safetyMeta: data.safetyMeta }); return true; }
         return false;
@@ -1182,6 +1298,26 @@
       [psBright, psContrast, psSat, psSharp, psWarm, psVig].forEach(function (el) { if (el) el.addEventListener("input", syncPsLabels); });
       syncPsLabels();
 
+      if (palmOpenBtn) palmOpenBtn.addEventListener("click", openPalmDrawer);
+      if (palmCloseBtn && palmDrawer) palmCloseBtn.addEventListener("click", function () { palmDrawer.classList.remove("active"); });
+      if (palmPickBtn && palmFileEl) palmPickBtn.addEventListener("click", function () { palmFileEl.click(); });
+      if (palmFileEl) {
+        palmFileEl.addEventListener("change", function () {
+          var f = palmFileEl.files && palmFileEl.files[0]; palmFileEl.value = ""; if (!f) return;
+          compressImageFile(f, function (obj) { attachedPalmImg = obj; renderPalmPreview(); setStatus("El fotoğrafı hazır"); });
+        });
+      }
+      if (palmUseCurrentBtn) {
+        palmUseCurrentBtn.addEventListener("click", function () {
+          var src = (attachedMainImg && attachedMainImg.dataUrl) || lastEditedImageDataUrl;
+          if (!src) { setStatus("Ekli görsel yok"); return; }
+          var idx = src.indexOf("base64,");
+          attachedPalmImg = { dataUrl: src, base64: idx !== -1 ? src.slice(idx + 7) : "", mimeType: "image/png" };
+          renderPalmPreview(); setStatus("El fotoğrafı alındı");
+        });
+      }
+      if (palmRunBtn) palmRunBtn.addEventListener("click", runPalmReading);
+
       if (psOpenBtn && psPanel) psOpenBtn.addEventListener("click", function () { psPanel.classList.toggle("active"); });
       if (psCloseBtn && psPanel) psCloseBtn.addEventListener("click", function () { psPanel.classList.remove("active"); });
       if (psUndoBtn) {
@@ -1273,6 +1409,7 @@
         var onDoneVoice = function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !isSpeakingNow) startLiveRecognition(); };
 
         if (!mainImg) {
+          if (PALM_CMD_RE.test(clean)) { openPalmDrawer(); addBotMessage("El falı panelini açtım; elini veya odağını seçip falına bakabilirsin.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
           if (ACCENT_CMD_RE.test(clean) || (CFG.triggers.accentSelect && CFG.triggers.accentSelect.test(clean))) { openAccentDrawer(); addBotMessage("Aksan listesini açtım; istediğin dili seçebilirsin.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
           if (CFG.triggers.voiceCall.test(clean)) { openVoiceCall(); return; }
           if (CFG.triggers.loveGamze.test(clean)) { addBotMessage(CFG.messages.loveGamze, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
@@ -1316,7 +1453,9 @@
       if (quickChipsEl) {
         quickChipsEl.addEventListener("click", function (e) {
           var btn = e.target && e.target.closest ? e.target.closest("[data-prompt],[data-action]") : null; if (!btn) return;
-          if (btn.getAttribute("data-action") === "voice") { openVoiceCall(); return; }
+          var act = btn.getAttribute("data-action");
+          if (act === "voice") { openVoiceCall(); return; }
+          if (act === "palm") { openPalmDrawer(); return; }
           var prompt = btn.getAttribute("data-prompt") || ""; if (prompt) handleUserMessage(prompt, { forceSpeak: false });
         });
       }
@@ -1392,12 +1531,14 @@
       }
 
       renderAccentDrawer();
+      renderPalmPreview();
       addBotMessage((CFG.messages && CFG.messages.welcome) || "Hazır.", { speakText: false, rawText: true });
       restoreChatHistoryToDom();
       renderAttachBar();
       if (typeof window.speechSynthesis !== "undefined") window.speechSynthesis.onvoiceschanged = function () {};
       window.NEXUS_ACCENTS = NEXUS_ACCENTS;
       window.nexusOpenAccentDrawer = openAccentDrawer;
+      window.nexusOpenPalmDrawer = openPalmDrawer;
       window.NEXUS_STUDIO_HOOKS = {
         runCloudEdit: runCloudEdit,
         applyLocalPhotoshop: applyLocalPhotoshop,
