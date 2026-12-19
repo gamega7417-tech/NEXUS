@@ -65,6 +65,8 @@
     .ps-panel { display: none; flex-direction: column; gap: 8px; padding: 10px 18px; background: #0d0d12; border-top: 1px solid #262630; }
     .ps-panel.active { display: flex !important; }
     .ps-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .ps-mask-box { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 6px 0; font-size: 12px; }
+    .ps-mask-canvas { width: 160px; height: 100px; border-radius: 8px; border: 1px dashed #ef4444; background: #060608; touch-action: none; cursor: crosshair; }
     .palm-drawer { display: none; flex-direction: column; gap: 10px; padding: 12px 18px; background: #0e0e14; border-top: 1px solid #ef4444; }
     .palm-drawer.active { display: flex !important; }
     .palm-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -231,8 +233,20 @@
         <label style="display:flex;flex-direction:column;gap:4px;"><span>Sıcaklık: <strong id="ps-warm-val">0</strong></span><input id="ps-warm" type="range" min="0" max="60" value="0" /></label>
         <label style="display:flex;flex-direction:column;gap:4px;"><span>Vinyet: <strong id="ps-vig-val">0</strong></span><input id="ps-vig" type="range" min="0" max="100" value="0" /></label>
       </div>
+      <div class="ps-mask-box">
+        <canvas id="ps-mask-canvas" class="ps-mask-canvas" width="240" height="150" title="Maske Fırçası"></canvas>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="ps-mask-brush" class="ghost" type="button">Maske Fırçası</button>
+            <button id="ps-mask-erase" class="ghost" type="button">Silgi</button>
+            <button id="ps-mask-clear" class="ghost" type="button">Maskeyi Temizle</button>
+            <button id="ps-add-layer" class="ghost" type="button">+ Katman</button>
+          </div>
+          <span id="ps-layer-info" style="color:#9ca3af;">Katman: Ana Görsel (1/1)</span>
+        </div>
+      </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <input id="ps-prompt" type="text" placeholder="Tek kişi notu (ör: saç rengini koyu kestane yap, hafif makyaj)..." style="flex:1;min-width:220px;padding:8px 12px;border-radius:10px;border:1px solid #2e2e3a;background:#121218;color:#fff;font-size:13px;" />
+        <input id="ps-prompt" type="text" placeholder="Not (ör: saç rengini kestane yap, ceket değiştir, hafif makyaj)..." style="flex:1;min-width:220px;padding:8px 12px;border-radius:10px;border:1px solid #2e2e3a;background:#121218;color:#fff;font-size:13px;" />
         <button id="ps-run-btn" class="send-btn" type="button">Uygula</button>
       </div>
     </div>
@@ -606,6 +620,13 @@
       var psWarmVal = document.getElementById("ps-warm-val");
       var psVigVal = document.getElementById("ps-vig-val");
 
+      var psMaskCanvas = document.getElementById("ps-mask-canvas");
+      var psMaskBrushBtn = document.getElementById("ps-mask-brush");
+      var psMaskEraseBtn = document.getElementById("ps-mask-erase");
+      var psMaskClearBtn = document.getElementById("ps-mask-clear");
+      var psAddLayerBtn = document.getElementById("ps-add-layer");
+      var psLayerInfoEl = document.getElementById("ps-layer-info");
+
       var voiceChatModeActive = false;
       var liveCallMicEnabled = true;
       var voiceOn = true;
@@ -621,6 +642,10 @@
       var psUndoStack = [];
       var psRotateDeg = 0;
       var psFlipX = false;
+      var psMaskEraseMode = false;
+      var psMaskDirty = false;
+      var psMaskDrawing = false;
+      var psLayers = [{ id: "base", name: "Ana Görsel", opacity: 100, blendMode: "normal", note: "" }];
       var liveRec = null;
       var micBtnActive = false;
       var thinkingTimer = null;
@@ -631,6 +656,55 @@
       var activeReqController = null;
       var speakToken = 0;
       var musicAudioEl = null;
+
+      function initMaskCanvas() {
+        if (!psMaskCanvas) return;
+        var ctx = psMaskCanvas.getContext("2d");
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, psMaskCanvas.width, psMaskCanvas.height);
+        psMaskDirty = false;
+      }
+      function updateLayerInfo() {
+        if (!psLayerInfoEl) return;
+        var active = psLayers[psLayers.length - 1] || { name: "Ana Görsel" };
+        psLayerInfoEl.textContent = "Katman: " + active.name + " (" + psLayers.length + "/" + psLayers.length + ")";
+      }
+      function getMaskPayload() {
+        if (!psMaskCanvas || !psMaskDirty) return { maskBase64: "", maskMimeType: "" };
+        var url = psMaskCanvas.toDataURL("image/png");
+        var idx = url.indexOf("base64,");
+        return { maskBase64: idx !== -1 ? url.slice(idx + 7) : "", maskMimeType: "image/png" };
+      }
+
+      if (psMaskCanvas) {
+        initMaskCanvas();
+        function paintAt(ev) {
+          var rect = psMaskCanvas.getBoundingClientRect();
+          var x = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * psMaskCanvas.width;
+          var y = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * psMaskCanvas.height;
+          var ctx = psMaskCanvas.getContext("2d");
+          ctx.fillStyle = psMaskEraseMode ? "#000000" : "#ffffff";
+          ctx.beginPath();
+          ctx.arc(x, y, 14, 0, Math.PI * 2);
+          ctx.fill();
+          psMaskDirty = true;
+        }
+        psMaskCanvas.addEventListener("pointerdown", function (ev) { psMaskDrawing = true; paintAt(ev); });
+        window.addEventListener("pointermove", function (ev) { if (psMaskDrawing) paintAt(ev); });
+        window.addEventListener("pointerup", function () { psMaskDrawing = false; });
+      }
+      if (psMaskBrushBtn) psMaskBrushBtn.addEventListener("click", function () { psMaskEraseMode = false; setStatus("Maske fırçası aktif"); });
+      if (psMaskEraseBtn) psMaskEraseBtn.addEventListener("click", function () { psMaskEraseMode = true; setStatus("Maske silgisi aktif"); });
+      if (psMaskClearBtn) psMaskClearBtn.addEventListener("click", function () { initMaskCanvas(); setStatus("Maske temizlendi"); });
+      if (psAddLayerBtn) {
+        psAddLayerBtn.addEventListener("click", function () {
+          var note = (psPromptEl && psPromptEl.value.trim()) || "Düzenleme katmanı";
+          psLayers.push({ id: "l_" + Date.now(), name: "Katman " + (psLayers.length + 1), opacity: 100, blendMode: "normal", note: note });
+          updateLayerInfo();
+          setStatus("Katman eklendi");
+        });
+      }
+      updateLayerInfo();
 
       function pushUndoFrame(url) {
         if (!url || typeof url !== "string") return;
@@ -1204,7 +1278,7 @@
       }
 
       function isSingleSubjectEditText(text) {
-        return /(saç|sakal|makyaj|ruj|allık|kaş|rötuş|cilt|yüz|renk|ton|aydınlat|netleştir)/i.test(String(text || ""));
+        return /(saç|sakal|makyaj|ruj|allık|kaş|rötuş|cilt|yüz|renk|ton|aydınlat|netleştir|kıyafet|elbise|tişört|ceket|takım|stil|arka\s*plan)/i.test(String(text || ""));
       }
       function presetToOpts(preset) { return (window.NEXUS_LOCAL_PHOTOSHOP && window.NEXUS_LOCAL_PHOTOSHOP.presetToOpts(preset)) || { brightness: 6, contrast: 8, saturation: 6, sharpness: 15, warmth: 5, vignette: 8 }; }
 
@@ -1238,22 +1312,26 @@
       async function runCloudEdit(mainImg, promptText) {
         if (!mainImg) return;
         isBusy = true; setWorking(true); startThinkingTimer();
-        var cleanPrompt = String(promptText || "").trim() || "Tek kişide doğal yüz rötuşu, hafif makyaj ve saç/sakal düzenlemesi yap.";
+        var cleanPrompt = String(promptText || "").trim() || "Doğal yüz rötuşu, hafif makyaj, saç/sakal veya istenen kıyafet/stil düzenlemesi yap.";
         addUserMessage(cleanPrompt, [mainImg.dataUrl]);
         pushUndoFrame(mainImg.dataUrl);
         try {
+          var maskInfo = getMaskPayload();
           var payload = {
             action: "photoshop-edit",
-            mode: "single-subject",
+            mode: maskInfo.maskBase64 ? "masked-studio" : "single-subject",
             instruction: cleanPrompt,
             imageBase64: mainImg.base64,
             mimeType: mainImg.mimeType,
+            maskBase64: maskInfo.maskBase64,
+            maskMimeType: maskInfo.maskMimeType,
+            layers: psLayers.slice(),
             localAdjustments: getCurrentLocalAdjustments()
           };
           var resData = await callWorker(payload);
           if (resData && resData.imageDataUrl) {
             lastEditedImageDataUrl = resData.imageDataUrl;
-            addBotMessage(resData.reply || "Tek kişi düzenlemesi tamamlandı.", { imageDataUrl: resData.imageDataUrl, diagText: formatDiag(resData), speakText: false, rawText: true });
+            addBotMessage(resData.reply || "Düzenleme tamamlandı.", { imageDataUrl: resData.imageDataUrl, diagText: formatDiag(resData), speakText: false, rawText: true });
             setStatus("Hazır"); return;
           }
           throw new Error((resData && resData.reply) || "Görsel dönmedi.");
@@ -1334,6 +1412,8 @@
       if (psResetBtn) {
         psResetBtn.addEventListener("click", function () {
           psRotateDeg = 0; psFlipX = false;
+          psLayers = [{ id: "base", name: "Ana Görsel", opacity: 100, blendMode: "normal", note: "" }];
+          updateLayerInfo(); initMaskCanvas();
           [psBright, psContrast, psSat, psSharp, psWarm, psVig].forEach(function (el) { if (el) el.value = "0"; });
           if (psPromptEl) psPromptEl.value = ""; syncPsLabels(); setStatus("Sıfırlandı");
         });
@@ -1360,7 +1440,7 @@
       if (psRunBtn) {
         psRunBtn.addEventListener("click", function () {
           var note = (psPromptEl && psPromptEl.value.trim()) || "";
-          if (attachedMainImg && isSingleSubjectEditText(note)) {
+          if (attachedMainImg && (isSingleSubjectEditText(note) || psMaskDirty)) {
             var m = attachedMainImg; attachedMainImg = null; renderAttachBar();
             if (psPanel) psPanel.classList.remove("active"); runCloudEdit(m, note); return;
           }
