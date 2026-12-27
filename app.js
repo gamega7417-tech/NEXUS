@@ -74,6 +74,7 @@
   const WORKER_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
   const HISTORY_STORAGE_KEY = "nexus_chat_history_v13";
   const USER_NAME_STORAGE_KEY = "nexus_active_user_name_v1";
+  const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
   const SPECIAL_SONG_URL = "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV";
   const SPECIAL_SONG_NOTE =
     "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.";
@@ -93,6 +94,7 @@
   let lastEditedImageDataUrl = null;
   let attachedImage = null;
   let knownUserName = loadUserName();
+  let isBusy = false;
 
   function loadUserName() {
     try {
@@ -123,7 +125,7 @@
       if (!/kim|ne|nasıl|burada|hazır|kurucu|anne/i.test(candidate)) {
         return candidate
           .split(/\s+/)
-          .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+          .map((w) => w.charAt(0).toLocaleUpperCase("tr-TR") + w.slice(1).toLocaleLowerCase("tr-TR"))
           .join(" ");
       }
     }
@@ -196,14 +198,23 @@
   }
 
   function setSpeakingState(active) {
-    if (neonAvatarWrap) neonAvatarWrap.classList.toggle("speaking", Boolean(active));
+    const on = Boolean(active);
+    document.body.classList.toggle("is-speaking", on);
+    if (neonAvatarWrap) neonAvatarWrap.classList.toggle("speaking", on);
     if (neonStateText) {
-      neonStateText.textContent = active
+      neonStateText.textContent = on
         ? "Konuşuyor..."
         : voiceChatActive
         ? "Sesli sohbet aktif"
         : "Sohbete hazır";
     }
+  }
+
+  function setWorkingState(active) {
+    isBusy = Boolean(active);
+    document.body.classList.toggle("is-working", isBusy);
+    if (sendBtn) sendBtn.disabled = isBusy;
+    if (psRunBtn) psRunBtn.disabled = isBusy;
   }
 
   function loadHistory() {
@@ -267,20 +278,35 @@
       utterance.onend = () => setSpeakingState(false);
       utterance.onerror = () => setSpeakingState(false);
 
-      window.speechSynthesis.speak(utterance);
+      setTimeout(() => {
+        try {
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          window.speechSynthesis.speak(utterance);
+        } catch (_) {
+          setSpeakingState(false);
+        }
+      }, 30);
     } catch (_) {
       setSpeakingState(false);
     }
   }
 
-  function addBubble(text, who) {
+  function scrollChatToBottom(smooth = true) {
+    if (!chat) return;
+    chat.scrollTo({
+      top: chat.scrollHeight,
+      behavior: smooth ? "smooth" : "auto",
+    });
+  }
+
+  function addBubble(text, who, smoothScroll = true) {
     if (!voiceChatActive && hero && hero.id === "hero") hero.style.display = "none";
     if (!chat) return;
     const div = document.createElement("div");
     div.className = who ? `bubble ${who}` : "bubble";
     div.textContent = text;
     chat.appendChild(div);
-    div.scrollIntoView({ behavior: "smooth", block: "end" });
+    scrollChatToBottom(smoothScroll);
   }
 
   function addSafetyActionsBubble(safetyMeta) {
@@ -289,8 +315,7 @@
     div.className = "bubble";
 
     const info = document.createElement("div");
-    info.textContent =
-      "Acil destek yönlendirmesi (155 hattı 112 çatısında birleşmiştir):";
+    info.textContent = "Acil destek yönlendirmesi (155 hattı 112 çatısında birleşmiştir):";
     div.appendChild(info);
 
     const bar = document.createElement("div");
@@ -318,7 +343,7 @@
 
     div.appendChild(bar);
     chat.appendChild(div);
-    div.scrollIntoView({ behavior: "smooth", block: "end" });
+    scrollChatToBottom(true);
   }
 
   function addEditedImageBubble(replyText, imageDataUrl, previousImageDataUrl) {
@@ -362,7 +387,7 @@
 
     div.appendChild(bar);
     chat.appendChild(div);
-    div.scrollIntoView({ behavior: "smooth", block: "end" });
+    scrollChatToBottom(true);
   }
 
   function addSongBubble() {
@@ -386,7 +411,7 @@
     div.appendChild(link);
 
     chat.appendChild(div);
-    div.scrollIntoView({ behavior: "smooth", block: "end" });
+    scrollChatToBottom(true);
     say(textNode.textContent);
   }
 
@@ -397,8 +422,9 @@
         ? item.parts.map((p) => p.text || "").join("").trim()
         : "";
       if (!text) return;
-      addBubble(text, item.role === "user" ? "user" : "");
+      addBubble(text, item.role === "user" ? "user" : "", false);
     });
+    scrollChatToBottom(false);
   }
 
   async function sendPhotoshopEdit(instructionText, imageBase64, mimeType = "image/png", preset = "") {
@@ -416,32 +442,45 @@
       }
     }
 
-    const response = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "photoshop-edit",
-        instruction: String(instructionText || "").trim(),
-        preset,
-        imageBase64: base64,
-        mimeType: mime,
-      }),
-    });
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 45000) : null;
 
-    const rawText = await response.text();
-    let data = null;
-    try { data = rawText ? JSON.parse(rawText) : null; } catch (_) { data = null; }
+    try {
+      const response = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller ? controller.signal : undefined,
+        body: JSON.stringify({
+          action: "photoshop-edit",
+          instruction: String(instructionText || "").trim(),
+          preset,
+          imageBase64: base64,
+          mimeType: mime,
+        }),
+      });
 
-    if (!response.ok || !data || data.ok === false || !data.imageDataUrl) {
-      const errMsg =
-        (data && data.error) ||
-        "Model görsel çıktısı üretmedi veya işlem tamamlanamadı.";
-      throw new Error(String(errMsg).slice(0, 260));
+      const rawText = await response.text();
+      let data = null;
+      try { data = rawText ? JSON.parse(rawText) : null; } catch (_) { data = null; }
+
+      if (!response.ok || !data || data.ok === false || !data.imageDataUrl) {
+        const errMsg =
+          (data && data.error) ||
+          "Model görsel çıktısı üretmedi veya işlem tamamlanamadı.";
+        throw new Error(String(errMsg).slice(0, 260));
+      }
+
+      lastEditedImageDataUrl = data.imageDataUrl;
+      addEditedImageBubble(data.reply, data.imageDataUrl, prevDataUrl);
+      return data;
+    } catch (err) {
+      if (err?.name === "AbortError") {
+        throw new Error("Görsel düzenleme zaman aşımına uğradı.");
+      }
+      throw err;
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
-
-    lastEditedImageDataUrl = data.imageDataUrl;
-    addEditedImageBubble(data.reply, data.imageDataUrl, prevDataUrl);
-    return data;
   }
 
   async function askNexus(userMessage) {
@@ -449,9 +488,7 @@
       throw new Error("Tarayıcı fetch desteğini engelliyor.");
     }
 
-    chatHistory.push({ role: "user", parts: [{ text: userMessage }] });
-    chatHistory = chatHistory.slice(-20);
-
+    const requestHistory = chatHistory.slice(-8);
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     const timeoutId = controller ? setTimeout(() => controller.abort(), 30000) : null;
     const isFounderMother = /gamze\s*bulluk/i.test(knownUserName);
@@ -465,7 +502,7 @@
         userRole: isFounderMother ? "founder_mother" : "guest",
         character: document.body.dataset.nexusCharacter || selectedVoice,
         voiceActive: document.body.dataset.nexusVoiceActive === "true",
-        history: chatHistory.slice(-8),
+        history: [...requestHistory, { role: "user", parts: [{ text: userMessage }] }],
       };
 
       if (attachedImage && attachedImage.base64) {
@@ -480,14 +517,11 @@
         body: JSON.stringify(payload),
       });
 
-      if (timeoutId) clearTimeout(timeoutId);
-
       const rawText = await response.text();
       let data = null;
       try { data = rawText ? JSON.parse(rawText) : null; } catch (_) { data = null; }
 
       if (!response.ok || (data && data.ok === false)) {
-        chatHistory.pop();
         const retrySec = Number(data?.retryAfterSec || 0);
         const baseErr =
           data?.error?.message ||
@@ -513,11 +547,13 @@
 
       reply = reply.trim();
       if (!reply && !data?.imageDataUrl) {
-        chatHistory.pop();
         throw new Error("Worker'dan boş yanıt döndü.");
       }
 
-      chatHistory.push({ role: "model", parts: [{ text: reply || "Görsel hazırlandı." }] });
+      chatHistory.push(
+        { role: "user", parts: [{ text: userMessage }] },
+        { role: "model", parts: [{ text: reply || "Görsel hazırlandı." }] }
+      );
       chatHistory = chatHistory.slice(-20);
       saveHistory();
 
@@ -527,12 +563,12 @@
         safetyMeta: data?.safetyMeta || null,
       };
     } catch (err) {
-      if (timeoutId) clearTimeout(timeoutId);
       if (err?.name === "AbortError") {
-        chatHistory.pop();
         throw new Error("İstek zaman aşımına uğradı.");
       }
       throw err;
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
   }
 
@@ -583,6 +619,7 @@
     }
 
     setStatus("NEXUS düşünüyor…");
+    setWorkingState(true);
     try {
       const result = await askNexus(text);
       const finalReply = appendNameToReply(result.reply);
@@ -601,12 +638,14 @@
     } catch (err) {
       setStatus(err?.status === 429 ? "Kota doldu (429)" : "Bağlantı hatası");
       addBubble("Hata: " + err.message, "");
+    } finally {
+      setWorkingState(false);
     }
   }
 
   function send(text = promptBox ? promptBox.value : "") {
     const clean = String(text || "").trim();
-    if (!clean) return;
+    if (!clean || isBusy) return;
     addBubble(clean, "user");
     if (promptBox) {
       promptBox.value = "";
@@ -633,6 +672,9 @@
     clearBtn.onclick = () => {
       chatHistory = [];
       lastEditedImageDataUrl = null;
+      attachedImage = null;
+      if (photoInput) photoInput.value = "";
+      if (attachInfo) attachInfo.textContent = "";
       saveHistory();
       if (chat) chat.innerHTML = "";
       setStatus("Temizlendi");
@@ -644,6 +686,10 @@
     photoInput.onchange = () => {
       const file = photoInput.files && photoInput.files[0];
       if (!file) return;
+      if (file.size > MAX_PHOTO_BYTES) {
+        setStatus("Görsel çok büyük (maks. 8 MB)");
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
         const result = String(reader.result || "");
@@ -666,8 +712,9 @@
   if (psRunBtn) {
     psRunBtn.onclick = async () => {
       const inst = psPrompt ? psPrompt.value.trim() : "";
-      if (!inst) return;
+      if (!inst || isBusy) return;
       setStatus("Görsel düzenleniyor…");
+      setWorkingState(true);
       try {
         await sendPhotoshopEdit(
           inst,
@@ -678,6 +725,8 @@
       } catch (err) {
         setStatus("Düzenleme hatası");
         addBubble("Hata: " + err.message, "");
+      } finally {
+        setWorkingState(false);
       }
     };
   }
