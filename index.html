@@ -907,12 +907,7 @@
 
   <footer class="nexus-footer" aria-label="Alt Bilgi">
     <div id="nexus-ad-bar" class="ad-grid">
-      <div id="nexus-ad-slot" class="ad-wrap">
-        <script>
-          window.atOptions = { key: "7b975014f25aed4660ed0ae6ef85ad30", format: "iframe", height: 50, width: 320, params: {} };
-        </script>
-        <script data-cfasync="false" src="about:blank" data-ad-disabled="false"></script>
-      </div>
+      <div id="nexus-ad-slot" class="ad-wrap" style="min-width:320px;min-height:50px;"></div>
       <div id="nexus-ad-slot-secondary" class="ad-wrap ad-wrap-300x250 is-open" aria-label="Sponsorlu Alan"></div>
     </div>
     <div class="footer-meta">
@@ -953,299 +948,72 @@
     </div>
   </div>
 
-  <!-- Reklam Montaj Scripti (Hatasiz Kapatilmis) -->
+  <!-- Reklam Montaj Scripti (Worker /ads-config + İzole Iframe + Social Bar) -->
   <script>
     (function () {
-      var ADSTERRA_BANNER_SLOTS = [
-        {
-          containerId: "nexus-ad-slot-secondary",
-          unitId: "32877966",
-          enabled: true,
-          key: "6e9d55c99df88992eb76144733b3d53b",
-          scriptSrc: "",
-          width: 300,
-          height: 250
-        }
-      ];
-      var ADSTERRA_SOCIAL_BAR = {
-        unitId: "32878092",
+      var WORKER_ADS_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev/ads-config";
+      var FALLBACK_ADS = {
         enabled: true,
-        scriptSrc: ""
+        banners: [
+          {
+            name: "320x50_1",
+            containerId: "nexus-ad-slot",
+            unitId: "32878091",
+            key: "7b975014f25aed4660ed0ae6ef85ad30",
+            scriptSrc: "https://bauval.org/22/7b975014f25aed4660ed0ae6ef85ad30",
+            width: 320,
+            height: 50
+          },
+          {
+            name: "300x250_1",
+            containerId: "nexus-ad-slot-secondary",
+            unitId: "32877966",
+            key: "6e9d55c99df88992eb76144733b3d53b",
+            scriptSrc: "https://bauval.org/22/6e9d55c99df88992eb76144733b3d53b",
+            width: 300,
+            height: 250
+          }
+        ],
+        socialBar: {
+          name: "SocialBar_1",
+          unitId: "32878092",
+          scriptSrc: "https://bauval.org/14/4a8842c21480706c85871529829c63d6"
+        }
       };
+
       function mountIframeSlot(cfg) {
-        if (!cfg || !cfg.enabled || !cfg.key || !cfg.scriptSrc) return;
-        var host = document.getElementById(cfg.containerId);
-        if (!host || host.dataset.nexusAdMounted === "1") return;
-        host.dataset.nexusAdMounted = "1";
+        if (!cfg || !cfg.key || !cfg.scriptSrc) return;
+        var containerId = cfg.containerId || (cfg.width === 300 ? "nexus-ad-slot-secondary" : "nexus-ad-slot");
+        var host = document.getElementById(containerId);
+        if (!host) return;
+        var w = Number(cfg.width) || 320;
+        var h = Number(cfg.height) || 50;
+        host.style.display = "flex";
+        host.style.minWidth = w + "px";
+        host.style.minHeight = h + "px";
+        if (host.dataset.nexusAdKey === cfg.key && host.querySelector("iframe")) return;
+        host.dataset.nexusAdKey = cfg.key;
+
         var iframe = document.createElement("iframe");
-        iframe.width = String(cfg.width);
-        iframe.height = String(cfg.height);
+        iframe.width = String(w);
+        iframe.height = String(h);
         iframe.scrolling = "no";
         iframe.frameBorder = "0";
+        iframe.setAttribute("data-ad-unit", cfg.name || "");
+        iframe.setAttribute("data-ad-id", cfg.unitId || "");
         iframe.style.border = "0";
-        iframe.style.width = cfg.width + "px";
-        iframe.style.height = cfg.height + "px";
+        iframe.style.width = w + "px";
+        iframe.style.height = h + "px";
         iframe.style.maxWidth = "100%";
         iframe.style.background = "transparent";
-        var docHtml = "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body>" + "<script>window.atOptions={key:'" + cfg.key + "',format:'iframe',height:" + cfg.height + ",width:" + cfg.width + ",params:{}};</" + "script>" + "<script data-cfasync='false' src='" + cfg.scriptSrc + "'></" + "script>
-<script id="nexus-v9-patch">
-(function () {
-  function syncFortuneDrawer(forcedType) {
-    var ft = document.getElementById("fortune-type");
-    var titleEl = document.getElementById("palm-drawer-title");
-    var handEl = document.getElementById("palm-hand");
-    var focusEl = document.getElementById("palm-focus");
-    var pickBtn = document.getElementById("palm-pick-btn");
-    var useBtn = document.getElementById("palm-use-current-btn");
-    var previewRow = document.querySelector(".palm-preview-row");
-    var zodiacEl = document.getElementById("nexus-zodiac-select");
-    if (!ft) return;
-    if (forcedType) ft.value = forcedType;
-    var val = ft.value || "El Falı";
 
-    var showHand = (val === "El Falı");
-    var showPhoto = (val === "El Falı" || val === "Kahve Falı");
-    var showFocus = (val !== "Burç Yorumu");
-    var showZodiac = (val === "Burç Yorumu");
+        var docHtml =
+          "<!doctype html><html><head><meta charset='utf-8'>" +
+          "<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body>" +
+          "<script>window.atOptions={key:'" + cfg.key + "',format:'iframe',height:" + h + ",width:" + w + ",params:{}};</" + "script>" +
+          "<script data-cfasync='false' src='" + cfg.scriptSrc + "'></" + "script>" +
+          "</body></html>";
 
-    if (handEl) handEl.style.display = showHand ? "" : "none";
-    if (focusEl) focusEl.style.display = showFocus ? "" : "none";
-    if (pickBtn) pickBtn.style.display = showPhoto ? "" : "none";
-    if (useBtn) useBtn.style.display = showPhoto ? "" : "none";
-    if (previewRow) previewRow.style.display = showPhoto ? "flex" : "none";
-    if (zodiacEl) zodiacEl.style.display = showZodiac ? "" : "none";
-
-    if (titleEl) {
-      var titleMap = {
-        "El Falı": "NEXUS El Falı (Eğlence & Rehber Amaçlı)",
-        "Kahve Falı": "NEXUS Kahve Falı (Fincan & Sembol Yorumu)",
-        "Tarot Falı": "NEXUS Tarot Falı (Kart Açılımı)",
-        "Burç Yorumu": "NEXUS Burç Yorumu (12 Burç Rehberi)"
-      };
-      titleEl.textContent = titleMap[val] || ("NEXUS " + val);
-    }
-  }
-
-  var ftEl = document.getElementById("fortune-type");
-  if (ftEl) {
-    ftEl.addEventListener("change", function () { syncFortuneDrawer(ftEl.value); });
-  }
-
-  // Intercept [data-bw-nav] in capture phase so non-fortune items never fall into palm-drawer
-  document.addEventListener("click", function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest("[data-bw-nav]") : null;
-    if (!btn) return;
-    var act = btn.getAttribute("data-bw-nav");
-    var palmDrawer = document.getElementById("palm-drawer");
-    var psPanel = document.getElementById("ps-panel");
-    var attachBar = document.getElementById("attach-bar");
-    var inputEl = document.getElementById("msg-input");
-    var sendEl = document.getElementById("send-btn");
-
-    function sendPrompt(q) {
-      if (inputEl && sendEl) {
-        inputEl.value = q;
-        sendEl.click();
-      }
-    }
-
-    if (act === "coffee-fortune" || act === "tarot-fortune" || act === "horoscope-fortune" || act === "palm") {
-      e.stopImmediatePropagation();
-      var mapType = {
-        "palm": "El Falı",
-        "coffee-fortune": "Kahve Falı",
-        "tarot-fortune": "Tarot Falı",
-        "horoscope-fortune": "Burç Yorumu"
-      };
-      syncFortuneDrawer(mapType[act]);
-      if (palmDrawer) {
-        palmDrawer.classList.add("active");
-        palmDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-      var sb = document.getElementById("bw-sidebar");
-      if (sb) sb.classList.add("collapsed");
-      return;
-    }
-
-    if (act === "navigation") {
-      e.stopImmediatePropagation();
-      var sbN = document.getElementById("bw-sidebar"); if (sbN) sbN.classList.add("collapsed");
-      sendPrompt("Adana Seyhan'dan Sarıçam'a en hızlı navigasyon rotası ve tahmini süre nedir?");
-      return;
-    }
-    if (act === "traffic") {
-      e.stopImmediatePropagation();
-      var sbT = document.getElementById("bw-sidebar"); if (sbT) sbN && sbN.classList.add("collapsed"); if (sbT) sbT.classList.add("collapsed");
-      sendPrompt("Adana güncel yol durumu, trafik yoğunluğu ve yol çalışması var mı?");
-      return;
-    }
-    if (act === "news") {
-      e.stopImmediatePropagation();
-      var sbH = document.getElementById("bw-sidebar"); if (sbH) sbH.classList.add("collapsed");
-      sendPrompt("Bugünün güncel Türkiye ve dünya haberlerini özetle.");
-      return;
-    }
-    if (act === "clothing-tryon") {
-      e.stopImmediatePropagation();
-      if (psPanel) psPanel.classList.add("active");
-      if (attachBar) attachBar.classList.add("active");
-      var psPrompt = document.getElementById("ps-prompt");
-      if (psPrompt) psPrompt.value = "Kişinin yüzünü, saçını ve ifadesini koruyarak referans kıyafeti doğal şekilde giydir";
-      var pe = document.getElementById("pick-extra-btn");
-      if (pe) pe.click();
-      var sbC = document.getElementById("bw-sidebar"); if (sbC) sbC.classList.add("collapsed");
-      return;
-    }
-  }, true);
-
-  // Clothing apply button inside Photoshop panel
-  var clothApplyBtn = document.getElementById("ps-cloth-apply-btn");
-  if (clothApplyBtn) {
-    clothApplyBtn.addEventListener("click", function () {
-      var psPrompt = document.getElementById("ps-prompt");
-      var psRun = document.getElementById("ps-run-btn");
-      if (psPrompt && !psPrompt.value.trim()) {
-        psPrompt.value = "Kişinin yüzünü ve ifadesini koruyarak referans kıyafeti giydir";
-      }
-      var pe = document.getElementById("pick-extra-btn");
-      var extraImg = document.getElementById("extra-chip");
-      if (extraImg && extraImg.style.display === "none" && pe) {
-        pe.click();
-        return;
-      }
-      if (psRun) psRun.click();
-    });
-  }
-
-  // Strict non-English speechSynthesis voice lock
-  if (typeof window.speechSynthesis !== "undefined") {
-    var origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
-    window.speechSynthesis.speak = function (utt) {
-      try {
-        var accentCode = "tr";
-        try { accentCode = localStorage.getItem("nexus_selected_accent_v1") || "tr"; } catch (_) {}
-        var langMap = {
-          tr: "tr-TR", ar: "ar-SA", en: "en-US", fr: "fr-FR", de: "de-DE",
-          es: "es-ES", it: "it-IT", ru: "ru-RU", ja: "ja-JP", ko: "ko-KR",
-          zh: "zh-CN", fa: "fa-IR", hi: "hi-IN", pt: "pt-PT", nl: "nl-NL",
-          sv: "sv-SE", el: "el-GR", az: "az-AZ"
-        };
-        var targetLang = langMap[accentCode] || "tr-TR";
-        var prefix = targetLang.split("-")[0].toLowerCase();
-        var voices = window.speechSynthesis.getVoices() || [];
-        var matched = voices.find(function (v) { return String(v.lang || "").toLowerCase() === targetLang.toLowerCase(); })
-          || voices.find(function (v) { return String(v.lang || "").toLowerCase().startsWith(prefix); });
-        if (utt) {
-          utt.lang = targetLang;
-          if (matched) {
-            utt.voice = matched;
-          } else if (accentCode !== "en" && utt.voice && /^en/i.test(String(utt.voice.lang || ""))) {
-            utt.voice = null;
-          }
-        }
-      } catch (_) {}
-      return origSpeak(utt);
-    };
-  }
-
-  // Include fortuneType & zodiacSign in fetch payloads to Worker
-  if (typeof window.fetch === "function") {
-    var origFetch = window.fetch.bind(window);
-    window.fetch = function (input, init) {
-      try {
-        if (init && init.method === "POST" && typeof init.body === "string" && init.body.indexOf('"query"') !== -1) {
-          var parsed = JSON.parse(init.body);
-          var ft = document.getElementById("fortune-type");
-          var zod = document.getElementById("nexus-zodiac-select");
-          if (ft && ft.value) parsed.fortuneType = ft.value;
-          if (zod && zod.style.display !== "none" && zod.value) parsed.zodiacSign = zod.value;
-          if (parsed.fortuneType === "Burç Yorumu" && parsed.zodiacSign && typeof parsed.query === "string") {
-            if (parsed.query.indexOf(parsed.zodiacSign) === -1) {
-              parsed.query = parsed.query + " (Burç: " + parsed.zodiacSign + ")";
-            }
-          }
-          init = Object.assign({}, init, { body: JSON.stringify(parsed) });
-        }
-      } catch (_) {}
-      return origFetch(input, init);
-    };
-  }
-
-  syncFortuneDrawer("El Falı");
-})();
-</script>
-
-</body>
-<script id="nexus-ads-reopen-v3">
-(function () {
-  try {
-    var slot1 = document.getElementById("nexus-ad-slot");
-    if (slot1) {
-      slot1.setAttribute("data-ad-unit", "320x50_1");
-      slot1.setAttribute("data-ad-id", "32878091");
-      slot1.style.display = "flex";
-    }
-    var slot2 = document.getElementById("nexus-ad-slot-secondary");
-    if (slot2) {
-      slot2.setAttribute("data-ad-unit", "300x250_1");
-      slot2.setAttribute("data-ad-id", "32877966");
-      slot2.classList.add("is-open");
-      slot2.style.display = "flex";
-    }
-    if (window.NEXUS_AD_UNITS) {
-      if (window.NEXUS_AD_UNITS.primary) window.NEXUS_AD_UNITS.primary.enabled = true;
-      if (Array.isArray(window.NEXUS_AD_UNITS.banners)) {
-        window.NEXUS_AD_UNITS.banners.forEach(function (b) { if (b) b.enabled = true; });
-      }
-      if (window.NEXUS_AD_UNITS.socialBar) window.NEXUS_AD_UNITS.socialBar.enabled = true;
-    }
-    window.NEXUS_REOPEN_ADS = function (opts) {
-      opts = opts || {};
-      var cfg = window.NEXUS_AD_UNITS || {};
-      var slots = [].concat(cfg.banners || []);
-      slots.forEach(function (s) {
-        if (!s || !s.containerId) return;
-        var host = document.getElementById(s.containerId);
-        if (!host) return;
-        host.style.display = "flex";
-        var key = (opts.keys && opts.keys[s.name]) || s.key;
-        var src = (opts.scripts && opts.scripts[s.name]) || s.scriptSrc;
-        if (!key || !src) return;
-        var iframe = document.createElement("iframe");
-        iframe.width = String(s.width || 320);
-        iframe.height = String(s.height || 50);
-        iframe.scrolling = "no";
-        iframe.frameBorder = "0";
-        iframe.style.border = "0";
-        iframe.style.maxWidth = "100%";
-        var html = "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent;}</style></head><body>" +
-          "<script>window.atOptions={key:'" + key + "',format:'iframe',height:" + (s.height || 50) + ",width:" + (s.width || 320) + ",params:{}};</" + "script>" +
-          "<script data-cfasync='false' src='" + src + "'></" + "script></body></html>";
-        host.innerHTML = "";
-        host.appendChild(iframe);
-        try {
-          var doc = iframe.contentWindow && iframe.contentWindow.document;
-          if (doc) { doc.open(); doc.write(html); doc.close(); }
-        } catch (_) {}
-      });
-      var sb = cfg.socialBar;
-      var sbSrc = (opts.scripts && opts.scripts.SocialBar_1) || (sb && sb.scriptSrc);
-      if (sb && sbSrc && !document.getElementById("nexus-ad-social-bar")) {
-        var el = document.createElement("script");
-        el.id = "nexus-ad-social-bar";
-        el.async = true;
-        el.setAttribute("data-cfasync", "false");
-        el.setAttribute("data-ad-unit", "SocialBar_1");
-        el.setAttribute("data-ad-id", sb.unitId || "32878092");
-        el.src = sbSrc;
-        document.body.appendChild(el);
-      }
-    };
-  } catch (_) {}
-})();
-</script>
-
-</html>";
         host.innerHTML = "";
         host.appendChild(iframe);
         try {
@@ -1253,29 +1021,58 @@
           if (idoc) { idoc.open(); idoc.write(docHtml); idoc.close(); }
         } catch (_) {}
       }
-function mountSocialBar(cfg) {
-        if (!cfg || !cfg.enabled || !cfg.scriptSrc || document.getElementById("nexus-ad-social-bar")) return;
+
+      function mountSocialBar(sb) {
+        if (!sb || !sb.scriptSrc || document.getElementById("nexus-ad-social-bar")) return;
         var s = document.createElement("script");
         s.id = "nexus-ad-social-bar";
         s.async = true;
         s.setAttribute("data-cfasync", "false");
-        s.src = cfg.scriptSrc;
+        s.setAttribute("data-ad-unit", sb.name || "SocialBar_1");
+        s.setAttribute("data-ad-id", sb.unitId || "32878092");
+        s.src = sb.scriptSrc;
         document.body.appendChild(s);
       }
-      function initAds() {
-        ADSTERRA_BANNER_SLOTS.forEach(mountIframeSlot);
-        mountSocialBar(ADSTERRA_SOCIAL_BAR);
+
+      function applyAdsConfig(ads) {
+        if (!ads || ads.enabled === false) return;
+        window.NEXUS_AD_UNITS = ads;
+        var banners = Array.isArray(ads.banners) ? ads.banners : FALLBACK_ADS.banners;
+        banners.forEach(function (b, i) {
+          var mapped = Object.assign({}, b);
+          if (!mapped.containerId) {
+            mapped.containerId = (mapped.width === 300 || i === 1) ? "nexus-ad-slot-secondary" : "nexus-ad-slot";
+          }
+          mountIframeSlot(mapped);
+        });
+        mountSocialBar(ads.socialBar || FALLBACK_ADS.socialBar);
       }
+
       var toggle300Btn = document.getElementById("toggle-300-btn");
       var slot300 = document.getElementById("nexus-ad-slot-secondary");
       if (toggle300Btn && slot300) {
+        toggle300Btn.textContent = slot300.classList.contains("is-open") ? "300x250 Bandı: Açık" : "300x250 Bandı: Kapalı";
         toggle300Btn.addEventListener("click", function () {
           var open = slot300.classList.toggle("is-open");
           toggle300Btn.textContent = open ? "300x250 Bandı: Açık" : "300x250 Bandı: Kapalı";
         });
       }
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(initAds, 450); });
-      else setTimeout(initAds, 450);
+
+      function bootAds() {
+        applyAdsConfig(FALLBACK_ADS);
+        if (typeof fetch === "function") {
+          fetch(WORKER_ADS_URL, { cache: "no-store" })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) { if (j && j.ok && j.ads) applyAdsConfig(j.ads); })
+            .catch(function () {});
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () { setTimeout(bootAds, 200); });
+      } else {
+        setTimeout(bootAds, 200);
+      }
     })();
   </script>
 <style id="nexus-left-menu-fix">
