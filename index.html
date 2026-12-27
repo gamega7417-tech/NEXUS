@@ -255,9 +255,10 @@
       top: 56%;
       width: min(860px, 94vw);
       height: 220px;
-      transform: translateX(-50%);
-      background: radial-gradient(ellipse at center, rgba(239, 68, 68, 0.24) 0%, rgba(239, 68, 68, 0.08) 45%, transparent 75%);
-      filter: blur(18px);
+      transform: translate3d(-50%, 0, 0);
+      background: radial-gradient(ellipse at center, rgba(239, 68, 68, 0.22) 0%, rgba(239, 68, 68, 0.07) 45%, transparent 75%);
+      filter: blur(14px);
+      will-change: transform;
     }
     #nexus-bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
     header { position: relative; z-index: 35; }
@@ -475,6 +476,25 @@
       scrollbar-width: thin;
       scrollbar-color: rgba(239,68,68,0.45) transparent;
     }
+  
+    img.msg-thumb, .chip img, .palm-preview-img {
+      image-orientation: from-image;
+      object-fit: cover;
+      max-width: 100%;
+    }
+    .msg-thumb {
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      background: #09090d;
+    }
+    .nexus-splash, .nexus-splash.done {
+      display: none !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
   </style>
 </head>
 <body>
@@ -485,7 +505,7 @@
   <div id="nexus-splash" class="nexus-splash" aria-hidden="true">
     <div class="splash-ring"></div>
     <div class="splash-core">
-      <span class="nexus-emblem lg" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGradV7" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlowV7" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.55)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGradV7)" filter="url(#nxGlowV7)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGradV7)" filter="url(#nxGlowV7)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGradV7)" filter="url(#nxGlowV7)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#fff1f2" stroke-width="2" opacity="0.75"/></svg></span>
+      <span class="nexus-emblem lg" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGrad_1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlow_1" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.55)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_1)" filter="url(#nxGlow_1)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_1)" filter="url(#nxGlow_1)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGrad_1)" filter="url(#nxGlow_1)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#fff1f2" stroke-width="2" opacity="0.75"/></svg></span>
       <div class="splash-brand">NEXUS GB</div>
       <div class="splash-slogan">Sessiz güç. Keskin zekâ.</div>
     </div>
@@ -494,10 +514,10 @@
   <!-- Ust Bar (Sade & Temiz) -->
   <header>
     <div class="brand">
-      <span class="nexus-emblem" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGradV7" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlowV7" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.55)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGradV7)" filter="url(#nxGlowV7)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGradV7)" filter="url(#nxGlowV7)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGradV7)" filter="url(#nxGlowV7)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#fff1f2" stroke-width="2" opacity="0.75"/></svg></span>
+      <span class="nexus-emblem" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGrad_2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlow_2" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.55)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#fff1f2" stroke-width="2" opacity="0.75"/></svg></span>
       <div>
         <div>NEXUS</div>
-        <div id="build-label" class="brand-sub">GB • 2026.12-v8-red-menu-pro</div>
+        <div id="build-label" class="brand-sub">GB • 2026.12-v8.1-imgfix</div>
       </div>
     </div>
     <div class="header-actions">
@@ -524,7 +544,7 @@
     <aside id="bw-sidebar" class="bw-sidebar collapsed" aria-label="Sohbet Menüsü">
       <div class="bw-sb-top">
         <div class="bw-sb-brand">
-          <span class="nexus-emblem sm" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGradV7" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlowV7" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.55)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGradV7)" filter="url(#nxGlowV7)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGradV7)" filter="url(#nxGlowV7)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGradV7)" filter="url(#nxGlowV7)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#fff1f2" stroke-width="2" opacity="0.75"/></svg></span>
+          <span class="nexus-emblem sm" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGrad_3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlow_3" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.55)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_3)" filter="url(#nxGlow_3)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_3)" filter="url(#nxGlow_3)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGrad_3)" filter="url(#nxGlow_3)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#fff1f2" stroke-width="2" opacity="0.75"/></svg></span>
           <span>NEXUS Menü</span>
         </div>
         <div style="display:flex;gap:4px;">
@@ -802,7 +822,7 @@
         <div class="voice-pulse-ring outer"></div>
         <div class="voice-pulse-ring"></div>
         <div class="voice-core-wrap">
-          <span class="nexus-emblem lg" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGradV7" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlowV7" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.55)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGradV7)" filter="url(#nxGlowV7)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGradV7)" filter="url(#nxGlowV7)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGradV7)" filter="url(#nxGlowV7)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#fff1f2" stroke-width="2" opacity="0.75"/></svg></span>
+          <span class="nexus-emblem lg" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGrad_4" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlow_4" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.55)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_4)" filter="url(#nxGlow_4)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_4)" filter="url(#nxGlow_4)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGrad_4)" filter="url(#nxGlow_4)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#fff1f2" stroke-width="2" opacity="0.75"/></svg></span>
         </div>
       </div>
       <div class="voice-wave-bars" aria-hidden="true">
@@ -1178,7 +1198,7 @@
         messages: Object.assign({}, FALLBACK_CFG.messages, RAW_CFG.messages || {})
       });
 
-      var EMBLEM_SM_HTML = '<span class="nexus-emblem sm" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGradV7" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlowV7" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.55)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGradV7)" filter="url(#nxGlowV7)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGradV7)" filter="url(#nxGlowV7)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGradV7)" filter="url(#nxGlowV7)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#fff1f2" stroke-width="2" opacity="0.75"/></svg></span>';
+      var EMBLEM_SM_HTML = '<span class="nexus-emblem sm" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGrad_5" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlow_5" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.55)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_5)" filter="url(#nxGlow_5)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_5)" filter="url(#nxGlow_5)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGrad_5)" filter="url(#nxGlow_5)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#fff1f2" stroke-width="2" opacity="0.75"/></svg></span>';
 
       var chatEl = document.getElementById("chat");
       var inputEl = document.getElementById("msg-input");
@@ -1552,6 +1572,46 @@
         if (voiceCallModal) voiceCallModal.classList.remove("open"); setStatus("Hazır");
       }
 
+
+      function normalizeImageFile(file, maxDim, cb) {
+        if (!file) return cb(null);
+        var limit = maxDim || Number(CFG.maxImageDimension) || 1280;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var rawUrl = String(reader.result || "");
+          if (!rawUrl || rawUrl.length > MAX_BASE64_CHARS) {
+            return cb({ dataUrl: rawUrl, base64: (rawUrl.split(",")[1] || ""), mimeType: file.type || "image/jpeg" });
+          }
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var w = img.naturalWidth || img.width || 1;
+              var h = img.naturalHeight || img.height || 1;
+              var scale = Math.min(1, limit / Math.max(w, h));
+              var tw = Math.max(1, Math.round(w * scale));
+              var th = Math.max(1, Math.round(h * scale));
+              var c = document.createElement("canvas");
+              c.width = tw; c.height = th;
+              var ctx = c.getContext("2d");
+              if (!ctx) return cb({ dataUrl: rawUrl, base64: (rawUrl.split(",")[1] || ""), mimeType: file.type || "image/jpeg" });
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = "high";
+              ctx.drawImage(img, 0, 0, tw, th);
+              var mime = (file.type === "image/png") ? "image/png" : "image/jpeg";
+              var outUrl = c.toDataURL(mime, mime === "image/jpeg" ? 0.88 : undefined);
+              cb({ dataUrl: outUrl, base64: (outUrl.split(",")[1] || ""), mimeType: mime });
+            } catch (e) {
+              cb({ dataUrl: rawUrl, base64: (rawUrl.split(",")[1] || ""), mimeType: file.type || "image/jpeg" });
+            }
+          };
+          img.onerror = function () {
+            cb({ dataUrl: rawUrl, base64: (rawUrl.split(",")[1] || ""), mimeType: file.type || "image/jpeg" });
+          };
+          img.src = rawUrl;
+        };
+        reader.readAsDataURL(file);
+      }
+
       async function callWorker(payload) {
         var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
         activeReqController = controller;
@@ -1674,16 +1734,14 @@
       if (imgFileEl) {
         imgFileEl.addEventListener("change", function () {
           var f = imgFileEl.files && imgFileEl.files[0]; imgFileEl.value = ""; if (!f) return;
-          var r = new FileReader();
-          r.onload = function () {
-            var dataUrl = String(r.result || "");
-            attachedMainImg = { dataUrl: dataUrl, base64: (dataUrl.split(",")[1] || ""), mimeType: f.type || "image/jpeg" };
-            if (mainChipImg) mainChipImg.src = dataUrl;
+          normalizeImageFile(f, CFG.maxImageDimension, function (norm) {
+            if (!norm || !norm.dataUrl) return;
+            attachedMainImg = norm;
+            if (mainChipImg) mainChipImg.src = norm.dataUrl;
             if (mainChip) mainChip.style.display = "inline-flex";
             if (attachBar) attachBar.classList.add("active");
             setStatus("Görsel hazır");
-          };
-          r.readAsDataURL(f);
+          });
         });
       }
       if (clearMainBtn) clearMainBtn.addEventListener("click", function () { attachedMainImg = null; if (mainChip) mainChip.style.display = "none"; if (attachBar) attachBar.classList.remove("active"); });
@@ -1849,16 +1907,14 @@
         pickExtraBtn.addEventListener("click", function () { extraImgFileEl.click(); });
         extraImgFileEl.addEventListener("change", function () {
           var f = extraImgFileEl.files && extraImgFileEl.files[0]; extraImgFileEl.value = ""; if (!f) return;
-          var r = new FileReader();
-          r.onload = function () {
-            var dataUrl = String(r.result || "");
-            attachedExtraImg = { dataUrl: dataUrl, base64: (dataUrl.split(",")[1] || ""), mimeType: f.type || "image/jpeg" };
-            if (extraChipImg) extraChipImg.src = dataUrl;
+          normalizeImageFile(f, CFG.maxImageDimension, function (norm) {
+            if (!norm || !norm.dataUrl) return;
+            attachedExtraImg = norm;
+            if (extraChipImg) extraChipImg.src = norm.dataUrl;
             if (extraChip) extraChip.style.display = "inline-flex";
             if (attachBar) attachBar.classList.add("active");
             setStatus("Kıyafet referansı hazır");
-          };
-          r.readAsDataURL(f);
+          });
         });
       }
       if (clearExtraBtn) {
@@ -1877,13 +1933,11 @@
         palmPickBtn.addEventListener("click", function () { palmFileEl.click(); });
         palmFileEl.addEventListener("change", function () {
           var f = palmFileEl.files && palmFileEl.files[0]; palmFileEl.value = ""; if (!f) return;
-          var r = new FileReader();
-          r.onload = function () {
-            var dataUrl = String(r.result || "");
-            attachedPalmImg = { dataUrl: dataUrl, base64: (dataUrl.split(",")[1] || ""), mimeType: f.type || "image/jpeg" };
-            setPalmPreview(dataUrl, f.name + " seçildi");
-          };
-          r.readAsDataURL(f);
+          normalizeImageFile(f, CFG.maxImageDimension, function (norm) {
+            if (!norm || !norm.dataUrl) return;
+            attachedPalmImg = norm;
+            setPalmPreview(norm.dataUrl, f.name + " seçildi");
+          });
         });
       }
       if (palmUseCurrentBtn) {
