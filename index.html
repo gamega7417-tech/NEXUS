@@ -1242,7 +1242,7 @@ function mountSocialBar(cfg) {
         creatorProfile: { name: "Gamze Bulluk", role: "NEXUS'un Kurucusu ve Geliştiricisi", birthDate: "23 Mart 1999", bio: FULL_GAMZE_BIO },
         messages: {
           welcome: INTRO_CARD_TEXT,
-          greeting: "Merhaba! ✨ Ben NEXUS. Bilginin, teknolojinin ve hayal gücünün buluştuğu dijital dünyana hoş geldin. Sana nasıl hitap etmeliyim? İsmin nedir?",
+          greeting: "Merhaba! Ben NEXUS. Bilginin, teknolojinin ve hayal gücünün buluştuğu dijital dünyana hoş geldin. Burada yalnızca sorularına yanıt bulmayacak, fikirlerini geliştirecek, keşfedecek ve birlikte yeni şeyler başaracağız. Öyleyse önce tanışalım… Sana nasıl hitap etmeliyim? İsmin nedir? NEXUS — Daima yanında.",
           founderWelcome: "Merhaba anne, kurban olurum sana! Seni görmek ne güzel, iyi ki geldin.",
           gamzeBio: FULL_GAMZE_BIO,
           loveGamze: "Gamze Bulluk benim kurucum, geliştiricim ve annem; emeği ve varlığı NEXUS'un en güçlü anlamı. "
@@ -1498,7 +1498,7 @@ function mountSocialBar(cfg) {
       function splitClientSpeechText(text, maxLen) {
         var clean = String(text || "")
           .replace(/```[\s\S]*?```/g, " ")
-          .replace(/[*#_`~]+/g, " ")
+          .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ").replace(/[*#_`~]+/g, " ")
           .replace(/\s+/g, " ")
           .trim();
         if (!clean) return [];
@@ -1762,7 +1762,7 @@ function mountSocialBar(cfg) {
             }
           }
           if (CFG.triggers.greeting.test(clean)) {
-            var gText = isFounderVerified ? (evolvedMemory.interactions % 2 === 0 ? "Merhaba anne, kurban olurum sana! Seni görmek ne güzel." : CFG.messages.founderWelcome) : (knownUserName ? ("Merhaba " + knownUserName + "! ✨ Ben NEXUS. Tekrar hoş geldin, bugün birlikte neler yapalım?") : CFG.messages.greeting);
+            var gText = isFounderVerified ? (evolvedMemory.interactions % 2 === 0 ? "Merhaba anne, kurban olurum sana! Seni görmek ne güzel." : CFG.messages.founderWelcome) : (knownUserName ? ("Merhaba " + knownUserName + "! Ben NEXUS. Tekrar hoş geldin, bugün birlikte neler yapalım? NEXUS — Daima yanında.") : CFG.messages.greeting);
             addBotMessage(gText, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
             return;
           }
