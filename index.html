@@ -555,28 +555,8 @@
 
 
 
-<style id="nexus-v8-7-final-fix">
-  .welcome-card {
-    display: block !important;
-    color: #f4f4f5 !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    border: 1.5px solid #ef4444 !important;
-    background: linear-gradient(145deg, rgba(24, 10, 12, 0.96), rgba(10, 10, 15, 0.98)) !important;
-    box-shadow: 0 12px 32px rgba(239, 68, 68, 0.18) !important;
-  }
-  .welcome-card-title, .welcome-card-sign { color: #ef4444 !important; font-weight: 900 !important; }
-  .welcome-card {
-    display: block !important;
-    border: 1.5px solid #ef4444 !important;
-    background: linear-gradient(145deg, rgba(34, 8, 10, 0.98), rgba(10, 10, 14, 0.99)) !important;
-    box-shadow: 0 12px 32px rgba(239, 68, 68, 0.18) !important;
-  }
-  .welcome-card::before {
-    background: linear-gradient(90deg, transparent, #ef4444, #dc2626, #ef4444, transparent) !important;
-  }
-
-  .bw-shell { flex-direction: row !important; }
+<style id="nexus-left-menu-locked">
+  .bw-shell { display: flex !important; flex-direction: row !important; }
   .bw-rail {
     position: fixed !important;
     left: 0 !important;
@@ -602,12 +582,9 @@
     border-right: 1.5px solid #ef4444 !important;
     box-shadow: 16px 0 42px rgba(0, 0, 0, 0.85) !important;
     transform: translateX(0) !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    pointer-events: auto !important;
   }
   .bw-sidebar.collapsed {
-    transform: translateX(-125%) !important;
+    transform: translateX(-120%) !important;
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
@@ -617,94 +594,7 @@
     margin-right: 0 !important;
     width: calc(100% - 56px) !important;
   }
-  .bw-chat-row.active, .bw-nav-item.active {
-    background: rgba(239, 68, 68, 0.22) !important;
-    border-color: #ef4444 !important;
-  }
 </style>
-
-
-<style id="nexus-voice-modal-top">
-  .voice-modal-backdrop.open {
-    display: flex !important;
-    z-index: 999999 !important;
-  }
-</style>
-
-
-<style id="nexus-left-menu-and-intro-fix">
-  .bw-shell { flex-direction: row !important; }
-  .bw-rail {
-    position: fixed !important;
-    left: 0 !important;
-    right: auto !important;
-    top: 60px !important;
-    bottom: 0 !important;
-    width: 56px !important;
-    z-index: 95 !important;
-  }
-  .bw-sidebar {
-    position: fixed !important;
-    left: 56px !important;
-    right: auto !important;
-    top: 60px !important;
-    bottom: 0 !important;
-    width: 315px !important;
-    max-width: calc(100vw - 56px) !important;
-    z-index: 100 !important;
-    transform: translateX(0) !important;
-  }
-  .bw-sidebar.collapsed {
-    transform: translateX(-125%) !important;
-    opacity: 0 !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-  .bw-main {
-    margin-left: 56px !important;
-    margin-right: 0 !important;
-    width: calc(100% - 56px) !important;
-  }
-  .voice-modal-backdrop.open {
-    display: flex !important;
-    z-index: 999999 !important;
-  }
-</style>
-
-
-<style id="nexus-left-drawer-only">
-  .bw-shell { flex-direction: row !important; }
-  .bw-rail {
-    position: fixed !important;
-    left: 0 !important;
-    right: auto !important;
-    top: 60px !important;
-    bottom: 0 !important;
-    z-index: 95 !important;
-  }
-  .bw-sidebar {
-    position: fixed !important;
-    left: 54px !important;
-    right: auto !important;
-    top: 60px !important;
-    bottom: 0 !important;
-    z-index: 100 !important;
-    transform: translateX(0) !important;
-    transition: transform 0.2s ease, opacity 0.2s ease, visibility 0.2s ease !important;
-  }
-  .bw-sidebar.collapsed {
-    transform: translateX(-115%) !important;
-    opacity: 0 !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-  .bw-main {
-    margin-left: 54px !important;
-    margin-right: 0 !important;
-    width: calc(100% - 54px) !important;
-  }
-</style>
-
 </head>
 <body>
   <div class="nexus-circuit-bg" aria-hidden="true"></div>
@@ -726,7 +616,7 @@
       <span class="nexus-emblem" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGrad_2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlow_2" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.65)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#ef4444" stroke-width="2.2" opacity="0.85"/></svg></span>
       <div>
         <div>NEXUS</div>
-        <div id="build-label" class="brand-sub">GB • 2026.12-v8.15-fluent</div>
+        <div id="build-label" class="brand-sub">GB • 2026.12-v8.17-left-menu</div>
       </div>
     </div>
     <div class="header-actions">
@@ -799,50 +689,50 @@
         <span class="bw-nav-left"><span>🔊</span><span id="voice-btn-label">Ses: Açık</span></span>
       </button>
       <button class="bw-nav-item" type="button" data-bw-nav="clothing">
-        <span class="bw-nav-left"><span></span><span>Kıyafet Referansı</span></span>
+        <span class="bw-nav-left"><span>👗</span><span>Kıyafet Referansı</span></span>
       </button>
       <button class="bw-nav-item" type="button" data-bw-nav="export-mem">
-        <span class="bw-nav-left"><span></span><span>Hafıza Yedekle</span></span>
+        <span class="bw-nav-left"><span>💾</span><span>Hafıza Yedekle</span></span>
       </button>
       <button class="bw-nav-item" type="button" data-bw-nav="import-mem">
-        <span class="bw-nav-left"><span></span><span>Hafıza Yükle</span></span>
+        <span class="bw-nav-left"><span>📂</span><span>Hafıza Yükle</span></span>
       </button>
       <button class="bw-nav-item" type="button" data-bw-nav="attach-main">
-        <span class="bw-nav-left"><span></span><span>Görsel Ekle</span></span>
+        <span class="bw-nav-left"><span>🖼️</span><span>Görsel Ekle</span></span>
       </button>
       <button class="bw-nav-item" type="button" data-bw-nav="toggle-300">
-        <span class="bw-nav-left"><span></span><span>300x250 Bandı</span></span>
+        <span class="bw-nav-left"><span>📐</span><span>300x250 Bandı</span></span>
       </button>
       <div class="bw-sec-title" style="cursor:default;"><span> Ek Araçlar</span></div>
       <button class="bw-nav-item" type="button" data-bw-nav="quick-retouch">
-        <span class="bw-nav-left"><span></span><span>Doğal Rötuş</span></span>
+        <span class="bw-nav-left"><span>✨</span><span>Doğal Rötuş</span></span>
       </button>
       <button class="bw-nav-item" type="button" data-bw-nav="quick-studio-light">
-        <span class="bw-nav-left"><span></span><span>Stüdyo Işığı</span></span>
+        <span class="bw-nav-left"><span>💡</span><span>Stüdyo Işığı</span></span>
       </button>
       <button class="bw-nav-item" type="button" data-bw-nav="founder-bio">
-        <span class="bw-nav-left"><span></span><span>Kurucu Bilgisi</span></span>
+        <span class="bw-nav-left"><span>👑</span><span>Kurucu Bilgisi</span></span>
       </button>
       <button class="bw-nav-item" type="button" data-bw-nav="clear-chat">
-        <span class="bw-nav-left"><span></span><span>Sohbeti Temizle</span></span>
+        <span class="bw-nav-left"><span>🗑️</span><span>Sohbeti Temizle</span></span>
       </button>
       <a class="bw-nav-item" href="https://gamega7417-tech.github.io/NEXUS/" target="_blank" rel="noopener noreferrer">
-        <span class="bw-nav-left"><span></span><span>NEXUS GitHub Pages</span></span>
+        <span class="bw-nav-left"><span>🔗</span><span>NEXUS GitHub Pages</span></span>
       </a>
       <a class="bw-nav-item" href="https://tr.linkedin.com/in/gamze-bolluk-1a48a6379" target="_blank" rel="noopener noreferrer">
-        <span class="bw-nav-left"><span></span><span>LinkedIn</span></span>
+        <span class="bw-nav-left"><span>💼</span><span>LinkedIn</span></span>
       </a>
 
       
       <div class="bw-sec-title" style="cursor:default;"><span> Hızlı Eylemler</span></div>
       <button class="bw-nav-item" type="button" data-bw-nav="accent">
-        <span class="bw-nav-left"><span></span><span>Aksan &amp; Dil Ayarı</span></span>
+        <span class="bw-nav-left"><span>🗣️</span><span>Aksan &amp; Dil Ayarı</span></span>
       </button>
       <button class="bw-nav-item" type="button" data-bw-nav="memory">
-        <span class="bw-nav-left"><span></span><span>Hafıza &amp; Kurallar</span></span>
+        <span class="bw-nav-left"><span>📌</span><span>Hafıza &amp; Kurallar</span></span>
       </button>
       <button class="bw-nav-item" type="button" data-bw-nav="studio">
-        <span class="bw-nav-left"><span></span><span>Görsel Stüdyosu (PS)</span></span>
+        <span class="bw-nav-left"><span>🎛️</span><span>Görsel Stüdyosu (PS)</span></span>
       </button>
 
       <div id="bw-chatlist-toggle" class="bw-sec-title">
@@ -1378,7 +1268,7 @@
         creatorProfile: { name: "Gamze Bulluk", role: "NEXUS'un Kurucusu ve Geliştiricisi", birthDate: "23 Mart 1999", bio: FULL_GAMZE_BIO },
         messages: {
           welcome: INTRO_CARD_TEXT,
-          greeting: "Merhaba, ben Nexus! Bugün aklında ne var, nasıl yardımcı olayım — adın ne?",
+          greeting: "Selam canım, ben Nexus! Bugün birlikte neler yapalım, nasıl yardımcı olayım — adın ne?",
           founderWelcome: "Merhaba anne, seni görmek ne güzel! Bugün birlikte neler üretelim?",
           gamzeBio: FULL_GAMZE_BIO,
           loveGamze: "Gamze Bulluk benim kurucum, geliştiricim ve annem; emeği ve varlığı NEXUS'un en güçlü anlamı. "
@@ -1681,7 +1571,7 @@
           if (!part) { nextChunk(); return; }
           var u = new SpeechSynthesisUtterance(part);
           u.lang = profile.lang;
-          u.rate = accentOverride ? profile.rate : (Number(CFG.voiceRate) || profile.rate);
+          u.rate = accentOverride ? profile.rate : Math.min(1.15, Math.max(0.95, Number(CFG.voiceRate) || 1.08));
           u.pitch = profile.pitch;
           var v = pickVoice(profile.lang);
           if (v) u.voice = v;
