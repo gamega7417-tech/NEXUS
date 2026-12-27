@@ -882,7 +882,7 @@
         <script>
           window.atOptions = { key: "7b975014f25aed4660ed0ae6ef85ad30", format: "iframe", height: 50, width: 320, params: {} };
         </script>
-        <script data-cfasync="false" src="about:blank" data-ad-disabled="true"></script>
+        <script data-cfasync="false" src="about:blank" data-ad-disabled="false"></script>
       </div>
       <div id="nexus-ad-slot-secondary" class="ad-wrap ad-wrap-300x250" aria-label="Sponsorlu Alan"></div>
     </div>
@@ -1146,7 +1146,77 @@
 })();
 </script>
 
-</body></html>";
+</body>
+<script id="nexus-ads-reopen-v3">
+(function () {
+  try {
+    var slot1 = document.getElementById("nexus-ad-slot");
+    if (slot1) {
+      slot1.setAttribute("data-ad-unit", "320x50_1");
+      slot1.setAttribute("data-ad-id", "32878091");
+      slot1.style.display = "flex";
+    }
+    var slot2 = document.getElementById("nexus-ad-slot-secondary");
+    if (slot2) {
+      slot2.setAttribute("data-ad-unit", "300x250_1");
+      slot2.setAttribute("data-ad-id", "32877966");
+      slot2.classList.add("is-open");
+      slot2.style.display = "flex";
+    }
+    if (window.NEXUS_AD_UNITS) {
+      if (window.NEXUS_AD_UNITS.primary) window.NEXUS_AD_UNITS.primary.enabled = true;
+      if (Array.isArray(window.NEXUS_AD_UNITS.banners)) {
+        window.NEXUS_AD_UNITS.banners.forEach(function (b) { if (b) b.enabled = true; });
+      }
+      if (window.NEXUS_AD_UNITS.socialBar) window.NEXUS_AD_UNITS.socialBar.enabled = true;
+    }
+    window.NEXUS_REOPEN_ADS = function (opts) {
+      opts = opts || {};
+      var cfg = window.NEXUS_AD_UNITS || {};
+      var slots = [].concat(cfg.banners || []);
+      slots.forEach(function (s) {
+        if (!s || !s.containerId) return;
+        var host = document.getElementById(s.containerId);
+        if (!host) return;
+        host.style.display = "flex";
+        var key = (opts.keys && opts.keys[s.name]) || s.key;
+        var src = (opts.scripts && opts.scripts[s.name]) || s.scriptSrc;
+        if (!key || !src) return;
+        var iframe = document.createElement("iframe");
+        iframe.width = String(s.width || 320);
+        iframe.height = String(s.height || 50);
+        iframe.scrolling = "no";
+        iframe.frameBorder = "0";
+        iframe.style.border = "0";
+        iframe.style.maxWidth = "100%";
+        var html = "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent;}</style></head><body>" +
+          "<script>window.atOptions={key:'" + key + "',format:'iframe',height:" + (s.height || 50) + ",width:" + (s.width || 320) + ",params:{}};</" + "script>" +
+          "<script data-cfasync='false' src='" + src + "'></" + "script></body></html>";
+        host.innerHTML = "";
+        host.appendChild(iframe);
+        try {
+          var doc = iframe.contentWindow && iframe.contentWindow.document;
+          if (doc) { doc.open(); doc.write(html); doc.close(); }
+        } catch (_) {}
+      });
+      var sb = cfg.socialBar;
+      var sbSrc = (opts.scripts && opts.scripts.SocialBar_1) || (sb && sb.scriptSrc);
+      if (sb && sbSrc && !document.getElementById("nexus-ad-social-bar")) {
+        var el = document.createElement("script");
+        el.id = "nexus-ad-social-bar";
+        el.async = true;
+        el.setAttribute("data-cfasync", "false");
+        el.setAttribute("data-ad-unit", "SocialBar_1");
+        el.setAttribute("data-ad-id", sb.unitId || "32878092");
+        el.src = sbSrc;
+        document.body.appendChild(el);
+      }
+    };
+  } catch (_) {}
+})();
+</script>
+
+</html>";
         host.innerHTML = "";
         host.appendChild(iframe);
         try {
@@ -2712,4 +2782,74 @@ function mountSocialBar(cfg) {
 </script>
 
 </body>
+
+<script id="nexus-ads-reopen-v3">
+(function () {
+  try {
+    var slot1 = document.getElementById("nexus-ad-slot");
+    if (slot1) {
+      slot1.setAttribute("data-ad-unit", "320x50_1");
+      slot1.setAttribute("data-ad-id", "32878091");
+      slot1.style.display = "flex";
+    }
+    var slot2 = document.getElementById("nexus-ad-slot-secondary");
+    if (slot2) {
+      slot2.setAttribute("data-ad-unit", "300x250_1");
+      slot2.setAttribute("data-ad-id", "32877966");
+      slot2.classList.add("is-open");
+      slot2.style.display = "flex";
+    }
+    if (window.NEXUS_AD_UNITS) {
+      if (window.NEXUS_AD_UNITS.primary) window.NEXUS_AD_UNITS.primary.enabled = true;
+      if (Array.isArray(window.NEXUS_AD_UNITS.banners)) {
+        window.NEXUS_AD_UNITS.banners.forEach(function (b) { if (b) b.enabled = true; });
+      }
+      if (window.NEXUS_AD_UNITS.socialBar) window.NEXUS_AD_UNITS.socialBar.enabled = true;
+    }
+    window.NEXUS_REOPEN_ADS = function (opts) {
+      opts = opts || {};
+      var cfg = window.NEXUS_AD_UNITS || {};
+      var slots = [].concat(cfg.banners || []);
+      slots.forEach(function (s) {
+        if (!s || !s.containerId) return;
+        var host = document.getElementById(s.containerId);
+        if (!host) return;
+        host.style.display = "flex";
+        var key = (opts.keys && opts.keys[s.name]) || s.key;
+        var src = (opts.scripts && opts.scripts[s.name]) || s.scriptSrc;
+        if (!key || !src) return;
+        var iframe = document.createElement("iframe");
+        iframe.width = String(s.width || 320);
+        iframe.height = String(s.height || 50);
+        iframe.scrolling = "no";
+        iframe.frameBorder = "0";
+        iframe.style.border = "0";
+        iframe.style.maxWidth = "100%";
+        var html = "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent;}</style></head><body>" +
+          "<script>window.atOptions={key:'" + key + "',format:'iframe',height:" + (s.height || 50) + ",width:" + (s.width || 320) + ",params:{}};</" + "script>" +
+          "<script data-cfasync='false' src='" + src + "'></" + "script></body></html>";
+        host.innerHTML = "";
+        host.appendChild(iframe);
+        try {
+          var doc = iframe.contentWindow && iframe.contentWindow.document;
+          if (doc) { doc.open(); doc.write(html); doc.close(); }
+        } catch (_) {}
+      });
+      var sb = cfg.socialBar;
+      var sbSrc = (opts.scripts && opts.scripts.SocialBar_1) || (sb && sb.scriptSrc);
+      if (sb && sbSrc && !document.getElementById("nexus-ad-social-bar")) {
+        var el = document.createElement("script");
+        el.id = "nexus-ad-social-bar";
+        el.async = true;
+        el.setAttribute("data-cfasync", "false");
+        el.setAttribute("data-ad-unit", "SocialBar_1");
+        el.setAttribute("data-ad-id", sb.unitId || "32878092");
+        el.src = sbSrc;
+        document.body.appendChild(el);
+      }
+    };
+  } catch (_) {}
+})();
+</script>
+
 </html>
