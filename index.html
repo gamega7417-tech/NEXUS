@@ -554,14 +554,23 @@
   </style>
 
 
-<style id="nexus-v8-6-red-menu-fix">
-  .welcome-card, .welcome-card-title, .welcome-card-sign, .voice-hint, #accent-drawer-title, #palm-drawer strong, .bot-head, #status {
+
+<style id="nexus-v8-7-final-fix">
+  .welcome-card, .welcome-card * {
     color: #ef4444 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
   }
   .welcome-card {
-    border-color: #ef4444 !important;
-    background: linear-gradient(145deg, rgba(28, 8, 10, 0.96), rgba(10, 10, 14, 0.98)) !important;
+    display: block !important;
+    border: 1.5px solid #ef4444 !important;
+    background: linear-gradient(145deg, rgba(34, 8, 10, 0.98), rgba(10, 10, 14, 0.99)) !important;
+    box-shadow: 0 12px 32px rgba(239, 68, 68, 0.18) !important;
   }
+  .welcome-card::before {
+    background: linear-gradient(90deg, transparent, #ef4444, #dc2626, #ef4444, transparent) !important;
+  }
+
   .bw-shell { flex-direction: row !important; }
   .bw-rail {
     position: fixed !important;
@@ -570,9 +579,10 @@
     top: 60px !important;
     bottom: 0 !important;
     width: 56px !important;
-    z-index: 70 !important;
-    background: #0b0b10 !important;
+    z-index: 95 !important;
+    background: #0a0a0f !important;
     border-right: 1px solid #ef4444 !important;
+    transform: none !important;
   }
   .bw-sidebar {
     position: fixed !important;
@@ -580,29 +590,39 @@
     right: auto !important;
     top: 60px !important;
     bottom: 0 !important;
-    width: 310px !important;
+    width: 315px !important;
     max-width: calc(100vw - 56px) !important;
-    z-index: 80 !important;
-    background: #0b0b10 !important;
-    border-right: 1px solid #ef4444 !important;
+    z-index: 100 !important;
+    background: #0a0a0f !important;
+    border-right: 1.5px solid #ef4444 !important;
+    box-shadow: 16px 0 42px rgba(0, 0, 0, 0.85) !important;
     transform: translateX(0) !important;
     opacity: 1 !important;
     visibility: visible !important;
     pointer-events: auto !important;
   }
   .bw-sidebar.collapsed {
-    transform: translateX(-120%) !important;
+    transform: translateX(-125%) !important;
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
   }
   .bw-main {
-    padding-left: 56px !important;
-    width: 100% !important;
+    margin-left: 56px !important;
+    margin-right: 0 !important;
+    width: calc(100% - 56px) !important;
   }
-  .bw-chat-row.active {
+  .bw-chat-row.active, .bw-nav-item.active {
     background: rgba(239, 68, 68, 0.22) !important;
     border-color: #ef4444 !important;
+  }
+</style>
+
+
+<style id="nexus-voice-modal-top">
+  .voice-modal-backdrop.open {
+    display: flex !important;
+    z-index: 999999 !important;
   }
 </style>
 
@@ -627,7 +647,7 @@
       <span class="nexus-emblem" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGrad_2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlow_2" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.65)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#ef4444" stroke-width="2.2" opacity="0.85"/></svg></span>
       <div>
         <div>NEXUS</div>
-        <div id="build-label" class="brand-sub">GB • 2026.12-v8.6-red-menu</div>
+        <div id="build-label" class="brand-sub">GB • 2026.12-v8.8-voice-fix</div>
       </div>
     </div>
     <div class="header-actions">
@@ -1000,7 +1020,121 @@
           "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body>" +
           "<script>window.atOptions={key:'" + cfg.key + "',format:'iframe',height:" + cfg.height + ",width:" + cfg.width + ",params:{}};</" + "script>" +
           "<script data-cfasync='false' src='" + cfg.scriptSrc + "'></" + "script>" +
-          "</body></html>";
+          "
+<script id="nexus-ensure-intro">
+  (function () {
+    function ensureIntro() {
+      var chat = document.getElementById("chat");
+      if (!chat) return;
+      if (!chat.querySelector(".welcome-card")) {
+        var d = document.createElement("div");
+        d.className = "welcome-card";
+        d.innerHTML =
+          '<div class="welcome-card-title">⚡ NEXUS — GB</div>' +
+          '<div>Bir zekâdan çok daha fazlası…<br>Sürekli gelişen, öğrenen ve sınırlarını yeniden tanımlayan dijital bir yol arkadaşı.<br><br>' +
+          'Bilginin gücü, teknolojinin geleceği ve yeniliğin ruhu burada buluşuyor.<br><br>' +
+          'Ben NEXUS.<br>Sorularına yanıt vermek, fikirlerini geliştirmek ve hayallerini gerçeğe dönüştürmek için buradayım.<br><br>' +
+          'Her gün daha ileri, her zaman seninle.</div>' +
+          '<div class="welcome-card-sign">✨ NEXUS DAİMA YANINDA.<br>— GB</div>';
+        chat.prepend(d);
+      }
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ensureIntro);
+    else ensureIntro();
+    setTimeout(ensureIntro, 300);
+  })();
+</script>
+
+
+<script id="nexus-voice-single-entry">
+  (function () {
+    function forceOpenVoiceModal(ev) {
+      if (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+      var modal = document.getElementById("voice-call-modal");
+      var card = document.getElementById("voice-modal-card");
+      var statusEl = document.getElementById("voice-live-status");
+      var hintEl = document.getElementById("voice-live-hint");
+      var sidebar = document.getElementById("bw-sidebar");
+      var railToggle = document.getElementById("bw-rail-toggle");
+
+      if (sidebar) sidebar.classList.add("collapsed");
+      if (railToggle) railToggle.setAttribute("aria-expanded", "false");
+
+      if (!modal) return;
+      modal.style.display = "flex";
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+
+      if (card) {
+        card.classList.remove("speaking");
+        card.classList.add("listening");
+      }
+      if (statusEl && (!statusEl.textContent || statusEl.textContent === "Susturuldu")) {
+        statusEl.textContent = "Dinleniyor...";
+      }
+      if (hintEl && !hintEl.textContent) {
+        hintEl.textContent = "Mikrofon hazır. Konuşmaya başlayabilirsin.";
+      }
+
+      // Eger sayfa icindeki openVoiceCall tanimliysa baslatmayi dene (hata yut)
+      try {
+        if (typeof window.__nexusStartVoiceSession === "function") {
+          window.__nexusStartVoiceSession();
+        }
+      } catch (_) {}
+    }
+
+    function forceCloseVoiceModal(ev) {
+      if (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+      var modal = document.getElementById("voice-call-modal");
+      try {
+        if (typeof window.__nexusEndVoiceSession === "function") {
+          window.__nexusEndVoiceSession();
+        }
+      } catch (_) {}
+      if (modal) {
+        modal.classList.remove("open");
+        modal.style.display = "none";
+        modal.setAttribute("aria-hidden", "true");
+      }
+    }
+
+    function bindVoiceButtons() {
+      var topBtn = document.getElementById("open-voice-call-btn");
+      if (topBtn && !topBtn.dataset.nxVoiceBound) {
+        topBtn.dataset.nxVoiceBound = "1";
+        topBtn.addEventListener("click", forceOpenVoiceModal, true);
+      }
+      document.querySelectorAll('[data-bw-nav="voice"], [data-action="voice"]').forEach(function (el) {
+        if (el.dataset.nxVoiceBound) return;
+        el.dataset.nxVoiceBound = "1";
+        el.addEventListener("click", forceOpenVoiceModal, true);
+      });
+      ["close-voice-modal-btn", "end-voice-call-btn"].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b && !b.dataset.nxVoiceCloseBound) {
+          b.dataset.nxVoiceCloseBound = "1";
+          b.addEventListener("click", forceCloseVoiceModal, true);
+        }
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bindVoiceButtons);
+    } else {
+      bindVoiceButtons();
+    }
+    setTimeout(bindVoiceButtons, 300);
+  })();
+</script>
+
+</body></html>";
         host.innerHTML = "";
         host.appendChild(iframe);
         try {
@@ -1719,14 +1853,14 @@
           silenceRetryTimer = setTimeout(startLiveRecognition, 900);
         }
       }
-      function openVoiceCall() {
+      function openVoiceCall() { window.__nexusStartVoiceSession = function(){ try{ startLiveRecognition(); }catch(_){} };
         stopMicBtnRecognition(); voiceChatModeActive = true; liveCallMicEnabled = true;
         if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Açık";
         if (voiceCallModal) voiceCallModal.classList.add("open");
         setSpeakingState(false);
         startLiveRecognition();
       }
-      function endVoiceCall() {
+      function endVoiceCall() { window.__nexusEndVoiceSession = endVoiceCall;
         voiceChatModeActive = false; stopLiveRecognition(); cancelSpeech(true); cancelActiveRequest(); releaseLocks();
         if (voiceCallModal) voiceCallModal.classList.remove("open"); setStatus("Hazır");
       }
