@@ -583,14 +583,13 @@
       <button id="open-voice-call-btn" class="voice-cta" type="button">Sesli Sohbet</button>
       <button id="clear-btn" class="ghost" type="button">Temizle</button>
       <span id="status">Hazır</span>
-      <button id="bw-rail-toggle" class="ghost" type="button" aria-expanded="false">Menü</button>
-      
-    </div>
+      </div>
   </header>
 
   <div class="bw-shell">
     <!-- Sol Dar Ray (Sadece Hizli Ikonlar) -->
     <nav class="bw-rail" aria-label="Hızlı Menü">
+      <button id="bw-rail-toggle" class="bw-rail-toggle" type="button" aria-expanded="true" title="Menü" data-tip="Menü"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
       <button class="bw-rail-btn active" type="button" data-bw-nav="chats" data-tip="Sohbet">💬</button>
       <button class="bw-rail-btn" type="button" data-bw-nav="search" data-tip="Ara">🔍</button>
       <button class="bw-rail-btn" type="button" data-bw-nav="palm" data-tip="El Falı">🖐️</button>
@@ -600,7 +599,7 @@
     </nav>
 
     <!-- Acilir/Kapanir Menu (Varsayilan Kapali - Yer Kaplamaz) -->
-    <aside id="bw-sidebar" class="bw-sidebar collapsed" aria-label="Sohbet Menüsü">
+    <aside id="bw-sidebar" class="bw-sidebar" aria-label="Sohbet Menüsü">
       <div class="bw-sb-top">
         <div class="bw-sb-brand">
           <span class="nexus-emblem sm" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGrad_3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlow_3" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.65)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_3)" filter="url(#nxGlow_3)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_3)" filter="url(#nxGlow_3)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGrad_3)" filter="url(#nxGlow_3)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#ef4444" stroke-width="2.2" opacity="0.85"/></svg></span>
@@ -853,9 +852,9 @@
         <div class="composer-wrap">
           <input id="img-file" type="file" accept="image/*" style="display:none;" />
           <div class="composer">
-            <button id="attach-btn" class="icon-btn" type="button" title="Görsel Ekle">EK</button>
+            <button id="attach-btn" class="icon-btn" type="button" title="Görsel Ekle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
             <input id="msg-input" type="text" placeholder="Soru sor..." autocomplete="off" />
-            <button id="mic-btn" class="icon-btn" type="button" title="Sesli Yaz">MIK</button>
+            <button id="mic-btn" class="icon-btn" type="button" title="Sesli Yaz"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
             <button id="send-btn" class="send-btn" type="button">Gönder</button>
           </div>
         </div>
@@ -1008,7 +1007,10 @@
   .nexus-emblem,
   .nexus-emblem svg,
   .bw-rail-btn,
-  .bw-nav-left > span:first-child {
+  .bw-rail-toggle,
+  .bw-nav-left > span:first-child,
+  #attach-btn svg,
+  #mic-btn svg {
     visibility: visible !important;
     opacity: 1 !important;
   }
@@ -1053,14 +1055,7 @@
           if (idoc) { idoc.open(); idoc.write(docHtml); idoc.close(); }
         } catch (_) {}
       }
-        host.innerHTML = "";
-        host.appendChild(iframe);
-        try {
-          var idoc = iframe.contentWindow && iframe.contentWindow.document;
-          if (idoc) { idoc.open(); idoc.write(docHtml); idoc.close(); }
-        } catch (_) {}
-      }
-      function mountSocialBar(cfg) {
+function mountSocialBar(cfg) {
         if (!cfg || !cfg.enabled || !cfg.scriptSrc || document.getElementById("nexus-ad-social-bar")) return;
         var s = document.createElement("script");
         s.id = "nexus-ad-social-bar";
