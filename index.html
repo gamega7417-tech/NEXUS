@@ -554,46 +554,7 @@
 
 
 
-<style id="nexus-final-left-lock">
-  .bw-rail { display: none !important; width: 0 !important; }
-  .bw-shell { display: flex !important; flex-direction: row !important; width: 100% !important; }
-  #bw-sidebar,
-  .bw-sidebar,
-  .bw-sidebar.collapsed {
-    position: fixed !important;
-    top: 60px !important;
-    left: 0 !important;
-    right: auto !important;
-    bottom: 0 !important;
-    width: 310px !important;
-    max-width: calc(100vw - 16px) !important;
-    z-index: 9995 !important;
-    background: #0a0a0f !important;
-    border-right: 2px solid #ef4444 !important;
-    box-shadow: 18px 0 48px rgba(0, 0, 0, 0.9) !important;
-    transition: transform 0.18s ease, opacity 0.18s ease !important;
-  }
-  #bw-sidebar:not(.collapsed),
-  .bw-sidebar:not(.collapsed) {
-    transform: translateX(0) !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    pointer-events: auto !important;
-    display: flex !important;
-  }
-  #bw-sidebar.collapsed,
-  .bw-sidebar.collapsed {
-    transform: translateX(-115%) !important;
-    opacity: 0 !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-  .bw-main {
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    width: 100% !important;
-  }
-</style>
+
 </head>
 <body>
   <div class="nexus-circuit-bg" aria-hidden="true"></div>
@@ -988,20 +949,110 @@
           "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body>" +
           "<script>window.atOptions={key:'" + cfg.key + "',format:'iframe',height:" + cfg.height + ",width:" + cfg.width + ",params:{}};</" + "script>" +
           "<script data-cfasync='false' src='" + cfg.scriptSrc + "'></" + "script>" +
-          "<script id="nexus-left-menu-guard">
+          "<style id="nexus-final-left-lock">
+  html, body { direction: ltr !important; }
+  .bw-shell {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 100% !important;
+  }
+  .bw-rail {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 56px !important;
+    min-width: 56px !important;
+    position: fixed !important;
+    top: 60px !important;
+    left: 0 !important;
+    right: auto !important;
+    bottom: 0 !important;
+    z-index: 9994 !important;
+  }
+  #bw-sidebar,
+  .bw-sidebar,
+  .bw-sidebar.collapsed {
+    position: fixed !important;
+    top: 60px !important;
+    left: 56px !important;
+    right: auto !important;
+    bottom: 0 !important;
+    width: 312px !important;
+    max-width: calc(100vw - 56px) !important;
+    z-index: 9998 !important;
+    background: #0b0b12 !important;
+    border-right: 2px solid #ef4444 !important;
+    border-left: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  #bw-sidebar:not(.collapsed),
+  .bw-sidebar:not(.collapsed) {
+    transform: translateX(0) !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  #bw-sidebar.collapsed,
+  .bw-sidebar.collapsed {
+    transform: translateX(-120%) !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  .bw-main {
+    margin-left: 56px !important;
+    margin-right: 0 !important;
+    width: calc(100% - 56px) !important;
+  }
+  .nexus-emblem,
+  .nexus-emblem svg,
+  .bw-rail-btn,
+  .bw-nav-left > span:first-child {
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+</style>
+<script id="nexus-left-icon-guard">
 (function () {
   function lockLeft() {
     var sb = document.getElementById("bw-sidebar");
-    if (!sb) return;
-    sb.style.left = "0px";
-    sb.style.right = "auto";
-    sb.style.top = "60px";
+    if (sb) {
+      sb.style.setProperty("left", "56px", "important");
+      sb.style.setProperty("right", "auto", "important");
+      sb.style.setProperty("top", "60px", "important");
+    }
+    var rail = document.querySelector(".bw-rail");
+    if (rail) {
+      rail.style.setProperty("left", "0px", "important");
+      rail.style.setProperty("right", "auto", "important");
+      rail.style.setProperty("top", "60px", "important");
+    }
+    document.querySelectorAll(".nexus-emblem").forEach(function (el) {
+      el.style.setProperty("display", "inline-flex", "important");
+      el.style.setProperty("visibility", "visible", "important");
+      el.style.setProperty("opacity", "1", "important");
+      if (!el.querySelector("svg")) {
+        el.innerHTML = '<svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="26" y="26" width="14" height="68" rx="4" fill="#ef4444"/><rect x="80" y="26" width="14" height="68" rx="4" fill="#ef4444"/><polygon points="26,26 42,26 94,94 78,94" fill="#ef4444"/></svg>';
+      }
+    });
   }
-  window.addEventListener("DOMContentLoaded", lockLeft);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", lockLeft);
+  } else {
+    lockLeft();
+  }
   window.addEventListener("resize", lockLeft);
 })();
 </script>
 </body></html>";
+        host.innerHTML = "";
+        host.appendChild(iframe);
+        try {
+          var idoc = iframe.contentWindow && iframe.contentWindow.document;
+          if (idoc) { idoc.open(); idoc.write(docHtml); idoc.close(); }
+        } catch (_) {}
+      }
         host.innerHTML = "";
         host.appendChild(iframe);
         try {
