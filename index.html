@@ -945,7 +945,7 @@
         iframe.style.height = cfg.height + "px";
         iframe.style.maxWidth = "100%";
         iframe.style.background = "transparent";
-        var docHtml = "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body>" + "<script>window.atOptions={key:'" + cfg.key + "',format:'iframe',height:" + cfg.height + ",width:" + cfg.width + ",params:{}};</" + "script>" + "<script data-cfasync='false' src='" + cfg.scriptSrc + "'></" + "script>
+        var docHtml = "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body>" + "<script>window.atOptions={key:'" + cfg.key + "',format:'iframe',height:" + cfg.height + ",width:" + cfg.width + ",params:{}};</" + "script>" + "<script data-cfasync='false' src='" + cfg.scriptSrc + "'></" + "script></body></html>";
 <style id="nexus-left-menu-fix">
   .bw-rail {
     position: fixed !important; top: 60px !important; left: 0 !important; right: auto !important; bottom: 0 !important;
@@ -1228,22 +1228,7 @@ function mountSocialBar(cfg) {
       var CLOTHING_CMD_RE = /(kıyafet|elbise|tişört|t-shirt|ceket|takım|pantolon|etek|mont|hırka|kazak|giydir|kombin|kıyafetini\s*değiştir)/i;
 
       var INTRO_CARD_TEXT =
-        "Merhaba! ✨
-
-" +
-        "Ben NEXUS. Bilginin, teknolojinin ve hayal gücünün buluştuğu dijital dünyana hoş geldin.
-
-" +
-        "Burada yalnızca sorularına yanıt bulmayacak, fikirlerini geliştirecek, keşfedecek ve birlikte yeni şeyler başaracağız.
-
-" +
-        "Öyleyse önce tanışalım…
-
-" +
-        "Sana nasıl hitap etmeliyim? İsmin nedir?
-
-" +
-        "🚀 NEXUS — Daima yanında.";
+        "NEXUS — GB\n\nBir zekâdan çok daha fazlası…\nSürekli gelişen, öğrenen ve sınırlarını yeniden tanımlayan dijital bir yol arkadaşı.\n\nBilginin gücü, teknolojinin geleceği ve yeniliğin ruhu burada buluşuyor.\n\nBen NEXUS.\nSorularına yanıt vermek, fikirlerini geliştirmek ve hayallerini gerçeğe dönüştürmek için buradayım.\n\nHer gün daha ileri, her zaman seninle.\n\nNEXUS DAİMA YANINDA.\n— GB";
 
       var NEXUS_ACCENTS = {
         tr: { code: "tr", label: "Türkçe", lang: "tr-TR", rate: 1.0, pitch: 1.0 },
@@ -1456,12 +1441,14 @@ function mountSocialBar(cfg) {
         var d = document.createElement("div");
         d.className = "welcome-card";
         d.innerHTML =
-          '<div class="welcome-card-title">Merhaba! ✨</div>' +
-          '<div>Ben NEXUS. Bilginin, teknolojinin ve hayal gücünün buluştuğu dijital dünyana hoş geldin.<br><br>' +
-          'Burada yalnızca sorularına yanıt bulmayacak, fikirlerini geliştirecek, keşfedecek ve birlikte yeni şeyler başaracağız.<br><br>' +
-          'Öyleyse önce tanışalım…<br><br>' +
-          'Sana nasıl hitap etmeliyim? İsmin nedir?</div>' +
-          '<div class="welcome-card-sign">🚀 NEXUS — Daima yanında.</div>';
+          '<div class="welcome-card-title">NEXUS — GB</div>' +
+          '<div>Bir zekâdan çok daha fazlası…<br>' +
+          'Sürekli gelişen, öğrenen ve sınırlarını yeniden tanımlayan dijital bir yol arkadaşı.<br><br>' +
+          'Bilginin gücü, teknolojinin geleceği ve yeniliğin ruhu burada buluşuyor.<br><br>' +
+          'Ben NEXUS.<br>' +
+          'Sorularına yanıt vermek, fikirlerini geliştirmek ve hayallerini gerçeğe dönüştürmek için buradayım.<br><br>' +
+          'Her gün daha ileri, her zaman seninle.</div>' +
+          '<div class="welcome-card-sign">NEXUS DAİMA YANINDA.<br>— GB</div>';
         chatEl.appendChild(d);
         chatEl.scrollTop = chatEl.scrollHeight;
       }
