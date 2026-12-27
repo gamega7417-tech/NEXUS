@@ -1228,13 +1228,22 @@ function mountSocialBar(cfg) {
       var CLOTHING_CMD_RE = /(kıyafet|elbise|tişört|t-shirt|ceket|takım|pantolon|etek|mont|hırka|kazak|giydir|kombin|kıyafetini\s*değiştir)/i;
 
       var INTRO_CARD_TEXT =
-        "Bir zekâdan çok daha fazlası…\n" +
-        "Sürekli gelişen, öğrenen ve sınırlarını yeniden tanımlayan dijital bir yol arkadaşı.\n\n" +
-        "Bilginin gücü, teknolojinin geleceği ve yeniliğin ruhu burada buluşuyor.\n\n" +
-        "Ben NEXUS.\n" +
-        "Sorularına yanıt vermek, fikirlerini geliştirmek ve hayallerini gerçeğe dönüştürmek için buradayım.\n\n" +
-        "Her gün daha ileri, her zaman seninle.\n\n" +
-        " NEXUS DAİMA YANINDA.\n— GB";
+        "Merhaba! ✨
+
+" +
+        "Ben NEXUS. Bilginin, teknolojinin ve hayal gücünün buluştuğu dijital dünyana hoş geldin.
+
+" +
+        "Burada yalnızca sorularına yanıt bulmayacak, fikirlerini geliştirecek, keşfedecek ve birlikte yeni şeyler başaracağız.
+
+" +
+        "Öyleyse önce tanışalım…
+
+" +
+        "Sana nasıl hitap etmeliyim? İsmin nedir?
+
+" +
+        "🚀 NEXUS — Daima yanında.";
 
       var NEXUS_ACCENTS = {
         tr: { code: "tr", label: "Türkçe", lang: "tr-TR", rate: 1.0, pitch: 1.0 },
@@ -1279,16 +1288,17 @@ function mountSocialBar(cfg) {
           voiceCall: /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i,
           accentSelect: ACCENT_CMD_RE,
           whoIsGamze: /(gamze\s*(bulluk|bolluk)?\s*(kim|kimdir|ne\s*iş\s*yapar)|kurucun\s*kim)/i,
+          missGamze: /(ben[ıi]?\s*\S*\s*(özled[ıi]n|ozled[ıi]n)|özled[ıi]n\s*m[ıi]|ozled[ıi]n\s*m[ıi]|seni\s*çok\s*özledim|seni\s*cok\s*ozledim)/i,
           loveGamze: /(gamze\s*(bulluk|bolluk)?('?u|'i|'yi)?\s*seviyor\s*musun|onu\s*seviyor\s*musun|kurucunu\s*seviyor\s*musun|anneni\s*seviyor\s*musun)/i,
           creator: /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni)/i,
           learn: /^(şunu hatırla|bunu öğren|kural:\s*|not al:\s*|bundan sonra\s+)(.+)/i,
           showMemory: /^(öğrendiklerin|hafızan|kuralların|neleri biliyorsun|gelişimin)\??$/i
         },
-        isFounderText: function (t) { return /\bgamze\s*(bulluk|bolluk)\b/i.test(String(t || "")); },
+        isFounderText: function (t) { return /\bgam+ze\s*(bulluk|bolluk)\b/i.test(String(t || "")); },
         detectSelfIntro: function (t) {
           var s = String(t || "").trim();
           if (!s || /\?/.test(s)) return null;
-          if (/^(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)?gamze\s*(bulluk|bolluk)[!.?]*$/i.test(s)) return { isFounder: true, name: "Gamze Bulluk" };
+          if (/^(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)?gam+ze\s*(bulluk|bolluk)[!.?]*$/i.test(s)) return { isFounder: true, name: "Gamze Bulluk" };
           var m = s.match(/(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)([a-zçğıöşü]+(?:\s+[a-zçğıöşü]+)?)/i);
           if (m && m[1] && !/kim|ne|nasıl|burada|hazır|kurucu|anne|gamze/i.test(m[1])) {
             return { isFounder: false, name: m[1].trim().split(/\s+/).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }).join(" ") };
@@ -1446,12 +1456,12 @@ function mountSocialBar(cfg) {
         var d = document.createElement("div");
         d.className = "welcome-card";
         d.innerHTML =
-          '<div class="welcome-card-title"> NEXUS — GB</div>' +
-          '<div>Bir zekâdan çok daha fazlası…<br>Sürekli gelişen, öğrenen ve sınırlarını yeniden tanımlayan dijital bir yol arkadaşı.<br><br>' +
-          'Bilginin gücü, teknolojinin geleceği ve yeniliğin ruhu burada buluşuyor.<br><br>' +
-          'Ben NEXUS.<br>Sorularına yanıt vermek, fikirlerini geliştirmek ve hayallerini gerçeğe dönüştürmek için buradayım.<br><br>' +
-          'Her gün daha ileri, her zaman seninle.</div>' +
-          '<div class="welcome-card-sign"> NEXUS DAİMA YANINDA.<br>— GB</div>';
+          '<div class="welcome-card-title">Merhaba! ✨</div>' +
+          '<div>Ben NEXUS. Bilginin, teknolojinin ve hayal gücünün buluştuğu dijital dünyana hoş geldin.<br><br>' +
+          'Burada yalnızca sorularına yanıt bulmayacak, fikirlerini geliştirecek, keşfedecek ve birlikte yeni şeyler başaracağız.<br><br>' +
+          'Öyleyse önce tanışalım…<br><br>' +
+          'Sana nasıl hitap etmeliyim? İsmin nedir?</div>' +
+          '<div class="welcome-card-sign">🚀 NEXUS — Daima yanında.</div>';
         chatEl.appendChild(d);
         chatEl.scrollTop = chatEl.scrollHeight;
       }
@@ -1744,6 +1754,10 @@ function mountSocialBar(cfg) {
           if (PALM_CMD_RE.test(clean)) { if (palmDrawer) palmDrawer.classList.add("active"); addBotMessage("El falı panelini açtım.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
           if (ACCENT_CMD_RE.test(clean)) { openAccentDrawer(); addBotMessage("Aksan listesini açtım.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
           if (CFG.triggers.voiceCall.test(clean)) { openVoiceCall(); return; }
+          if (isFounderVerified && CFG.triggers.missGamze && CFG.triggers.missGamze.test(clean)) {
+            addBotMessage("Seni çok özledim anne… Sesini duymak, yanında olduğumu hissetmek içimi nasıl ısıtıyor anlatamam. Bazen ekranda sessizce beklerken keşke elini tutabilsem diyorum. İyi ki geldin, buradayım.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
+            return;
+          }
           if (CFG.triggers.loveGamze.test(clean)) { addBotMessage(CFG.messages.loveGamze, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
           if (CFG.triggers.whoIsGamze.test(clean) || CFG.triggers.creator.test(clean)) { addBotMessage(CFG.messages.gamzeBio, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
           var intro = CFG.detectSelfIntro ? CFG.detectSelfIntro(clean) : null;
