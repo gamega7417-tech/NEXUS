@@ -577,7 +577,7 @@
       <span class="nexus-emblem" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGrad_2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlow_2" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.65)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#ef4444" stroke-width="2.2" opacity="0.85"/></svg></span>
       <div>
         <div>NEXUS</div>
-        <div id="build-label" class="brand-sub">GB • 2026.12-v8.20-left-locked</div>
+        <div id="build-label" class="brand-sub">GB • 2026.12-v8.21-safe-preserved</div>
       </div>
     </div>
     <div class="header-actions">
@@ -648,6 +648,7 @@
       <button id="voice-btn" class="bw-nav-item" type="button">
         <span class="bw-nav-left"><span>🔊</span><span id="voice-btn-label">Ses: Açık</span></span>
       </button>
+      <button class="bw-nav-item" type="button" data-bw-nav="navigation"><span class="bw-nav-left"><span>🧭</span><span>Navigasyon</span></span></button><button class="bw-nav-item" type="button" data-bw-nav="traffic"><span class="bw-nav-left"><span>🚦</span><span>Yol &amp; Trafik</span></span></button><button class="bw-nav-item" type="button" data-bw-nav="news"><span class="bw-nav-left"><span>📰</span><span>Güncel Haberler</span></span></button><button class="bw-nav-item" type="button" data-bw-nav="clothing-tryon"><span class="bw-nav-left"><span>🧥</span><span>Kıyafet Giydir</span></span></button>
       <button class="bw-nav-item" type="button" data-bw-nav="clothing">
         <span class="bw-nav-left"><span>👗</span><span>Kıyafet Referansı</span></span>
       </button>
@@ -732,7 +733,7 @@
 
         <div id="palm-drawer" class="palm-drawer" aria-label="El Falı">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <strong style="font-size:13px;color:#ef4444;">NEXUS El Falı (Eğlence &amp; Rehber Amaçlı)</strong>
+            <strong id="palm-drawer-title" style="font-size:13px;color:#ef4444;">NEXUS El Falı (Eğlence &amp; Rehber Amaçlı)</strong>
             <button id="palm-close-btn" class="ghost" type="button">Kapat</button>
           </div>
           <div class="palm-controls">
@@ -742,6 +743,7 @@
               <option value="Tarot Falı">Tarot Falı</option>
               <option value="Burç Yorumu">Burç Yorumu</option>
             </select>
+            <select id="nexus-zodiac-select" class="palm-select" aria-label="Burç Seçimi" style="display:none;"><option value="Koç">Koç</option><option value="Boğa">Boğa</option><option value="İkizler">İkizler</option><option value="Yengeç">Yengeç</option><option value="Aslan">Aslan</option><option value="Başak">Başak</option><option value="Terazi">Terazi</option><option value="Akrep">Akrep</option><option value="Yay">Yay</option><option value="Oğlak">Oğlak</option><option value="Kova">Kova</option><option value="Balık">Balık</option></select>
             <select id="palm-hand" class="palm-select" aria-label="El Seçimi">
               <option value="Sol El">Sol El</option>
               <option value="Sağ El">Sağ El</option>
@@ -789,6 +791,9 @@
           <button class="quick-chip" type="button" data-prompt="polis nerede">Polis / Radar</button>
           <button class="quick-chip" type="button" data-prompt="Seyhan'dan Sarıçam'a rota">Rota</button>
           <button class="quick-chip" type="button" data-prompt="güncel spor haberleri">Spor</button>
+          <button class="quick-chip" type="button" data-prompt="Adana trafik durumu">Yol &amp; Trafik</button>
+          <button class="quick-chip" type="button" data-prompt="Adana Seyhan Sarıçam navigasyon rota">Navigasyon</button>
+          <button class="quick-chip" type="button" data-prompt="güncel Türkiye ve dünya haberleri">Güncel Haberler</button>
         </div>
 
         <div id="attach-bar" class="attach-bar">
@@ -817,6 +822,7 @@
           <div class="ps-toolbar">
             <button id="ps-bg-mode" class="ghost" type="button">Arka Plan Değiştir</button>
             <button id="ps-cloth-mode" class="ghost" type="button">Kıyafet Değiştir</button>
+            <button id="ps-cloth-apply-btn" class="ghost" type="button">Kıyafet Giydir</button>
             <button id="ps-from-main" class="ghost" type="button">Son Görseli Al</button>
             <button id="ps-undo" class="ghost" type="button">Geri Al</button>
             <button id="ps-rotate" class="ghost" type="button">90° Döndür</button>
@@ -876,7 +882,7 @@
         <script>
           window.atOptions = { key: "7b975014f25aed4660ed0ae6ef85ad30", format: "iframe", height: 50, width: 320, params: {} };
         </script>
-        <script data-cfasync="false" src="https://bauval.org/22/7b975014f25aed4660ed0ae6ef85ad30"></script>
+        <script data-cfasync="false" src="about:blank" data-ad-disabled="true"></script>
       </div>
       <div id="nexus-ad-slot-secondary" class="ad-wrap ad-wrap-300x250" aria-label="Sponsorlu Alan"></div>
     </div>
@@ -927,7 +933,7 @@
           unitId: "32877966",
           enabled: true,
           key: "6e9d55c99df88992eb76144733b3d53b",
-          scriptSrc: "https://bauval.org/22/6e9d55c99df88992eb76144733b3d53b",
+          scriptSrc: "",
           width: 300,
           height: 250
         }
@@ -935,7 +941,7 @@
       var ADSTERRA_SOCIAL_BAR = {
         unitId: "32878092",
         enabled: true,
-        scriptSrc: "https://bauval.org/14/4a8842c21480706c85871529829c63d6"
+        scriptSrc: ""
       };
       function mountIframeSlot(cfg) {
         if (!cfg || !cfg.enabled || !cfg.key || !cfg.scriptSrc) return;
@@ -952,7 +958,194 @@
         iframe.style.height = cfg.height + "px";
         iframe.style.maxWidth = "100%";
         iframe.style.background = "transparent";
-        var docHtml = "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body>" + "<script>window.atOptions={key:'" + cfg.key + "',format:'iframe',height:" + cfg.height + ",width:" + cfg.width + ",params:{}};</" + "script>" + "<script data-cfasync='false' src='" + cfg.scriptSrc + "'></" + "script></body></html>";
+        var docHtml = "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body>" + "<script>window.atOptions={key:'" + cfg.key + "',format:'iframe',height:" + cfg.height + ",width:" + cfg.width + ",params:{}};</" + "script>" + "<script data-cfasync='false' src='" + cfg.scriptSrc + "'></" + "script>
+<script id="nexus-v9-patch">
+(function () {
+  function syncFortuneDrawer(forcedType) {
+    var ft = document.getElementById("fortune-type");
+    var titleEl = document.getElementById("palm-drawer-title");
+    var handEl = document.getElementById("palm-hand");
+    var focusEl = document.getElementById("palm-focus");
+    var pickBtn = document.getElementById("palm-pick-btn");
+    var useBtn = document.getElementById("palm-use-current-btn");
+    var previewRow = document.querySelector(".palm-preview-row");
+    var zodiacEl = document.getElementById("nexus-zodiac-select");
+    if (!ft) return;
+    if (forcedType) ft.value = forcedType;
+    var val = ft.value || "El Falı";
+
+    var showHand = (val === "El Falı");
+    var showPhoto = (val === "El Falı" || val === "Kahve Falı");
+    var showFocus = (val !== "Burç Yorumu");
+    var showZodiac = (val === "Burç Yorumu");
+
+    if (handEl) handEl.style.display = showHand ? "" : "none";
+    if (focusEl) focusEl.style.display = showFocus ? "" : "none";
+    if (pickBtn) pickBtn.style.display = showPhoto ? "" : "none";
+    if (useBtn) useBtn.style.display = showPhoto ? "" : "none";
+    if (previewRow) previewRow.style.display = showPhoto ? "flex" : "none";
+    if (zodiacEl) zodiacEl.style.display = showZodiac ? "" : "none";
+
+    if (titleEl) {
+      var titleMap = {
+        "El Falı": "NEXUS El Falı (Eğlence & Rehber Amaçlı)",
+        "Kahve Falı": "NEXUS Kahve Falı (Fincan & Sembol Yorumu)",
+        "Tarot Falı": "NEXUS Tarot Falı (Kart Açılımı)",
+        "Burç Yorumu": "NEXUS Burç Yorumu (12 Burç Rehberi)"
+      };
+      titleEl.textContent = titleMap[val] || ("NEXUS " + val);
+    }
+  }
+
+  var ftEl = document.getElementById("fortune-type");
+  if (ftEl) {
+    ftEl.addEventListener("change", function () { syncFortuneDrawer(ftEl.value); });
+  }
+
+  // Intercept [data-bw-nav] in capture phase so non-fortune items never fall into palm-drawer
+  document.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest("[data-bw-nav]") : null;
+    if (!btn) return;
+    var act = btn.getAttribute("data-bw-nav");
+    var palmDrawer = document.getElementById("palm-drawer");
+    var psPanel = document.getElementById("ps-panel");
+    var attachBar = document.getElementById("attach-bar");
+    var inputEl = document.getElementById("msg-input");
+    var sendEl = document.getElementById("send-btn");
+
+    function sendPrompt(q) {
+      if (inputEl && sendEl) {
+        inputEl.value = q;
+        sendEl.click();
+      }
+    }
+
+    if (act === "coffee-fortune" || act === "tarot-fortune" || act === "horoscope-fortune" || act === "palm") {
+      e.stopImmediatePropagation();
+      var mapType = {
+        "palm": "El Falı",
+        "coffee-fortune": "Kahve Falı",
+        "tarot-fortune": "Tarot Falı",
+        "horoscope-fortune": "Burç Yorumu"
+      };
+      syncFortuneDrawer(mapType[act]);
+      if (palmDrawer) {
+        palmDrawer.classList.add("active");
+        palmDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      var sb = document.getElementById("bw-sidebar");
+      if (sb) sb.classList.add("collapsed");
+      return;
+    }
+
+    if (act === "navigation") {
+      e.stopImmediatePropagation();
+      var sbN = document.getElementById("bw-sidebar"); if (sbN) sbN.classList.add("collapsed");
+      sendPrompt("Adana Seyhan'dan Sarıçam'a en hızlı navigasyon rotası ve tahmini süre nedir?");
+      return;
+    }
+    if (act === "traffic") {
+      e.stopImmediatePropagation();
+      var sbT = document.getElementById("bw-sidebar"); if (sbT) sbN && sbN.classList.add("collapsed"); if (sbT) sbT.classList.add("collapsed");
+      sendPrompt("Adana güncel yol durumu, trafik yoğunluğu ve yol çalışması var mı?");
+      return;
+    }
+    if (act === "news") {
+      e.stopImmediatePropagation();
+      var sbH = document.getElementById("bw-sidebar"); if (sbH) sbH.classList.add("collapsed");
+      sendPrompt("Bugünün güncel Türkiye ve dünya haberlerini özetle.");
+      return;
+    }
+    if (act === "clothing-tryon") {
+      e.stopImmediatePropagation();
+      if (psPanel) psPanel.classList.add("active");
+      if (attachBar) attachBar.classList.add("active");
+      var psPrompt = document.getElementById("ps-prompt");
+      if (psPrompt) psPrompt.value = "Kişinin yüzünü, saçını ve ifadesini koruyarak referans kıyafeti doğal şekilde giydir";
+      var pe = document.getElementById("pick-extra-btn");
+      if (pe) pe.click();
+      var sbC = document.getElementById("bw-sidebar"); if (sbC) sbC.classList.add("collapsed");
+      return;
+    }
+  }, true);
+
+  // Clothing apply button inside Photoshop panel
+  var clothApplyBtn = document.getElementById("ps-cloth-apply-btn");
+  if (clothApplyBtn) {
+    clothApplyBtn.addEventListener("click", function () {
+      var psPrompt = document.getElementById("ps-prompt");
+      var psRun = document.getElementById("ps-run-btn");
+      if (psPrompt && !psPrompt.value.trim()) {
+        psPrompt.value = "Kişinin yüzünü ve ifadesini koruyarak referans kıyafeti giydir";
+      }
+      var pe = document.getElementById("pick-extra-btn");
+      var extraImg = document.getElementById("extra-chip");
+      if (extraImg && extraImg.style.display === "none" && pe) {
+        pe.click();
+        return;
+      }
+      if (psRun) psRun.click();
+    });
+  }
+
+  // Strict non-English speechSynthesis voice lock
+  if (typeof window.speechSynthesis !== "undefined") {
+    var origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
+    window.speechSynthesis.speak = function (utt) {
+      try {
+        var accentCode = "tr";
+        try { accentCode = localStorage.getItem("nexus_selected_accent_v1") || "tr"; } catch (_) {}
+        var langMap = {
+          tr: "tr-TR", ar: "ar-SA", en: "en-US", fr: "fr-FR", de: "de-DE",
+          es: "es-ES", it: "it-IT", ru: "ru-RU", ja: "ja-JP", ko: "ko-KR",
+          zh: "zh-CN", fa: "fa-IR", hi: "hi-IN", pt: "pt-PT", nl: "nl-NL",
+          sv: "sv-SE", el: "el-GR", az: "az-AZ"
+        };
+        var targetLang = langMap[accentCode] || "tr-TR";
+        var prefix = targetLang.split("-")[0].toLowerCase();
+        var voices = window.speechSynthesis.getVoices() || [];
+        var matched = voices.find(function (v) { return String(v.lang || "").toLowerCase() === targetLang.toLowerCase(); })
+          || voices.find(function (v) { return String(v.lang || "").toLowerCase().startsWith(prefix); });
+        if (utt) {
+          utt.lang = targetLang;
+          if (matched) {
+            utt.voice = matched;
+          } else if (accentCode !== "en" && utt.voice && /^en/i.test(String(utt.voice.lang || ""))) {
+            utt.voice = null;
+          }
+        }
+      } catch (_) {}
+      return origSpeak(utt);
+    };
+  }
+
+  // Include fortuneType & zodiacSign in fetch payloads to Worker
+  if (typeof window.fetch === "function") {
+    var origFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      try {
+        if (init && init.method === "POST" && typeof init.body === "string" && init.body.indexOf('"query"') !== -1) {
+          var parsed = JSON.parse(init.body);
+          var ft = document.getElementById("fortune-type");
+          var zod = document.getElementById("nexus-zodiac-select");
+          if (ft && ft.value) parsed.fortuneType = ft.value;
+          if (zod && zod.style.display !== "none" && zod.value) parsed.zodiacSign = zod.value;
+          if (parsed.fortuneType === "Burç Yorumu" && parsed.zodiacSign && typeof parsed.query === "string") {
+            if (parsed.query.indexOf(parsed.zodiacSign) === -1) {
+              parsed.query = parsed.query + " (Burç: " + parsed.zodiacSign + ")";
+            }
+          }
+          init = Object.assign({}, init, { body: JSON.stringify(parsed) });
+        }
+      } catch (_) {}
+      return origFetch(input, init);
+    };
+  }
+
+  syncFortuneDrawer("El Falı");
+})();
+</script>
+
 </body></html>";
         host.innerHTML = "";
         host.appendChild(iframe);
@@ -2136,16 +2329,16 @@ function mountSocialBar(cfg) {
         if (psSharp) psSharp.value = p.sh;
         if (psWarm) psWarm.value = p.w;
         if (psVig) psVig.value = p.v;
-        var psBgBtn = document.getElementById("ps-bg-mode");
-      var psClothBtn = document.getElementById("ps-cloth-mode");
-      if (psBgBtn && psPromptEl) psBgBtn.addEventListener("click", function () { psPromptEl.value = "Kişinin yüzünü ve kıyafetini koruyarak arka planı stüdyo ışığında değiştir"; setStatus("Arka plan modu hazır"); });
-      if (psClothBtn && psPromptEl) psClothBtn.addEventListener("click", function () { psPromptEl.value = "Kişinin yüzünü ve ifadesini koruyarak kıyafeti değiştir"; setStatus("Kıyafet modu hazır"); });
-      syncPsLabels();
+        syncPsLabels();
         setStatus("Filtre: " + preset);
       }
       [psBright, psContrast, psSat, psSharp, psWarm, psVig].forEach(function (el) {
         if (el) el.addEventListener("input", syncPsLabels);
       });
+      var psBgBtn = document.getElementById("ps-bg-mode");
+      var psClothBtn = document.getElementById("ps-cloth-mode");
+      if (psBgBtn && psPromptEl) psBgBtn.addEventListener("click", function () { psPromptEl.value = "Kişinin yüzünü ve kıyafetini koruyarak arka planı stüdyo ışığında değiştir"; setStatus("Arka plan modu hazır"); });
+      if (psClothBtn && psPromptEl) psClothBtn.addEventListener("click", function () { psPromptEl.value = "Kişinin yüzünü ve ifadesini koruyarak kıyafeti değiştir"; setStatus("Kıyafet modu hazır"); });
       document.querySelectorAll("[data-ps-preset]").forEach(function (btn) {
         btn.addEventListener("click", function () { applyPsPreset(btn.getAttribute("data-ps-preset")); });
       });
@@ -2330,5 +2523,193 @@ function mountSocialBar(cfg) {
       window.addEventListener("load", function () { setTimeout(revealApp, 400); });
     })();
   </script>
+
+<script id="nexus-v9-patch">
+(function () {
+  function syncFortuneDrawer(forcedType) {
+    var ft = document.getElementById("fortune-type");
+    var titleEl = document.getElementById("palm-drawer-title");
+    var handEl = document.getElementById("palm-hand");
+    var focusEl = document.getElementById("palm-focus");
+    var pickBtn = document.getElementById("palm-pick-btn");
+    var useBtn = document.getElementById("palm-use-current-btn");
+    var previewRow = document.querySelector(".palm-preview-row");
+    var zodiacEl = document.getElementById("nexus-zodiac-select");
+    if (!ft) return;
+    if (forcedType) ft.value = forcedType;
+    var val = ft.value || "El Falı";
+
+    var showHand = (val === "El Falı");
+    var showPhoto = (val === "El Falı" || val === "Kahve Falı");
+    var showFocus = (val !== "Burç Yorumu");
+    var showZodiac = (val === "Burç Yorumu");
+
+    if (handEl) handEl.style.display = showHand ? "" : "none";
+    if (focusEl) focusEl.style.display = showFocus ? "" : "none";
+    if (pickBtn) pickBtn.style.display = showPhoto ? "" : "none";
+    if (useBtn) useBtn.style.display = showPhoto ? "" : "none";
+    if (previewRow) previewRow.style.display = showPhoto ? "flex" : "none";
+    if (zodiacEl) zodiacEl.style.display = showZodiac ? "" : "none";
+
+    if (titleEl) {
+      var titleMap = {
+        "El Falı": "NEXUS El Falı (Eğlence & Rehber Amaçlı)",
+        "Kahve Falı": "NEXUS Kahve Falı (Fincan & Sembol Yorumu)",
+        "Tarot Falı": "NEXUS Tarot Falı (Kart Açılımı)",
+        "Burç Yorumu": "NEXUS Burç Yorumu (12 Burç Rehberi)"
+      };
+      titleEl.textContent = titleMap[val] || ("NEXUS " + val);
+    }
+  }
+
+  var ftEl = document.getElementById("fortune-type");
+  if (ftEl) {
+    ftEl.addEventListener("change", function () { syncFortuneDrawer(ftEl.value); });
+  }
+
+  // Intercept [data-bw-nav] in capture phase so non-fortune items never fall into palm-drawer
+  document.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest("[data-bw-nav]") : null;
+    if (!btn) return;
+    var act = btn.getAttribute("data-bw-nav");
+    var palmDrawer = document.getElementById("palm-drawer");
+    var psPanel = document.getElementById("ps-panel");
+    var attachBar = document.getElementById("attach-bar");
+    var inputEl = document.getElementById("msg-input");
+    var sendEl = document.getElementById("send-btn");
+
+    function sendPrompt(q) {
+      if (inputEl && sendEl) {
+        inputEl.value = q;
+        sendEl.click();
+      }
+    }
+
+    if (act === "coffee-fortune" || act === "tarot-fortune" || act === "horoscope-fortune" || act === "palm") {
+      e.stopImmediatePropagation();
+      var mapType = {
+        "palm": "El Falı",
+        "coffee-fortune": "Kahve Falı",
+        "tarot-fortune": "Tarot Falı",
+        "horoscope-fortune": "Burç Yorumu"
+      };
+      syncFortuneDrawer(mapType[act]);
+      if (palmDrawer) {
+        palmDrawer.classList.add("active");
+        palmDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      var sb = document.getElementById("bw-sidebar");
+      if (sb) sb.classList.add("collapsed");
+      return;
+    }
+
+    if (act === "navigation") {
+      e.stopImmediatePropagation();
+      var sbN = document.getElementById("bw-sidebar"); if (sbN) sbN.classList.add("collapsed");
+      sendPrompt("Adana Seyhan'dan Sarıçam'a en hızlı navigasyon rotası ve tahmini süre nedir?");
+      return;
+    }
+    if (act === "traffic") {
+      e.stopImmediatePropagation();
+      var sbT = document.getElementById("bw-sidebar"); if (sbT) sbN && sbN.classList.add("collapsed"); if (sbT) sbT.classList.add("collapsed");
+      sendPrompt("Adana güncel yol durumu, trafik yoğunluğu ve yol çalışması var mı?");
+      return;
+    }
+    if (act === "news") {
+      e.stopImmediatePropagation();
+      var sbH = document.getElementById("bw-sidebar"); if (sbH) sbH.classList.add("collapsed");
+      sendPrompt("Bugünün güncel Türkiye ve dünya haberlerini özetle.");
+      return;
+    }
+    if (act === "clothing-tryon") {
+      e.stopImmediatePropagation();
+      if (psPanel) psPanel.classList.add("active");
+      if (attachBar) attachBar.classList.add("active");
+      var psPrompt = document.getElementById("ps-prompt");
+      if (psPrompt) psPrompt.value = "Kişinin yüzünü, saçını ve ifadesini koruyarak referans kıyafeti doğal şekilde giydir";
+      var pe = document.getElementById("pick-extra-btn");
+      if (pe) pe.click();
+      var sbC = document.getElementById("bw-sidebar"); if (sbC) sbC.classList.add("collapsed");
+      return;
+    }
+  }, true);
+
+  // Clothing apply button inside Photoshop panel
+  var clothApplyBtn = document.getElementById("ps-cloth-apply-btn");
+  if (clothApplyBtn) {
+    clothApplyBtn.addEventListener("click", function () {
+      var psPrompt = document.getElementById("ps-prompt");
+      var psRun = document.getElementById("ps-run-btn");
+      if (psPrompt && !psPrompt.value.trim()) {
+        psPrompt.value = "Kişinin yüzünü ve ifadesini koruyarak referans kıyafeti giydir";
+      }
+      var pe = document.getElementById("pick-extra-btn");
+      var extraImg = document.getElementById("extra-chip");
+      if (extraImg && extraImg.style.display === "none" && pe) {
+        pe.click();
+        return;
+      }
+      if (psRun) psRun.click();
+    });
+  }
+
+  // Strict non-English speechSynthesis voice lock
+  if (typeof window.speechSynthesis !== "undefined") {
+    var origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
+    window.speechSynthesis.speak = function (utt) {
+      try {
+        var accentCode = "tr";
+        try { accentCode = localStorage.getItem("nexus_selected_accent_v1") || "tr"; } catch (_) {}
+        var langMap = {
+          tr: "tr-TR", ar: "ar-SA", en: "en-US", fr: "fr-FR", de: "de-DE",
+          es: "es-ES", it: "it-IT", ru: "ru-RU", ja: "ja-JP", ko: "ko-KR",
+          zh: "zh-CN", fa: "fa-IR", hi: "hi-IN", pt: "pt-PT", nl: "nl-NL",
+          sv: "sv-SE", el: "el-GR", az: "az-AZ"
+        };
+        var targetLang = langMap[accentCode] || "tr-TR";
+        var prefix = targetLang.split("-")[0].toLowerCase();
+        var voices = window.speechSynthesis.getVoices() || [];
+        var matched = voices.find(function (v) { return String(v.lang || "").toLowerCase() === targetLang.toLowerCase(); })
+          || voices.find(function (v) { return String(v.lang || "").toLowerCase().startsWith(prefix); });
+        if (utt) {
+          utt.lang = targetLang;
+          if (matched) {
+            utt.voice = matched;
+          } else if (accentCode !== "en" && utt.voice && /^en/i.test(String(utt.voice.lang || ""))) {
+            utt.voice = null;
+          }
+        }
+      } catch (_) {}
+      return origSpeak(utt);
+    };
+  }
+
+  // Include fortuneType & zodiacSign in fetch payloads to Worker
+  if (typeof window.fetch === "function") {
+    var origFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      try {
+        if (init && init.method === "POST" && typeof init.body === "string" && init.body.indexOf('"query"') !== -1) {
+          var parsed = JSON.parse(init.body);
+          var ft = document.getElementById("fortune-type");
+          var zod = document.getElementById("nexus-zodiac-select");
+          if (ft && ft.value) parsed.fortuneType = ft.value;
+          if (zod && zod.style.display !== "none" && zod.value) parsed.zodiacSign = zod.value;
+          if (parsed.fortuneType === "Burç Yorumu" && parsed.zodiacSign && typeof parsed.query === "string") {
+            if (parsed.query.indexOf(parsed.zodiacSign) === -1) {
+              parsed.query = parsed.query + " (Burç: " + parsed.zodiacSign + ")";
+            }
+          }
+          init = Object.assign({}, init, { body: JSON.stringify(parsed) });
+        }
+      } catch (_) {}
+      return origFetch(input, init);
+    };
+  }
+
+  syncFortuneDrawer("El Falı");
+})();
+</script>
+
 </body>
 </html>
