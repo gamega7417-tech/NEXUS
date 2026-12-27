@@ -85,32 +85,6 @@
     button.send-btn:hover { background: #b91c1c; }
     button.send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* NEXUS Splash & Subtle Ambient Logo Layer */
-    #nexus-splash { position: fixed; inset: 0; z-index: 2000; background: radial-gradient(circle at 50% 42%, rgba(239, 68, 68, 0.24), #050508 72%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; transition: opacity 0.5s ease, visibility 0.5s ease; }
-    #nexus-splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .splash-ring { width: 132px; height: 132px; border-radius: 30px; border: 2px solid rgba(239, 68, 68, 0.75); box-shadow: 0 0 42px rgba(239, 68, 68, 0.55), inset 0 0 24px rgba(239, 68, 68, 0.25); display: flex; align-items: center; justify-content: center; animation: nexusPulse 1.8s ease-in-out infinite; background: #07070b; }
-    .splash-title { font-size: 26px; font-weight: 900; letter-spacing: 5px; color: #fff; text-shadow: 0 0 22px rgba(239, 68, 68, 0.85); }
-    .splash-skip { padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); background: rgba(14,14,20,0.75); color: #e4e4e7; font-size: 12px; cursor: pointer; }
-    @keyframes nexusPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-
-    #nexus-ambient-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: 0.14; }
-    #nexus-ambient-bg svg { position: absolute; left: 50%; top: 52%; width: min(68vw, 520px); height: min(68vw, 520px); transform: translate(-50%, -50%); filter: drop-shadow(0 0 28px rgba(239, 68, 68, 0.45)); animation: nexusFloat 14s ease-in-out infinite; }
-    body.is-speaking #nexus-ambient-bg { opacity: 0.24; }
-    @keyframes nexusFloat { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -53%) scale(1.03); } }
-
-    /* Brainwave-style Navigation Drawer */
-    .nexus-backdrop { position: fixed; inset: 0; z-index: 940; background: rgba(0, 0, 0, 0.62); backdrop-filter: blur(4px); }
-    .nexus-drawer { position: fixed; top: 0; left: 0; bottom: 0; width: min(310px, 86vw); z-index: 950; background: rgba(11, 11, 16, 0.97); border-right: 1px solid rgba(239, 68, 68, 0.35); transform: translateX(-100%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); overflow-y: auto; padding: 16px; }
-    .nexus-drawer.open { transform: translateX(0); }
-    .nexus-drawer-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid #262630; }
-    .nexus-drawer-brand { font-weight: 900; letter-spacing: 2px; color: #fff; }
-    .nexus-group { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
-    .nexus-group-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #fca5a5; padding: 2px 8px; font-weight: 700; }
-    .nexus-drawer button[data-nexus-nav] { text-align: left; background: rgba(255, 255, 255, 0.03); border: 1px solid transparent; border-radius: 10px; padding: 9px 12px; color: #f4f4f5; font-size: 13px; cursor: pointer; }
-    .nexus-drawer button[data-nexus-nav]:hover { border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.12); }
-
-    header, .container, footer.nexus-footer { position: relative; z-index: 1; }
-
     footer.nexus-footer { width: 100%; background: #0c0c10; border-top: 1px solid #262630; padding: 8px 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .ad-grid { width: 100%; max-width: 920px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
     .ad-wrap { min-width: 0; display: flex; justify-content: center; align-items: center; }
@@ -128,94 +102,10 @@
       .ad-wrap-300x250 { display: none !important; }
     }
   </style>
-
-  <meta name="description" content="NEXUS: Neon karakterli sesli sohbet, görsel düzenleme, kalıcı hafıza, fal-astroloji, haber/spor, navigasyon, eşya/ilaç analizi ve araştırma araçları sunan yapay zekâ asistanı." />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="NEXUS — GB AI Assistant & Studio" />
-  <meta property="og:description" content="Voice chat, image studio, persistent memory, astrology & fortune tools, news/sports, navigation, and object/medication recognition." />
-  <meta property="og:url" content="https://gamega7417-tech.github.io/NEXUS/" />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "NEXUS",
-    "url": "https://gamega7417-tech.github.io/NEXUS/",
-    "applicationCategory": "AIApplication",
-    "operatingSystem": "Web",
-    "inLanguage": ["tr", "en"],
-    "creator": { "@type": "Person", "name": "Gamze Bulluk" },
-    "featureList": [
-      "Voice chat",
-      "Image studio and editing",
-      "Persistent memory",
-      "Palm, Tarot, Coffee reading, Face analysis and Astrology",
-      "News, Sports, Navigation and Research",
-      "Object recognition and medication summary"
-    ]
-  }
-  </script>
 </head>
 <body>
-  <div id="nexus-splash" role="dialog" aria-label="NEXUS Açılış">
-    <div class="splash-ring">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="96" height="96">
-        <ellipse cx="256" cy="176" rx="154" ry="48" transform="rotate(-24 256 176)" fill="none" stroke="#ef4444" stroke-width="18" />
-        <path d="M192 246 V128 L294 218 V136 L320 120 V248 L218 158 V232 Z" fill="#ffffff" />
-        <text x="256" y="348" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="72" font-weight="900" letter-spacing="8">NEXUS</text>
-      </svg>
-    </div>
-    <div class="splash-title">NEXUS</div>
-    <button id="nexus-splash-skip" class="splash-skip" type="button">Geç</button>
-  </div>
-
-  <div id="nexus-ambient-bg" aria-hidden="true">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-      <circle cx="256" cy="256" r="210" fill="none" stroke="rgba(239,68,68,0.28)" stroke-width="3" stroke-dasharray="14 10" />
-      <ellipse cx="256" cy="176" rx="154" ry="48" transform="rotate(-24 256 176)" fill="none" stroke="rgba(239,68,68,0.55)" stroke-width="14" />
-      <path d="M192 246 V128 L294 218 V136 L320 120 V248 L218 158 V232 Z" fill="rgba(255,255,255,0.45)" />
-      <text x="256" y="355" text-anchor="middle" fill="rgba(239,68,68,0.55)" font-family="Segoe UI, Arial, sans-serif" font-size="68" font-weight="900" letter-spacing="10">NEXUS</text>
-    </svg>
-  </div>
-
-  <div id="nexus-nav-backdrop" class="nexus-backdrop" hidden></div>
-  <aside id="nexus-nav-drawer" class="nexus-drawer" aria-label="NEXUS Araçlar Menüsü">
-    <div class="nexus-drawer-head">
-      <span class="nexus-drawer-brand">NEXUS MENÜ</span>
-      <button id="nexus-nav-close" class="ghost" type="button">✕</button>
-    </div>
-
-    <nav class="nexus-group">
-      <div class="nexus-group-title">Yapay zekâ araçları</div>
-      <button type="button" data-nexus-nav="studio">Görsel stüdyo</button>
-      <button type="button" data-nexus-nav="voice">Sesli sohbet</button>
-      <button type="button" data-nexus-nav="memory">Hafıza</button>
-      <button type="button" data-nexus-nav="music">Müzik önerisi (Sar Beni)</button>
-      <button type="button" data-nexus-nav="scan-object">Eşya &amp; İlaç Analizi</button>
-    </nav>
-
-    <nav class="nexus-group">
-      <div class="nexus-group-title">Fal ve astroloji</div>
-      <button type="button" data-nexus-nav="palm">El falı</button>
-      <button type="button" data-nexus-nav="tarot">Tarot falı</button>
-      <button type="button" data-nexus-nav="coffee">Kahve falı</button>
-      <button type="button" data-nexus-nav="face">Yüz analizi</button>
-      <button type="button" data-nexus-nav="fortune">Kısmet falı</button>
-      <button type="button" data-nexus-nav="astro">Astroloji &amp; Yıldız haritası</button>
-    </nav>
-
-    <nav class="nexus-group">
-      <div class="nexus-group-title">Diğer özellikler</div>
-      <button type="button" data-nexus-nav="news">Güncel haber</button>
-      <button type="button" data-nexus-nav="sports">Spor</button>
-      <button type="button" data-nexus-nav="navigation">Navigasyon &amp; Trafik</button>
-      <button type="button" data-nexus-nav="research">Araştırma</button>
-      <button type="button" data-nexus-nav="settings">Ayarla (Aksan / Dil)</button>
-    </nav>
-  </aside>
-
   <header>
     <div class="brand">
-      <button id="nexus-nav-open" class="ghost" type="button" aria-label="Menüyü aç" aria-expanded="false">☰</button>
       <span class="nexus-emblem" aria-hidden="true">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
           <rect width="512" height="512" rx="96" fill="#06070a" />
@@ -302,7 +192,6 @@
       <button class="quick-chip" type="button" data-prompt="aksan seç">Aksan Seç</button>
       <button class="quick-chip" type="button" data-action="palm">El Falı</button>
       <button class="quick-chip" type="button" data-action="voice">Sesli Sohbet</button>
-      <button class="quick-chip" type="button" data-action="music">Müzik: Sar Beni</button>
     </div>
 
     <div id="attach-bar" class="attach-bar">
@@ -751,30 +640,6 @@
       var psAddLayerBtn = document.getElementById("ps-add-layer");
       var psLayerInfoEl = document.getElementById("ps-layer-info");
 
-      var navOpenBtn = document.getElementById("nexus-nav-open");
-      var navDrawer = document.getElementById("nexus-nav-drawer");
-      var navBackdrop = document.getElementById("nexus-nav-backdrop");
-      var navCloseBtn = document.getElementById("nexus-nav-close");
-      var splashEl = document.getElementById("nexus-splash");
-      var splashSkipBtn = document.getElementById("nexus-splash-skip");
-
-      function hideSplash() {
-        if (splashEl) splashEl.classList.add("hidden");
-      }
-      if (splashSkipBtn) splashSkipBtn.addEventListener("click", hideSplash);
-      setTimeout(hideSplash, 1900);
-
-      function setNavDrawer(open) {
-        if (!navDrawer || !navBackdrop) return;
-        navDrawer.classList.toggle("open", open);
-        navBackdrop.hidden = !open;
-        if (navOpenBtn) navOpenBtn.setAttribute("aria-expanded", String(open));
-      }
-      if (navOpenBtn) navOpenBtn.addEventListener("click", function () { setNavDrawer(true); });
-      if (navCloseBtn) navCloseBtn.addEventListener("click", function () { setNavDrawer(false); });
-      if (navBackdrop) navBackdrop.addEventListener("click", function () { setNavDrawer(false); });
-      document.addEventListener("keydown", function (e) { if (e.key === "Escape") setNavDrawer(false); });
-
       var voiceChatModeActive = false;
       var liveCallMicEnabled = true;
       var voiceOn = true;
@@ -862,30 +727,48 @@
         psUndoStack.push(url);
         if (psUndoStack.length > 10) psUndoStack.shift();
       }
+
       function cancelActiveRequest() {
-        if (activeReqController) { try { activeReqController.abort(); } catch (e) {} activeReqController = null; }
+        if (activeReqController) {
+          try { activeReqController.abort(); } catch (e) {}
+          activeReqController = null;
+        }
       }
+
       function releaseLocks() {
-        isBusy = false; stopThinkingTimer();
+        isBusy = false;
+        stopThinkingTimer();
         if (sendEl) sendEl.disabled = false;
         if (palmRunBtn) palmRunBtn.disabled = false;
         document.body.classList.remove("is-working");
       }
+
       function startQuotaCountdown(sec) {
         if (quotaTimer) clearInterval(quotaTimer);
         var left = Math.max(5, Number(sec) || 20);
         setStatus("Kota (429) • " + left + " sn");
         quotaTimer = setInterval(function () {
           left -= 1;
-          if (left <= 0) { clearInterval(quotaTimer); quotaTimer = null; setStatus("Hazır"); }
-          else setStatus("Kota (429) • " + left + " sn");
+          if (left <= 0) {
+            clearInterval(quotaTimer);
+            quotaTimer = null;
+            setStatus("Hazır");
+          } else {
+            setStatus("Kota (429) • " + left + " sn");
+          }
         }, 1000);
       }
+
       window.addEventListener("unhandledrejection", function () { releaseLocks(); });
       window.addEventListener("error", function () { releaseLocks(); });
 
-      function getSelectedAccent() { try { var v = localStorage.getItem(ACCENT_STORAGE_KEY); return NEXUS_ACCENTS[v] ? v : "tr"; } catch (e) { return "tr"; } }
-      function saveSelectedAccent(code) { try { if (NEXUS_ACCENTS[code]) localStorage.setItem(ACCENT_STORAGE_KEY, code); } catch (e) {} renderAccentDrawer(); }
+      function getSelectedAccent() {
+        try { var v = localStorage.getItem(ACCENT_STORAGE_KEY); return NEXUS_ACCENTS[v] ? v : "tr"; } catch (e) { return "tr"; }
+      }
+      function saveSelectedAccent(code) {
+        try { if (NEXUS_ACCENTS[code]) localStorage.setItem(ACCENT_STORAGE_KEY, code); } catch (e) {}
+        renderAccentDrawer();
+      }
       function renderAccentDrawer() {
         var active = getSelectedAccent();
         var p = NEXUS_ACCENTS[active] || NEXUS_ACCENTS.tr;
@@ -906,17 +789,34 @@
           accentGrid.appendChild(b);
         });
       }
-      function openAccentDrawer() { renderAccentDrawer(); if (accentDrawer) { accentDrawer.classList.add("active"); accentDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" }); } }
+      function openAccentDrawer() {
+        renderAccentDrawer();
+        if (accentDrawer) {
+          accentDrawer.classList.add("active");
+          accentDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
 
       function renderPalmPreview() {
         if (!palmPreviewImg || !palmFileLabel) return;
         if (attachedPalmImg && attachedPalmImg.dataUrl) {
-          palmPreviewImg.src = attachedPalmImg.dataUrl; palmPreviewImg.style.display = "block"; palmFileLabel.textContent = "El fotoğrafı hazır.";
+          palmPreviewImg.src = attachedPalmImg.dataUrl;
+          palmPreviewImg.style.display = "block";
+          palmFileLabel.textContent = "El fotoğrafı hazır.";
         } else {
-          palmPreviewImg.removeAttribute("src"); palmPreviewImg.style.display = "none"; palmFileLabel.textContent = "İsteğe bağlı el içi fotoğrafı ekle veya doğrudan genel/sembolik yorum al.";
+          palmPreviewImg.removeAttribute("src");
+          palmPreviewImg.style.display = "none";
+          palmFileLabel.textContent = "İsteğe bağlı el içi fotoğrafı ekle veya doğrudan genel/sembolik yorum al.";
         }
       }
-      function openPalmDrawer() { renderPalmPreview(); if (palmDrawer) { palmDrawer.classList.add("active"); palmDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" }); } }
+
+      function openPalmDrawer() {
+        renderPalmPreview();
+        if (palmDrawer) {
+          palmDrawer.classList.add("active");
+          palmDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
 
       function buildLocalPalmReading(hand, focus, hasPhoto) {
         var linesByFocus = {
@@ -937,33 +837,63 @@
         var summaryText = "El Falı: " + hand + " (" + focus + ")";
         addUserMessage(summaryText, palmImg ? [palmImg.dataUrl] : []);
         if (palmDrawer) palmDrawer.classList.remove("active");
+
         isBusy = true; setWorking(true); if (palmRunBtn) palmRunBtn.disabled = true; startThinkingTimer();
         try {
-          var data = await callWorker({
-            action: "palm-reading", hand: hand, focus: focus,
+          var payload = {
+            action: "palm-reading",
+            hand: hand,
+            focus: focus,
             query: hand + " için " + focus + " odaklı kısa, samimi ve eğlence amaçlı el falı yorumu yap.",
-            contextNote: buildContextNote(), accent: getSelectedAccent(),
-            imageBase64: palmImg ? palmImg.base64 : "", mimeType: palmImg ? palmImg.mimeType : "image/png"
-          });
+            contextNote: buildContextNote(),
+            accent: getSelectedAccent(),
+            imageBase64: palmImg ? palmImg.base64 : "",
+            mimeType: palmImg ? palmImg.mimeType : "image/png"
+          };
+          var data = await callWorker(payload);
           var reply = String((data && data.reply) || "").trim() || buildLocalPalmReading(hand, focus, Boolean(palmImg));
-          addBotMessage(reply, { diagText: formatDiag(data), safetyMeta: data && data.safetyMeta ? data.safetyMeta : null, speakText: true, rawText: true });
+          addBotMessage(reply, {
+            diagText: formatDiag(data),
+            safetyMeta: data && data.safetyMeta ? data.safetyMeta : null,
+            speakText: true,
+            rawText: true
+          });
           setStatus("Hazır");
         } catch (err) {
-          addBotMessage(buildLocalPalmReading(hand, focus, Boolean(palmImg)), { diagText: (err && err.isQuota429) ? "Bulut kota (429); yerel el falı yorumu gösterildi." : "Bulut yanıt vermedi; yerel el falı yorumu gösterildi.", speakText: true, rawText: true });
-          if (err && err.isQuota429) startQuotaCountdown(err.retryAfterSec || 20); else setStatus("Hazır");
-        } finally { releaseLocks(); }
+          var fallbackReply = buildLocalPalmReading(hand, focus, Boolean(palmImg));
+          addBotMessage(fallbackReply, {
+            diagText: (err && err.isQuota429) ? "Bulut kota (429); yerel el falı yorumu gösterildi." : "Bulut yanıt vermedi; yerel el falı yorumu gösterildi.",
+            speakText: true,
+            rawText: true
+          });
+          if (err && err.isQuota429) startQuotaCountdown(err.retryAfterSec || 20);
+          else setStatus("Hazır");
+        } finally {
+          releaseLocks();
+        }
       }
 
-      function stopMusicPlayback() { if (musicAudioEl) { try { musicAudioEl.pause(); musicAudioEl.src = ""; } catch (e) {} musicAudioEl = null; } }
+      function stopMusicPlayback() {
+        if (musicAudioEl) {
+          try { musicAudioEl.pause(); musicAudioEl.src = ""; } catch (e) {}
+          musicAudioEl = null;
+        }
+      }
       function playMusicQuery(queryText) {
         stopMusicPlayback();
-        var qText = String(queryText || "Berke Yolcu Sar Beni").trim();
-        var url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(qText);
-        var a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.className = "nexus-link"; a.textContent = "Aç: " + qText;
-        var d = document.createElement("div"); d.className = "msg bot";
+        var q = encodeURIComponent(String(queryText || "lo-fi").trim());
+        var url = "https://www.youtube.com/results?search_query=" + q;
+        var a = document.createElement("a");
+        a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.className = "nexus-link"; a.textContent = "Aç: " + (queryText || "Müzik");
+        var d = document.createElement("div");
+        d.className = "msg bot";
         d.innerHTML = '<div class="bot-head">' + EMBLEM_SM_HTML + '<span>NEXUS</span></div>';
-        var body = document.createElement("div"); body.textContent = "Müzik önerisi hazırlandı: "; body.appendChild(a); d.appendChild(body);
-        chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight;
+        var body = document.createElement("div");
+        body.textContent = "Müzik araması hazırlandı: ";
+        body.appendChild(a);
+        d.appendChild(body);
+        chatEl.appendChild(d);
+        chatEl.scrollTop = chatEl.scrollHeight;
       }
 
       function pickVoice(lang) {
@@ -977,13 +907,17 @@
       function normalizeRules(arr) {
         var seen = Object.create(null), out = [];
         (Array.isArray(arr) ? arr : []).forEach(function (item) {
-          var clean = String(item || "").trim(); if (!clean) return;
-          var key = clean.toLowerCase(); if (seen[key]) return; seen[key] = true; out.push(clean);
+          var clean = String(item || "").trim();
+          if (!clean) return;
+          var key = clean.toLowerCase();
+          if (seen[key]) return;
+          seen[key] = true; out.push(clean);
         });
         return out.slice(-MAX_RULES);
       }
       function addRule(ruleText) {
-        var clean = String(ruleText || "").trim(); if (!clean) return false;
+        var clean = String(ruleText || "").trim();
+        if (!clean) return false;
         evolvedMemory.rules = evolvedMemory.rules.filter(function (r) { return r.toLowerCase() !== clean.toLowerCase(); }).concat([clean]).slice(-MAX_RULES);
         saveMemory(); return true;
       }
@@ -991,65 +925,122 @@
       function setWorking(w) { if (sendEl) sendEl.disabled = Boolean(w); document.body.classList.toggle("is-working", Boolean(w)); }
       function startThinkingTimer() { stopThinkingTimer(); thinkingTimer = setTimeout(function () { setStatus("Düşünülüyor..."); }, 3500); }
       function stopThinkingTimer() { if (thinkingTimer) { clearTimeout(thinkingTimer); thinkingTimer = null; } }
-      function setSpeakingState(speaking) { isSpeakingNow = Boolean(speaking); if (voiceModalCard) voiceModalCard.classList.toggle("speaking", isSpeakingNow); document.body.classList.toggle("is-speaking", isSpeakingNow); }
+      function setSpeakingState(speaking) {
+        isSpeakingNow = Boolean(speaking);
+        if (voiceModalCard) voiceModalCard.classList.toggle("speaking", isSpeakingNow);
+        document.body.classList.toggle("is-speaking", isSpeakingNow);
+      }
       function setVoiceHint(msg) { if (voiceLiveHint) voiceLiveHint.textContent = msg || ""; }
       function clearSilenceRetry() { if (silenceRetryTimer) { clearTimeout(silenceRetryTimer); silenceRetryTimer = null; } }
       function clearSpeakWatchdog() { if (speakWatchdogTimer) { clearTimeout(speakWatchdogTimer); speakWatchdogTimer = null; } }
       function clearSpeechKeepAlive() { if (speechKeepAliveTimer) { clearInterval(speechKeepAliveTimer); speechKeepAliveTimer = null; } }
 
       function cancelSpeech(invalidateToken) {
-        clearSpeakWatchdog(); clearSpeechKeepAlive();
+        clearSpeakWatchdog();
+        clearSpeechKeepAlive();
         if (invalidateToken) speakToken++;
         if (typeof window.speechSynthesis !== "undefined") { try { window.speechSynthesis.cancel(); } catch (e) {} }
         setSpeakingState(false);
       }
+
       function splitClientSpeechText(text, maxLen) {
-        var limit = maxLen || 220;
+        var limit = maxLen || 260;
         var clean = String(text || "").replace(/```[\s\S]*?```/g, " ").replace(/\s+/g, " ").trim();
         if (!clean) return [];
         if (clean.length <= limit) return [clean];
         var parts = clean.match(/[^.!?…]+[.!?…]*|[^.!?…]+$/g) || [clean];
         var out = [], cur = "";
         for (var i = 0; i < parts.length; i++) {
-          var seg = parts[i].trim(); if (!seg) continue;
+          var seg = parts[i].trim();
+          if (!seg) continue;
           if ((cur + " " + seg).trim().length > limit) { if (cur) out.push(cur.trim()); cur = seg; }
           else cur = (cur + " " + seg).trim();
         }
-        if (cur) out.push(cur.trim()); return out;
+        if (cur) out.push(cur.trim());
+        return out;
       }
+
       function speak(text, onDone, accentOverride, audioDataUrl, ttsChunks) {
-        var token = ++speakToken; cancelSpeech(false);
-        if (!voiceOn) { if (typeof onDone === "function") setTimeout(onDone, 120); return; }
+        var token = ++speakToken;
+        cancelSpeech(false);
+        if (!voiceOn) { if (typeof onDone === "function") setTimeout(onDone, 80); return; }
         stopLiveRecognition();
-        function finishQueue() { if (token !== speakToken) return; clearSpeakWatchdog(); clearSpeechKeepAlive(); setSpeakingState(false); if (typeof onDone === "function") setTimeout(onDone, 180); }
+
+        function finishQueue() {
+          if (token !== speakToken) return;
+          clearSpeakWatchdog();
+          clearSpeechKeepAlive();
+          setSpeakingState(false);
+          if (typeof onDone === "function") setTimeout(onDone, 100);
+        }
+
         if (audioDataUrl && typeof Audio !== "undefined") {
-          try { var aud = new Audio(audioDataUrl); musicAudioEl = aud; setSpeakingState(true); aud.onended = finishQueue; aud.onerror = function () { if (token === speakToken) speakChunks(text, ttsChunks, accentOverride, token, finishQueue); }; aud.play().catch(function () { if (token === speakToken) speakChunks(text, ttsChunks, accentOverride, token, finishQueue); }); return; } catch (e) {}
+          try {
+            var aud = new Audio(audioDataUrl);
+            musicAudioEl = aud;
+            setSpeakingState(true);
+            aud.onended = finishQueue;
+            aud.onerror = function () { if (token === speakToken) speakChunks(text, ttsChunks, accentOverride, token, finishQueue); };
+            aud.play().catch(function () { if (token === speakToken) speakChunks(text, ttsChunks, accentOverride, token, finishQueue); });
+            return;
+          } catch (e) {}
         }
         speakChunks(text, ttsChunks, accentOverride, token, finishQueue);
       }
+
       function speakChunks(text, ttsChunks, accentOverride, token, finishQueue) {
         if (typeof window.speechSynthesis === "undefined") { finishQueue(); return; }
-        var queue = Array.isArray(ttsChunks) && ttsChunks.length ? ttsChunks.slice() : splitClientSpeechText(text, 220);
+        var queue = Array.isArray(ttsChunks) && ttsChunks.length ? ttsChunks.slice() : splitClientSpeechText(text, 260);
         if (!queue.length) { finishQueue(); return; }
-        var code = accentOverride || getSelectedAccent(); var profile = NEXUS_ACCENTS[code] || NEXUS_ACCENTS.tr; setSpeakingState(true);
-        clearSpeechKeepAlive(); speechKeepAliveTimer = setInterval(function () { if (token !== speakToken) { clearSpeechKeepAlive(); return; } try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) {} }, 4000);
+        var code = accentOverride || getSelectedAccent();
+        var profile = NEXUS_ACCENTS[code] || NEXUS_ACCENTS.tr;
+        setSpeakingState(true);
+
+        clearSpeechKeepAlive();
+        speechKeepAliveTimer = setInterval(function () {
+          if (token !== speakToken) { clearSpeechKeepAlive(); return; }
+          try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) {}
+        }, 2500);
+
         function nextChunk() {
-          if (token !== speakToken) return; if (!queue.length) { finishQueue(); return; }
-          var part = String(queue.shift() || "").trim(); if (!part) { nextChunk(); return; }
-          var u = new SpeechSynthesisUtterance(part); u.lang = profile.lang; u.rate = accentOverride ? profile.rate : (Number(CFG.voiceRate) || profile.rate); u.pitch = profile.pitch;
-          var v = pickVoice(profile.lang); if (v) u.voice = v;
-          clearSpeakWatchdog(); speakWatchdogTimer = setTimeout(function () { if (token === speakToken) nextChunk(); }, Math.max(8000, part.length * 140));
+          if (token !== speakToken) return;
+          if (!queue.length) { finishQueue(); return; }
+          var part = String(queue.shift() || "").trim();
+          if (!part) { nextChunk(); return; }
+          var u = new SpeechSynthesisUtterance(part);
+          u.lang = profile.lang;
+          u.rate = accentOverride ? profile.rate : (Number(CFG.voiceRate) || profile.rate);
+          u.pitch = profile.pitch;
+          var v = pickVoice(profile.lang);
+          if (v) u.voice = v;
+          clearSpeakWatchdog();
+          speakWatchdogTimer = setTimeout(function () { if (token === speakToken) nextChunk(); }, Math.max(12000, part.length * 220));
           u.onstart = function () { if (token === speakToken && voiceLiveStatus) voiceLiveStatus.textContent = "Konuşuyor..."; };
-          u.onend = function () { clearSpeakWatchdog(); if (token === speakToken) nextChunk(); };
-          u.onerror = function () { clearSpeakWatchdog(); if (token === speakToken) nextChunk(); };
+          u.onend = function () { clearSpeakWatchdog(); if (token === speakToken) setTimeout(nextChunk, 35); };
+          u.onerror = function () { clearSpeakWatchdog(); if (token === speakToken) setTimeout(nextChunk, 60); };
           try { window.speechSynthesis.speak(u); } catch (e) { clearSpeakWatchdog(); nextChunk(); }
         }
         nextChunk();
       }
 
-      function loadUserName() { try { (CFG.storageKeys.legacyUserNames || []).forEach(function (k) { localStorage.removeItem(k); }); var saved = (localStorage.getItem(CFG.storageKeys.userName) || "").trim(); if (CFG.isFounderText(saved)) { localStorage.removeItem(CFG.storageKeys.userName); return ""; } return saved; } catch (e) { return ""; } }
-      function saveUserName(name) { var clean = String(name || "").trim(); if (CFG.isFounderText(clean)) clean = ""; knownUserName = clean; try { if (knownUserName) localStorage.setItem(CFG.storageKeys.userName, knownUserName); else localStorage.removeItem(CFG.storageKeys.userName); } catch (e) {} }
-      function loadMemory() { try { var p = JSON.parse(localStorage.getItem(CFG.storageKeys.memory) || "null"); if (p && typeof p === "object") return { rules: normalizeRules(p.rules), interactions: Number(p.interactions) || 0 }; } catch (e) {} return { rules: [], interactions: 0 }; }
+      function loadUserName() {
+        try {
+          (CFG.storageKeys.legacyUserNames || []).forEach(function (k) { localStorage.removeItem(k); });
+          var saved = (localStorage.getItem(CFG.storageKeys.userName) || "").trim();
+          if (CFG.isFounderText(saved)) { localStorage.removeItem(CFG.storageKeys.userName); return ""; }
+          return saved;
+        } catch (e) { return ""; }
+      }
+      function saveUserName(name) {
+        var clean = String(name || "").trim();
+        if (CFG.isFounderText(clean)) clean = "";
+        knownUserName = clean;
+        try { if (knownUserName) localStorage.setItem(CFG.storageKeys.userName, knownUserName); else localStorage.removeItem(CFG.storageKeys.userName); } catch (e) {}
+      }
+      function loadMemory() {
+        try { var p = JSON.parse(localStorage.getItem(CFG.storageKeys.memory) || "null"); if (p && typeof p === "object") return { rules: normalizeRules(p.rules), interactions: Number(p.interactions) || 0 }; } catch (e) {}
+        return { rules: [], interactions: 0 };
+      }
       function saveMemory() { evolvedMemory.rules = normalizeRules(evolvedMemory.rules); try { localStorage.setItem(CFG.storageKeys.memory, JSON.stringify(evolvedMemory)); } catch (e) {} }
       function loadChatHistory() { try { var p = JSON.parse(localStorage.getItem(CFG.storageKeys.history) || "[]"); return Array.isArray(p) ? p.slice(-12) : []; } catch (e) { return []; } }
       function saveChatHistory() { try { localStorage.setItem(CFG.storageKeys.history, JSON.stringify(chatHistory.slice(-12))); } catch (e) {} }
@@ -1058,22 +1049,32 @@
         if (!Array.isArray(chatHistory) || !chatHistory.length) return;
         chatHistory.slice(-6).forEach(function (item) {
           if (!item || !Array.isArray(item.parts) || !item.parts.length) return;
-          var txt = String(item.parts[0].text || "").trim(); if (!txt) return;
-          if (item.role === "user") addUserMessage(txt, []); else addBotMessage(txt, { speakText: false, rawText: true });
+          var txt = String(item.parts[0].text || "").trim();
+          if (!txt) return;
+          if (item.role === "user") addUserMessage(txt, []);
+          else addBotMessage(txt, { speakText: false, rawText: true });
         });
       }
+
       async function syncHistoryFromD1() {
         try {
           var res = await callWorker({ action: "history", limit: 12 });
           if (res && Array.isArray(res.messages) && res.messages.length && !chatHistory.length) {
-            chatHistory = res.messages.slice().reverse().map(function (m) { return { role: m.role === "assistant" || m.role === "model" ? "model" : "user", parts: [{ text: String(m.content || "") }] }; }).slice(-12);
-            saveChatHistory(); restoreChatHistoryToDom();
+            var mapped = res.messages.slice().reverse().map(function (m) {
+              return { role: m.role === "assistant" || m.role === "model" ? "model" : "user", parts: [{ text: String(m.content || "") }] };
+            });
+            chatHistory = mapped.slice(-12);
+            saveChatHistory();
+            restoreChatHistoryToDom();
           }
         } catch (_) {}
       }
 
       function refreshMemoryDrawer() {
-        if (memorySummary) { var userLabel = isFounderVerified ? CFG.creatorProfile.name : (knownUserName || "Yok"); memorySummary.textContent = "Kullanıcı: " + userLabel + " | Etkileşim: " + evolvedMemory.interactions + " | Kurallar: " + evolvedMemory.rules.length + "/" + MAX_RULES; }
+        if (memorySummary) {
+          var userLabel = isFounderVerified ? CFG.creatorProfile.name : (knownUserName || "Yok");
+          memorySummary.textContent = "Kullanıcı: " + userLabel + " | Etkileşim: " + evolvedMemory.interactions + " | Kurallar: " + evolvedMemory.rules.length + "/" + MAX_RULES;
+        }
         if (memoryRulesList) {
           memoryRulesList.innerHTML = "";
           if (!evolvedMemory.rules.length) { memoryRulesList.innerHTML = '<span style="color:#9ca3af;font-size:12px;">Henüz kayıtlı kural yok.</span>'; return; }
@@ -1086,21 +1087,29 @@
           });
         }
       }
+
       function attachCopyButtons(root) {
         if (!root || !root.querySelectorAll) return;
         root.querySelectorAll("pre").forEach(function (pre) {
-          if (pre.dataset.copyBound) return; pre.dataset.copyBound = "1";
+          if (pre.dataset.copyBound) return;
+          pre.dataset.copyBound = "1";
           var btn = document.createElement("button"); btn.type = "button"; btn.className = "nexus-copy-btn"; btn.textContent = "Kopyala";
-          btn.addEventListener("click", async function () { var codeEl = pre.querySelector("code"); var txt = (codeEl ? codeEl.innerText : pre.innerText) || ""; try { await navigator.clipboard.writeText(txt); btn.textContent = "Kopyalandı"; setTimeout(function () { btn.textContent = "Kopyala"; }, 1400); } catch (e) {} });
+          btn.addEventListener("click", async function () {
+            var codeEl = pre.querySelector("code");
+            var txt = (codeEl ? codeEl.innerText : pre.innerText) || "";
+            try { await navigator.clipboard.writeText(txt); btn.textContent = "Kopyalandı"; setTimeout(function () { btn.textContent = "Kopyala"; }, 1400); } catch (e) {}
+          });
           pre.prepend(btn);
         });
       }
+
       function addUserMessage(text, imgs) {
         var d = document.createElement("div"); d.className = "msg user";
         if (text) { var t = document.createElement("div"); t.textContent = text; d.appendChild(t); }
         (imgs || []).forEach(function (src) { var im = document.createElement("img"); im.src = src; im.className = "msg-thumb"; d.appendChild(im); });
         chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight;
       }
+
       function addBotMessage(text, opts) {
         opts = opts || {};
         var finalText = opts.rawText ? String(text || "").trim() : CFG.appendGivenName(text, knownUserName, isFounderVerified);
@@ -1118,27 +1127,34 @@
           var a112 = document.createElement("a"); a112.href = "tel:112"; a112.className = "nexus-link"; a112.textContent = "112 Acil Ara (155 birleşti)";
           var aKades = document.createElement("a"); aKades.href = "https://www.egm.gov.tr/kades"; aKades.target = "_blank"; aKades.rel = "noopener noreferrer"; aKades.className = "nexus-link"; aKades.textContent = "KADES";
           var a183 = document.createElement("a"); a183.href = "tel:183"; a183.className = "nexus-link"; a183.textContent = "ALO 183 / ŞÖNİM";
-          sBar.appendChild(a112); sBar.appendChild(aKades); sBar.appendChild(a183); d.appendChild(sBar);
+          sBar.appendChild(a112); sBar.appendChild(aKades); sBar.appendChild(a183);
+          d.appendChild(sBar);
         }
         if (opts.diagText) { var diag = document.createElement("div"); diag.className = "msg-diag"; diag.textContent = opts.diagText; d.appendChild(diag); }
-        attachCopyButtons(d); chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight;
+        attachCopyButtons(d);
+        chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight;
         if (opts.speakText !== false) speak(finalText, opts.onSpeakDone, opts.accentOverride, opts.audioDataUrl, opts.ttsChunks);
-        else if (typeof opts.onSpeakDone === "function") setTimeout(opts.onSpeakDone, 250);
+        else if (typeof opts.onSpeakDone === "function") setTimeout(opts.onSpeakDone, 180);
       }
+
       function formatDiag(resData) {
         if (!resData) return "";
         if (Array.isArray(resData.modelErrors) && resData.modelErrors.length) return "Detay: " + resData.modelErrors.join(", ");
         return resData.errorSummary ? "Detay: " + resData.errorSummary : "";
       }
+
       function renderAttachBar() {
-        var hasMain = Boolean(attachedMainImg && attachedMainImg.dataUrl); var hasExtra = Boolean(attachedExtraImg && attachedExtraImg.dataUrl);
+        var hasMain = Boolean(attachedMainImg && attachedMainImg.dataUrl);
+        var hasExtra = Boolean(attachedExtraImg && attachedExtraImg.dataUrl);
         if (mainChip) { mainChip.style.display = hasMain ? "inline-flex" : "none"; if (hasMain && mainChipImg) mainChipImg.src = attachedMainImg.dataUrl; }
         if (extraChip) { extraChip.style.display = hasExtra ? "inline-flex" : "none"; if (hasExtra && extraChipImg) extraChipImg.src = attachedExtraImg.dataUrl; }
         if (presetChipsEl) presetChipsEl.style.display = (hasMain || lastEditedImageDataUrl) ? "inline-flex" : "none";
         if (attachBar) attachBar.classList.toggle("active", hasMain || hasExtra || Boolean(presetChipsEl && presetChipsEl.style.display === "inline-flex"));
       }
+
       function compressImageFile(file, cb) {
-        var maxDim = Number(CFG.maxImageDimension) || 1280; var reader = new FileReader();
+        var maxDim = Number(CFG.maxImageDimension) || 1280;
+        var reader = new FileReader();
         reader.onload = function () {
           var img = new Image();
           img.onload = function () {
@@ -1155,53 +1171,132 @@
         };
         reader.readAsDataURL(file);
       }
-      function stopMicBtnRecognition() { micBtnActive = false; if (micEl) micEl.classList.remove("listening"); if (window.__nexusBtnRec) { try { window.__nexusBtnRec.onresult = null; window.__nexusBtnRec.onend = null; window.__nexusBtnRec.onerror = null; window.__nexusBtnRec.abort(); } catch (e) {} window.__nexusBtnRec = null; } }
-      function stopLiveRecognition() { clearSilenceRetry(); if (liveRec) { try { liveRec.onresult = null; liveRec.onend = null; liveRec.onerror = null; liveRec.abort(); } catch (e) {} liveRec = null; } }
+
+      function stopMicBtnRecognition() {
+        micBtnActive = false;
+        if (micEl) micEl.classList.remove("listening");
+        if (window.__nexusBtnRec) {
+          try { window.__nexusBtnRec.onresult = null; window.__nexusBtnRec.onend = null; window.__nexusBtnRec.onerror = null; window.__nexusBtnRec.abort(); } catch (e) {}
+          window.__nexusBtnRec = null;
+        }
+      }
+      function stopLiveRecognition() {
+        clearSilenceRetry();
+        if (liveRec) {
+          try { liveRec.onresult = null; liveRec.onend = null; liveRec.onerror = null; liveRec.abort(); } catch (e) {}
+          liveRec = null;
+        }
+      }
+
       function startLiveRecognition() {
-        clearSilenceRetry(); if (!voiceChatModeActive || !liveCallMicEnabled || isBusy || isSpeakingNow) return;
-        var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { if (voiceLiveStatus) voiceLiveStatus.textContent = "Tarayıcı ses tanımayı desteklemiyor"; return; }
-        stopLiveRecognition(); var rec = new SR(); liveRec = rec; rec.lang = (NEXUS_ACCENTS[getSelectedAccent()] || NEXUS_ACCENTS.tr).lang; rec.interimResults = true; rec.maxAlternatives = 1;
+        clearSilenceRetry();
+        if (!voiceChatModeActive || !liveCallMicEnabled || isBusy || isSpeakingNow) return;
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { if (voiceLiveStatus) voiceLiveStatus.textContent = "Tarayıcı ses tanımayı desteklemiyor"; return; }
+        stopLiveRecognition();
+        var rec = new SR();
+        liveRec = rec;
+        rec.lang = (NEXUS_ACCENTS[getSelectedAccent()] || NEXUS_ACCENTS.tr).lang;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
         var finalTranscript = "", submitted = false;
         rec.onstart = function () { finalTranscript = ""; submitted = false; if (voiceLiveStatus) voiceLiveStatus.textContent = "Dinleniyor..."; setVoiceHint("Konuşabilirsin, seni duyuyorum."); };
         rec.onresult = function (ev) {
-          var interim = ""; for (var i = ev.resultIndex; i < ev.results.length; i++) { var piece = ev.results[i][0] ? String(ev.results[i][0].transcript || "") : ""; if (ev.results[i].isFinal) finalTranscript += piece + " "; else interim += piece; }
-          var liveText = (finalTranscript + interim).trim(); if (liveText && voiceLiveHint) voiceLiveHint.textContent = liveText;
+          var interim = "";
+          for (var i = ev.resultIndex; i < ev.results.length; i++) {
+            var piece = ev.results[i][0] ? String(ev.results[i][0].transcript || "") : "";
+            if (ev.results[i].isFinal) finalTranscript += piece + " "; else interim += piece;
+          }
+          var liveText = (finalTranscript + interim).trim();
+          if (liveText && voiceLiveHint) voiceLiveHint.textContent = liveText;
           var cleanFinal = finalTranscript.trim();
-          if (cleanFinal && !submitted) { submitted = true; stopLiveRecognition(); if (voiceLiveStatus) voiceLiveStatus.textContent = "Yanıt hazırlanıyor..."; handleUserMessage(cleanFinal, { fromVoiceCall: true, forceSpeak: true }); }
+          if (cleanFinal && !submitted) {
+            submitted = true;
+            stopLiveRecognition();
+            if (voiceLiveStatus) voiceLiveStatus.textContent = "Yanıt hazırlanıyor...";
+            handleUserMessage(cleanFinal, { fromVoiceCall: true, forceSpeak: true });
+          }
         };
         rec.onerror = function (err) {
           var code = err && err.error ? err.error : "unknown";
-          if (code === "not-allowed" || code === "service-not-allowed") { liveCallMicEnabled = false; if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Kapalı"; if (voiceLiveStatus) voiceLiveStatus.textContent = "Mikrofon izni kapalı"; return; }
-          if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !isSpeakingNow) silenceRetryTimer = setTimeout(startLiveRecognition, 700);
+          if (code === "not-allowed" || code === "service-not-allowed") {
+            liveCallMicEnabled = false;
+            if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Kapalı";
+            if (voiceLiveStatus) voiceLiveStatus.textContent = "Mikrofon izni kapalı";
+            return;
+          }
+          if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !isSpeakingNow) silenceRetryTimer = setTimeout(startLiveRecognition, 450);
         };
-        rec.onend = function () { if (liveRec === rec) liveRec = null; if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !isSpeakingNow && !submitted) silenceRetryTimer = setTimeout(startLiveRecognition, 500); };
-        try { rec.start(); } catch (e) { silenceRetryTimer = setTimeout(startLiveRecognition, 900); }
+        rec.onend = function () {
+          if (liveRec === rec) liveRec = null;
+          if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !isSpeakingNow && !submitted) silenceRetryTimer = setTimeout(startLiveRecognition, 300);
+        };
+        try { rec.start(); } catch (e) { silenceRetryTimer = setTimeout(startLiveRecognition, 600); }
       }
-      function openVoiceCall() { stopMicBtnRecognition(); voiceChatModeActive = true; liveCallMicEnabled = true; if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Açık"; if (voiceCallModal) voiceCallModal.classList.add("open"); startLiveRecognition(); }
-      function endVoiceCall() { voiceChatModeActive = false; stopLiveRecognition(); cancelSpeech(true); cancelActiveRequest(); releaseLocks(); if (voiceCallModal) voiceCallModal.classList.remove("open"); setStatus("Hazır"); }
+
+      function openVoiceCall() {
+        stopMicBtnRecognition();
+        voiceChatModeActive = true;
+        liveCallMicEnabled = true;
+        if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Açık";
+        if (voiceCallModal) voiceCallModal.classList.add("open");
+        startLiveRecognition();
+      }
+      function endVoiceCall() {
+        voiceChatModeActive = false;
+        stopLiveRecognition();
+        cancelSpeech(true);
+        cancelActiveRequest();
+        releaseLocks();
+        if (voiceCallModal) voiceCallModal.classList.remove("open");
+        setStatus("Hazır");
+      }
 
       function isHealthCareQuery(text) { return /(hasta(yım|sın|landı|olan)?|ateş(im)?|grip|nezle|ağrı(m)?\s*var|midem\s*bulan|başım\s*ağrıyor|ameliyat|hastane|geçmiş\s*olsun|iyi\s*değilim|keyfim\s*yok)/i.test(String(text || "")); }
-      function buildWarmHealthReply(text) { var t = String(text || "").trim(); if (/geçmiş\s*olsun/i.test(t)) return "Çok geçmiş olsun, bunu duyduğuma gerçekten üzüldüm. Şu an kendini biraz daha iyi hissediyor musun?"; if (/(kim\s*hasta|önceden\s*hasta)/i.test(t)) return "Bunu net hatırlamıyorum; kimin rahatsızlandığını söylersen not alabilirim. Umarım şu an herkes iyidir."; return "Bunu duyduğuma çok üzüldüm, geçmiş olsun. Kendini yorma; dinlenmeye çalış, istersen yanında konuşarak vakit geçirebiliriz."; }
+      function buildWarmHealthReply(text) {
+        var t = String(text || "").trim();
+        if (/geçmiş\s*olsun/i.test(t)) return "Çok geçmiş olsun, bunu duyduğuma gerçekten üzüldüm. Şu an kendini biraz daha iyi hissediyor musun?";
+        if (/(kim\s*hasta|önceden\s*hasta)/i.test(t)) return "Bunu net hatırlamıyorum; kimin rahatsızlandığını söylersen not alabilirim. Umarım şu an herkes iyidir.";
+        return "Bunu duyduğuma çok üzüldüm, geçmiş olsun. Kendini yorma; dinlenmeye çalış, istersen yanında konuşarak vakit geçirebiliriz.";
+      }
 
       async function callWorker(payload) {
-        var isImageEdit = payload && payload.action === "photoshop-edit"; var timeoutMs = isImageEdit ? 45000 : 25000;
-        cancelActiveRequest(); var controller = typeof AbortController !== "undefined" ? new AbortController() : null; activeReqController = controller;
-        var timedOut = false; var timer = controller ? setTimeout(function () { timedOut = true; controller.abort(); }, timeoutMs) : null;
+        var isImageEdit = payload && payload.action === "photoshop-edit";
+        var timeoutMs = isImageEdit ? 45000 : 25000;
+        cancelActiveRequest();
+        var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        activeReqController = controller;
+        var timedOut = false;
+        var timer = controller ? setTimeout(function () { timedOut = true; controller.abort(); }, timeoutMs) : null;
         var bodyObj = Object.assign({}, payload);
         if (!bodyObj.action && !bodyObj.accent) bodyObj.accent = getSelectedAccent();
         if (!bodyObj.learnedRules && evolvedMemory.rules.length) bodyObj.learnedRules = evolvedMemory.rules.slice(-8);
         if (!bodyObj.userRole) bodyObj.userRole = isFounderVerified ? "founder_mother" : "guest";
         if (!bodyObj.knownUserName) bodyObj.knownUserName = isFounderVerified ? CFG.creatorProfile.name : knownUserName;
-        if (Array.isArray(bodyObj.history)) bodyObj.history = bodyObj.history.slice(-3).map(function (item) { return { role: item.role === "model" ? "model" : "user", parts: (item.parts || []).slice(0, 1).map(function (p) { return { text: String((p && p.text) || "").slice(0, 450) }; }) }; });
+        if (Array.isArray(bodyObj.history)) {
+          bodyObj.history = bodyObj.history.slice(-3).map(function (item) {
+            return { role: item.role === "model" ? "model" : "user", parts: (item.parts || []).slice(0, 1).map(function (p) { return { text: String((p && p.text) || "").slice(0, 450) }; }) };
+          });
+        }
         try {
           var res = await fetch(CFG.workerUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(bodyObj), signal: controller ? controller.signal : undefined });
-          var raw = await res.text(); var data = null; try { data = raw ? JSON.parse(raw) : null; } catch (e) {}
+          var raw = await res.text();
+          var data = null; try { data = raw ? JSON.parse(raw) : null; } catch (e) {}
           var errs = Array.isArray(data && data.modelErrors) && data.modelErrors.length ? " [" + data.modelErrors.join(", ") + "]" : "";
-          if (res.status === 429) { var waitSec = (data && Number(data.retryAfterSec)) || 20; var err429 = new Error("Kota doldu (429) — ~" + waitSec + " sn sonra tekrar dene." + errs); err429.isQuota429 = true; err429.retryAfterSec = waitSec; throw err429; }
+          if (res.status === 429) {
+            var waitSec = (data && Number(data.retryAfterSec)) || 20;
+            var err429 = new Error("Kota doldu (429) — ~" + waitSec + " sn sonra tekrar dene." + errs);
+            err429.isQuota429 = true; err429.retryAfterSec = waitSec; throw err429;
+          }
           if (!res.ok || !data || data.ok === false) throw new Error(((data && data.error) || (data && data.reply) || raw || ("HTTP " + res.status)) + errs);
           return data;
-        } catch (err) { if (timedOut || (err && err.name === "AbortError")) throw new Error("Yanıt gecikti (" + Math.round(timeoutMs / 1000) + " sn). Tekrar dene."); throw err; }
-        finally { if (timer) clearTimeout(timer); if (activeReqController === controller) activeReqController = null; }
+        } catch (err) {
+          if (timedOut || (err && err.name === "AbortError")) throw new Error("Yanıt gecikti (" + Math.round(timeoutMs / 1000) + " sn). Tekrar dene.");
+          throw err;
+        } finally {
+          if (timer) clearTimeout(timer);
+          if (activeReqController === controller) activeReqController = null;
+        }
       }
 
       function applyWorkerCommand(data, shouldSpeak, onDoneVoice, ttsChunks) {
@@ -1210,50 +1305,131 @@
         if (data.command === "open_voice_call") { openVoiceCall(); return true; }
         if (data.command === "open_studio_panel") { if (psPanel) psPanel.classList.add("active"); addBotMessage(data.reply || "Stüdyo açıldı.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, audioDataUrl: data.audioDataUrl, ttsChunks: ttsChunks, safetyMeta: data.safetyMeta }); return true; }
         if (data.command === "open_palm_drawer") { openPalmDrawer(); addBotMessage(data.reply || "El falı paneli açıldı.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, audioDataUrl: data.audioDataUrl, ttsChunks: ttsChunks, safetyMeta: data.safetyMeta }); return true; }
-        if (data.command === "play_music") { playMusicQuery(data.musicQuery || "Berke Yolcu Sar Beni"); if (shouldSpeak && data.reply) speak(data.reply, onDoneVoice, null, data.audioDataUrl, ttsChunks); return true; }
+        if (data.command === "play_music") { playMusicQuery(data.musicQuery || ""); if (shouldSpeak && data.reply) speak(data.reply, onDoneVoice, null, data.audioDataUrl, ttsChunks); return true; }
         if (data.command === "stop_music") { stopMusicPlayback(); addBotMessage(data.reply || "Müzik durduruldu.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice, audioDataUrl: data.audioDataUrl, ttsChunks: ttsChunks, safetyMeta: data.safetyMeta }); return true; }
         return false;
       }
 
-      function isSingleSubjectEditText(text) { return /(saç|sakal|makyaj|ruj|allık|kaş|rötuş|cilt|yüz|renk|ton|aydınlat|netleştir|kıyafet|elbise|tişört|ceket|takım|stil|arka\s*plan|giydir|kombin)/i.test(String(text || "")); }
+      function isSingleSubjectEditText(text) {
+        return /(saç|sakal|makyaj|ruj|allık|kaş|rötuş|cilt|yüz|renk|ton|aydınlat|netleştir|kıyafet|elbise|tişört|ceket|takım|stil|arka\s*plan|giydir|kombin)/i.test(String(text || ""));
+      }
       function presetToOpts(preset) { return (window.NEXUS_LOCAL_PHOTOSHOP && window.NEXUS_LOCAL_PHOTOSHOP.presetToOpts(preset)) || { brightness: 6, contrast: 8, saturation: 6, sharpness: 15, warmth: 5, vignette: 8 }; }
-      function getCurrentLocalAdjustments() { return { brightness: psBright ? Number(psBright.value) : 0, contrast: psContrast ? Number(psContrast.value) : 0, saturation: psSat ? Number(psSat.value) : 0, sharpness: psSharp ? Number(psSharp.value) : 0, warmth: psWarm ? Number(psWarm.value) : 0, vignette: psVig ? Number(psVig.value) : 0, rotate: psRotateDeg, flipX: psFlipX }; }
+
+      function getCurrentLocalAdjustments() {
+        return {
+          brightness: psBright ? Number(psBright.value) : 0,
+          contrast: psContrast ? Number(psContrast.value) : 0,
+          saturation: psSat ? Number(psSat.value) : 0,
+          sharpness: psSharp ? Number(psSharp.value) : 0,
+          warmth: psWarm ? Number(psWarm.value) : 0,
+          vignette: psVig ? Number(psVig.value) : 0,
+          rotate: psRotateDeg,
+          flipX: psFlipX
+        };
+      }
+
       function applyLocalPhotoshop(sourceDataUrl, opts, noteText) {
         pushUndoFrame(sourceDataUrl);
         var mergedOpts = { brightness: opts.brightness || 0, contrast: opts.contrast || 0, saturation: opts.saturation || 0, sharpness: opts.sharpness || 0, warmth: opts.warmth || 0, vignette: opts.vignette || 0, rotate: psRotateDeg, flipX: psFlipX };
-        function finish(outUrl) { var finalUrl = outUrl || sourceDataUrl; lastEditedImageDataUrl = finalUrl; addUserMessage(noteText || "Ton ayarı uygulandı.", [sourceDataUrl]); addBotMessage("Yerel rötuş/ton ayarı uygulandı.", { imageDataUrl: finalUrl, speakText: false, rawText: true }); setStatus("Hazır"); }
+        function finish(outUrl) {
+          var finalUrl = outUrl || sourceDataUrl;
+          lastEditedImageDataUrl = finalUrl;
+          addUserMessage(noteText || "Ton ayarı uygulandı.", [sourceDataUrl]);
+          addBotMessage("Yerel rötuş/ton ayarı uygulandı.", { imageDataUrl: finalUrl, speakText: false, rawText: true });
+          setStatus("Hazır");
+        }
         if (window.NEXUS_LOCAL_PHOTOSHOP && typeof window.NEXUS_LOCAL_PHOTOSHOP.apply === "function") { window.NEXUS_LOCAL_PHOTOSHOP.apply(sourceDataUrl, mergedOpts, finish); return; }
         finish(sourceDataUrl);
       }
 
       async function runCloudEdit(mainImg, promptText) {
-        if (!mainImg) return; isBusy = true; setWorking(true); startThinkingTimer();
-        var cleanPrompt = String(promptText || "").trim() || "Doğal yüz rötuşu, hafif makyaj, saç/sakal veya istenen kıyafet/stil düzenlemesi yap.";
-        var isClothing = CLOTHING_CMD_RE.test(cleanPrompt) || Boolean(attachedExtraImg && attachedExtraImg.base64);
-        var extraImg = attachedExtraImg; var thumbs = [mainImg.dataUrl]; if (extraImg && extraImg.dataUrl) thumbs.push(extraImg.dataUrl);
-        addUserMessage(cleanPrompt, thumbs); pushUndoFrame(mainImg.dataUrl);
+        if (!mainImg) return;
+        isBusy = true; setWorking(true); startThinkingTimer();
+        var extraImg = attachedExtraImg;
+        var hasExtra = Boolean(extraImg && extraImg.base64);
+        var cleanPrompt = String(promptText || "").trim() || (
+          hasExtra
+            ? "Referans görseldeki kıyafeti kişinin yüzünü, saçını, ifadesini ve vücut oranlarını bozmadan giydir."
+            : "Doğal yüz rötuşu, hafif makyaj, saç/sakal veya istenen kıyafet/stil düzenlemesi yap."
+        );
+        var isClothing = CLOTHING_CMD_RE.test(cleanPrompt) || hasExtra;
+        var thumbs = [mainImg.dataUrl];
+        if (extraImg && extraImg.dataUrl) thumbs.push(extraImg.dataUrl);
+        addUserMessage(cleanPrompt, thumbs);
+        pushUndoFrame(mainImg.dataUrl);
         try {
-          var maskInfo = getMaskPayload();
-          var modeVal = maskInfo.maskBase64 ? (isClothing ? "masked-clothing-edit" : "masked-studio") : (isClothing ? "clothing-edit" : "single-subject");
-          var resData = await callWorker({ action: "photoshop-edit", editType: isClothing ? "clothing" : "studio", mode: modeVal, instruction: cleanPrompt, imageBase64: mainImg.base64, mimeType: mainImg.mimeType, extraImageBase64: extraImg ? extraImg.base64 : "", extraMimeType: extraImg ? extraImg.mimeType : "", maskBase64: maskInfo.maskBase64, maskMimeType: maskInfo.maskMimeType, layers: psLayers.slice(), localAdjustments: getCurrentLocalAdjustments() });
-          if (resData && resData.imageDataUrl) { lastEditedImageDataUrl = resData.imageDataUrl; attachedExtraImg = null; renderAttachBar(); addBotMessage(resData.reply || (isClothing ? "Kıyafet düzenlemesi tamamlandı." : "Düzenleme tamamlandı."), { imageDataUrl: resData.imageDataUrl, diagText: formatDiag(resData), speakText: false, rawText: true }); setStatus("Hazır"); return; }
+          var maskInfo = hasExtra ? { maskBase64: "", maskMimeType: "" } : getMaskPayload();
+          var modeVal = maskInfo.maskBase64
+            ? (isClothing ? "masked-clothing-edit" : "masked-studio")
+            : (isClothing ? "clothing-edit" : "single-subject");
+          var payload = {
+            action: "photoshop-edit",
+            editType: isClothing ? "clothing" : "studio",
+            mode: modeVal,
+            instruction: cleanPrompt,
+            imageBase64: mainImg.base64,
+            mimeType: mainImg.mimeType,
+            extraImageBase64: hasExtra ? extraImg.base64 : "",
+            extraMimeType: hasExtra ? (extraImg.mimeType || "image/png") : "",
+            maskBase64: maskInfo.maskBase64,
+            maskMimeType: maskInfo.maskMimeType,
+            layers: psLayers.slice(),
+            localAdjustments: getCurrentLocalAdjustments()
+          };
+          var resData = await callWorker(payload);
+          if (resData && resData.imageDataUrl) {
+            lastEditedImageDataUrl = resData.imageDataUrl;
+            attachedExtraImg = null;
+            renderAttachBar();
+            addBotMessage(resData.reply || (isClothing ? "Kıyafet düzenlemesi tamamlandı." : "Düzenleme tamamlandı."), { imageDataUrl: resData.imageDataUrl, diagText: formatDiag(resData), speakText: false, rawText: true });
+            setStatus("Hazır"); return;
+          }
           throw new Error((resData && resData.reply) || "Görsel dönmedi.");
         } catch (err) {
           var errMsg = (err && err.message) || "Bulut görsel hattı yanıt vermedi.";
           if (err && err.isQuota429) {
             startQuotaCountdown(err.retryAfterSec || 20);
-            var fallbackOpts = getCurrentLocalAdjustments();
-            var hasAnyAdjust = fallbackOpts.brightness || fallbackOpts.contrast || fallbackOpts.saturation || fallbackOpts.sharpness || fallbackOpts.warmth || fallbackOpts.vignette || fallbackOpts.rotate || fallbackOpts.flipX;
-            applyLocalPhotoshop(mainImg.dataUrl, hasAnyAdjust ? fallbackOpts : presetToOpts("retouch"), cleanPrompt);
-            addBotMessage("Bulut kotası dolu (429); yerel rötuş/ton ayarı uygulandı.", { diagText: errMsg, speakText: false, rawText: true });
-          } else { addBotMessage("Bulut düzenleme tamamlanamadı: " + errMsg, { diagText: errMsg, speakText: false, rawText: true }); setStatus("Düzenleme hatası"); }
+            if (isClothing || hasExtra) {
+              addBotMessage("Kıyafet giydirme kota (429) nedeniyle yapılamadı; yerel renk filtresi uygulanmadı.", {
+                diagText: errMsg,
+                speakText: false,
+                rawText: true
+              });
+            } else {
+              var fallbackOpts = getCurrentLocalAdjustments();
+              var hasAnyAdjust =
+                fallbackOpts.brightness || fallbackOpts.contrast || fallbackOpts.saturation ||
+                fallbackOpts.sharpness || fallbackOpts.warmth || fallbackOpts.vignette ||
+                fallbackOpts.rotate || fallbackOpts.flipX;
+              applyLocalPhotoshop(
+                mainImg.dataUrl,
+                hasAnyAdjust ? fallbackOpts : presetToOpts("retouch"),
+                cleanPrompt
+              );
+              addBotMessage("Bulut kotası dolu (429); yerel rötuş/ton ayarı uygulandı.", {
+                diagText: errMsg,
+                speakText: false,
+                rawText: true
+              });
+            }
+          } else {
+            addBotMessage("Bulut düzenleme tamamlanamadı: " + errMsg, {
+              diagText: errMsg,
+              speakText: false,
+              rawText: true
+            });
+            setStatus("Düzenleme hatası");
+          }
         } finally { releaseLocks(); }
       }
 
       function syncPsLabels() {
-        if (psBrightVal && psBright) psBrightVal.textContent = psBright.value; if (psContrastVal && psContrast) psContrastVal.textContent = psContrast.value;
-        if (psSatVal && psSat) psSatVal.textContent = psSat.value; if (psSharpVal && psSharp) psSharpVal.textContent = psSharp.value;
-        if (psWarmVal && psWarm) psWarmVal.textContent = psWarm.value; if (psVigVal && psVig) psVigVal.textContent = psVig.value;
+        if (psBrightVal && psBright) psBrightVal.textContent = psBright.value;
+        if (psContrastVal && psContrast) psContrastVal.textContent = psContrast.value;
+        if (psSatVal && psSat) psSatVal.textContent = psSat.value;
+        if (psSharpVal && psSharp) psSharpVal.textContent = psSharp.value;
+        if (psWarmVal && psWarm) psWarmVal.textContent = psWarm.value;
+        if (psVigVal && psVig) psVigVal.textContent = psVig.value;
       }
       [psBright, psContrast, psSat, psSharp, psWarm, psVig].forEach(function (el) { if (el) el.addEventListener("input", syncPsLabels); });
       syncPsLabels();
@@ -1261,33 +1437,77 @@
       if (palmOpenBtn) palmOpenBtn.addEventListener("click", openPalmDrawer);
       if (palmCloseBtn && palmDrawer) palmCloseBtn.addEventListener("click", function () { palmDrawer.classList.remove("active"); });
       if (palmPickBtn && palmFileEl) palmPickBtn.addEventListener("click", function () { palmFileEl.click(); });
-      if (palmFileEl) palmFileEl.addEventListener("change", function () { var f = palmFileEl.files && palmFileEl.files[0]; palmFileEl.value = ""; if (!f) return; compressImageFile(f, function (obj) { attachedPalmImg = obj; renderPalmPreview(); setStatus("El fotoğrafı hazır"); }); });
-      if (palmUseCurrentBtn) palmUseCurrentBtn.addEventListener("click", function () { var src = (attachedMainImg && attachedMainImg.dataUrl) || lastEditedImageDataUrl; if (!src) { setStatus("Ekli görsel yok"); return; } var idx = src.indexOf("base64,"); attachedPalmImg = { dataUrl: src, base64: idx !== -1 ? src.slice(idx + 7) : "", mimeType: "image/png" }; renderPalmPreview(); setStatus("El fotoğrafı alındı"); });
+      if (palmFileEl) {
+        palmFileEl.addEventListener("change", function () {
+          var f = palmFileEl.files && palmFileEl.files[0]; palmFileEl.value = ""; if (!f) return;
+          compressImageFile(f, function (obj) { attachedPalmImg = obj; renderPalmPreview(); setStatus("El fotoğrafı hazır"); });
+        });
+      }
+      if (palmUseCurrentBtn) {
+        palmUseCurrentBtn.addEventListener("click", function () {
+          var src = (attachedMainImg && attachedMainImg.dataUrl) || lastEditedImageDataUrl;
+          if (!src) { setStatus("Ekli görsel yok"); return; }
+          var idx = src.indexOf("base64,");
+          attachedPalmImg = { dataUrl: src, base64: idx !== -1 ? src.slice(idx + 7) : "", mimeType: "image/png" };
+          renderPalmPreview(); setStatus("El fotoğrafı alındı");
+        });
+      }
       if (palmRunBtn) palmRunBtn.addEventListener("click", runPalmReading);
 
       if (psOpenBtn && psPanel) psOpenBtn.addEventListener("click", function () { psPanel.classList.toggle("active"); });
       if (psCloseBtn && psPanel) psCloseBtn.addEventListener("click", function () { psPanel.classList.remove("active"); });
-      if (psUndoBtn) psUndoBtn.addEventListener("click", function () { var prev = psUndoStack.pop(); if (!prev) { setStatus("Geri alınacak adım yok"); return; } lastEditedImageDataUrl = prev; addBotMessage("Son düzenleme geri alındı.", { imageDataUrl: prev, speakText: false, rawText: true }); setStatus("Geri alındı"); });
+      if (psUndoBtn) {
+        psUndoBtn.addEventListener("click", function () {
+          var prev = psUndoStack.pop();
+          if (!prev) { setStatus("Geri alınacak adım yok"); return; }
+          lastEditedImageDataUrl = prev;
+          addBotMessage("Son düzenleme geri alındı.", { imageDataUrl: prev, speakText: false, rawText: true });
+          setStatus("Geri alındı");
+        });
+      }
       if (psRotateBtn) psRotateBtn.addEventListener("click", function () { psRotateDeg = (psRotateDeg + 90) % 360; setStatus("Döndürme: " + psRotateDeg + "°"); });
       if (psFlipBtn) psFlipBtn.addEventListener("click", function () { psFlipX = !psFlipX; setStatus("Ayna: " + (psFlipX ? "Açık" : "Kapalı")); });
-      if (psResetBtn) psResetBtn.addEventListener("click", function () { psRotateDeg = 0; psFlipX = false; psLayers = [{ id: "base", name: "Ana Görsel", opacity: 100, blendMode: "normal", note: "" }]; updateLayerInfo(); initMaskCanvas(); [psBright, psContrast, psSat, psSharp, psWarm, psVig].forEach(function (el) { if (el) el.value = "0"; }); if (psPromptEl) psPromptEl.value = ""; syncPsLabels(); setStatus("Sıfırlandı"); });
-      if (psFromMainBtn) psFromMainBtn.addEventListener("click", function () { if (!attachedMainImg && lastEditedImageDataUrl) { var idx = lastEditedImageDataUrl.indexOf("base64,"); if (idx !== -1) attachedMainImg = { dataUrl: lastEditedImageDataUrl, base64: lastEditedImageDataUrl.slice(idx + 7), mimeType: "image/png" }; } renderAttachBar(); setStatus(attachedMainImg ? "Görsel hazır" : "Önce görsel ekle"); });
+      if (psResetBtn) {
+        psResetBtn.addEventListener("click", function () {
+          psRotateDeg = 0; psFlipX = false;
+          psLayers = [{ id: "base", name: "Ana Görsel", opacity: 100, blendMode: "normal", note: "" }];
+          updateLayerInfo(); initMaskCanvas();
+          [psBright, psContrast, psSat, psSharp, psWarm, psVig].forEach(function (el) { if (el) el.value = "0"; });
+          if (psPromptEl) psPromptEl.value = ""; syncPsLabels(); setStatus("Sıfırlandı");
+        });
+      }
+      if (psFromMainBtn) {
+        psFromMainBtn.addEventListener("click", function () {
+          if (!attachedMainImg && lastEditedImageDataUrl) { var idx = lastEditedImageDataUrl.indexOf("base64,"); if (idx !== -1) attachedMainImg = { dataUrl: lastEditedImageDataUrl, base64: lastEditedImageDataUrl.slice(idx + 7), mimeType: "image/png" }; }
+          renderAttachBar(); setStatus(attachedMainImg ? "Görsel hazır" : "Önce görsel ekle");
+        });
+      }
       function onPresetClick(e) {
         var btn = e.target && e.target.closest ? e.target.closest("[data-ps-preset]") : null; if (!btn) return;
         var opts = presetToOpts(btn.getAttribute("data-ps-preset") || "");
         if (psBright) psBright.value = String(opts.brightness); if (psContrast) psContrast.value = String(opts.contrast); if (psSat) psSat.value = String(opts.saturation);
         if (psSharp) psSharp.value = String(opts.sharpness); if (psWarm) psWarm.value = String(opts.warmth); if (psVig) psVig.value = String(opts.vignette);
-        syncPsLabels(); var src = (attachedMainImg && attachedMainImg.dataUrl) || lastEditedImageDataUrl; if (!src) { setStatus("Önce görsel ekle"); return; }
-        attachedMainImg = null; renderAttachBar(); if (psPanel) psPanel.classList.remove("active"); applyLocalPhotoshop(src, opts, "Ton: " + btn.textContent.trim());
+        syncPsLabels();
+        var src = (attachedMainImg && attachedMainImg.dataUrl) || lastEditedImageDataUrl;
+        if (!src) { setStatus("Önce görsel ekle"); return; }
+        attachedMainImg = null; renderAttachBar(); if (psPanel) psPanel.classList.remove("active");
+        applyLocalPhotoshop(src, opts, "Ton: " + btn.textContent.trim());
       }
       if (psPanel) psPanel.addEventListener("click", onPresetClick);
       if (presetChipsEl) presetChipsEl.addEventListener("click", onPresetClick);
-      if (psRunBtn) psRunBtn.addEventListener("click", function () {
-        var note = (psPromptEl && psPromptEl.value.trim()) || "";
-        if (attachedMainImg && (isSingleSubjectEditText(note) || psMaskDirty || attachedExtraImg)) { var m = attachedMainImg; attachedMainImg = null; renderAttachBar(); if (psPanel) psPanel.classList.remove("active"); runCloudEdit(m, note); return; }
-        var src = (attachedMainImg && attachedMainImg.dataUrl) || lastEditedImageDataUrl; if (!src) { setStatus("Önce görsel ekle"); return; }
-        attachedMainImg = null; renderAttachBar(); if (psPanel) psPanel.classList.remove("active"); applyLocalPhotoshop(src, { brightness: psBright ? Number(psBright.value) : 0, contrast: psContrast ? Number(psContrast.value) : 0, saturation: psSat ? Number(psSat.value) : 0, sharpness: psSharp ? Number(psSharp.value) : 0, warmth: psWarm ? Number(psWarm.value) : 0, vignette: psVig ? Number(psVig.value) : 0 }, note || "Ton ayarı uygulandı.");
-      });
+      if (psRunBtn) {
+        psRunBtn.addEventListener("click", function () {
+          var note = (psPromptEl && psPromptEl.value.trim()) || "";
+          if (attachedMainImg && (isSingleSubjectEditText(note) || psMaskDirty || attachedExtraImg)) {
+            var m = attachedMainImg; attachedMainImg = null; renderAttachBar();
+            if (psPanel) psPanel.classList.remove("active"); runCloudEdit(m, note); return;
+          }
+          var src = (attachedMainImg && attachedMainImg.dataUrl) || lastEditedImageDataUrl;
+          if (!src) { setStatus("Önce görsel ekle"); return; }
+          attachedMainImg = null; renderAttachBar(); if (psPanel) psPanel.classList.remove("active");
+          applyLocalPhotoshop(src, { brightness: psBright ? Number(psBright.value) : 0, contrast: psContrast ? Number(psContrast.value) : 0, saturation: psSat ? Number(psSat.value) : 0, sharpness: psSharp ? Number(psSharp.value) : 0, warmth: psWarm ? Number(psWarm.value) : 0, vignette: psVig ? Number(psVig.value) : 0 }, note || "Ton ayarı uygulandı.");
+        });
+      }
       if (attachBtn && imgFileEl) attachBtn.addEventListener("click", function () { imgFileEl.click(); });
       if (imgFileEl) imgFileEl.addEventListener("change", function () { var f = imgFileEl.files && imgFileEl.files[0]; imgFileEl.value = ""; if (!f) return; compressImageFile(f, function (obj) { attachedMainImg = obj; renderAttachBar(); setStatus("Görsel hazır"); }); });
       if (clearMainBtn) clearMainBtn.addEventListener("click", function () { attachedMainImg = null; renderAttachBar(); });
@@ -1295,67 +1515,40 @@
       if (extraImgFileEl) extraImgFileEl.addEventListener("change", function () { var f = extraImgFileEl.files && extraImgFileEl.files[0]; extraImgFileEl.value = ""; if (!f) return; compressImageFile(f, function (obj) { attachedExtraImg = obj; renderAttachBar(); setStatus("Kıyafet referansı hazır"); }); });
       if (clearExtraBtn) clearExtraBtn.addEventListener("click", function () { attachedExtraImg = null; renderAttachBar(); });
 
-      if (navDrawer) {
-        navDrawer.addEventListener("click", function (e) {
-          var btn = e.target && e.target.closest ? e.target.closest("button[data-nexus-nav]") : null;
-          if (!btn) return;
-          var key = btn.getAttribute("data-nexus-nav");
-          setNavDrawer(false);
-          if (key === "studio") { if (psPanel) psPanel.classList.add("active"); return; }
-          if (key === "voice") { openVoiceCall(); return; }
-          if (key === "memory") { if (memoryDrawer) { memoryDrawer.classList.add("active"); refreshMemoryDrawer(); } return; }
-          if (key === "music") { playMusicQuery("Berke Yolcu Sar Beni"); return; }
-          if (key === "palm") { openPalmDrawer(); return; }
-          if (key === "settings") { openAccentDrawer(); return; }
-          if (key === "tarot") { handleUserMessage("Tarot falı bak: günün enerjisi ve kısa yorum.", { forceSpeak: false }); return; }
-          if (key === "coffee") { handleUserMessage("Kahve falı yorumu yap; sembolik ve eğlence amaçlı olsun.", { forceSpeak: false }); return; }
-          if (key === "face") { handleUserMessage("Yüz analizi nasıl çalışır? İsteğe bağlı görsel ekleyerek yorum isteyebilirsin.", { forceSpeak: false }); return; }
-          if (key === "fortune") { handleUserMessage("Kısmet falı yorumu yap; sembolik ve eğlence amaçlı olsun.", { forceSpeak: false }); return; }
-          if (key === "astro") { handleUserMessage("Güncel astroloji ve yıldız haritası özeti paylaş.", { forceSpeak: false }); return; }
-          if (key === "news") { handleUserMessage("Güncel haber özeti ve kaynak notu paylaş.", { forceSpeak: false }); return; }
-          if (key === "sports") { handleUserMessage("Güncel spor gündemi özeti paylaş.", { forceSpeak: false }); return; }
-          if (key === "research") { handleUserMessage("Derin araştırma modu: hangi konuyu inceleyelim?", { forceSpeak: false }); return; }
-          if (key === "scan-object") {
-            if (imgFileEl) imgFileEl.click();
-            addBotMessage("Eşya veya ilaç kutusu fotoğrafı seç; ne olduğunu, tahmini fiyat aralığını ya da kullanım/yan etki özetini (prospektüs/eczacı/doktor onayı notuyla) çıkarayım.", { speakText: false, rawText: true });
-            return;
-          }
-          if (key === "navigation") {
-            if (navigator.geolocation) {
-              setStatus("Konum alınıyor...");
-              navigator.geolocation.getCurrentPosition(
-                function (pos) {
-                  var lat = pos.coords.latitude.toFixed(5), lon = pos.coords.longitude.toFixed(5);
-                  setStatus("Hazır");
-                  handleUserMessage("Konumum: " + lat + ", " + lon + ". Yol tarifi ve trafik yoğunluğu özeti ver (resmi canlı polis konumu verisi bulunmadığını belirt).", { forceSpeak: false });
-                },
-                function () {
-                  setStatus("Hazır");
-                  handleUserMessage("Konum izni verilmedi; genel yol tarifi ve trafik yoğunluğu önerisi ver.", { forceSpeak: false });
-                },
-                { timeout: 8000 }
-              );
-            }
-          }
-        });
-      }
-
       function buildContextNote() {
         var parts = ["Ton: samimi, sıcak, insancıl ve doğal NEXUS asistanı", "Kurucu: " + CFG.creatorProfile.name];
-        if (isFounderVerified) parts.push("Rol: founder_mother"); else if (knownUserName) parts.push("Kullanıcı adı: " + knownUserName + " | Rol: guest"); else parts.push("Kullanıcı adı yok | Rol: guest — hitap etme");
+        if (isFounderVerified) parts.push("Rol: founder_mother");
+        else if (knownUserName) parts.push("Kullanıcı adı: " + knownUserName + " | Rol: guest");
+        else parts.push("Kullanıcı adı yok | Rol: guest — hitap etme");
         if (evolvedMemory.rules.length) parts.push("Kurallar: " + evolvedMemory.rules.slice(-5).join(" | "));
         return parts.join(" || ");
       }
 
       async function handleUserMessage(text, opts) {
-        opts = opts || {}; var clean = String(text || "").trim(); var mainImg = attachedMainImg; if (!clean && !mainImg) return;
-        cancelSpeech(true); stopLiveRecognition();
+        opts = opts || {};
+        var clean = String(text || "").trim();
+        var mainImg = attachedMainImg;
+        if (!clean && !mainImg) return;
+
+        cancelSpeech(true);
+        stopLiveRecognition();
+
         if (mainImg && (isSingleSubjectEditText(clean) || attachedExtraImg)) { attachedMainImg = null; renderAttachBar(); await runCloudEdit(mainImg, clean); return; }
-        var intro = CFG.detectSelfIntro(clean); var justIntroducedAsFounder = false; var justIntroducedAsGuest = "";
-        if (intro) { if (intro.isFounder) { isFounderVerified = true; saveUserName(""); justIntroducedAsFounder = true; } else { isFounderVerified = false; saveUserName(intro.name); justIntroducedAsGuest = intro.name; } }
-        addUserMessage(clean || "Görsel eklendi", mainImg ? [mainImg.dataUrl] : []); attachedMainImg = null; renderAttachBar(); evolvedMemory.interactions += 1; saveMemory();
+
+        var intro = CFG.detectSelfIntro(clean);
+        var justIntroducedAsFounder = false; var justIntroducedAsGuest = "";
+        if (intro) {
+          if (intro.isFounder) { isFounderVerified = true; saveUserName(""); justIntroducedAsFounder = true; }
+          else { isFounderVerified = false; saveUserName(intro.name); justIntroducedAsGuest = intro.name; }
+        }
+
+        addUserMessage(clean || "Görüntü Analizi", mainImg ? [mainImg.dataUrl] : []);
+        attachedMainImg = null; renderAttachBar();
+        evolvedMemory.interactions += 1; saveMemory();
+
         var shouldSpeak = Boolean(opts.forceSpeak || !opts.fromVoiceCall || voiceChatModeActive);
         var onDoneVoice = function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !isSpeakingNow) startLiveRecognition(); };
+
         if (!mainImg) {
           if (PALM_CMD_RE.test(clean)) { openPalmDrawer(); addBotMessage("El falı panelini açtım; elini veya odağını seçip falına bakabilirsin.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
           if (ACCENT_CMD_RE.test(clean) || (CFG.triggers.accentSelect && CFG.triggers.accentSelect.test(clean))) { openAccentDrawer(); addBotMessage("Aksan listesini açtım; istediğin dili seçebilirsin.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
@@ -1369,16 +1562,25 @@
           var learnMatch = clean.match(CFG.triggers.learn);
           if (learnMatch && String(learnMatch[2] || "").trim()) { addRule(String(learnMatch[2]).trim()); addBotMessage("Tamamdır, bunu aklımda tutacağım.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); if (memoryDrawer && memoryDrawer.classList.contains("active")) refreshMemoryDrawer(); return; }
           if (CFG.triggers.showMemory.test(clean)) { addBotMessage(evolvedMemory.rules.length ? evolvedMemory.rules.join(" | ") : "Henüz kayıtlı bir kural yok.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
+
           if (/^snippetler[!.?]*$/i.test(clean)) {
             isBusy = true; setWorking(true); startThinkingTimer();
             try {
-              var sData = await callWorker({ action: "list-snippets", limit: 8 }); var list = (sData && Array.isArray(sData.snippets)) ? sData.snippets : [];
+              var sData = await callWorker({ action: "list-snippets", limit: 8 });
+              var list = (sData && Array.isArray(sData.snippets)) ? sData.snippets : [];
               if (!list.length) addBotMessage("D1'de kayıtlı snippet bulunamadı.", { speakText: false, rawText: true });
-              else addBotMessage(list.map(function (it) { return "#" + it.id + " [" + it.language + "] " + it.title + "\n```" + it.language + "\n" + it.code_text + "\n```"; }).join("\n\n"), { speakText: false, rawText: true });
+              else {
+                var formatted = list.map(function (it) { return "#" + it.id + " [" + it.language + "] " + it.title + "\n```" + it.language + "\n" + it.code_text + "\n```"; }).join("\n\n");
+                addBotMessage(formatted, { speakText: false, rawText: true });
+              }
               setStatus("Hazır");
-            } catch (err) { addBotMessage("Snippet listesi alınamadı: " + ((err && err.message) || ""), { speakText: false, rawText: true }); setStatus("Hata"); } finally { releaseLocks(); }
+            } catch (err) {
+              addBotMessage("Snippet listesi alınamadı: " + ((err && err.message) || ""), { speakText: false, rawText: true });
+              setStatus("Hata");
+            } finally { releaseLocks(); }
             return;
           }
+
           if (/^snippet\s+kaydet\b/i.test(clean)) {
             var codeToSave = lastCodeReply || clean.replace(/^snippet\s+kaydet\s*/i, "").trim();
             if (!codeToSave) { addBotMessage("Kaydedilecek kod bulunamadı.", { speakText: false, rawText: true }); return; }
@@ -1386,23 +1588,49 @@
             try {
               var title = clean.replace(/^snippet\s+kaydet\s*/i, "").slice(0, 60) || "NEXUS Snippet";
               var saveRes = await callWorker({ action: "save-snippet", title: title, language: "js", code: codeToSave });
-              addBotMessage(saveRes && saveRes.ok ? ("Snippet D1'e kaydedildi: " + title) : "Snippet kaydedilemedi.", { speakText: false, rawText: true }); setStatus("Hazır");
-            } catch (err) { addBotMessage("Snippet kayıt hatası: " + ((err && err.message) || ""), { speakText: false, rawText: true }); setStatus("Hata"); } finally { releaseLocks(); }
+              addBotMessage(saveRes && saveRes.ok ? ("Snippet D1'e kaydedildi: " + title) : "Snippet kaydedilemedi.", { speakText: false, rawText: true });
+              setStatus("Hazır");
+            } catch (err) {
+              addBotMessage("Snippet kayıt hatası: " + ((err && err.message) || ""), { speakText: false, rawText: true });
+              setStatus("Hata");
+            } finally { releaseLocks(); }
             return;
           }
         }
+
         if (isBusy) cancelActiveRequest();
         isBusy = true; setWorking(true); startThinkingTimer();
         try {
           var isCodeReq = !mainImg && /^(kod\s*yaz[:\s]+|code[:\s]+|fonksiyon\s*yaz[:\s]+)/i.test(clean);
-          var nextHistory = chatHistory.concat([{ role: "user", parts: [{ text: clean || "Görseli incele" }] }]).slice(-12);
+          var isVisionAuto = Boolean(mainImg);
+          var nextHistory = chatHistory.concat([{ role: "user", parts: [{ text: clean || "Görüntü Analizi" }] }]).slice(-12);
           var payload = isCodeReq
-            ? { action: "code-gen", query: clean.replace(/^(kod\s*yaz[:\s]+|code[:\s]+|fonksiyon\s*yaz[:\s]+)/i, "").trim() || clean, learnedRules: evolvedMemory.rules.slice(-8), userRole: isFounderVerified ? "founder_mother" : "guest", knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName }
-            : { query: clean || "Bu görseli kısa ve net açıkla; eşya ise ne olduğunu ve tahmini fiyat aralığını, ilaç ise kullanım amacı ve yan etkilerini belirt.", contextNote: buildContextNote(), knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName, userRole: isFounderVerified ? "founder_mother" : "guest", history: nextHistory.slice(-3), learnedRules: evolvedMemory.rules.slice(-8), accent: getSelectedAccent(), imageBase64: mainImg ? mainImg.base64 : "", mimeType: mainImg ? mainImg.mimeType : "image/png" };
-          var chatData = await callWorker(payload); var chunks = Array.isArray(chatData.ttsChunks) ? chatData.ttsChunks : null;
+            ? {
+                action: "code-gen",
+                query: clean.replace(/^(kod\s*yaz[:\s]+|code[:\s]+|fonksiyon\s*yaz[:\s]+)/i, "").trim() || clean,
+                learnedRules: evolvedMemory.rules.slice(-8),
+                userRole: isFounderVerified ? "founder_mother" : "guest",
+                knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName
+              }
+            : {
+                action: isVisionAuto ? "image-analysis" : undefined,
+                query: clean || "Bu görüntüyü tara ve detaylı analiz et: nesneler, metinler/OCR, kişiler, sahne, renk/ışık, marka/ürün ve dikkat çeken tüm detayları net ve düzenli şekilde açıkla.",
+                contextNote: buildContextNote(),
+                knownUserName: isFounderVerified ? CFG.creatorProfile.name : knownUserName,
+                userRole: isFounderVerified ? "founder_mother" : "guest",
+                history: nextHistory.slice(-3),
+                learnedRules: evolvedMemory.rules.slice(-8),
+                accent: getSelectedAccent(),
+                imageBase64: mainImg ? mainImg.base64 : "",
+                mimeType: mainImg ? mainImg.mimeType : "image/png"
+              };
+          var chatData = await callWorker(payload);
+          var chunks = Array.isArray(chatData.ttsChunks) ? chatData.ttsChunks : null;
           if (applyWorkerCommand(chatData, shouldSpeak, onDoneVoice, chunks)) { setStatus("Hazır"); return; }
-          var reply = String(chatData.reply || "").trim(); if (isCodeReq && reply) lastCodeReply = reply;
-          chatHistory = nextHistory.concat([{ role: "model", parts: [{ text: reply }] }]).slice(-12); saveChatHistory();
+          var reply = String(chatData.reply || "").trim();
+          if (isCodeReq && reply) lastCodeReply = reply;
+          chatHistory = nextHistory.concat([{ role: "model", parts: [{ text: reply }] }]).slice(-12);
+          saveChatHistory();
           if (chatData.imageDataUrl) lastEditedImageDataUrl = chatData.imageDataUrl;
           var accentCode = (chatData.voice && chatData.voice.code) || getSelectedAccent();
           addBotMessage(reply || "Yanıt alınamadı.", { imageDataUrl: chatData.imageDataUrl || "", audioDataUrl: chatData.audioDataUrl || "", ttsChunks: chunks, accentOverride: accentCode, diagText: formatDiag(chatData), safetyMeta: chatData.safetyMeta || null, speakText: shouldSpeak, onSpeakDone: onDoneVoice });
@@ -1410,7 +1638,8 @@
         } catch (err) {
           var errMsg = (err && err.message) || "Bağlantı hatası.";
           addBotMessage(errMsg, { diagText: err && err.isQuota429 ? "Not: Yerel stüdyo renk/ışık yapar; bulut kota dolduğunda yedek anahtar gerekir." : "", speakText: false, rawText: true, onSpeakDone: onDoneVoice });
-          if (err && err.isQuota429) startQuotaCountdown(err.retryAfterSec || 20); else setStatus("Hata");
+          if (err && err.isQuota429) startQuotaCountdown(err.retryAfterSec || 20);
+          else setStatus("Hata");
         } finally { releaseLocks(); }
       }
 
@@ -1424,19 +1653,35 @@
           var act = btn.getAttribute("data-action");
           if (act === "voice") { openVoiceCall(); return; }
           if (act === "palm") { openPalmDrawer(); return; }
-          if (act === "music") { playMusicQuery("Berke Yolcu Sar Beni"); return; }
           var prompt = btn.getAttribute("data-prompt") || ""; if (prompt) handleUserMessage(prompt, { forceSpeak: false });
         });
       }
       if (accentOpenBtn) accentOpenBtn.addEventListener("click", openAccentDrawer);
       if (accentCloseBtn && accentDrawer) accentCloseBtn.addEventListener("click", function () { accentDrawer.classList.remove("active"); });
-      if (voiceEl) voiceEl.addEventListener("click", function () { voiceOn = !voiceOn; voiceEl.textContent = "Ses: " + (voiceOn ? "Açık" : "Kapalı"); if (!voiceOn) { cancelSpeech(true); stopMusicPlayback(); } else speak("Ses aktif.", null, getSelectedAccent()); });
-      if (clearEl) clearEl.addEventListener("click", function () { cancelSpeech(true); stopLiveRecognition(); stopMusicPlayback(); cancelActiveRequest(); releaseLocks(); chatHistory = []; saveChatHistory(); if (chatEl) chatEl.innerHTML = ""; addBotMessage((CFG.messages && CFG.messages.welcome) || "Hazır.", { speakText: false, rawText: true }); setStatus("Temizlendi"); });
+      if (voiceEl) {
+        voiceEl.addEventListener("click", function () {
+          voiceOn = !voiceOn;
+          voiceEl.textContent = "Ses: " + (voiceOn ? "Açık" : "Kapalı");
+          if (!voiceOn) { cancelSpeech(true); stopMusicPlayback(); }
+          else speak("Ses aktif.", null, getSelectedAccent());
+        });
+      }
+      if (clearEl) {
+        clearEl.addEventListener("click", function () {
+          cancelSpeech(true); stopLiveRecognition(); stopMusicPlayback(); cancelActiveRequest(); releaseLocks();
+          chatHistory = []; saveChatHistory(); if (chatEl) chatEl.innerHTML = "";
+          addBotMessage((CFG.messages && CFG.messages.welcome) || "Hazır.", { speakText: false, rawText: true }); setStatus("Temizlendi");
+        });
+      }
       if (micEl && inputEl) {
         micEl.addEventListener("click", function () {
           if (micBtnActive) { stopMicBtnRecognition(); setStatus("Hazır"); return; }
-          var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { setStatus("Ses tanıma desteklenmiyor"); return; }
-          cancelSpeech(true); stopLiveRecognition(); stopMicBtnRecognition(); var rec = new SR(); rec.lang = (NEXUS_ACCENTS[getSelectedAccent()] || NEXUS_ACCENTS.tr).lang; rec.interimResults = false; rec.maxAlternatives = 1;
+          var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) { setStatus("Ses tanıma desteklenmiyor"); return; }
+          cancelSpeech(true); stopLiveRecognition(); stopMicBtnRecognition();
+          var rec = new SR();
+          rec.lang = (NEXUS_ACCENTS[getSelectedAccent()] || NEXUS_ACCENTS.tr).lang;
+          rec.interimResults = false; rec.maxAlternatives = 1;
           window.__nexusBtnRec = rec; micBtnActive = true; micEl.classList.add("listening"); setStatus("Dinleniyor...");
           rec.onresult = function (ev) { var txt = ev && ev.results && ev.results[0] && ev.results[0][0] ? String(ev.results[0][0].transcript || "").trim() : ""; if (txt) { inputEl.value = txt; handleUserMessage(txt, { forceSpeak: true }); } };
           rec.onerror = function (err) { stopMicBtnRecognition(); setStatus(err && err.error === "not-allowed" ? "Mikrofon izni kapalı" : "Hazır"); };
@@ -1447,16 +1692,40 @@
       if (openVoiceCallBtn) openVoiceCallBtn.addEventListener("click", openVoiceCall);
       if (closeVoiceModalBtn) closeVoiceModalBtn.addEventListener("click", endVoiceCall);
       if (endVoiceCallBtn) endVoiceCallBtn.addEventListener("click", endVoiceCall);
-      if (voiceToggleMicBtn) voiceToggleMicBtn.addEventListener("click", function () { liveCallMicEnabled = !liveCallMicEnabled; voiceToggleMicBtn.textContent = "Mikrofon: " + (liveCallMicEnabled ? "Açık" : "Kapalı"); if (liveCallMicEnabled) startLiveRecognition(); else stopLiveRecognition(); });
+      if (voiceToggleMicBtn) {
+        voiceToggleMicBtn.addEventListener("click", function () {
+          liveCallMicEnabled = !liveCallMicEnabled;
+          voiceToggleMicBtn.textContent = "Mikrofon: " + (liveCallMicEnabled ? "Açık" : "Kapalı");
+          if (liveCallMicEnabled) startLiveRecognition();
+          else stopLiveRecognition();
+        });
+      }
       if (memoryEl && memoryDrawer) memoryEl.addEventListener("click", function () { memoryDrawer.classList.toggle("active"); if (memoryDrawer.classList.contains("active")) refreshMemoryDrawer(); });
       if (memCloseBtn && memoryDrawer) memoryDrawer.addEventListener("click", function () { memoryDrawer.classList.remove("active"); });
       if (memUndoBtn) memUndoBtn.addEventListener("click", function () { evolvedMemory.rules.pop(); saveMemory(); refreshMemoryDrawer(); });
       if (memResetBtn) memResetBtn.addEventListener("click", function () { evolvedMemory.rules = []; saveMemory(); refreshMemoryDrawer(); });
       if (memCopyBtn) memCopyBtn.addEventListener("click", async function () { try { await navigator.clipboard.writeText(JSON.stringify(evolvedMemory, null, 2)); setStatus("Yedek kopyalandı"); } catch (e) {} });
-      if (memImportBtn) memImportBtn.addEventListener("click", function () { var raw = prompt("Yedek JSON yapıştır:"); if (!raw) return; try { var p = JSON.parse(raw); evolvedMemory = { rules: normalizeRules(p.rules), interactions: Number(p.interactions) || 0 }; saveMemory(); refreshMemoryDrawer(); setStatus("Yedek yüklendi"); } catch (e) { setStatus("Geçersiz JSON"); } });
-      if (memExportFileBtn) memExportFileBtn.addEventListener("click", function () { var blob = new Blob([JSON.stringify(evolvedMemory, null, 2)], { type: "application/json" }); var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "nexus-memory.json"; a.click(); });
+      if (memImportBtn) {
+        memImportBtn.addEventListener("click", function () {
+          var raw = prompt("Yedek JSON yapıştır:"); if (!raw) return;
+          try { var p = JSON.parse(raw); evolvedMemory = { rules: normalizeRules(p.rules), interactions: Number(p.interactions) || 0 }; saveMemory(); refreshMemoryDrawer(); setStatus("Yedek yüklendi"); } catch (e) { setStatus("Geçersiz JSON"); }
+        });
+      }
+      if (memExportFileBtn) {
+        memExportFileBtn.addEventListener("click", function () {
+          var blob = new Blob([JSON.stringify(evolvedMemory, null, 2)], { type: "application/json" });
+          var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "nexus-memory.json"; a.click();
+        });
+      }
       if (memImportFileBtn && memFileInput) memImportFileBtn.addEventListener("click", function () { memFileInput.click(); });
-      if (memFileInput) memFileInput.addEventListener("change", function () { var f = memFileInput.files && memFileInput.files[0]; memFileInput.value = ""; if (!f) return; var r = new FileReader(); r.onload = function () { try { var p = JSON.parse(String(r.result || "{}")); evolvedMemory = { rules: normalizeRules(p.rules), interactions: Number(p.interactions) || 0 }; saveMemory(); refreshMemoryDrawer(); setStatus("JSON yüklendi"); } catch (e) { setStatus("JSON hatası"); } }; r.readAsText(f); });
+      if (memFileInput) {
+        memFileInput.addEventListener("change", function () {
+          var f = memFileInput.files && memFileInput.files[0]; memFileInput.value = ""; if (!f) return;
+          var r = new FileReader();
+          r.onload = function () { try { var p = JSON.parse(String(r.result || "{}")); evolvedMemory = { rules: normalizeRules(p.rules), interactions: Number(p.interactions) || 0 }; saveMemory(); refreshMemoryDrawer(); setStatus("JSON yüklendi"); } catch (e) { setStatus("JSON hatası"); } };
+          r.readAsText(f);
+        });
+      }
 
       renderAccentDrawer();
       renderPalmPreview();
@@ -1468,7 +1737,12 @@
       window.NEXUS_ACCENTS = NEXUS_ACCENTS;
       window.nexusOpenAccentDrawer = openAccentDrawer;
       window.nexusOpenPalmDrawer = openPalmDrawer;
-      window.NEXUS_STUDIO_HOOKS = { runCloudEdit: runCloudEdit, applyLocalPhotoshop: applyLocalPhotoshop, pushUndoFrame: pushUndoFrame, getLastImage: function () { return lastEditedImageDataUrl; } };
+      window.NEXUS_STUDIO_HOOKS = {
+        runCloudEdit: runCloudEdit,
+        applyLocalPhotoshop: applyLocalPhotoshop,
+        pushUndoFrame: pushUndoFrame,
+        getLastImage: function () { return lastEditedImageDataUrl; }
+      };
     })();
   </script>
 </body>
