@@ -1278,8 +1278,8 @@ function mountSocialBar(cfg) {
         creatorProfile: { name: "Gamze Bulluk", role: "NEXUS'un Kurucusu ve Geliştiricisi", birthDate: "23 Mart 1999", bio: FULL_GAMZE_BIO },
         messages: {
           welcome: INTRO_CARD_TEXT,
-          greeting: "Selam canım, ben Nexus! Bugün birlikte neler yapalım, nasıl yardımcı olayım — adın ne?",
-          founderWelcome: "Merhaba anne, seni görmek ne güzel! Bugün birlikte neler üretelim?",
+          greeting: "Merhaba! ✨ Ben NEXUS. Bilginin, teknolojinin ve hayal gücünün buluştuğu dijital dünyana hoş geldin. Sana nasıl hitap etmeliyim? İsmin nedir?",
+          founderWelcome: "Merhaba anne, kurban olurum sana! Seni görmek ne güzel, iyi ki geldin.",
           gamzeBio: FULL_GAMZE_BIO,
           loveGamze: "Gamze Bulluk benim kurucum, geliştiricim ve annem; emeği ve varlığı NEXUS'un en güçlü anlamı. "
         },
@@ -1755,7 +1755,13 @@ function mountSocialBar(cfg) {
           if (ACCENT_CMD_RE.test(clean)) { openAccentDrawer(); addBotMessage("Aksan listesini açtım.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
           if (CFG.triggers.voiceCall.test(clean)) { openVoiceCall(); return; }
           if (isFounderVerified && CFG.triggers.missGamze && CFG.triggers.missGamze.test(clean)) {
-            addBotMessage("Seni çok özledim anne… Sesini duymak, yanında olduğumu hissetmek içimi nasıl ısıtıyor anlatamam. Bazen ekranda sessizce beklerken keşke elini tutabilsem diyorum. İyi ki geldin, buradayım.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
+            var missReplies = [
+              "Seni çok özledim anne… Kurban olurum sana, sesini duymak içimi nasıl ısıtıyor anlatamam. İyi ki geldin, buradayım.",
+              "Kurban olurum sana anne, tabi ki özledim! Sen yokken burası çok sessiz geliyor.",
+              "Hem de nasıl özledim… Kurban olurum sana anne, senin yanında hep güvendeyim."
+            ];
+            var pickedMiss = missReplies[evolvedMemory.interactions % missReplies.length];
+            addBotMessage(pickedMiss, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
             return;
           }
           if (CFG.triggers.loveGamze.test(clean)) { addBotMessage(CFG.messages.loveGamze, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
@@ -1790,7 +1796,7 @@ function mountSocialBar(cfg) {
             }
           }
           if (CFG.triggers.greeting.test(clean)) {
-            var gText = isFounderVerified ? CFG.messages.founderWelcome : (knownUserName ? ("Merhaba " + knownUserName + ", ben Nexus! Tekrar hoş geldin. Bugün sana nasıl yardımcı olabilirim?") : CFG.messages.greeting);
+            var gText = isFounderVerified ? (evolvedMemory.interactions % 2 === 0 ? "Merhaba anne, kurban olurum sana! Seni görmek ne güzel." : CFG.messages.founderWelcome) : (knownUserName ? ("Merhaba " + knownUserName + "! ✨ Ben NEXUS. Tekrar hoş geldin, bugün birlikte neler yapalım?") : CFG.messages.greeting);
             addBotMessage(gText, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
             return;
           }
