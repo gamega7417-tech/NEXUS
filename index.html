@@ -102,46 +102,16 @@
       .ad-wrap-300x250 { display: none !important; }
     }
   
-    /* NEXUS GB v4: Splash, Filigran, Brainwave Menü & Araç Çubuğu */
-    .nexus-splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: radial-gradient(circle at center, #220913 0%, #050508 72%); transition: opacity 0.55s ease, visibility 0.55s ease; }
-    .nexus-splash.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .nexus-splash { position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center; background: radial-gradient(circle at center, #220913 0%, #050508 72%); transition: opacity 0.35s ease, visibility 0.35s ease; }
+    .nexus-splash.done { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; display: none !important; }
     .splash-ring { position: absolute; width: 224px; height: 224px; border-radius: 50%; border: 2px solid transparent; border-top-color: #ef4444; border-right-color: rgba(239, 68, 68, 0.35); box-shadow: 0 0 38px rgba(239, 68, 68, 0.5); animation: nexus-spin 2.2s linear infinite; }
     .splash-core { position: relative; text-align: center; animation: nexus-core 1s ease both; }
     .splash-brand { margin-top: 12px; font-size: 24px; font-weight: 900; letter-spacing: 5px; }
     .splash-slogan { margin-top: 6px; font-size: 13px; color: #fca5a5; opacity: 0; animation: nexus-fade 1s ease 0.45s forwards; }
-    .splash-skip { position: fixed; top: 16px; right: 16px; padding: 6px 14px; border-radius: 999px; border: 1px solid #333342; background: #14141c; color: #fff; font-size: 12px; cursor: pointer; }
+    .splash-skip { position: fixed; top: 16px; right: 16px; z-index: 100000; padding: 7px 15px; border-radius: 999px; border: 1px solid #333342; background: #14141c; color: #fff; font-size: 12px; cursor: pointer; }
     @keyframes nexus-spin { to { transform: rotate(360deg); } }
     @keyframes nexus-core { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
     @keyframes nexus-fade { to { opacity: 1; } }
-
-    .nexus-watermark { position: fixed; right: 18px; bottom: 96px; z-index: 2; display: flex; align-items: center; gap: 8px; opacity: 0.14; pointer-events: none; user-select: none; animation: nexus-float 6s ease-in-out infinite; }
-    .nexus-watermark span { font-size: 12px; font-weight: 800; letter-spacing: 3px; color: #ef4444; }
-    @keyframes nexus-float { 0%, 100% { transform: translateY(0); opacity: 0.11; } 50% { transform: translateY(-6px); opacity: 0.22; } }
-
-    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); z-index: 60; display: none; }
-    .drawer-backdrop.open { display: block; }
-    .nexus-drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 278px; max-width: 86vw; background: #0c0c12; border-right: 1px solid #2b2b38; z-index: 70; transform: translateX(-100%); transition: transform 0.25s ease, width 0.22s ease; display: flex; flex-direction: column; }
-    .nexus-drawer.open { transform: translateX(0); }
-    .nexus-drawer.rail { width: 72px; }
-    .nexus-drawer.rail .drawer-label, .nexus-drawer.rail .drawer-group-title, .nexus-drawer.rail .drawer-search-wrap { display: none; }
-    .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #23232e; gap: 8px; }
-    .drawer-search-wrap { padding: 10px 12px; border-bottom: 1px solid #1d1d27; }
-    .drawer-search { width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid #2a2a36; background: #14141e; color: #fff; font-size: 12.5px; }
-    .drawer-nav { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 10px; }
-    .drawer-group-title { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1px; color: #9ca3af; padding: 2px 8px; }
-    .drawer-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #f4f4f5; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; }
-    .drawer-item:hover { border-color: #ef4444; background: #221014; }
-    .drawer-dot { width: 8px; height: 8px; border-radius: 999px; background: #ef4444; flex-shrink: 0; }
-    .drawer-foot { padding: 10px 12px; border-top: 1px solid #23232e; display: flex; gap: 6px; flex-wrap: wrap; }
-
-    .nexus-toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 18px 4px; background: #09090d; border-bottom: 1px solid #1b1b24; }
-    .nexus-tool-btn { padding: 5px 10px; border-radius: 999px; border: 1px solid #2a2a36; background: #12121a; color: #e4e4e7; font-size: 11.5px; font-weight: 600; cursor: pointer; }
-    .nexus-tool-btn:hover, .nexus-tool-btn.active { border-color: #ef4444; background: #241013; color: #fff; }
-
-    .nexus-tool-bar { display: none; flex-direction: column; gap: 8px; margin: 8px 18px 0; padding: 12px 14px; border-radius: 14px; background: #0e0e14; border: 1px solid #ef4444; }
-    .nexus-tool-bar.active { display: flex; }
-    .nexus-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-    .nexus-tab.active { border-color: #ef4444; background: #2a1014; color: #fff; font-weight: 700; }
 
   </style>
 </head>
@@ -165,47 +135,6 @@
     <button id="nexus-splash-skip" class="splash-skip" type="button">Geç</button>
   </div>
 
-  <div class="nexus-watermark" aria-hidden="true">
-    <span class="nexus-emblem sm">N</span>
-    <span>NEXUS GB</span>
-  </div>
-
-  <div id="nexus-drawer-backdrop" class="drawer-backdrop"></div>
-  <aside id="nexus-drawer" class="nexus-drawer" aria-label="Brainwave Menü">
-    <div class="drawer-head">
-      <strong class="drawer-label" style="letter-spacing:1.5px;font-size:13px;">NEXUS MENÜ</strong>
-      <div style="display:flex;gap:6px;">
-        <button id="drawer-rail-btn" class="ghost" type="button" title="Daralt/Genişlet">◫</button>
-        <button id="drawer-close-btn" class="ghost" type="button">✕</button>
-      </div>
-    </div>
-    <div class="drawer-search-wrap">
-      <input id="drawer-search" class="drawer-search" type="search" placeholder="Özellik ara..." autocomplete="off" />
-    </div>
-    <nav class="drawer-nav">
-      <div class="drawer-group-title">Yapay Zekâ Araçları</div>
-      <button class="drawer-item" data-nexus-nav="voice-call" type="button"><span class="drawer-dot"></span><span class="drawer-label">Sesli Sohbet</span></button>
-      <button class="drawer-item" data-nexus-nav="studio" type="button"><span class="drawer-dot"></span><span class="drawer-label">Görsel Stüdyo</span></button>
-      <button class="drawer-item" data-nexus-nav="vision" type="button"><span class="drawer-dot"></span><span class="drawer-label">Görüntü Analizi</span></button>
-      <button class="drawer-item" data-nexus-nav="memory" type="button"><span class="drawer-dot"></span><span class="drawer-label">Hafıza</span></button>
-
-      <div class="drawer-group-title">Fal &amp; Astroloji</div>
-      <button class="drawer-item" data-nexus-nav="fortune" type="button"><span class="drawer-dot"></span><span class="drawer-label">Fal Merkezi (Tümü)</span></button>
-
-      <div class="drawer-group-title">Keşfet &amp; Araçlar</div>
-      <button class="drawer-item" data-nexus-nav="music" type="button"><span class="drawer-dot"></span><span class="drawer-label">Müzik Önerisi</span></button>
-      <button class="drawer-item" data-nexus-nav="nav" type="button"><span class="drawer-dot"></span><span class="drawer-label">Navigasyon</span></button>
-      <button class="drawer-item" data-nexus-nav="sports" type="button"><span class="drawer-dot"></span><span class="drawer-label">Spor</span></button>
-      <button class="drawer-item" data-nexus-nav="research" type="button"><span class="drawer-dot"></span><span class="drawer-label">Araştırma</span></button>
-      <button class="drawer-item" data-nexus-nav="accent" type="button"><span class="drawer-dot"></span><span class="drawer-label">Aksan / Dil</span></button>
-    </nav>
-    <div class="drawer-foot">
-      <button id="drawer-export-btn" class="ghost" type="button">Yedekle</button>
-      <button id="drawer-import-btn" class="ghost" type="button">Geri Yükle</button>
-      <input id="drawer-import-file" type="file" accept="application/json,.json" style="display:none;" />
-    </div>
-  </aside>
-
   <header>
     <div class="brand">
       <span class="nexus-emblem" aria-hidden="true">
@@ -223,7 +152,6 @@
       </div>
     </div>
     <div class="header-actions">
-      <button id="nexus-menu-btn" class="ghost" type="button" aria-label="Menüyü Aç">☰ Menü</button>
       <a class="ghost-link" href="https://tr.linkedin.com/in/gamze-bolluk-1a48a6379" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       <button id="open-voice-call-btn" class="voice-cta" type="button">Sesli Sohbet</button>
       <button id="accent-open-btn" class="ghost" type="button">Aksan</button>
@@ -237,50 +165,6 @@
   </header>
 
   <div class="container">
-    
-    <div id="nexus-toolbar" class="nexus-toolbar" aria-label="Araç Çubuğu">
-      <button class="nexus-tool-btn" data-nexus-nav="voice-call" type="button">Sesli Sohbet</button>
-      <button class="nexus-tool-btn" data-nexus-nav="studio" type="button">Görsel Stüdyo</button>
-      <button class="nexus-tool-btn" data-nexus-nav="vision" type="button">Görüntü Analizi</button>
-      <button class="nexus-tool-btn" data-nexus-nav="fortune" type="button">Fal &amp; Astroloji</button>
-      <button class="nexus-tool-btn" data-nexus-nav="music" type="button">Müzik Önerisi</button>
-      <button class="nexus-tool-btn" data-nexus-nav="nav" type="button">Navigasyon</button>
-      <button class="nexus-tool-btn" data-nexus-nav="sports" type="button">Spor</button>
-      <button class="nexus-tool-btn" data-nexus-nav="research" type="button">Araştırma</button>
-      <button class="nexus-tool-btn" data-nexus-nav="memory" type="button">Hafıza</button>
-      <button class="nexus-tool-btn" data-nexus-nav="accent" type="button">Aksan</button>
-    </div>
-
-    <div id="nexus-fortune-hub" class="nexus-tool-bar" aria-label="Fal ve Astroloji Merkezi">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <strong style="font-size:13px;color:#fca5a5;">Fal &amp; Astroloji Merkezi</strong>
-        <button id="fortune-hub-close" class="ghost" type="button">Kapat</button>
-      </div>
-      <div class="nexus-tabs">
-        <button class="ghost nexus-tab active" data-fortune-tab="palm" type="button">El Falı</button>
-        <button class="ghost nexus-tab" data-fortune-tab="coffee" type="button">Kahve Falı</button>
-        <button class="ghost nexus-tab" data-fortune-tab="chart" type="button">Yıldız Haritası</button>
-        <button class="ghost nexus-tab" data-fortune-tab="face" type="button">Yüz Analizi</button>
-      </div>
-      <div id="fortune-hub-note" style="font-size:12.5px;color:#e4e4e7;">Seçili fal moduna göre sohbete yönlendirir veya paneli açar.</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button id="fortune-hub-run" class="send-btn" type="button">Yorumla</button>
-      </div>
-    </div>
-
-    <div id="nexus-nav-hub" class="nexus-tool-bar" aria-label="Navigasyon">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <strong style="font-size:13px;color:#fca5a5;">Navigasyon (Rota &amp; Uyarı Notu)</strong>
-        <button id="nav-hub-close" class="ghost" type="button">Kapat</button>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <input id="nav-dest-input" type="text" placeholder="Hedef adres veya şehir..." style="flex:1;min-width:180px;padding:8px 10px;border-radius:9px;border:1px solid #2a2a36;background:#14141e;color:#fff;font-size:12.5px;" />
-        <button id="nav-gmaps-btn" class="send-btn" type="button">Google Maps</button>
-        <button id="nav-waze-btn" class="ghost" type="button">Waze</button>
-      </div>
-      <div style="font-size:11.5px;color:#9ca3af;">Not: Canlı polis/kaza/radar verisi ülkeden ülkeye kısıtlıdır; rota harici harita ile açılır.</div>
-    </div>
-
     <div id="chat"></div>
 
     <div id="accent-drawer" class="accent-drawer" aria-label="Aksan Seç">
@@ -480,165 +364,20 @@
   <script>
     (function () {
       var splash = document.getElementById("nexus-splash");
-      var skipBtn = document.getElementById("nexus-splash-skip");
-      function hideSplash() { if (splash) splash.classList.add("done"); }
-      var splashTimer = setTimeout(hideSplash, 2400);
-      if (skipBtn) skipBtn.addEventListener("click", function () { clearTimeout(splashTimer); hideSplash(); });
-
-      var drawer = document.getElementById("nexus-drawer");
-      var backdrop = document.getElementById("nexus-drawer-backdrop");
-      var menuBtn = document.getElementById("nexus-menu-btn");
-      var closeBtn = document.getElementById("drawer-close-btn");
-      var railBtn = document.getElementById("drawer-rail-btn");
-      var searchInp = document.getElementById("drawer-search");
-
-      function setDrawer(open) {
-        if (drawer) drawer.classList.toggle("open", Boolean(open));
-        if (backdrop) backdrop.classList.toggle("open", Boolean(open));
+      var skip = document.getElementById("nexus-splash-skip");
+      if (!splash) return;
+      function closeSplash() {
+        splash.classList.add("done");
+        splash.style.display = "none";
       }
-      if (menuBtn) menuBtn.addEventListener("click", function () { setDrawer(true); });
-      if (closeBtn) closeBtn.addEventListener("click", function () { setDrawer(false); });
-      if (backdrop) backdrop.addEventListener("click", function () { setDrawer(false); });
-      if (railBtn && drawer) railBtn.addEventListener("click", function () { drawer.classList.toggle("rail"); });
-      document.addEventListener("keydown", function (e) { if (e.key === "Escape") setDrawer(false); });
-
-      if (searchInp && drawer) {
-        searchInp.addEventListener("input", function () {
-          var q = searchInp.value.trim().toLowerCase();
-          drawer.querySelectorAll(".drawer-item").forEach(function (btn) {
-            var txt = (btn.textContent || "").toLowerCase();
-            btn.style.display = !q || txt.indexOf(q) !== -1 ? "" : "none";
-          });
-        });
-      }
-
-      var fortuneHub = document.getElementById("nexus-fortune-hub");
-      var fortuneClose = document.getElementById("fortune-hub-close");
-      var fortuneNote = document.getElementById("fortune-hub-note");
-      var fortuneRun = document.getElementById("fortune-hub-run");
-      var activeFortuneTab = "palm";
-      var FORTUNE_DESC = {
-        palm: "El Falı seçildi: İstersen üstteki El Falı panelinden fotoğraf ekleyebilir veya doğrudan yorum isteyebilirsin.",
-        coffee: "Kahve Falı seçildi: Fincan ve tabak izlerine göre sembolik yorum istenecek.",
-        chart: "Yıldız Haritası seçildi: Doğum tarihi/saati ve şehir bilgisine göre astrolojik özet istenecek.",
-        face: "Yüz Analizi seçildi: Ekli portre veya genel ifade üzerinden yorum istenecek."
-      };
-      if (fortuneHub) {
-        fortuneHub.addEventListener("click", function (e) {
-          var tab = e.target && e.target.closest ? e.target.closest("[data-fortune-tab]") : null;
-          if (!tab) return;
-          activeFortuneTab = tab.getAttribute("data-fortune-tab") || "palm";
-          fortuneHub.querySelectorAll(".nexus-tab").forEach(function (b) { b.classList.toggle("active", b === tab); });
-          if (fortuneNote) fortuneNote.textContent = FORTUNE_DESC[activeFortuneTab] || FORTUNE_DESC.palm;
-        });
-      }
-      if (fortuneClose && fortuneHub) fortuneClose.addEventListener("click", function () { fortuneHub.classList.remove("active"); });
-      if (fortuneRun) {
-        fortuneRun.addEventListener("click", function () {
-          if (activeFortuneTab === "palm" && typeof window.nexusOpenPalmDrawer === "function") {
-            window.nexusOpenPalmDrawer();
-            return;
-          }
-          var promptMap = {
-            coffee: "Bana kısa ve samimi bir kahve falı yorumu yap.",
-            chart: "Bana genel bir yıldız haritası ve astroloji yorumu yap.",
-            face: "Bana sembolik ve pozitif bir yüz analizi yorumu yap."
-          };
-          var inp = document.getElementById("msg-input");
-          var send = document.getElementById("send-btn");
-          if (inp && send) {
-            inp.value = promptMap[activeFortuneTab] || "Fal yorumu yap.";
-            send.click();
-          }
-        });
-      }
-
-      var navHub = document.getElementById("nexus-nav-hub");
-      var navClose = document.getElementById("nav-hub-close");
-      var navDest = document.getElementById("nav-dest-input");
-      var navGmaps = document.getElementById("nav-gmaps-btn");
-      var navWaze = document.getElementById("nav-waze-btn");
-      if (navClose && navHub) navClose.addEventListener("click", function () { navHub.classList.remove("active"); });
-      function openRoute(provider) {
-        var dest = (navDest && navDest.value.trim()) || "";
-        if (!dest) return;
-        var url = provider === "waze"
-          ? "https://waze.com/ul?q=" + encodeURIComponent(dest) + "&navigate=yes"
-          : "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(dest);
-        window.open(url, "_blank", "noopener,noreferrer");
-      }
-      if (navGmaps) navGmaps.addEventListener("click", function () { openRoute("gmaps"); });
-      if (navWaze) navWaze.addEventListener("click", function () { openRoute("waze"); });
-
-      function handleNexusNavAction(act) {
-        setDrawer(false);
-        if (fortuneHub) fortuneHub.classList.remove("active");
-        if (navHub) navHub.classList.remove("active");
-
-        var inp = document.getElementById("msg-input");
-        var send = document.getElementById("send-btn");
-        if (act === "voice-call") { document.getElementById("open-voice-call-btn")?.click(); return; }
-        if (act === "studio") { document.getElementById("ps-open-btn")?.click(); return; }
-        if (act === "vision") { document.getElementById("attach-btn")?.click(); return; }
-        if (act === "memory") { document.getElementById("memory-btn")?.click(); return; }
-        if (act === "accent") { document.getElementById("accent-open-btn")?.click(); return; }
-        if (act === "fortune") { if (fortuneHub) fortuneHub.classList.add("active"); return; }
-        if (act === "nav") { if (navHub) navHub.classList.add("active"); return; }
-        if (act === "music" && inp && send) { inp.value = "Bana ruh halime uygun bir müzik önerisi ver."; send.click(); return; }
-        if (act === "sports" && inp && send) { inp.value = "Güncel spor haberleri ve maç özetleri neler?"; send.click(); return; }
-        if (act === "research" && inp && send) { inp.value = "İnternette araştır: "; inp.focus(); }
-      }
-
-      if (drawer) {
-        drawer.addEventListener("click", function (e) {
-          var item = e.target && e.target.closest ? e.target.closest("[data-nexus-nav]") : null;
-          if (!item) return;
-          handleNexusNavAction(item.getAttribute("data-nexus-nav"));
-        });
-      }
-      var toolbar = document.getElementById("nexus-toolbar");
-      if (toolbar) {
-        toolbar.addEventListener("click", function (e) {
-          var item = e.target && e.target.closest ? e.target.closest("[data-nexus-nav]") : null;
-          if (!item) return;
-          handleNexusNavAction(item.getAttribute("data-nexus-nav"));
-        });
-      }
-
-      var expBtn = document.getElementById("drawer-export-btn");
-      var impBtn = document.getElementById("drawer-import-btn");
-      var impFile = document.getElementById("drawer-import-file");
-      if (expBtn) {
-        expBtn.addEventListener("click", function () {
-          var dump = {
-            accent: localStorage.getItem("nexus_selected_accent_v1") || "tr",
-            memory: localStorage.getItem("nexus_memory_v4") || "",
-            userName: localStorage.getItem("nexus_user_name_v4") || ""
-          };
-          var blob = new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" });
-          var a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = "nexus-gb-backup.json";
-          a.click();
-          URL.revokeObjectURL(a.href);
-        });
-      }
-      if (impBtn && impFile) impBtn.addEventListener("click", function () { impFile.click(); });
-      if (impFile) {
-        impFile.addEventListener("change", function () {
-          var f = impFile.files && impFile.files[0]; impFile.value = ""; if (!f) return;
-          var r = new FileReader();
-          r.onload = function () {
-            try {
-              var d = JSON.parse(String(r.result || "{}"));
-              if (d.accent) localStorage.setItem("nexus_selected_accent_v1", d.accent);
-              if (d.memory) localStorage.setItem("nexus_memory_v4", d.memory);
-              if (typeof d.userName === "string") localStorage.setItem("nexus_user_name_v4", d.userName);
-              location.reload();
-            } catch (_) {}
-          };
-          r.readAsText(f);
-        });
+      var t = setTimeout(closeSplash, 2400);
+      if (skip) {
+        skip.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          clearTimeout(t);
+          closeSplash();
+        }, true);
       }
     })();
   </script>
