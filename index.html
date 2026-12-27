@@ -1,3 +1,401 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS — GB</title>
+  <link rel="manifest" href="./manifest.json?v=20" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="./sitemap.xml" />
+  <link rel="canonical" href="https://gamega7417-tech.github.io/NEXUS/" />
+  <meta name="theme-color" content="#ef4444" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="stylesheet" href="./style.css?v=23" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+    body { margin: 0; min-height: 100dvh; background: #060608; color: #ffffff; display: flex; flex-direction: column; overflow-x: hidden; }
+    header { min-height: 60px; padding: 8px 16px; background: #0c0c10; border-bottom: 1px solid #262630; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 18px; letter-spacing: 2px; color: #ffffff; }
+    .nexus-emblem { width: 36px; height: 36px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 10px; background: #020203; border: 1.5px solid #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.35); }
+    .nexus-emblem.sm { width: 26px; height: 26px; border-radius: 7px; border-width: 1px; box-shadow: none; }
+    .nexus-emblem.lg { width: 96px; height: 96px; border-radius: 20px; border-width: 2px; box-shadow: 0 0 24px rgba(239, 68, 68, 0.45); }
+    .nexus-emblem svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .brand-sub { font-size: 11px; font-weight: 700; color: #ef4444; letter-spacing: 1px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    #status { font-size: 12px; color: #ef4444; font-weight: 700; }
+    button.ghost, a.ghost-link { padding: 6px 11px; border-radius: 9px; border: 1px solid #2a2a35; background: #14141c; color: #ffffff; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+    button.ghost:hover, a.ghost-link:hover { border-color: #ef4444; background: #241013; }
+    button.voice-cta { padding: 6px 12px; border-radius: 9px; border: 1px solid #ef4444; background: #2a1014; color: #ffffff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    button.voice-cta:hover { background: #ef4444; }
+    .container { flex: 1; width: 100%; max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; min-height: 0; }
+    .voice-modal-backdrop { position: fixed; inset: 0; background: rgba(6, 6, 8, 0.9); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+    .voice-modal-backdrop.open { display: flex; }
+    .voice-modal-card { width: 100%; max-width: 390px; background: #0e0e14; border: 1px solid #ef4444; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 14px; box-shadow: 0 0 32px rgba(239, 68, 68, 0.25); }
+    .voice-modal-card.speaking .nexus-emblem.lg { box-shadow: 0 0 36px rgba(239, 68, 68, 0.85); transform: scale(1.03); }
+    .voice-modal-head { width: 100%; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 15px; }
+    .voice-hint { font-size: 12px; color: #fca5a5; text-align: center; min-height: 18px; line-height: 1.4; }
+    .voice-controls-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .voice-end-btn { padding: 9px 16px; border-radius: 10px; border: 0; background: #ef4444; color: #ffffff; font-weight: 800; cursor: pointer; }
+    #chat { flex: 1; overflow-y: auto; padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 86%; padding: 12px 16px; border-radius: 16px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; font-size: 14.5px; }
+    .user { align-self: flex-end; background: #ef4444; color: #ffffff; font-weight: 500; }
+    .bot { align-self: flex-start; background: #121218; color: #ffffff; border: 1px solid #262630; }
+    .bot-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 800; font-size: 13px; color: #ef4444; letter-spacing: 0.5px; }
+    .msg-thumb { max-width: 340px; max-height: 300px; border-radius: 12px; border: 1px solid #2e2e3a; margin-top: 8px; display: block; }
+    .msg-history-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .msg-diag { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: #241013; border: 1px solid #7f1d1d; color: #fca5a5; font-size: 12px; line-height: 1.4; }
+    .msg pre { background: #07070b; border: 1px solid #2a2a35; border-radius: 10px; padding: 10px; overflow-x: auto; margin: 8px 0 0; }
+    .nexus-copy-btn { float: right; margin: 0 0 6px 8px; font-size: 11px; padding: 4px 8px; border-radius: 7px; border: 1px solid #2e2e3a; background: #181822; color: #e4e4e7; cursor: pointer; }
+    .accent-drawer { display: none; flex-direction: column; gap: 8px; padding: 10px 18px; background: #0e0e14; border-top: 1px solid #ef4444; position: relative; z-index: 20; }
+    .accent-drawer.active { display: flex !important; }
+    .accent-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .accent-opt { padding: 5px 10px; border-radius: 999px; border: 1px solid #2a2a35; background: #15151e; color: #e4e4e7; font-size: 12px; cursor: pointer; }
+    .accent-opt.active { border-color: #ef4444; background: #2a1014; color: #fff; font-weight: 700; }
+    .attach-bar { display: none; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 18px; background: #0e0e13; border-top: 1px solid #262630; font-size: 12.5px; }
+    .attach-bar.active { display: flex !important; }
+    .chip { display: inline-flex; align-items: center; gap: 8px; background: #171720; border: 1px solid #ef4444; border-radius: 999px; padding: 4px 10px; color: #ffffff; }
+    .chip img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+    .rule-pill { display: inline-flex; align-items: center; gap: 6px; background: #171720; border: 1px solid #2e2e3a; border-radius: 999px; padding: 4px 10px; font-size: 12px; color: #e4e4e7; }
+    .rule-pill button { border: 0; background: transparent; color: #fca5a5; cursor: pointer; font-weight: 700; padding: 0 2px; }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 6px; }
+    .quick-chip { padding: 5px 10px; border-radius: 999px; border: 1px solid #2a2a35; background: #121218; color: #e4e4e7; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .quick-chip:hover { border-color: #ef4444; background: #241013; color: #ffffff; }
+    .ps-panel { display: none; flex-direction: column; gap: 8px; padding: 10px 18px; background: #0d0d12; border-top: 1px solid #262630; }
+    .ps-panel.active { display: flex !important; }
+    .ps-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .ps-mask-box { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 6px 0; font-size: 12px; }
+    .ps-mask-canvas { width: 160px; height: 100px; border-radius: 8px; border: 1px dashed #ef4444; background: #060608; touch-action: none; cursor: crosshair; }
+    .palm-drawer { display: none; flex-direction: column; gap: 10px; padding: 12px 18px; background: #0e0e14; border-top: 1px solid #ef4444; }
+    .palm-drawer.active { display: flex !important; }
+    .palm-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .palm-select { padding: 6px 10px; border-radius: 9px; border: 1px solid #2a2a35; background: #14141c; color: #fff; font-size: 12px; }
+    .palm-preview-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 12.5px; color: #e4e4e7; }
+    .palm-preview-img { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; border: 1px solid #ef4444; display: none; }
+    .composer-wrap { padding: 8px 18px 8px; background: #060608; }
+    .composer { display: flex; align-items: center; gap: 8px; background: #121218; border: 1px solid #2b2b36; border-radius: 20px; padding: 7px 10px 7px 14px; }
+    .composer:focus-within { border-color: #ef4444; }
+    #msg-input { flex: 1; min-width: 0; border: 0; background: transparent; color: #ffffff; font-size: 14.5px; padding: 5px 4px; }
+    #msg-input::placeholder { color: #9ca3af; }
+    #msg-input:focus { outline: none; }
+    button.icon-btn { width: 35px; height: 35px; border-radius: 10px; border: 1px solid #2a2a35; background: #181822; color: #ffffff; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    button.icon-btn:hover, button.icon-btn.listening { border-color: #ef4444; background: #261215; }
+    button.send-btn { padding: 8px 15px; border-radius: 10px; border: 0; background: #ef4444; color: #ffffff; font-weight: 800; font-size: 13px; cursor: pointer; flex-shrink: 0; }
+    button.send-btn:hover { background: #b91c1c; }
+    button.send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    footer.nexus-footer { width: 100%; background: #0c0c10; border-top: 1px solid #262630; padding: 8px 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .ad-grid { width: 100%; max-width: 920px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
+    .ad-wrap { min-width: 0; display: flex; justify-content: center; align-items: center; }
+    .ad-wrap-300x250 { display: none; }
+    .ad-toggle-btn { padding: 3px 9px; border-radius: 6px; border: 1px solid #2a2a35; background: #14141c; color: #cbd5e1; font-size: 11px; cursor: pointer; }
+    .ad-toggle-btn:hover { border-color: #ef4444; color: #fff; }
+    .footer-meta { width: 100%; max-width: 920px; display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 11.5px; color: #9ca3af; flex-wrap: wrap; }
+    a.nexus-link { color: #ef4444; font-weight: 700; text-decoration: none; }
+    a.nexus-link:hover { text-decoration: underline; }
+
+    @media (min-width: 900px) {
+      .ad-wrap-300x250.is-open { display: flex; width: 300px; height: 250px; border-radius: 8px; border: 1px solid #23232e; }
+    }
+    @media (max-width: 640px) {
+      .ad-wrap-300x250 { display: none !important; }
+    }
+  
+            .nexus-splash { position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center; background: radial-gradient(circle at center, #2b0916 0%, #050508 74%); transition: opacity 0.35s ease, visibility 0.35s ease; pointer-events: none; }
+    .nexus-splash.done { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; display: none !important; }
+    .splash-ring { position: absolute; width: 224px; height: 224px; border-radius: 50%; border: 2px solid transparent; border-top-color: #ef4444; border-right-color: rgba(239, 68, 68, 0.35); box-shadow: 0 0 38px rgba(239, 68, 68, 0.5); animation: nexus-spin 2.2s linear infinite; }
+    .splash-core { position: relative; text-align: center; animation: nexus-core 1s ease both; }
+    .splash-brand { margin-top: 12px; font-size: 24px; font-weight: 900; letter-spacing: 5px; }
+    .splash-slogan { margin-top: 6px; font-size: 13px; color: #fca5a5; opacity: 0; animation: nexus-fade 1s ease 0.45s forwards; }
+    @keyframes nexus-spin { to { transform: rotate(360deg); } }
+    @keyframes nexus-core { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+    @keyframes nexus-fade { to { opacity: 1; } }
+
+  
+    .bw-shell { flex: 1; display: flex; min-height: 0; width: 100%; background: #090a0f; }
+    .bw-rail { width: 58px; flex-shrink: 0; background: #111218; border-right: 1px solid #232530; display: flex; flex-direction: column; align-items: center; padding: 12px 6px; gap: 8px; position: relative; z-index: 25; }
+    .bw-rail-toggle { width: 38px; height: 38px; border-radius: 10px; border: 1px solid #2a2d3a; background: #181a23; color: #e4e4e7; cursor: pointer; display: grid; place-items: center; font-size: 15px; margin-bottom: 4px; }
+    .bw-rail-toggle:hover { border-color: #ef4444; color: #fff; }
+    .bw-rail-btn { position: relative; width: 38px; height: 38px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #cbd5e1; cursor: pointer; display: grid; place-items: center; font-size: 16px; }
+    .bw-rail-btn:hover, .bw-rail-btn.active { background: #1f2230; border-color: #3a3f54; color: #fff; }
+    .bw-rail-btn[data-tip]:hover::after { content: attr(data-tip); position: absolute; left: 48px; top: 50%; transform: translateY(-50%); background: #f4f4f5; color: #090a0f; font-size: 11.5px; font-weight: 700; padding: 5px 9px; border-radius: 7px; white-space: nowrap; box-shadow: 0 8px 20px rgba(0,0,0,0.45); pointer-events: none; z-index: 99; }
+    .bw-rail-dot { width: 8px; height: 8px; border-radius: 3px; margin: 4px 0; opacity: 0.9; }
+
+    .bw-sidebar { width: 268px; flex-shrink: 0; background: #12131a; border-right: 1px solid #232530; display: flex; flex-direction: column; padding: 14px 12px; gap: 10px; overflow-y: auto; transition: width 0.2s ease, padding 0.2s ease; }
+    .bw-sidebar.collapsed { width: 0; padding: 0; border-right: 0; overflow: hidden; }
+    .bw-sb-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px 6px; }
+    .bw-sb-brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 15px; color: #fff; letter-spacing: 0.4px; }
+    .bw-sb-logo { width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, #2563eb, #ef4444); display: grid; place-items: center; font-size: 13px; font-weight: 900; color: #fff; }
+    .bw-nav-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: #d4d4d8; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; }
+    .bw-nav-item:hover { background: #1b1d27; color: #fff; }
+    .bw-nav-item.active { background: #232633; border-color: #34384a; color: #fff; }
+    .bw-nav-left { display: flex; align-items: center; gap: 9px; }
+    .bw-kbd { font-size: 10px; padding: 2px 6px; border-radius: 5px; background: #1d1f2a; border: 1px solid #303446; color: #a1a1aa; font-family: ui-monospace, monospace; }
+    .bw-sec-title { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 2px; font-size: 11.5px; font-weight: 700; color: #9ca3af; letter-spacing: 0.3px; cursor: pointer; user-select: none; }
+    .bw-chat-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: #d4d4d8; font-size: 12.5px; cursor: pointer; text-align: left; }
+    .bw-chat-row:hover { background: #1a1c26; color: #fff; }
+    .bw-chat-row.active { background: #2a1d3d; border-color: #6d28d9; color: #fff; }
+    .bw-chat-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .bw-dot { width: 8px; height: 8px; border-radius: 3px; flex-shrink: 0; }
+    .bw-badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #1d1f2a; color: #a1a1aa; font-weight: 700; }
+    .bw-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    @media (max-width: 780px) {
+      .bw-sidebar { position: fixed; left: 58px; top: 60px; bottom: 0; z-index: 40; box-shadow: 12px 0 32px rgba(0,0,0,0.6); }
+      .bw-sidebar.collapsed { width: 0; }
+    }
+
+  
+    .nexus-circuit-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(244, 114, 182, 0.14), rgba(190, 24, 93, 0.05) 36%, rgba(6, 5, 9, 0.96) 76%),
+        linear-gradient(180deg, #0b060a 0%, #060508 55%, #0e070c 100%);
+      overflow: hidden;
+    }
+    .nexus-circuit-bg::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      width: min(860px, 94vw);
+      height: 220px;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse at center, rgba(251, 113, 133, 0.24) 0%, rgba(244, 114, 182, 0.08) 45%, transparent 75%);
+      filter: blur(18px);
+    }
+    #nexus-bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    header, .bw-shell, footer.nexus-footer {
+      position: relative;
+      z-index: 2;
+    }
+    .bw-shell {
+      background: transparent;
+    }
+    #chat {
+      background: transparent;
+    }
+    .composer-wrap {
+      background: transparent;
+    }
+    .nexus-splash {
+      background:
+        radial-gradient(circle at 50% 46%, rgba(244, 114, 182, 0.22), rgba(131, 24, 67, 0.08) 42%, #050407 78%);
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="nexus-circuit-bg" aria-hidden="true"></div>
+  <canvas id="nexus-bg-canvas" aria-hidden="true"></canvas>
+
+
+  <div id="nexus-splash" class="nexus-splash" aria-hidden="true">
+    <div class="splash-ring"></div>
+    <div class="splash-core">
+      <span class="nexus-emblem lg" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+          <rect width="512" height="512" rx="96" fill="#06070a" />
+          <ellipse cx="256" cy="176" rx="154" ry="48" transform="rotate(-24 256 176)" fill="none" stroke="#ef4444" stroke-width="14" />
+          <path d="M192 246 V128 L294 218 V136 L320 120 V248 L218 158 V232 Z" fill="#f4f4f5" />
+          <text x="256" y="340" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="68" font-weight="900" letter-spacing="8">NEXUS</text>
+          <text x="256" y="425" text-anchor="middle" fill="#fca5a5" font-family="Segoe UI, Arial, sans-serif" font-size="52" font-weight="900" letter-spacing="6">GB</text>
+        </svg>
+      </span>
+      <div class="splash-brand">NEXUS GB</div>
+      <div class="splash-slogan">Sessiz güç. Keskin zekâ.</div>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <span class="nexus-emblem" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+          <rect width="512" height="512" rx="96" fill="#06070a" />
+          <ellipse cx="256" cy="176" rx="154" ry="48" transform="rotate(-24 256 176)" fill="none" stroke="#e4e4e7" stroke-width="14" />
+          <path d="M192 246 V128 L294 218 V136 L320 120 V248 L218 158 V232 Z" fill="#f4f4f5" />
+          <text x="256" y="340" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="68" font-weight="900" letter-spacing="8">NEXUS</text>
+          <text x="256" y="425" text-anchor="middle" fill="#e4e4e7" font-family="Segoe UI, Arial, sans-serif" font-size="52" font-weight="900" letter-spacing="6">GB</text>
+        </svg>
+      </span>
+      <div>
+        <div>NEXUS</div>
+        <div id="build-label" class="brand-sub">GB • 2026.12-ps-ready</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="ghost-link" href="https://tr.linkedin.com/in/gamze-bolluk-1a48a6379" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <button id="open-voice-call-btn" class="voice-cta" type="button">Sesli Sohbet</button>
+      <button id="accent-open-btn" class="ghost" type="button">Aksan</button>
+      <button id="palm-open-btn" class="ghost" type="button">El Falı</button>
+      <button id="ps-open-btn" class="ghost" type="button">Stüdyo</button>
+      <button id="memory-btn" class="ghost" type="button">Hafıza</button>
+      <button id="voice-btn" class="ghost" type="button">Ses: Açık</button>
+      <button id="clear-btn" class="ghost" type="button">Temizle</button>
+      <span id="status">Hazır</span>
+    </div>
+  </header>
+
+  
+  <div class="bw-shell">
+    <nav class="bw-rail" aria-label="Hızlı Menü">
+      <button id="bw-rail-toggle" class="bw-rail-toggle" type="button" data-tip="Menü Aç/Kapat">◫</button>
+      <button class="bw-rail-btn active" type="button" data-bw-nav="chats" data-tip="Chats">💬</button>
+      <button class="bw-rail-btn" type="button" data-bw-nav="search" data-tip="Search">🔍</button>
+      <button class="bw-rail-btn" type="button" data-bw-nav="voice" data-tip="Sesli Sohbet">🎙️</button>
+      <button class="bw-rail-btn" type="button" data-bw-nav="palm" data-tip="El Falı">✋</button>
+      <button class="bw-rail-btn" type="button" data-bw-nav="studio" data-tip="Stüdyo">🎨</button>
+      <button class="bw-rail-btn" type="button" data-bw-nav="memory" data-tip="Hafıza">🧠</button>
+      <span class="bw-rail-dot" style="background:#9ca3af;"></span>
+      <span class="bw-rail-dot" style="background:#7c3aed;"></span>
+      <span class="bw-rail-dot" style="background:#2563eb;"></span>
+      <span class="bw-rail-dot" style="background:#ea580c;"></span>
+    </nav>
+
+    <aside id="bw-sidebar" class="bw-sidebar" aria-label="Sohbet Menüsü">
+      <div class="bw-sb-top">
+        <div class="bw-sb-brand">
+          <span class="bw-sb-logo">N</span>
+          <span>NEXUS Menu</span>
+        </div>
+        <button id="bw-new-chat" class="ghost" type="button" style="padding:4px 8px;font-size:11px;">+ Yeni</button>
+      </div>
+
+      <button class="bw-nav-item active" type="button" data-bw-nav="chats">
+        <span class="bw-nav-left"><span>💬</span><span>Chats</span></span>
+      </button>
+      <button class="bw-nav-item" type="button" data-bw-nav="search">
+        <span class="bw-nav-left"><span>🔍</span><span>Search</span></span>
+        <span class="bw-kbd">⌘F</span>
+      </button>
+      <button class="bw-nav-item" type="button" data-bw-nav="accent">
+        <span class="bw-nav-left"><span>🌐</span><span>Aksan Seç</span></span>
+      </button>
+      <button class="bw-nav-item" type="button" data-bw-nav="palm">
+        <span class="bw-nav-left"><span>✋</span><span>El Falı</span></span>
+      </button>
+      <button class="bw-nav-item" type="button" data-bw-nav="studio">
+        <span class="bw-nav-left"><span>🎨</span><span>Stüdyo</span></span>
+      </button>
+      <button class="bw-nav-item" type="button" data-bw-nav="memory">
+        <span class="bw-nav-left"><span>🧠</span><span>Hafıza</span></span>
+      </button>
+
+      <div id="bw-chatlist-toggle" class="bw-sec-title">
+        <span>▾ Chat list</span>
+      </div>
+      <div id="bw-chatlist-items">
+        <button class="bw-chat-row active" type="button" data-bw-chat="Welcome">
+          <span class="bw-chat-left"><span class="bw-dot" style="background:#9ca3af;"></span><span>Welcome</span></span>
+          <span class="bw-badge">48</span>
+        </button>
+        <button class="bw-chat-row" type="button" data-bw-chat="UI8 Production">
+          <span class="bw-chat-left"><span class="bw-dot" style="background:#7c3aed;"></span><span>UI8 Production</span></span>
+          <span class="bw-badge">16</span>
+        </button>
+        <button class="bw-chat-row" type="button" data-bw-chat="Favorites">
+          <span class="bw-chat-left"><span class="bw-dot" style="background:#2563eb;"></span><span>Favorites</span></span>
+          <span class="bw-badge">8</span>
+        </button>
+        <button class="bw-chat-row" type="button" data-bw-chat="Archived">
+          <span class="bw-chat-left"><span class="bw-dot" style="background:#ea580c;"></span><span>Archived</span></span>
+          <span class="bw-badge">128</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="bw-main">
+
+    <div class="container">
+    <div id="chat"></div>
+
+    <div id="accent-drawer" class="accent-drawer" aria-label="Aksan Seç">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <strong id="accent-drawer-title" style="font-size:13px;color:#fca5a5;">Aksan Seç (Aktif: Türkçe • tr-TR)</strong>
+        <button id="accent-close-btn" class="ghost" type="button">Kapat</button>
+      </div>
+      <div id="accent-grid" class="accent-grid"></div>
+    </div>
+
+    <div id="palm-drawer" class="palm-drawer" aria-label="El Falı">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <strong style="font-size:13px;color:#fca5a5;">NEXUS El Falı (Eğlence &amp; Rehber Amaçlı)</strong>
+        <button id="palm-close-btn" class="ghost" type="button">Kapat</button>
+      </div>
+      <div class="palm-controls">
+        <select id="palm-hand" class="palm-select" aria-label="El Seçimi">
+          <option value="Sol El">Sol El</option>
+          <option value="Sağ El">Sağ El</option>
+        </select>
+        <select id="palm-focus" class="palm-select" aria-label="Odak Seçimi">
+          <option value="Genel">Genel</option>
+          <option value="Aşk & İlişkiler">Aşk &amp; İlişkiler</option>
+          <option value="Kariyer & Para">Kariyer &amp; Para</option>
+          <option value="Sağlık & Enerji">Sağlık &amp; Enerji</option>
+        </select>
+        <button id="palm-pick-btn" class="ghost" type="button">El Fotoğrafı Seç</button>
+        <button id="palm-use-current-btn" class="ghost" type="button">Ekli Görseli Al</button>
+        <button id="palm-run-btn" class="send-btn" type="button">Falı Yorumla</button>
+        <input id="palm-file" type="file" accept="image/*" style="display:none;" />
+      </div>
+      <div class="palm-preview-row">
+        <img id="palm-preview-img" class="palm-preview-img" alt="El önizleme" />
+        <span id="palm-file-label">İsteğe bağlı el içi fotoğrafı ekle veya doğrudan genel/sembolik yorum al.</span>
+      </div>
+    </div>
+
+    <div id="memory-drawer" class="attach-bar" style="flex-direction:column;align-items:flex-start;gap:8px;">
+      <div id="memory-summary" style="font-size:12.5px;color:#e4e4e7;"></div>
+      <div id="memory-rules-list" style="display:flex;flex-wrap:wrap;gap:6px;width:100%;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="mem-undo-btn" class="ghost" type="button">Son Kuralı Sil</button>
+        <button id="mem-copy-btn" class="ghost" type="button">Yedek Kopyala</button>
+        <button id="mem-import-btn" class="ghost" type="button">Yedek Yükle</button>
+        <button id="mem-export-file-btn" class="ghost" type="button">JSON İndir</button>
+        <button id="mem-import-file-btn" class="ghost" type="button">JSON Dosya Yükle</button>
+        <button id="mem-reset-btn" class="ghost" type="button">Kuralları Sıfırla</button>
+        <button id="mem-close-btn" class="ghost" type="button">Kapat</button>
+        <input id="mem-file-input" type="file" accept="application/json,.json" style="display:none;" />
+      </div>
+    </div>
+
+    <div id="quick-chips" class="quick-chips" aria-label="Hızlı Komutlar">
+      <button class="quick-chip" type="button" data-prompt="Gamze Bulluk kimdir?">Kurucu Kim?</button>
+      <button class="quick-chip" type="button" data-prompt="kural: yanıtları kısa ve net ver">Kural Öğret</button>
+      <button class="quick-chip" type="button" data-prompt="aksan seç">Aksan Seç</button>
+      <button class="quick-chip" type="button" data-action="palm">El Falı</button>
+      <button class="quick-chip" type="button" data-action="voice">Sesli Sohbet</button>
+    </div>
+
+    <div id="attach-bar" class="attach-bar">
+      <div id="main-chip" class="chip" style="display:none;">
+        <img id="main-chip-img" alt="Görsel" />
+        <span>Tek Kişi Görseli</span>
+        <button id="clear-main" class="ghost" type="button">✕</button>
+      </div>
+      <div id="extra-chip" class="chip" style="display:none;">
+        <img id="extra-chip-img" alt="Kıyafet Referansı" />
+        <span>Kıyafet Referansı</span>
+        <button id="clear-extra" class="ghost" type="button">✕</button>
+      </div>
+      <button id="pick-extra-btn" class="ghost" type="button">+ Kıyafet Referansı</button>
+      <input id="extra-img-file" type="file" accept="image/*" style="display:none;" />
+      <div id="preset-chips" style="display:none;gap:6px;flex-wrap:wrap;">
+        <button class="quick-chip" type="button" data-ps-preset="retouch">Doğal Rötuş</button>
+        <button class="quick-chip" type="button" data-ps-preset="studio-light">Stüdyo Işığı</button>
+        <button class="quick-chip" type="button" data-ps-preset="cinematic">Sinematik Ton</button>
         <button class="quick-chip" type="button" data-ps-preset="color">Canlı Renk</button>
         <button class="quick-chip" type="button" data-ps-preset="bw">Siyah-Beyaz</button>
       </div>
@@ -53,6 +451,9 @@
         <button id="mic-btn" class="icon-btn" type="button" title="Sesli Yaz">🎙️</button>
         <button id="send-btn" class="send-btn" type="button">Gönder</button>
       </div>
+    </div>
+  </div>
+
     </div>
   </div>
 
@@ -116,7 +517,198 @@
           "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body>" +
           "<script>window.atOptions={key:'" + cfg.key + "',format:'iframe',height:" + cfg.height + ",width:" + cfg.width + ",params:{}};</" + "script>" +
           "<script data-cfasync='false' src='" + cfg.scriptSrc + "'></" + "script>" +
-          "</body></html>";
+          "
+  <script>
+    (function () {
+      var sidebar = document.getElementById("bw-sidebar");
+      var railToggle = document.getElementById("bw-rail-toggle");
+      var listToggle = document.getElementById("bw-chatlist-toggle");
+      var listItems = document.getElementById("bw-chatlist-items");
+      var newChatBtn = document.getElementById("bw-new-chat");
+
+      if (railToggle && sidebar) {
+        railToggle.addEventListener("click", function () {
+          sidebar.classList.toggle("collapsed");
+        });
+      }
+      if (listToggle && listItems) {
+        listToggle.addEventListener("click", function () {
+          var hidden = listItems.style.display === "none";
+          listItems.style.display = hidden ? "" : "none";
+          listToggle.innerHTML = (hidden ? "▾" : "▸") + " Chat list";
+        });
+      }
+      document.querySelectorAll("[data-bw-nav]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var act = btn.getAttribute("data-bw-nav");
+          document.querySelectorAll("[data-bw-nav]").forEach(function (el) { el.classList.remove("active"); });
+          document.querySelectorAll('[data-bw-nav="' + act + '"]').forEach(function (el) { el.classList.add("active"); });
+          if (act === "search") {
+            var inp = document.getElementById("msg-input");
+            if (inp) { inp.focus(); inp.placeholder = "Sohbette ara veya komut yaz..."; }
+          } else if (act === "voice") {
+            var vb = document.getElementById("open-voice-call-btn"); if (vb) vb.click();
+          } else if (act === "palm") {
+            var pb = document.getElementById("palm-open-btn"); if (pb) pb.click();
+          } else if (act === "studio") {
+            var sb = document.getElementById("ps-open-btn"); if (sb) sb.click();
+          } else if (act === "memory") {
+            var mb = document.getElementById("memory-btn"); if (mb) mb.click();
+          } else if (act === "accent") {
+            var ab = document.getElementById("accent-open-btn"); if (ab) ab.click();
+          }
+        });
+      });
+      document.querySelectorAll("[data-bw-chat]").forEach(function (row) {
+        row.addEventListener("click", function () {
+          document.querySelectorAll("[data-bw-chat]").forEach(function (r) { r.classList.remove("active"); });
+          row.classList.add("active");
+          var st = document.getElementById("status");
+          if (st) st.textContent = row.getAttribute("data-bw-chat");
+        });
+      });
+      if (newChatBtn) {
+        newChatBtn.addEventListener("click", function () {
+          var cb = document.getElementById("clear-btn"); if (cb) cb.click();
+        });
+      }
+      window.addEventListener("keydown", function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "f") {
+          var inp = document.getElementById("msg-input");
+          if (inp) { e.preventDefault(); inp.focus(); }
+        }
+      });
+    })();
+  </script>
+
+
+  <script>
+    (function () {
+      var canvas = document.getElementById("nexus-bg-canvas");
+      if (!canvas) return;
+      var ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      var w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var particles = [];
+      var traces = [];
+
+      function resize() {
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var cx = w * 0.5, cy = h * 0.45;
+        traces = [
+          [[cx - 380, cy - 30], [cx - 250, cy - 30], [cx - 210, cy - 70], [cx - 120, cy - 70]],
+          [[cx - 420, cy + 25], [cx - 290, cy + 25], [cx - 245, cy + 68], [cx - 140, cy + 68]],
+          [[cx + 380, cy - 30], [cx + 250, cy - 30], [cx + 210, cy - 70], [cx + 120, cy - 70]],
+          [[cx + 420, cy + 25], [cx + 290, cy + 25], [cx + 245, cy + 68], [cx + 140, cy + 68]],
+          [[cx - 220, cy + 120], [cx - 130, cy + 120], [cx - 95, cy + 90]],
+          [[cx + 220, cy + 120], [cx + 130, cy + 120], [cx + 95, cy + 90]]
+        ];
+
+        particles = [];
+        var count = Math.min(110, Math.max(45, Math.floor((w * h) / 18000)));
+        for (var i = 0; i < count; i++) {
+          var spread = (Math.random() - 0.5) * Math.min(w * 0.72, 680);
+          var yOff = (Math.random() - 0.5) * Math.min(h * 0.55, 360);
+          particles.push({
+            x: cx + spread,
+            y: cy + yOff,
+            r: 0.7 + Math.random() * 1.9,
+            vx: (Math.random() - 0.5) * 0.25,
+            vy: -0.15 - Math.random() * 0.35,
+            a: 0.25 + Math.random() * 0.7,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function drawNexusGlyph(cx, cy, t) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        var pulse = 0.85 + 0.15 * Math.sin(t * 0.0022);
+
+        // Parçacıklı N silüeti (görseldeki A devre estetiğinin NEXUS uyarlaması)
+        var grad = ctx.createLinearGradient(0, -110, 0, 110);
+        grad.addColorStop(0, "rgba(255, 228, 236, " + (0.42 * pulse) + ")");
+        grad.addColorStop(0.5, "rgba(244, 114, 182, " + (0.26 * pulse) + ")");
+        grad.addColorStop(1, "rgba(190, 24, 93, 0.06)");
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-66, 78);
+        ctx.lineTo(-66, -78);
+        ctx.lineTo(66, 78);
+        ctx.lineTo(66, -78);
+        ctx.stroke();
+
+        // Alt yansıma çizgisi
+        var refGrad = ctx.createLinearGradient(0, 96, 0, 210);
+        refGrad.addColorStop(0, "rgba(251, 113, 133, 0.22)");
+        refGrad.addColorStop(1, "rgba(251, 113, 133, 0)");
+        ctx.fillStyle = refGrad;
+        ctx.fillRect(-190, 96, 380, 115);
+
+        ctx.restore();
+      }
+
+      function frame(t) {
+        ctx.clearRect(0, 0, w, h);
+        var cx = w * 0.5, cy = h * 0.45;
+        drawNexusGlyph(cx, cy, t);
+
+        // Devre izleri
+        ctx.lineWidth = 1.2;
+        for (var i = 0; i < traces.length; i++) {
+          var pts = traces[i];
+          ctx.strokeStyle = "rgba(244, 114, 182, 0.24)";
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (var j = 1; j < pts.length; j++) ctx.lineTo(pts[j][0], pts[j][1]);
+          ctx.stroke();
+
+          var seg = (t * 0.0005 + i * 0.23) % 1;
+          var idx = Math.min(pts.length - 2, Math.floor(seg * (pts.length - 1)));
+          var localT = (seg * (pts.length - 1)) - idx;
+          var px = pts[idx][0] + (pts[idx + 1][0] - pts[idx][0]) * localT;
+          var py = pts[idx][1] + (pts[idx + 1][1] - pts[idx][1]) * localT;
+          ctx.fillStyle = "rgba(255, 228, 236, 0.85)";
+          ctx.beginPath();
+          ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Parçacık tozu
+        for (var k = 0; k < particles.length; k++) {
+          var p = particles[k];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < cy - 220) {
+            p.y = cy + 160;
+            p.x = cx + (Math.random() - 0.5) * Math.min(w * 0.72, 680);
+          }
+          var flicker = 0.55 + 0.45 * Math.sin(t * 0.004 + p.phase);
+          ctx.fillStyle = "rgba(251, 182, 206, " + (p.a * flicker) + ")";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+      requestAnimationFrame(frame);
+    })();
+  </script>
+
+</body></html>";
 
         host.innerHTML = "";
         host.appendChild(iframe);
@@ -1538,13 +2130,15 @@
   <script>
     (function () {
       var splash = document.getElementById("nexus-splash");
-      if (!splash) return;
-      function closeSplash() {
-        splash.classList.add("done");
-        splash.style.display = "none";
+      function revealApp() {
+        document.body.classList.remove("splash-active");
+        if (splash) {
+          splash.classList.add("done");
+          splash.style.display = "none";
+        }
       }
-      setTimeout(closeSplash, 1800);
-      window.addEventListener("load", function () { setTimeout(closeSplash, 1800); });
+      setTimeout(revealApp, 1800);
+      window.addEventListener("load", function () { setTimeout(revealApp, 1800); });
     })();
   </script>
 </body>
