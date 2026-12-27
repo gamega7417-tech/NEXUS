@@ -543,11 +543,39 @@
       object-fit: contain;
       background: #09090d;
     }
-    .nexus-splash, .nexus-splash.done {
-      display: none !important;
+    .nexus-splash {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 99999 !important;
+      display: grid !important;
+      place-items: center !important;
+      background: radial-gradient(circle at 50% 46%, rgba(239, 68, 68, 0.30), rgba(131, 24, 67, 0.10) 42%, #050407 78%) !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      transition: opacity 0.45s ease, visibility 0.45s ease !important;
+      pointer-events: none !important;
+    }
+    .nexus-splash.done {
       opacity: 0 !important;
       visibility: hidden !important;
       pointer-events: none !important;
+      display: none !important;
+    }
+    .nexus-bg-watermark {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(44px, 11vw, 138px);
+      font-weight: 900;
+      letter-spacing: clamp(6px, 2vw, 22px);
+      color: rgba(239, 68, 68, 0.06);
+      text-shadow: 0 0 38px rgba(239, 68, 68, 0.10);
+      user-select: none;
+      white-space: nowrap;
     }
 
   </style>
@@ -559,6 +587,7 @@
 <body>
   <div class="nexus-circuit-bg" aria-hidden="true"></div>
   <canvas id="nexus-bg-canvas" aria-hidden="true"></canvas>
+  <div class="nexus-bg-watermark" aria-hidden="true">NEXUS GB</div>
 
   <!-- Giris Splash -->
   <div id="nexus-splash" class="nexus-splash" aria-hidden="true">
@@ -884,7 +913,7 @@
         </script>
         <script data-cfasync="false" src="about:blank" data-ad-disabled="false"></script>
       </div>
-      <div id="nexus-ad-slot-secondary" class="ad-wrap ad-wrap-300x250" aria-label="Sponsorlu Alan"></div>
+      <div id="nexus-ad-slot-secondary" class="ad-wrap ad-wrap-300x250 is-open" aria-label="Sponsorlu Alan"></div>
     </div>
     <div class="footer-meta">
       <span>NEXUS GB • Kurucu: Gamze Bulluk</span>
@@ -2588,9 +2617,8 @@ function mountSocialBar(cfg) {
         document.body.classList.remove("splash-active");
         if (splash) { splash.classList.add("done"); splash.style.display = "none"; }
       }
-      revealApp();
-      setTimeout(revealApp, 800);
-      window.addEventListener("load", function () { setTimeout(revealApp, 400); });
+      setTimeout(revealApp, 1600);
+      window.addEventListener("load", function () { setTimeout(revealApp, 1500); });
     })();
   </script>
 
