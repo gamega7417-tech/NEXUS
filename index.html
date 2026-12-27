@@ -626,6 +626,46 @@
   }
 </style>
 
+
+<style id="nexus-left-menu-and-intro-fix">
+  .bw-shell { flex-direction: row !important; }
+  .bw-rail {
+    position: fixed !important;
+    left: 0 !important;
+    right: auto !important;
+    top: 60px !important;
+    bottom: 0 !important;
+    width: 56px !important;
+    z-index: 95 !important;
+  }
+  .bw-sidebar {
+    position: fixed !important;
+    left: 56px !important;
+    right: auto !important;
+    top: 60px !important;
+    bottom: 0 !important;
+    width: 315px !important;
+    max-width: calc(100vw - 56px) !important;
+    z-index: 100 !important;
+    transform: translateX(0) !important;
+  }
+  .bw-sidebar.collapsed {
+    transform: translateX(-125%) !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  .bw-main {
+    margin-left: 56px !important;
+    margin-right: 0 !important;
+    width: calc(100% - 56px) !important;
+  }
+  .voice-modal-backdrop.open {
+    display: flex !important;
+    z-index: 999999 !important;
+  }
+</style>
+
 </head>
 <body>
   <div class="nexus-circuit-bg" aria-hidden="true"></div>
@@ -1046,91 +1086,71 @@
 </script>
 
 
+
+<script id="nexus-intro-guard">
+  (function () {
+    function ensureIntro() {
+      var chat = document.getElementById("chat");
+      if (!chat) return;
+      if (!chat.querySelector(".welcome-card")) {
+        var card = document.createElement("div");
+        card.className = "welcome-card";
+        card.innerHTML =
+          '<div class="welcome-card-title">⚡ NEXUS — GB</div>' +
+          '<div>Bir zekâdan çok daha fazlası…<br>Sürekli gelişen, öğrenen ve sınırlarını yeniden tanımlayan dijital bir yol arkadaşı.<br><br>' +
+          'Bilginin gücü, teknolojinin geleceği ve yeniliğin ruhu burada buluşuyor.<br><br>' +
+          'Ben NEXUS.<br>Sorularına yanıt vermek, fikirlerini geliştirmek ve hayallerini gerçeğe dönüştürmek için buradayım.<br><br>' +
+          'Her gün daha ileri, her zaman seninle.</div>' +
+          '<div class="welcome-card-sign">✨ NEXUS DAİMA YANINDA.<br>— GB</div>';
+        chat.prepend(card);
+      }
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ensureIntro); else ensureIntro();
+    setTimeout(ensureIntro, 300);
+  })();
+</script>
+
+
 <script id="nexus-voice-single-entry">
   (function () {
-    function forceOpenVoiceModal(ev) {
-      if (ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-      }
+    function openVoiceModal(ev) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
       var modal = document.getElementById("voice-call-modal");
       var card = document.getElementById("voice-modal-card");
       var statusEl = document.getElementById("voice-live-status");
       var hintEl = document.getElementById("voice-live-hint");
       var sidebar = document.getElementById("bw-sidebar");
       var railToggle = document.getElementById("bw-rail-toggle");
-
       if (sidebar) sidebar.classList.add("collapsed");
       if (railToggle) railToggle.setAttribute("aria-expanded", "false");
-
       if (!modal) return;
       modal.style.display = "flex";
       modal.classList.add("open");
       modal.setAttribute("aria-hidden", "false");
-
-      if (card) {
-        card.classList.remove("speaking");
-        card.classList.add("listening");
-      }
-      if (statusEl && (!statusEl.textContent || statusEl.textContent === "Susturuldu")) {
-        statusEl.textContent = "Dinleniyor...";
-      }
-      if (hintEl && !hintEl.textContent) {
-        hintEl.textContent = "Mikrofon hazır. Konuşmaya başlayabilirsin.";
-      }
-
-      // Eger sayfa icindeki openVoiceCall tanimliysa baslatmayi dene (hata yut)
-      try {
-        if (typeof window.__nexusStartVoiceSession === "function") {
-          window.__nexusStartVoiceSession();
-        }
-      } catch (_) {}
+      if (card) { card.classList.remove("speaking"); card.classList.add("listening"); }
+      if (statusEl && (!statusEl.textContent || statusEl.textContent === "Susturuldu")) statusEl.textContent = "Dinleniyor...";
+      if (hintEl && !hintEl.textContent) hintEl.textContent = "Mikrofon hazır. Konuşmaya başlayabilirsin.";
+      try { if (typeof window.__nexusStartVoiceSession === "function") window.__nexusStartVoiceSession(); } catch (_) {}
     }
-
-    function forceCloseVoiceModal(ev) {
-      if (ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-      }
+    function closeVoiceModal(ev) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
       var modal = document.getElementById("voice-call-modal");
-      try {
-        if (typeof window.__nexusEndVoiceSession === "function") {
-          window.__nexusEndVoiceSession();
-        }
-      } catch (_) {}
-      if (modal) {
-        modal.classList.remove("open");
-        modal.style.display = "none";
-        modal.setAttribute("aria-hidden", "true");
-      }
+      try { if (typeof window.__nexusEndVoiceSession === "function") window.__nexusEndVoiceSession(); } catch (_) {}
+      if (modal) { modal.classList.remove("open"); modal.style.display = "none"; modal.setAttribute("aria-hidden", "true"); }
     }
-
-    function bindVoiceButtons() {
+    function bind() {
       var topBtn = document.getElementById("open-voice-call-btn");
-      if (topBtn && !topBtn.dataset.nxVoiceBound) {
-        topBtn.dataset.nxVoiceBound = "1";
-        topBtn.addEventListener("click", forceOpenVoiceModal, true);
-      }
+      if (topBtn && !topBtn.dataset.nxV) { topBtn.dataset.nxV = "1"; topBtn.addEventListener("click", openVoiceModal, true); }
       document.querySelectorAll('[data-bw-nav="voice"], [data-action="voice"]').forEach(function (el) {
-        if (el.dataset.nxVoiceBound) return;
-        el.dataset.nxVoiceBound = "1";
-        el.addEventListener("click", forceOpenVoiceModal, true);
+        if (!el.dataset.nxV) { el.dataset.nxV = "1"; el.addEventListener("click", openVoiceModal, true); }
       });
       ["close-voice-modal-btn", "end-voice-call-btn"].forEach(function (id) {
         var b = document.getElementById(id);
-        if (b && !b.dataset.nxVoiceCloseBound) {
-          b.dataset.nxVoiceCloseBound = "1";
-          b.addEventListener("click", forceCloseVoiceModal, true);
-        }
+        if (b && !b.dataset.nxVC) { b.dataset.nxVC = "1"; b.addEventListener("click", closeVoiceModal, true); }
       });
     }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", bindVoiceButtons);
-    } else {
-      bindVoiceButtons();
-    }
-    setTimeout(bindVoiceButtons, 300);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind); else bind();
+    setTimeout(bind, 300);
   })();
 </script>
 
