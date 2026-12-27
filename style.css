@@ -1,4 +1,20 @@
-/* NEXUS GB — Temiz ve Layout-Güvenli Stil (v23) */
+/* NEXUS GB — Temiz ve Layout-Güvenli Stil (v23.1 — Eksiksiz) */
+:root {
+  --bg-base: #060608;
+  --bg-header: #0c0c10;
+  --bg-surface: #121218;
+  --bg-elevated: #14141c;
+  --border-subtle: #262630;
+  --border-muted: #2a2a35;
+  --accent: #ef4444;
+  --accent-tint: #241013;
+  --accent-active: #2a1014;
+  --text-main: #ffffff;
+  --text-soft: #e4e4e7;
+  --text-muted: #a1a1aa;
+  --text-warn: #fbbf24;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
@@ -7,18 +23,23 @@
 body {
   margin: 0;
   min-height: 100dvh;
-  background: #060608;
-  color: #ffffff;
+  background: var(--bg-base);
+  color: var(--text-main);
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 header {
   min-height: 64px;
   padding: 10px 18px;
-  background: #0c0c10;
-  border-bottom: 1px solid #262630;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border-subtle);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -33,13 +54,13 @@ header {
   font-weight: 900;
   font-size: 18px;
   letter-spacing: 2px;
-  color: #ffffff;
+  color: var(--text-main);
 }
 
 .brand-sub {
   font-size: 11px;
   font-weight: 700;
-  color: #ef4444;
+  color: var(--accent);
   letter-spacing: 1px;
 }
 
@@ -52,42 +73,44 @@ header {
 
 #status {
   font-size: 12px;
-  color: #ef4444;
+  color: var(--accent);
   font-weight: 700;
 }
 
 button.ghost, a.ghost-link {
   padding: 7px 12px;
   border-radius: 9px;
-  border: 1px solid #2a2a35;
-  background: #14141c;
-  color: #ffffff;
+  border: 1px solid var(--border-muted);
+  background: var(--bg-elevated);
+  color: var(--text-main);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 
 button.ghost:hover, a.ghost-link:hover {
-  border-color: #ef4444;
-  background: #241013;
+  border-color: var(--accent);
+  background: var(--accent-tint);
 }
 
 button.voice-cta {
   padding: 7px 13px;
   border-radius: 9px;
-  border: 1px solid #ef4444;
-  background: #2a1014;
-  color: #ffffff;
+  border: 1px solid var(--accent);
+  background: var(--accent-active);
+  color: var(--text-main);
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.16s ease;
 }
 
 button.voice-cta:hover {
-  background: #ef4444;
+  background: var(--accent);
 }
 
 .container {
@@ -103,6 +126,7 @@ button.voice-cta:hover {
 #chat {
   flex: 1;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   padding: 16px 18px 20px;
   display: flex;
   flex-direction: column;
@@ -110,27 +134,28 @@ button.voice-cta:hover {
 }
 
 .msg {
-  max-width: 86%;
+  max-width: min(86%, 100%);
   padding: 14px 18px;
   border-radius: 16px;
   line-height: 1.65;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   word-break: break-word;
   font-size: 15px;
 }
 
 .user {
   align-self: flex-end;
-  background: #ef4444;
-  color: #ffffff;
+  background: var(--accent);
+  color: var(--text-main);
   font-weight: 500;
 }
 
 .bot {
   align-self: flex-start;
-  background: #121218;
-  color: #ffffff;
-  border: 1px solid #262630;
+  background: var(--bg-surface);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
 }
 
 /* Aksan Seçim Paneli */
@@ -140,7 +165,7 @@ button.voice-cta:hover {
   gap: 8px;
   padding: 12px 18px;
   background: #0e0e14;
-  border-top: 1px solid #ef4444;
+  border-top: 1px solid var(--accent);
   position: relative;
   z-index: 20;
 }
@@ -158,17 +183,18 @@ button.voice-cta:hover {
 .accent-opt {
   padding: 6px 10px;
   border-radius: 999px;
-  border: 1px solid #2a2a35;
+  border: 1px solid var(--border-muted);
   background: #15151e;
-  color: #e4e4e7;
+  color: var(--text-soft);
   font-size: 12px;
   cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
 
 .accent-opt.active {
-  border-color: #ef4444;
-  background: #2a1014;
-  color: #ffffff;
+  border-color: var(--accent);
+  background: var(--accent-active);
+  color: var(--text-main);
   font-weight: 700;
 }
 
@@ -180,7 +206,7 @@ button.voice-cta:hover {
   align-items: center;
   padding: 8px 18px;
   background: #0e0e13;
-  border-top: 1px solid #262630;
+  border-top: 1px solid var(--border-subtle);
   font-size: 12.5px;
 }
 
@@ -194,7 +220,7 @@ button.voice-cta:hover {
   gap: 8px;
   padding: 12px 18px;
   background: #0d0d12;
-  border-top: 1px solid #262630;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .ps-panel.active {
@@ -211,20 +237,78 @@ button.voice-cta:hover {
 .quick-chip {
   padding: 6px 11px;
   border-radius: 999px;
-  border: 1px solid #2a2a35;
-  background: #121218;
-  color: #e4e4e7;
+  border: 1px solid var(--border-muted);
+  background: var(--bg-surface);
+  color: var(--text-soft);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
 
 .quick-chip:hover {
-  border-color: #ef4444;
-  background: #241013;
-  color: #ffffff;
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--text-main);
 }
 
+/* Alt Mesaj / Gönderim Çubuğu */
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 10px 18px 14px;
+  background: var(--bg-header);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.composer textarea {
+  flex: 1;
+  min-height: 46px;
+  max-height: 160px;
+  resize: none;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-muted);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-size: 14.5px;
+  line-height: 1.45;
+  transition: border-color 0.16s ease;
+}
+
+.composer textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.composer textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.composer button.send-btn {
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--text-main);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, opacity 0.16s ease;
+}
+
+.composer button.send-btn:hover {
+  background: #dc2626;
+}
+
+.composer button.send-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Ses Modali & İç Kart */
 .voice-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -238,6 +322,33 @@ button.voice-cta:hover {
 
 .voice-modal-backdrop.open {
   display: flex;
+}
+
+.voice-modal {
+  width: min(420px, 100%);
+  padding: 24px 20px;
+  border-radius: 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.nexus-emblem {
+  width: 76px;
+  height: 76px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #ff6b6b, var(--accent) 60%, #450a0a);
+  border: 2px solid rgba(239, 68, 68, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  letter-spacing: 1px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .voice-hint {
@@ -256,11 +367,11 @@ button.voice-cta:hover {
   align-items: center;
   gap: 12px;
   padding: 6px 12px 14px;
-  background: #060608;
+  background: var(--bg-base);
 }
 
 .ad-wrap {
-  min-width: 320px;
+  width: min(320px, 100%);
   min-height: 54px;
   display: flex;
   justify-content: center;
@@ -268,9 +379,52 @@ button.voice-cta:hover {
 }
 
 body.is-working #status {
-  color: #fbbf24;
+  color: var(--text-warn);
+}
+
+body.is-working .nexus-emblem {
+  animation: nexus-pulse 1.2s ease-in-out infinite;
 }
 
 body.is-speaking .nexus-emblem {
   box-shadow: 0 0 22px rgba(239, 68, 68, 0.75);
+  animation: nexus-speak 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes nexus-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes nexus-speak {
+  0% { transform: scale(1); box-shadow: 0 0 14px rgba(239, 68, 68, 0.55); }
+  100% { transform: scale(1.1); box-shadow: 0 0 28px rgba(239, 68, 68, 0.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@media (max-width: 600px) {
+  header {
+    padding: 10px 14px;
+  }
+
+  #chat {
+    padding: 14px;
+  }
+
+  .msg {
+    max-width: 92%;
+    padding: 12px 14px;
+    font-size: 14.5px;
+  }
+
+  .composer {
+    padding: 10px 14px 12px;
+  }
 }
