@@ -1495,14 +1495,19 @@ function mountSocialBar(cfg) {
         var voices = window.speechSynthesis.getVoices() || [], target = String(lang || "tr-TR").toLowerCase(), prefix = target.split("-")[0];
         return voices.find(function (v) { return String(v.lang || "").toLowerCase() === target; }) || voices.find(function (v) { return String(v.lang || "").toLowerCase().startsWith(prefix); }) || null;
       }
-      function splitClientSpeechText(text, maxLen) {
-        var clean = String(text || "")
+      function stripEmojisForSpeech(str) {
+        return String(str || "")
           .replace(/```[\s\S]*?```/g, " ")
-          .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ").replace(/[*#_`~]+/g, " ")
+          .replace(/`[^`]*`/g, " ")
+          .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2B00}-\u{2BFF}\u{FE00}-\u{FE0F}\u{200D}]/gu, " ")
+          .replace(/[*#_~]+/g, " ")
           .replace(/\s+/g, " ")
           .trim();
+      }
+      function splitClientSpeechText(text, maxLen) {
+        var clean = stripEmojisForSpeech(text);
         if (!clean) return [];
-        var limit = maxLen || 900;
+        var limit = maxLen || 600;
         if (clean.length <= limit) return [clean];
         var parts = clean.match(/[^.!?…]+[.!?…]*|[^.!?…]+$/g) || [clean];
         var out = [], cur = "";
@@ -1531,7 +1536,8 @@ function mountSocialBar(cfg) {
       }
       function speakChunks(text, ttsChunks, accentOverride, token, finishQueue) {
         if (typeof window.speechSynthesis === "undefined") { finishQueue(); return; }
-        var queue = Array.isArray(ttsChunks) && ttsChunks.length ? splitClientSpeechText(ttsChunks.join(" "), 240) : splitClientSpeechText(text, 240);
+        var rawJoined = Array.isArray(ttsChunks) && ttsChunks.length ? ttsChunks.join(" ") : text;
+        var queue = splitClientSpeechText(rawJoined, 900);
         if (!queue.length) { finishQueue(); return; }
         var code = accentOverride || getSelectedAccent(), profile = NEXUS_ACCENTS[code] || NEXUS_ACCENTS.tr;
         setSpeakingState(true);
@@ -1539,32 +1545,32 @@ function mountSocialBar(cfg) {
         speechKeepAliveTimer = setInterval(function () {
           if (token !== speakToken) { clearSpeechKeepAlive(); return; }
           try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) {}
-        }, 900);
+        }, 1200);
         try { window.speechSynthesis.cancel(); } catch (e) {}
         function nextChunk() {
           if (token !== speakToken) return;
           if (!queue.length) { finishQueue(); return; }
-          var part = String(queue.shift() || "").trim();
+          var part = stripEmojisForSpeech(queue.shift());
           if (!part) { nextChunk(); return; }
           var u = new SpeechSynthesisUtterance(part);
           u.lang = profile.lang;
-          u.rate = accentOverride ? profile.rate : Math.min(1.15, Math.max(0.95, Number(CFG.voiceRate) || 1.08));
+          u.rate = accentOverride ? profile.rate : 1.0;
           u.pitch = profile.pitch;
           var v = pickVoice(profile.lang);
           if (v) u.voice = v;
           clearSpeakWatchdog();
-          speakWatchdogTimer = setTimeout(function () { if (token === speakToken) nextChunk(); }, Math.max(12000, part.length * 160));
+          speakWatchdogTimer = setTimeout(function () { if (token === speakToken) nextChunk(); }, Math.max(25000, part.length * 220));
           u.onstart = function () {
             if (token === speakToken && voiceLiveStatus) voiceLiveStatus.textContent = "Konuşuyor...";
           };
           u.onend = function () {
             clearSpeakWatchdog();
-            if (token === speakToken) nextChunk();
+            if (token === speakToken) setTimeout(nextChunk, 40);
           };
           u.onerror = function (ev) {
             clearSpeakWatchdog();
             if (ev && ev.error === "interrupted") return;
-            if (token === speakToken) nextChunk();
+            if (token === speakToken) setTimeout(nextChunk, 80);
           };
           try {
             window.speechSynthesis.speak(u);
@@ -1573,7 +1579,7 @@ function mountSocialBar(cfg) {
             if (token === speakToken) nextChunk();
           }
         }
-        if (token === speakToken) nextChunk();
+        if (token === speakToken) setTimeout(nextChunk, 60);
       }
 
       function normalizeRules(arr) { var seen = Object.create(null), out = []; (Array.isArray(arr) ? arr : []).forEach(function (item) { var clean = String(item || "").trim(); if (!clean) return; var k = clean.toLowerCase(); if (seen[k]) return; seen[k] = true; out.push(clean); }); return out.slice(-MAX_RULES); }
@@ -1762,7 +1768,7 @@ function mountSocialBar(cfg) {
             }
           }
           if (CFG.triggers.greeting.test(clean)) {
-            var gText = isFounderVerified ? (evolvedMemory.interactions % 2 === 0 ? "Merhaba anne, kurban olurum sana! Seni görmek ne güzel." : CFG.messages.founderWelcome) : (knownUserName ? ("Merhaba " + knownUserName + "! Ben NEXUS. Tekrar hoş geldin, bugün birlikte neler yapalım? NEXUS — Daima yanında.") : CFG.messages.greeting);
+            var gText = isFounderVerified ? (evolvedMemory.interactions % 2 === 0 ? "Merhaba anne, kurban olurum sana! Seni görmek ne güzel." : CFG.messages.founderWelcome) : (knownUserName ? ("Merhaba " + knownUserName + "! Ben NEXUS. Bilginin, teknolojinin ve hayal gücünün buluştuğu dijital dünyana hoş geldin. Burada yalnızca sorularına yanıt bulmayacak, fikirlerini geliştirecek, keşfedecek ve birlikte yeni şeyler başaracağız. Öyleyse önce tanışalım… Sana nasıl hitap etmeliyim? İsmin nedir? NEXUS — Daima yanında.") : CFG.messages.greeting);
             addBotMessage(gText, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
             return;
           }
