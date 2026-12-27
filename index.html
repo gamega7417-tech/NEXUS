@@ -784,6 +784,11 @@
           <button class="quick-chip" type="button" data-prompt="aksan seç">Aksan Seç</button>
           <button class="quick-chip" type="button" data-action="studio">Stüdyo</button>
           <button class="quick-chip" type="button" data-action="voice">Sesli Sohbet</button>
+          <button class="quick-chip" type="button" data-prompt="trafik nasıl">Trafik</button>
+          <button class="quick-chip" type="button" data-prompt="yol çalışması var mı">Yol Çalışması</button>
+          <button class="quick-chip" type="button" data-prompt="polis nerede">Polis / Radar</button>
+          <button class="quick-chip" type="button" data-prompt="Seyhan'dan Sarıçam'a rota">Rota</button>
+          <button class="quick-chip" type="button" data-prompt="güncel spor haberleri">Spor</button>
         </div>
 
         <div id="attach-bar" class="attach-bar">
@@ -810,6 +815,8 @@
 
         <div id="ps-panel" class="ps-panel" aria-label="Görsel Düzenleme">
           <div class="ps-toolbar">
+            <button id="ps-bg-mode" class="ghost" type="button">Arka Plan Değiştir</button>
+            <button id="ps-cloth-mode" class="ghost" type="button">Kıyafet Değiştir</button>
             <button id="ps-from-main" class="ghost" type="button">Son Görseli Al</button>
             <button id="ps-undo" class="ghost" type="button">Geri Al</button>
             <button id="ps-rotate" class="ghost" type="button">90° Döndür</button>
@@ -1466,6 +1473,12 @@ function mountSocialBar(cfg) {
           var dl = document.createElement("a"); dl.href = opts.imageDataUrl; dl.download = "nexus-portre.png"; dl.className = "nexus-link"; dl.textContent = "PNG İndir";
           bar.appendChild(dl); d.appendChild(bar);
         }
+        if (opts.routeData && opts.routeData.mapsUrl) {
+          var rBar = document.createElement("div"); rBar.className = "msg-history-bar";
+          var gLink = document.createElement("a"); gLink.href = opts.routeData.mapsUrl; gLink.target = "_blank"; gLink.rel = "noopener"; gLink.className = "nexus-link"; gLink.textContent = "Google Haritalar";
+          var yLink = document.createElement("a"); yLink.href = opts.routeData.yandexUrl; yLink.target = "_blank"; yLink.rel = "noopener"; yLink.className = "nexus-link"; yLink.textContent = "Yandex Haritalar";
+          rBar.appendChild(gLink); rBar.appendChild(yLink); d.appendChild(rBar);
+        }
         if (opts.diagText) { var diag = document.createElement("div"); diag.className = "msg-diag"; diag.textContent = opts.diagText; d.appendChild(diag); }
         attachCopyButtons(d);
         chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight;
@@ -1781,12 +1794,14 @@ function mountSocialBar(cfg) {
             history: nextHistory.slice(-3),
             learnedRules: evolvedMemory.rules.slice(-8),
             accent: getSelectedAccent(),
+            knownUserName: knownUserName || "",
+            userRole: isFounderVerified ? "founder_mother" : "guest",
             imageBase64: mainImg ? mainImg.base64 : "",
             mimeType: mainImg ? mainImg.mimeType : "image/png"
           });
           var reply = String(chatData.reply || "").trim();
           chatHistory = nextHistory.concat([{ role: "model", parts: [{ text: reply }] }]).slice(-12); saveChatHistory();
-          addBotMessage(reply || "Yanıt alınamadı.", { imageDataUrl: chatData.imageDataUrl || "", audioDataUrl: chatData.audioDataUrl || "", ttsChunks: chatData.ttsChunks || null, speakText: shouldSpeak, onSpeakDone: onDoneVoice });
+          addBotMessage(reply || "Yanıt alınamadı.", { imageDataUrl: chatData.imageDataUrl || "", audioDataUrl: chatData.audioDataUrl || "", ttsChunks: chatData.ttsChunks || null, routeData: chatData.routeData || null, speakText: shouldSpeak, onSpeakDone: onDoneVoice });
           setStatus("Hazır");
         } catch (err) {
           addBotMessage((err && err.message) || "Bağlantı hatası.", { speakText: false, rawText: true, onSpeakDone: onDoneVoice });
@@ -2121,7 +2136,11 @@ function mountSocialBar(cfg) {
         if (psSharp) psSharp.value = p.sh;
         if (psWarm) psWarm.value = p.w;
         if (psVig) psVig.value = p.v;
-        syncPsLabels();
+        var psBgBtn = document.getElementById("ps-bg-mode");
+      var psClothBtn = document.getElementById("ps-cloth-mode");
+      if (psBgBtn && psPromptEl) psBgBtn.addEventListener("click", function () { psPromptEl.value = "Kişinin yüzünü ve kıyafetini koruyarak arka planı stüdyo ışığında değiştir"; setStatus("Arka plan modu hazır"); });
+      if (psClothBtn && psPromptEl) psClothBtn.addEventListener("click", function () { psPromptEl.value = "Kişinin yüzünü ve ifadesini koruyarak kıyafeti değiştir"; setStatus("Kıyafet modu hazır"); });
+      syncPsLabels();
         setStatus("Filtre: " + preset);
       }
       [psBright, psContrast, psSat, psSharp, psWarm, psVig].forEach(function (el) {
@@ -2261,15 +2280,26 @@ function mountSocialBar(cfg) {
           var paramsSummary = "Parlaklık:" + (psBright ? psBright.value : 0) + ", Kontrast:" + (psContrast ? psContrast.value : 0) + ", Doygunluk:" + (psSat ? psSat.value : 0) + ", Netlik:" + (psSharp ? psSharp.value : 0) + ", Sıcaklık:" + (psWarm ? psWarm.value : 0) + ", Vinyet:" + (psVig ? psVig.value : 0) + ", Döndürme:" + psRotateDeg + "°, Ayna:" + (psFlipX ? "Evet" : "Hayır") + ", Maske:" + (psMaskDirty ? "Var" : "Yok");
           addUserMessage("Stüdyo Düzenleme: " + note + " (" + paramsSummary + ")", [srcImg.dataUrl]);
           isBusy = true; setWorking(true); setStatus("Stüdyo uygulanıyor...");
+          var isCloth = /(kıyafet|elbise|ceket|tişört|kombin|giydir)/i.test(note);
+          var isBg = /(arka\s*plan|arkaplan|fon|manzara|sahne)/i.test(note);
+          var psEditType = isCloth ? "clothing" : (isBg ? "background" : "studio");
           try {
             var data = await callWorker({
+              action: "photoshop-edit",
+              editType: psEditType,
+              mode: psEditType,
+              instruction: note,
               query: "Bu görseli şu ayarlarla düzenle: " + note + " | " + paramsSummary,
               history: chatHistory.slice(-2),
               learnedRules: evolvedMemory.rules.slice(-6),
               accent: getSelectedAccent(),
+              knownUserName: knownUserName || "",
+              userRole: isFounderVerified ? "founder_mother" : "guest",
               imageBase64: srcImg.base64,
               mimeType: srcImg.mimeType,
-              extraImageBase64: attachedExtraImg ? attachedExtraImg.base64 : ""
+              extraImageBase64: attachedExtraImg ? attachedExtraImg.base64 : "",
+              maskBase64: (psMaskDirty && psMaskCanvas) ? (psMaskCanvas.toDataURL("image/png").split(",")[1] || "") : "",
+              maskMimeType: "image/png"
             });
             if (data.imageDataUrl) lastEditedImageDataUrl = data.imageDataUrl;
             addBotMessage(String(data.reply || "Stüdyo düzenlemesi tamamlandı."), { imageDataUrl: data.imageDataUrl || "", speakText: false });
