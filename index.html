@@ -12,7 +12,6 @@
   <meta name="theme-color" content="#ef4444" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="stylesheet" href="./style.css?v=23" />
   <meta name="description" content="NEXUS — Gamze Bulluk tarafından geliştirilen yapay zekâ asistanı. Canlı sesli sohbet, çoklu aksan desteği, yerel/bulut görsel stüdyosu, el falı ve kalıcı hafıza özellikleri." />
   <meta name="keywords" content="NEXUS, Gamze Bulluk, yapay zekâ asistanı, sesli sohbet, AI studio, görsel düzenleme, el falı, Cloudflare D1, GitHub Pages" />
   <meta name="author" content="Gamze Bulluk" />
@@ -555,44 +554,44 @@
 
 
 
-<style id="nexus-left-menu-locked">
-  .bw-shell { display: flex !important; flex-direction: row !important; }
-  .bw-rail {
+<style id="nexus-final-left-lock">
+  .bw-rail { display: none !important; width: 0 !important; }
+  .bw-shell { display: flex !important; flex-direction: row !important; width: 100% !important; }
+  #bw-sidebar,
+  .bw-sidebar,
+  .bw-sidebar.collapsed {
     position: fixed !important;
+    top: 60px !important;
     left: 0 !important;
     right: auto !important;
-    top: 60px !important;
     bottom: 0 !important;
-    width: 56px !important;
-    z-index: 95 !important;
+    width: 310px !important;
+    max-width: calc(100vw - 16px) !important;
+    z-index: 9995 !important;
     background: #0a0a0f !important;
-    border-right: 1px solid #ef4444 !important;
-    transform: none !important;
+    border-right: 2px solid #ef4444 !important;
+    box-shadow: 18px 0 48px rgba(0, 0, 0, 0.9) !important;
+    transition: transform 0.18s ease, opacity 0.18s ease !important;
   }
-  .bw-sidebar {
-    position: fixed !important;
-    left: 56px !important;
-    right: auto !important;
-    top: 60px !important;
-    bottom: 0 !important;
-    width: 315px !important;
-    max-width: calc(100vw - 56px) !important;
-    z-index: 100 !important;
-    background: #0a0a0f !important;
-    border-right: 1.5px solid #ef4444 !important;
-    box-shadow: 16px 0 42px rgba(0, 0, 0, 0.85) !important;
+  #bw-sidebar:not(.collapsed),
+  .bw-sidebar:not(.collapsed) {
     transform: translateX(0) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    display: flex !important;
   }
+  #bw-sidebar.collapsed,
   .bw-sidebar.collapsed {
-    transform: translateX(-120%) !important;
+    transform: translateX(-115%) !important;
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
   }
   .bw-main {
-    margin-left: 56px !important;
+    margin-left: 0 !important;
     margin-right: 0 !important;
-    width: calc(100% - 56px) !important;
+    width: 100% !important;
   }
 </style>
 </head>
@@ -616,7 +615,7 @@
       <span class="nexus-emblem" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGrad_2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlow_2" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.65)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#ef4444" stroke-width="2.2" opacity="0.85"/></svg></span>
       <div>
         <div>NEXUS</div>
-        <div id="build-label" class="brand-sub">GB • 2026.12-v8.17-left-menu</div>
+        <div id="build-label" class="brand-sub">GB • 2026.12-v8.20-left-locked</div>
       </div>
     </div>
     <div class="header-actions">
@@ -631,12 +630,12 @@
   <div class="bw-shell">
     <!-- Sol Dar Ray (Sadece Hizli Ikonlar) -->
     <nav class="bw-rail" aria-label="Hızlı Menü">
-      <button class="bw-rail-btn active" type="button" data-bw-nav="chats" data-tip="Sohbet">SOH</button>
-      <button class="bw-rail-btn" type="button" data-bw-nav="search" data-tip="Ara">ARA</button>
-      <button class="bw-rail-btn" type="button" data-bw-nav="palm" data-tip="El Falı">FAL</button>
-      <button class="bw-rail-btn" type="button" data-bw-nav="studio" data-tip="Stüdyo">STU</button>
-      <button class="bw-rail-btn" type="button" data-bw-nav="memory" data-tip="Hafıza">HAF</button>
-      <button class="bw-rail-btn" type="button" data-bw-nav="accent" data-tip="Aksan">DIL</button>
+      <button class="bw-rail-btn active" type="button" data-bw-nav="chats" data-tip="Sohbet">💬</button>
+      <button class="bw-rail-btn" type="button" data-bw-nav="search" data-tip="Ara">🔍</button>
+      <button class="bw-rail-btn" type="button" data-bw-nav="palm" data-tip="El Falı">🖐️</button>
+      <button class="bw-rail-btn" type="button" data-bw-nav="studio" data-tip="Stüdyo">🎨</button>
+      <button class="bw-rail-btn" type="button" data-bw-nav="memory" data-tip="Hafıza">🧠</button>
+      <button class="bw-rail-btn" type="button" data-bw-nav="accent" data-tip="Aksan">🌐</button>
     </nav>
 
     <!-- Acilir/Kapanir Menu (Varsayilan Kapali - Yer Kaplamaz) -->
@@ -989,7 +988,20 @@
           "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body>" +
           "<script>window.atOptions={key:'" + cfg.key + "',format:'iframe',height:" + cfg.height + ",width:" + cfg.width + ",params:{}};</" + "script>" +
           "<script data-cfasync='false' src='" + cfg.scriptSrc + "'></" + "script>" +
-          "</body></html>";
+          "<script id="nexus-left-menu-guard">
+(function () {
+  function lockLeft() {
+    var sb = document.getElementById("bw-sidebar");
+    if (!sb) return;
+    sb.style.left = "0px";
+    sb.style.right = "auto";
+    sb.style.top = "60px";
+  }
+  window.addEventListener("DOMContentLoaded", lockLeft);
+  window.addEventListener("resize", lockLeft);
+})();
+</script>
+</body></html>";
         host.innerHTML = "";
         host.appendChild(iframe);
         try {
