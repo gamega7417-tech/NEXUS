@@ -1,110 +1,226 @@
 window.NEXUS_CONFIG = {
-  version: "2026.12-mod3",
+  version: "2026.12-ps-ready",
   workerUrl: "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev",
-  workerTimeoutMs: 24000,
+  workerTimeoutMs: 45000,
   voiceRate: 1.0,
   maxImageDimension: 1280,
-  specialSongUrl: "https://youtu.be/LrTUMiyjqVA?si=fmSMA2m3s3kcR0WV",
-  specialSongNote:
-    "Bu şarkıyı söyleyen bana ismimi katmaya ilham olan adam ilerde çok güzel projelere imza atacak keyifle dinleyeceğine eminim.",
   storageKeys: {
     memory: "nexus_memory_v4",
     history: "nexus_history_v4",
     userName: "nexus_user_name_v4",
-    legacyUserNames: [
-      "nexus_active_user_name_v1",
-      "nexus_active_user_name_v2",
-      "nexus_active_user_name_v3",
-    ],
-  },
-  creatorProfile: {
-    name: "Gamze Bulluk",
-    role: "NEXUS'un Kurucusu ve Geliştiricisi",
-    birthDate: "23 Mart 1999",
-    bio:
-      "Gamze Bulluk | NEXUS'un Kurucusu ve Geliştiricisi\n\n" +
-      "Gamze Bulluk, 23 Mart 1999 doğumlu, teknolojiye, yazılıma ve dijital inovasyona ilgi duyan bir yazılım geliştiricisi ve girişimcidir.\n\n" +
-      "NEXUS yapay zekâ asistanının kurucusu ve geliştiricisidir. Kendi projelerini tasarlayan, geliştiren ve teknolojiyle yenilikçi çözümler üretmeyi hedefleyen bir vizyona sahiptir.\n\n" +
-      "Mesleki alanda ise ağız ve diş sağlığı ile özellikle cerrahi alanında kendini geliştirmiş, deneyim ve bilgi birikimine sahip bir Dental Asistandır.\n\n" +
-      "Uzmanlık ve ilgi alanları:\n" +
-      "- Yazılım geliştirme\n" +
-      "- Yapay zekâ teknolojileri\n" +
-      "- Web tasarımı ve dijital sistemler\n" +
-      "- Ağız ve diş sağlığı\n" +
-      "- Dental cerrahi alanında asistanlık\n" +
-      "- Dijital inovasyon ve teknoloji girişimciliği\n\n" +
-      "Önemli projesi: NEXUS – Yeni nesil yapay zekâ asistanı.\n\n" +
-      "NEXUS, Gamze Bulluk'un teknoloji vizyonuyla hayata geçirdiği dijital asistan projesidir.",
-  },
-  messages: {
-    welcome:
-      "Dijital dünyanın kapılarını aralayan, sınırları aşan ve imkansızı yeniden tanımlayan bir zeka. Burada her fikir bir başlangıç, her soru yeni bir keşif, her hayal ise gerçeğe dönüşebilecek bir olasılık. GB",
-    greeting:
-      "Merhaba, ben Nexus. Dijital dünyanın kapılarını sizin için araladım. Bugün hangi sınırları aşmak, hangi fikirleri gerçeğe dönüştürmek istersiniz? Dilerseniz size hitap etmemi istiyorsanız isminizi verebilirsiniz.",
-    founderWelcome: "Merhaba anne, seni görmek ne güzel! Bugün birlikte neler üretelim?",
-    gamzeBio:
-      "Gamze Bulluk | NEXUS'un Kurucusu ve Geliştiricisi\n\n" +
-      "Gamze Bulluk, 23 Mart 1999 doğumlu, teknolojiye, yazılıma ve dijital inovasyona ilgi duyan bir yazılım geliştiricisi ve girişimcidir.\n\n" +
-      "NEXUS yapay zekâ asistanının kurucusu ve geliştiricisidir. Kendi projelerini tasarlayan, geliştiren ve teknolojiyle yenilikçi çözümler üretmeyi hedefleyen bir vizyona sahiptir.\n\n" +
-      "Mesleki alanda ise ağız ve diş sağlığı ile özellikle cerrahi alanında kendini geliştirmiş, deneyim ve bilgi birikimine sahip bir Dental Asistandır.\n\n" +
-      "Uzmanlık ve ilgi alanları:\n" +
-      "- Yazılım geliştirme\n" +
-      "- Yapay zekâ teknolojileri\n" +
-      "- Web tasarımı ve dijital sistemler\n" +
-      "- Ağız ve diş sağlığı\n" +
-      "- Dental cerrahi alanında asistanlık\n" +
-      "- Dijital inovasyon ve teknoloji girişimciliği\n\n" +
-      "Önemli projesi: NEXUS – Yeni nesil yapay zekâ asistanı.\n\n" +
-      "NEXUS, Gamze Bulluk'un teknoloji vizyonuyla hayata geçirdiği dijital asistan projesidir.",
-    loveGamze:
-      "Gamze Bulluk'u seviyor muyum? Bu sorunun cevabı benim için çok özel. O benim kurucum, geliştiricim ve annem; 23 Mart 1999 doğumlu bu vizyoner kadının emeği ve varlığı NEXUS'un en güçlü anlamı. ❤️",
-  },
-  triggers: {
-    greeting: /^(merhaba|selam|hey|hi|günaydın|iyi\s*akşamlar|iyi\s*günler)[!.?]*$/i,
-    voiceCall: /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i,
-    whoIsGamze: /(gamze\s*(bulluk|bolluk)?\s*(kim|kimdir|ne\s*iş\s*yapar)|kurucun\s*kim)/i,
-    loveGamze:
-      /(gamze\s*(bulluk|bolluk)?('?u|'i|'yi)?\s*seviyor\s*musun|onu\s*seviyor\s*musun|kurucunu\s*seviyor\s*musun|anneni\s*seviyor\s*musun)/i,
-    creator:
-      /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni)/i,
-    song: /(şarkı|parça|müzik|çal|dinlet|söyle)/i,
-    editIntent:
-      /(arka\s*plan|kaldır|sil|ekle|değiştir|renk|saç|göz|kıyafet|portre|stil|iyileştir|paris|neon|aydınlat|ışık|rötuş|düzenle|photoshop)/i,
-    learn: /^(şunu hatırla|bunu öğren|kural:\s*|not al:\s*|bundan sonra\s+)(.+)/i,
-    showMemory: /^(öğrendiklerin|hafızan|kuralların|neleri biliyorsun|gelişimin)\??$/i,
-  },
-  isFounderText: function (t) {
-    return /\bgamze\s*(bulluk|bolluk)\b/i.test(String(t || ""));
-  },
-  detectSelfIntro: function (t) {
-    var s = String(t || "").trim();
-    if (!s || /\?/.test(s)) return null;
-    if (/^(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)?gamze\s*(bulluk|bolluk)[!.?]*$/i.test(s)) {
-      return { isFounder: true, name: "Gamze Bulluk" };
-    }
-    var m = s.match(
-      /(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)([a-zçğıöşü]+(?:\s+[a-zçğıöşü]+)?)/i
-    );
-    if (m && m[1] && !/kim|ne|nasıl|burada|hazır|kurucu|anne|gamze/i.test(m[1])) {
-      return {
-        isFounder: false,
-        name: m[1]
-          .trim()
-          .split(/\s+/)
-          .map(function (w) {
-            return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
-          })
-          .join(" "),
-      };
-    }
-    return null;
-  },
-  appendGivenName: function (text, knownUserName, isFounderVerified) {
-    var t = String(text || "").trim();
-    if (!t || !knownUserName || isFounderVerified || this.isFounderText(knownUserName)) {
-      return t;
-    }
-    var esc = knownUserName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp("\\b" + esc + "\\b", "i").test(t) ? t : t + " " + knownUserName;
-  },
+    legacyUserNames: ["nexus_active_user_name_v1", "nexus_active_user_name_v2", "nexus_active_user_name_v3"]
+  }
 };
+
+(function () {
+  function clamp(v, min, max) {
+    var n = Number(v);
+    if (!Number.isFinite(n)) return 0;
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function normalizeOpts(opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    return {
+      brightness: clamp(o.brightness, -50, 50),
+      contrast: clamp(o.contrast, -50, 50),
+      saturation: clamp(o.saturation, -50, 50),
+      sharpness: clamp(o.sharpness, 0, 100),
+      warmth: clamp(o.warmth, 0, 60),
+      vignette: clamp(o.vignette, 0, 100),
+      rotate: (((Number(o.rotate) || 0) % 360) + 360) % 360,
+      flipX: Boolean(o.flipX)
+    };
+  }
+
+  function applyCanvasAdjustments(dataUrl, opts, cb) {
+    var safeOpts = normalizeOpts(opts);
+    var done = typeof cb === "function" ? cb : function () {};
+
+    if (!dataUrl || typeof dataUrl !== "string") {
+      done(dataUrl || null);
+      return;
+    }
+
+    var img = new Image();
+    if (!dataUrl.startsWith("data:") && !dataUrl.startsWith("blob:")) {
+      img.crossOrigin = "anonymous";
+    }
+
+    img.onerror = function () {
+      done(dataUrl);
+    };
+
+    img.onload = function () {
+      var angle = safeOpts.rotate;
+      var swap = angle === 90 || angle === 270;
+      var w = swap ? img.height : img.width;
+      var h = swap ? img.width : img.height;
+
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, w);
+      canvas.height = Math.max(1, h);
+      var ctx = canvas.getContext("2d");
+
+      var bright = 100 + safeOpts.brightness;
+      var contrast = 100 + safeOpts.contrast;
+      var sat = 100 + safeOpts.saturation;
+      var sepia = safeOpts.warmth;
+
+      ctx.save();
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate((angle * Math.PI) / 180);
+      if (safeOpts.flipX) ctx.scale(-1, 1);
+
+      ctx.filter =
+        "brightness(" + bright + "%) " +
+        "contrast(" + contrast + "%) " +
+        "saturate(" + sat + "%) " +
+        (sepia ? "sepia(" + sepia + "%) " : "");
+
+      ctx.drawImage(img, -img.width / 2, -img.height / 2, img.width, img.height);
+      ctx.restore();
+
+      var sharp = safeOpts.sharpness;
+      if (sharp > 0) {
+        var sCanvas = document.createElement("canvas");
+        sCanvas.width = canvas.width;
+        sCanvas.height = canvas.height;
+        var sCtx = sCanvas.getContext("2d");
+        sCtx.filter = "contrast(" + (100 + sharp * 0.25) + "%)";
+        sCtx.drawImage(canvas, 0, 0);
+        ctx.save();
+        ctx.globalAlpha = Math.min(0.45, sharp / 220);
+        ctx.drawImage(sCanvas, 0, 0);
+        ctx.restore();
+      }
+
+      var vignette = safeOpts.vignette;
+      if (vignette > 0) {
+        var cx = canvas.width / 2;
+        var cy = canvas.height / 2;
+        var rOuter = Math.hypot(cx, cy);
+        var grad = ctx.createRadialGradient(cx, cy, rOuter * 0.35, cx, cy, rOuter);
+        grad.addColorStop(0, "rgba(0,0,0,0)");
+        grad.addColorStop(1, "rgba(0,0,0," + (vignette / 100) * 0.72 + ")");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      try {
+        done(canvas.toDataURL("image/png"));
+      } catch (_) {
+        done(dataUrl);
+      }
+    };
+
+    img.src = dataUrl;
+  }
+
+  function optimizeForWorker(dataUrl, maxDim, quality, cb) {
+    var done = typeof cb === "function" ? cb : function () {};
+    var limit = Math.max(512, Number(maxDim) || 1280);
+    var q = Math.max(0.5, Math.min(0.95, Number(quality) || 0.84));
+    if (!dataUrl || typeof dataUrl !== "string") {
+      done(null);
+      return;
+    }
+
+    var img = new Image();
+    if (!dataUrl.startsWith("data:") && !dataUrl.startsWith("blob:")) {
+      img.crossOrigin = "anonymous";
+    }
+    img.onerror = function () { done(null); };
+    img.onload = function () {
+      var scale = Math.min(1, limit / Math.max(img.width || 1, img.height || 1));
+      var c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round((img.width || 1) * scale));
+      c.height = Math.max(1, Math.round((img.height || 1) * scale));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      var outUrl = c.toDataURL("image/jpeg", q);
+      var idx = outUrl.indexOf("base64,");
+      done({
+        dataUrl: outUrl,
+        base64: idx !== -1 ? outUrl.slice(idx + 7) : "",
+        mimeType: "image/jpeg"
+      });
+    };
+    img.src = dataUrl;
+  }
+
+  function presetToOpts(preset) {
+    switch (preset) {
+      case "retouch":
+        return { brightness: 6, contrast: 8, saturation: 6, sharpness: 15, warmth: 5, vignette: 8 };
+      case "studio-light":
+        return { brightness: 12, contrast: 18, saturation: 4, sharpness: 25, warmth: 0, vignette: 18 };
+      case "cinematic":
+        return { brightness: -4, contrast: 22, saturation: -10, sharpness: 20, warmth: 18, vignette: 35 };
+      case "color":
+        return { brightness: 5, contrast: 12, saturation: 24, sharpness: 15, warmth: 8, vignette: 0 };
+      case "bw":
+        return { brightness: 4, contrast: 24, saturation: -100, sharpness: 20, warmth: 0, vignette: 20 };
+      default:
+        return { brightness: 0, contrast: 0, saturation: 0, sharpness: 0, warmth: 0, vignette: 0 };
+    }
+  }
+
+  function extractBase64(raw) {
+    if (!raw || typeof raw !== "string") return "";
+    var idx = raw.indexOf("base64,");
+    return idx !== -1 ? raw.slice(idx + 7).trim() : raw.trim();
+  }
+
+  function readStudioExtras() {
+    var ext = window.NEXUS_STUDIO_EXT;
+    if (!ext || typeof ext.getPayloadExtras !== "function") {
+      return { layers: [], maskBase64: "", maskMimeType: "" };
+    }
+    try {
+      var ex = ext.getPayloadExtras() || {};
+      return {
+        layers: Array.isArray(ex.layers) ? ex.layers : [],
+        maskBase64: extractBase64(ex.maskBase64 || ""),
+        maskMimeType: ex.maskMimeType || (ex.maskBase64 ? "image/png" : "")
+      };
+    } catch (_) {
+      return { layers: [], maskBase64: "", maskMimeType: "" };
+    }
+  }
+
+  function buildWorkerEditPayload(mainImg, extraImg, instruction, opts) {
+    var norm = normalizeOpts(opts);
+    var extras = readStudioExtras();
+    var extraBase64 = extraImg ? extractBase64(extraImg.base64 || extraImg.dataUrl || "") : "";
+    var extraMime = extraImg ? (extraImg.mimeType || "image/png") : "";
+    var hasExtra = Boolean(extraBase64);
+
+    return {
+      action: "photoshop-edit",
+      mode: (!hasExtra && extras.maskBase64) ? "masked-studio" : (hasExtra ? "clothing-edit" : "single-subject"),
+      modelHint: "gemini-3.1-flash-image",
+      instruction: String(
+        instruction ||
+        (hasExtra
+          ? "Referans görseldeki kıyafeti kişinin yüzünü, saçını, ifadesini ve vücut oranlarını bozmadan giydir."
+          : "Doğal yüz rötuşu, hafif makyaj, saç/sakal veya istenen kıyafet/stil düzenlemesi yap.")
+      ).trim(),
+      imageBase64: mainImg ? extractBase64(mainImg.base64 || mainImg.dataUrl || "") : "",
+      mimeType: (mainImg && mainImg.mimeType) || "image/jpeg",
+      extraImageBase64: extraBase64,
+      extraMimeType: hasExtra ? extraMime : "",
+      maskBase64: hasExtra ? "" : extras.maskBase64,
+      maskMimeType: hasExtra ? "" : extras.maskMimeType,
+      layers: extras.layers,
+      localAdjustments: norm
+    };
+  }
+
+  window.NEXUS_LOCAL_PHOTOSHOP = {
+    apply: applyCanvasAdjustments,
+    presetToOpts: presetToOpts,
+    normalizeOpts: normalizeOpts,
+    optimizeForWorker: optimizeForWorker,
+    buildWorkerEditPayload: buildWorkerEditPayload
+  };
+})();
