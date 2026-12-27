@@ -31,38 +31,48 @@
     button.voice-cta:hover { background: #ef4444; }
     .container { flex: 1; width: 100%; max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; min-height: 0; }
 
-    /* Sesli Arama / Canli Konusma Animasyonu */
-    .voice-modal-backdrop { position: fixed; inset: 0; background: rgba(6, 6, 8, 0.92); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+    /* Sesli Arama / Canli Konusma Animasyonu (Futuristik AI Core) */
+    .voice-modal-backdrop { position: fixed; inset: 0; background: radial-gradient(circle at 50% 42%, rgba(239, 68, 68, 0.16), rgba(6, 6, 8, 0.96) 68%); backdrop-filter: blur(12px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
     .voice-modal-backdrop.open { display: flex; }
-    .voice-modal-card { width: 100%; max-width: 410px; background: #0e0e14; border: 1px solid #ef4444; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; box-shadow: 0 0 42px rgba(239, 68, 68, 0.28); }
-    .voice-stage { position: relative; width: 170px; height: 170px; display: grid; place-items: center; }
-    .voice-pulse-ring { position: absolute; inset: 12px; border-radius: 50%; border: 2px solid rgba(239, 68, 68, 0.45); opacity: 0.4; transform: scale(0.95); transition: transform 0.2s ease, opacity 0.2s ease; }
-    .voice-pulse-ring.outer { inset: 0; border-style: dashed; border-color: rgba(244, 114, 182, 0.35); }
-    .voice-modal-card.listening .voice-pulse-ring { animation: voice-listen 1.6s ease-out infinite; }
-    .voice-modal-card.speaking .voice-pulse-ring { animation: voice-speak 0.75s ease-in-out infinite; border-color: #fb7185; }
-    .voice-modal-card.speaking .nexus-emblem.lg { box-shadow: 0 0 44px rgba(239, 68, 68, 0.92); transform: scale(1.04); }
-    @keyframes voice-listen { 0% { transform: scale(0.92); opacity: 0.75; } 100% { transform: scale(1.24); opacity: 0; } }
-    @keyframes voice-speak { 0%, 100% { transform: scale(0.98); opacity: 0.5; } 50% { transform: scale(1.18); opacity: 0.95; } }
-    .voice-wave-bars { display: flex; align-items: center; justify-content: center; gap: 5px; height: 34px; width: 100%; }
-    .voice-wave-bar { width: 5px; height: 8px; border-radius: 999px; background: linear-gradient(180deg, #fda4af, #ef4444); transition: height 0.14s ease; }
-    .voice-modal-card.speaking .voice-wave-bar { animation: wave-dance 0.65s ease-in-out infinite; }
-    .voice-modal-card.listening .voice-wave-bar { animation: wave-idle 1.2s ease-in-out infinite; opacity: 0.75; }
-    .voice-wave-bar:nth-child(2) { animation-delay: 0.08s; }
-    .voice-wave-bar:nth-child(3) { animation-delay: 0.16s; }
-    .voice-wave-bar:nth-child(4) { animation-delay: 0.24s; }
-    .voice-wave-bar:nth-child(5) { animation-delay: 0.32s; }
-    .voice-wave-bar:nth-child(6) { animation-delay: 0.22s; }
-    .voice-wave-bar:nth-child(7) { animation-delay: 0.12s; }
-    .voice-wave-bar:nth-child(8) { animation-delay: 0.04s; }
-    @keyframes wave-dance { 0%, 100% { height: 8px; } 50% { height: 34px; } }
-    @keyframes wave-idle { 0%, 100% { height: 7px; } 50% { height: 16px; } }
+    .voice-modal-card { width: 100%; max-width: 430px; background: linear-gradient(160deg, rgba(20, 12, 18, 0.96), rgba(10, 10, 16, 0.98)); border: 1px solid rgba(239, 68, 68, 0.55); border-radius: 26px; padding: 26px 24px 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; box-shadow: 0 0 60px rgba(239, 68, 68, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08); position: relative; overflow: hidden; }
+    .voice-stage { position: relative; width: 210px; height: 210px; display: grid; place-items: center; }
+    .voice-aura { position: absolute; inset: 14px; border-radius: 50%; background: radial-gradient(circle, rgba(239, 68, 68, 0.42) 0%, rgba(244, 114, 182, 0.14) 45%, transparent 72%); filter: blur(14px); opacity: 0.65; transition: transform 0.25s ease, opacity 0.25s ease; }
+    .voice-orbit { position: absolute; inset: 4px; border-radius: 50%; border: 1.5px dashed rgba(253, 164, 175, 0.35); animation: orbit-spin 12s linear infinite; }
+    .voice-orbit::before { content: ""; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; border-radius: 50%; background: #fda4af; box-shadow: 0 0 12px #fb7185; transform: translateX(-50%); }
+    .voice-orbit.inner { inset: 20px; border-style: solid; border-color: transparent; border-top-color: rgba(239, 68, 68, 0.8); border-bottom-color: rgba(244, 114, 182, 0.55); animation: orbit-spin-rev 6.5s linear infinite; }
+    .voice-pulse-ring { position: absolute; inset: 24px; border-radius: 50%; border: 2px solid rgba(239, 68, 68, 0.55); opacity: 0; transform: scale(0.9); }
+    .voice-pulse-ring.outer { inset: 10px; border-width: 1.5px; border-color: rgba(244, 114, 182, 0.42); }
+    .voice-modal-card.listening .voice-pulse-ring { animation: voice-listen 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    .voice-modal-card.listening .voice-pulse-ring.outer { animation-delay: 0.7s; }
+    .voice-modal-card.speaking .voice-pulse-ring { animation: voice-speak 0.9s ease-out infinite; border-color: #fb7185; }
+    .voice-modal-card.speaking .voice-pulse-ring.outer { animation-delay: 0.3s; }
+    .voice-modal-card.speaking .voice-aura { opacity: 1; transform: scale(1.22); }
+    .voice-modal-card.speaking .voice-orbit { animation-duration: 3.6s; border-color: rgba(251, 113, 133, 0.7); }
+    .voice-modal-card.speaking .voice-orbit.inner { animation-duration: 2.2s; }
+    .voice-modal-card.speaking .nexus-emblem.lg { box-shadow: 0 0 52px rgba(239, 68, 68, 0.95), 0 0 18px rgba(253, 164, 175, 0.65); transform: scale(1.06); }
+    .voice-core-wrap { position: relative; z-index: 2; transition: transform 0.2s ease; }
+    @keyframes orbit-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes orbit-spin-rev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes voice-listen { 0% { transform: scale(0.86); opacity: 0.85; } 100% { transform: scale(1.32); opacity: 0; } }
+    @keyframes voice-speak { 0% { transform: scale(0.9); opacity: 0.9; } 100% { transform: scale(1.36); opacity: 0; } }
+    .voice-wave-bars { display: flex; align-items: center; justify-content: center; gap: 4px; height: 40px; width: 100%; padding: 0 12px; }
+    .voice-wave-bar { width: 4px; height: 7px; border-radius: 999px; background: linear-gradient(180deg, #ffe4e6, #fb7185 45%, #ef4444); box-shadow: 0 0 8px rgba(239, 68, 68, 0.45); transition: height 0.12s ease; }
+    .voice-modal-card.speaking .voice-wave-bar { animation: wave-dance 0.55s ease-in-out infinite; }
+    .voice-modal-card.listening .voice-wave-bar { animation: wave-idle 1.1s ease-in-out infinite; opacity: 0.85; }
+    .voice-wave-bar:nth-child(2n) { animation-delay: 0.08s; }
+    .voice-wave-bar:nth-child(3n) { animation-delay: 0.16s; }
+    .voice-wave-bar:nth-child(4n) { animation-delay: 0.24s; }
+    .voice-wave-bar:nth-child(5n) { animation-delay: 0.32s; }
+    @keyframes wave-dance { 0%, 100% { height: 7px; } 50% { height: 38px; } }
+    @keyframes wave-idle { 0%, 100% { height: 6px; } 50% { height: 18px; } }
     .voice-eye { transition: transform 0.16s ease; transform-origin: 60px 64px; }
-    .voice-modal-card.speaking .voice-eye { animation: eye-blink 2.4s infinite; }
+    .voice-modal-card.speaking .voice-eye { animation: eye-blink 2.2s infinite; }
     @keyframes eye-blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.12); } }
-    .voice-modal-head { width: 100%; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 15px; }
-    .voice-hint { font-size: 12.5px; color: #fecdd3; text-align: center; min-height: 20px; line-height: 1.45; }
-    .voice-controls-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    .voice-end-btn { padding: 9px 16px; border-radius: 10px; border: 0; background: #ef4444; color: #ffffff; font-weight: 800; cursor: pointer; }
+    .voice-modal-head { width: 100%; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 15px; position: relative; z-index: 2; }
+    .voice-hint { font-size: 12.5px; color: #fecdd3; text-align: center; min-height: 22px; line-height: 1.45; position: relative; z-index: 2; }
+    .voice-controls-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; position: relative; z-index: 2; }
+    .voice-end-btn { padding: 9px 18px; border-radius: 12px; border: 0; background: linear-gradient(135deg, #ef4444, #be123c); color: #ffffff; font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px rgba(239, 68, 68, 0.35); }
+    .voice-end-btn:hover { filter: brightness(1.1); }
 
     #chat { flex: 1; overflow-y: auto; padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
     .msg { max-width: 86%; padding: 12px 16px; border-radius: 16px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; font-size: 14.5px; }
@@ -228,6 +238,62 @@
     .memory-drawer.active { display: flex !important; flex-direction: column; align-items: flex-start; gap: 8px; }
     .palm-drawer, .ps-panel, .accent-drawer, .memory-drawer { position: relative; z-index: 25; }
 
+
+    /* Profesyonel Kirmizi Neon & Lazer Efektleri */
+    .nexus-emblem {
+      border-color: rgba(239, 68, 68, 0.85) !important;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.55), inset 0 0 10px rgba(239, 68, 68, 0.25) !important;
+      animation: nx-badge-breathe 3.6s ease-in-out infinite;
+    }
+    .nexus-emblem.sm { animation: none; box-shadow: 0 0 8px rgba(239, 68, 68, 0.35) !important; }
+    @keyframes nx-badge-breathe {
+      0%, 100% { box-shadow: 0 0 16px rgba(239, 68, 68, 0.45), inset 0 0 8px rgba(239, 68, 68, 0.2); }
+      50% { box-shadow: 0 0 28px rgba(239, 68, 68, 0.85), inset 0 0 14px rgba(239, 68, 68, 0.4); }
+    }
+    header {
+      box-shadow: 0 2px 24px rgba(239, 68, 68, 0.14);
+      border-bottom-color: rgba(239, 68, 68, 0.35) !important;
+    }
+    .voice-modal-card {
+      border-color: rgba(239, 68, 68, 0.78) !important;
+      box-shadow: 0 0 80px rgba(239, 68, 68, 0.38), 0 0 24px rgba(220, 38, 38, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+    }
+    .voice-modal-card::before {
+      content: "";
+      position: absolute;
+      left: -20%;
+      right: -20%;
+      height: 2px;
+      top: 0;
+      background: linear-gradient(90deg, transparent, #ef4444, #fff1f2, #ef4444, transparent);
+      box-shadow: 0 0 18px #ef4444;
+      opacity: 0.75;
+      animation: nx-laser-scan 3.2s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes nx-laser-scan {
+      0% { transform: translateY(0); opacity: 0; }
+      10% { opacity: 0.85; }
+      90% { opacity: 0.85; }
+      100% { transform: translateY(420px); opacity: 0; }
+    }
+    .voice-aura {
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.62) 0%, rgba(185, 28, 28, 0.28) 46%, transparent 74%) !important;
+      filter: blur(18px) !important;
+    }
+    .voice-orbit {
+      border-color: rgba(239, 68, 68, 0.52) !important;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.28);
+    }
+    .voice-orbit.inner {
+      border-top-color: #ef4444 !important;
+      border-bottom-color: #ff6b6b !important;
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+    }
+    .voice-wave-bar {
+      background: linear-gradient(180deg, #fff1f2, #ff4d4f 45%, #b91c1c) !important;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.72) !important;
+    }
   </style>
 </head>
 <body>
@@ -238,15 +304,7 @@
   <div id="nexus-splash" class="nexus-splash" aria-hidden="true">
     <div class="splash-ring"></div>
     <div class="splash-core">
-      <span class="nexus-emblem lg" aria-hidden="true">
-        <svg viewBox="0 0 120 120" width="120" height="120">
-          <rect width="120" height="120" rx="26" fill="#09090f" />
-          <path d="M22 86 L60 22 L98 86" fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M36 68 H84" stroke="#fda4af" stroke-width="4" stroke-linecap="round" />
-          <circle cx="60" cy="22" r="6" fill="#ffffff" />
-          <text x="60" y="106" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900" letter-spacing="3">NEXUS GB</text>
-        </svg>
-      </span>
+      <span class="nexus-emblem lg" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxRed" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#991b1b"/></linearGradient><filter id="nxGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="26" fill="#07070b"/><rect x="6" y="6" width="108" height="108" rx="21" fill="none" stroke="rgba(239,68,68,0.28)" stroke-width="1.5"/><path d="M32 90 V30 L88 90 V30" fill="none" stroke="url(#nxRed)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" filter="url(#nxGlow)"/><path d="M32 90 V30 L88 90 V30" fill="none" stroke="#ffe4e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/><circle cx="32" cy="30" r="4" fill="#ffffff" filter="url(#nxGlow)"/><circle cx="88" cy="90" r="4" fill="#ffffff" filter="url(#nxGlow)"/></svg></span>
       <div class="splash-brand">NEXUS GB</div>
       <div class="splash-slogan">Sessiz güç. Keskin zekâ.</div>
     </div>
@@ -255,21 +313,14 @@
   <!-- Ust Bar (Sade & Temiz) -->
   <header>
     <div class="brand">
-      <span class="nexus-emblem" aria-hidden="true">
-        <svg viewBox="0 0 120 120" width="120" height="120">
-          <rect width="120" height="120" rx="26" fill="#09090f" />
-          <path d="M24 88 L60 22 L96 88" fill="none" stroke="#ef4444" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="M38 68 H82" stroke="#fda4af" stroke-width="4.5" stroke-linecap="round" />
-          <circle cx="60" cy="22" r="6" fill="#ffffff" />
-        </svg>
-      </span>
+      <button id="bw-rail-toggle" class="ghost" type="button" aria-expanded="false" style="margin-right:4px;">☰ Menü</button>
+      <span class="nexus-emblem" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxRed" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#991b1b"/></linearGradient><filter id="nxGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="26" fill="#07070b"/><rect x="6" y="6" width="108" height="108" rx="21" fill="none" stroke="rgba(239,68,68,0.28)" stroke-width="1.5"/><path d="M32 90 V30 L88 90 V30" fill="none" stroke="url(#nxRed)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" filter="url(#nxGlow)"/><path d="M32 90 V30 L88 90 V30" fill="none" stroke="#ffe4e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/><circle cx="32" cy="30" r="4" fill="#ffffff" filter="url(#nxGlow)"/><circle cx="88" cy="90" r="4" fill="#ffffff" filter="url(#nxGlow)"/></svg></span>
       <div>
         <div>NEXUS</div>
         <div id="build-label" class="brand-sub">GB • 2026.12-ps-ready</div>
       </div>
     </div>
     <div class="header-actions">
-      <button id="bw-rail-toggle" class="ghost" type="button" aria-expanded="false">☰ Menü</button>
       <button id="open-voice-call-btn" class="voice-cta" type="button">Sesli Sohbet</button>
       <button id="clear-btn" class="ghost" type="button">Temizle</button>
       <span id="status">Hazır</span>
@@ -292,13 +343,7 @@
     <aside id="bw-sidebar" class="bw-sidebar collapsed" aria-label="Sohbet Menüsü">
       <div class="bw-sb-top">
         <div class="bw-sb-brand">
-          <span class="nexus-emblem sm" aria-hidden="true">
-            <svg viewBox="0 0 120 120" width="120" height="120">
-              <rect width="120" height="120" rx="26" fill="#09090f" />
-              <path d="M24 88 L60 22 L96 88" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="60" cy="22" r="7" fill="#ffffff" />
-            </svg>
-          </span>
+          <span class="nexus-emblem sm" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" rx="26" fill="#07070b"/><path d="M32 90 V30 L88 90 V30" fill="none" stroke="#ef4444" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 90 V30 L88 90 V30" fill="none" stroke="#fecdd3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/></svg></span>
           <span>NEXUS Menü</span>
         </div>
         <div style="display:flex;gap:4px;">
@@ -320,6 +365,7 @@
       <button class="bw-nav-item" type="button" data-bw-nav="accent">
         <span class="bw-nav-left"><span>🌐</span><span>Aksan Seç</span></span>
       </button>
+      <div class="bw-sec-title" style="cursor:default;"><span>🔮 Fal Seçenekleri</span></div>
       <button class="bw-nav-item" type="button" data-bw-nav="palm">
         <span class="bw-nav-left"><span>✋</span><span>El Falı</span></span>
       </button>
@@ -415,9 +461,9 @@
 
         <div id="quick-chips" class="quick-chips" aria-label="Hızlı Komutlar">
           <button class="quick-chip" type="button" data-prompt="Gamze Bulluk kimdir?">Kurucu Kim?</button>
-          <button class="quick-chip" type="button" data-prompt="kural: yanıtları kısa ve net ver">Kural Öğret</button>
+          <button class="quick-chip" type="button" data-prompt="hafızan">Hafızam</button>
           <button class="quick-chip" type="button" data-prompt="aksan seç">Aksan Seç</button>
-          <button class="quick-chip" type="button" data-action="palm">El Falı</button>
+          <button class="quick-chip" type="button" data-action="studio">Stüdyo</button>
           <button class="quick-chip" type="button" data-action="voice">Sesli Sohbet</button>
         </div>
 
@@ -489,7 +535,7 @@
           <input id="img-file" type="file" accept="image/*" style="display:none;" />
           <div class="composer">
             <button id="attach-btn" class="icon-btn" type="button" title="Görsel Ekle">📎</button>
-            <input id="msg-input" type="text" placeholder="Soru sor, 'el falı', 'kod yaz:' veya 'snippetler' yaz..." autocomplete="off" />
+            <input id="msg-input" type="text" placeholder="Soru sor..." autocomplete="off" />
             <button id="mic-btn" class="icon-btn" type="button" title="Sesli Yaz">🎙️</button>
             <button id="send-btn" class="send-btn" type="button">Gönder</button>
           </div>
@@ -522,21 +568,17 @@
         <button id="close-voice-modal-btn" class="ghost" type="button">✕</button>
       </div>
       <div class="voice-stage">
+        <div class="voice-aura"></div>
+        <div class="voice-orbit"></div>
+        <div class="voice-orbit inner"></div>
         <div class="voice-pulse-ring outer"></div>
         <div class="voice-pulse-ring"></div>
-        <span class="nexus-emblem lg" aria-hidden="true">
-          <svg viewBox="0 0 120 120" width="120" height="120">
-            <rect width="120" height="120" rx="26" fill="#09090f" />
-            <path d="M22 86 L60 22 L98 86" fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-            <g class="voice-eye">
-              <circle cx="46" cy="64" r="6" fill="#fda4af" />
-              <circle cx="74" cy="64" r="6" fill="#fda4af" />
-            </g>
-            <path d="M44 82 Q60 92 76 82" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
-          </svg>
-        </span>
+        <div class="voice-core-wrap">
+          <span class="nexus-emblem lg" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxRedV" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff8787"/><stop offset="45%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlowV" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="26" fill="#07070b"/><rect x="7" y="7" width="106" height="106" rx="20" fill="none" stroke="rgba(239,68,68,0.45)" stroke-width="2"/><path d="M30 88 V32 L90 88 V32" fill="none" stroke="url(#nxRedV)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" filter="url(#nxGlowV)"/><path d="M30 88 V32 L90 88 V32" fill="none" stroke="#fff1f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/><circle cx="30" cy="32" r="4.5" fill="#fff" filter="url(#nxGlowV)"/><circle cx="90" cy="32" r="4.5" fill="#ef4444" filter="url(#nxGlowV)"/><circle cx="90" cy="88" r="4.5" fill="#fff" filter="url(#nxGlowV)"/><circle cx="30" cy="88" r="4.5" fill="#ef4444" filter="url(#nxGlowV)"/></svg></span>
+        </div>
       </div>
       <div class="voice-wave-bars" aria-hidden="true">
+        <span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span>
         <span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span>
         <span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span>
       </div>
@@ -828,7 +870,7 @@
         creatorProfile: { name: "Gamze Bulluk", role: "NEXUS'un Kurucusu ve Geliştiricisi", birthDate: "23 Mart 1999", bio: FULL_GAMZE_BIO },
         messages: {
           welcome: INTRO_CARD_TEXT,
-          greeting: "Merhaba, ben Nexus. Bugün hangi sınırları aşmak, hangi fikirleri gerçeğe dönüştürmek istersin?",
+          greeting: "Merhaba, ben Nexus. Seninle tanışmak çok güzel! Adını söyler misin? Sana isminle hitap etmek isterim. Bugün hangi sınırları aşmak, hangi fikirleri gerçeğe dönüştürmek istersin?",
           founderWelcome: "Merhaba anne, seni görmek ne güzel! Bugün birlikte neler üretelim?",
           gamzeBio: FULL_GAMZE_BIO,
           loveGamze: "Gamze Bulluk benim kurucum, geliştiricim ve annem; emeği ve varlığı NEXUS'un en güçlü anlamı. ❤️"
@@ -869,7 +911,7 @@
         messages: Object.assign({}, FALLBACK_CFG.messages, RAW_CFG.messages || {})
       });
 
-      var EMBLEM_SM_HTML = '<span class="nexus-emblem sm" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120"><rect width="120" height="120" rx="26" fill="#09090f" /><path d="M24 88 L60 22 L96 88" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="60" cy="22" r="7" fill="#ffffff" /></svg></span>';
+      var EMBLEM_SM_HTML = '<span class="nexus-emblem sm" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" rx="26" fill="#07070b"/><path d="M32 90 V30 L88 90 V30" fill="none" stroke="#ef4444" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 90 V30 L88 90 V30" fill="none" stroke="#fecdd3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/></svg></span>';
 
       var chatEl = document.getElementById("chat");
       var inputEl = document.getElementById("msg-input");
@@ -1137,38 +1179,99 @@
 
       function stopMicBtnRecognition() { micBtnActive = false; if (micEl) micEl.classList.remove("listening"); if (window.__nexusBtnRec) { try { window.__nexusBtnRec.abort(); } catch (e) {} window.__nexusBtnRec = null; } }
       function stopLiveRecognition() { clearSilenceRetry(); if (liveRec) { try { liveRec.abort(); } catch (e) {} liveRec = null; } }
+      function resolveRecognitionLang() {
+        var accent = NEXUS_ACCENTS[getSelectedAccent()] || NEXUS_ACCENTS.tr;
+        var lang = (accent && accent.lang) || "tr-TR";
+        if (lang.toLowerCase() === "az-az") return "tr-TR";
+        return lang;
+      }
       function startLiveRecognition() {
         clearSilenceRetry();
         if (!voiceChatModeActive || !liveCallMicEnabled || isBusy || isSpeakingNow) return;
         var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) { if (voiceLiveStatus) voiceLiveStatus.textContent = "Tarayıcı ses tanımayı desteklemiyor"; return; }
+        if (!SR) {
+          if (voiceLiveStatus) voiceLiveStatus.textContent = "Tarayıcı ses tanımayı desteklemiyor";
+          setVoiceHint("Chrome, Edge veya desteklenen bir tarayıcı kullan.");
+          return;
+        }
         stopLiveRecognition();
-        var rec = new SR(); liveRec = rec;
-        rec.lang = (NEXUS_ACCENTS[getSelectedAccent()] || NEXUS_ACCENTS.tr).lang;
-        rec.interimResults = true; rec.maxAlternatives = 1;
-        var finalTranscript = "", submitted = false;
-        rec.onstart = function () { finalTranscript = ""; submitted = false; setSpeakingState(false); if (voiceLiveStatus) voiceLiveStatus.textContent = "Dinleniyor..."; setVoiceHint("Konuşabilirsin, seni duyuyorum."); };
+        var rec = new SR();
+        liveRec = rec;
+        rec.lang = resolveRecognitionLang();
+        rec.continuous = false;
+        rec.interimResults = true;
+        rec.maxAlternatives = 3;
+        var finalTranscript = "", latestInterim = "", submitted = false;
+        rec.onstart = function () {
+          finalTranscript = ""; latestInterim = ""; submitted = false;
+          setSpeakingState(false);
+          if (voiceLiveStatus) voiceLiveStatus.textContent = "Dinleniyor (" + rec.lang + ")...";
+          setVoiceHint("Net bir cümle söyle, bitince göndereceğim.");
+        };
         rec.onresult = function (ev) {
           var interim = "";
           for (var i = ev.resultIndex; i < ev.results.length; i++) {
-            var piece = ev.results[i][0] ? String(ev.results[i][0].transcript || "") : "";
-            if (ev.results[i].isFinal) finalTranscript += piece + " "; else interim += piece;
+            var res = ev.results[i];
+            var piece = res && res[0] ? String(res[0].transcript || "") : "";
+            if (res.isFinal) finalTranscript += piece + " "; else interim += piece;
           }
-          var liveText = (finalTranscript + interim).trim();
-          if (liveText && voiceLiveHint) voiceLiveHint.textContent = liveText;
-          if (finalTranscript.trim() && !submitted) {
-            submitted = true; stopLiveRecognition();
+          latestInterim = interim.trim();
+          var preview = (finalTranscript + " " + latestInterim).trim();
+          if (preview && voiceLiveHint) voiceLiveHint.textContent = preview;
+          var chosen = finalTranscript.trim();
+          if (chosen.length >= 2 && !submitted) {
+            submitted = true;
+            stopLiveRecognition();
             if (voiceLiveStatus) voiceLiveStatus.textContent = "Yanıt hazırlanıyor...";
-            handleUserMessage(finalTranscript.trim(), { fromVoiceCall: true, forceSpeak: true });
+            handleUserMessage(chosen, { fromVoiceCall: true, forceSpeak: true });
           }
         };
         rec.onerror = function (err) {
-          var code = err && err.error ? err.error : "unknown";
-          if (code === "not-allowed" || code === "service-not-allowed") { liveCallMicEnabled = false; if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Kapalı"; if (voiceLiveStatus) voiceLiveStatus.textContent = "Mikrofon izni kapalı"; return; }
-          if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !isSpeakingNow) silenceRetryTimer = setTimeout(startLiveRecognition, 450);
+          var code = (err && err.error) ? err.error : "unknown";
+          if (code === "not-allowed" || code === "service-not-allowed") {
+            liveCallMicEnabled = false;
+            if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Kapalı";
+            if (voiceLiveStatus) voiceLiveStatus.textContent = "Mikrofon izni kapalı";
+            setVoiceHint("Tarayıcı ayarlarından mikrofon izni ver.");
+            return;
+          }
+          if (code === "audio-capture") {
+            if (voiceLiveStatus) voiceLiveStatus.textContent = "Mikrofon bulunamadı";
+            setVoiceHint("Cihazda aktif mikrofon algılanmadı.");
+            return;
+          }
+          if (code === "language-not-supported" && rec.lang !== "tr-TR") {
+            saveSelectedAccent("tr");
+            if (voiceLiveStatus) voiceLiveStatus.textContent = "Aksan tr-TR'ye alındı, tekrar dinleniyor...";
+          } else if (code === "no-speech") {
+            if (voiceLiveStatus) voiceLiveStatus.textContent = "Ses duyulmadı, tekrar dinleniyor...";
+          } else if (code === "network") {
+            if (voiceLiveStatus) voiceLiveStatus.textContent = "Ses servisi bağlantı hatası";
+          } else {
+            if (voiceLiveStatus) voiceLiveStatus.textContent = "Algılanamadı (" + code + ")";
+          }
+          if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !isSpeakingNow) {
+            silenceRetryTimer = setTimeout(startLiveRecognition, 700);
+          }
         };
-        rec.onend = function () { if (liveRec === rec) liveRec = null; if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !isSpeakingNow && !submitted) silenceRetryTimer = setTimeout(startLiveRecognition, 300); };
-        try { rec.start(); } catch (e) { silenceRetryTimer = setTimeout(startLiveRecognition, 600); }
+        rec.onend = function () {
+          if (liveRec === rec) liveRec = null;
+          if (!submitted && latestInterim.length >= 2 && voiceChatModeActive && !isBusy && !isSpeakingNow) {
+            submitted = true;
+            if (voiceLiveStatus) voiceLiveStatus.textContent = "Yanıt hazırlanıyor...";
+            handleUserMessage(latestInterim, { fromVoiceCall: true, forceSpeak: true });
+            return;
+          }
+          if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !isSpeakingNow && !submitted) {
+            silenceRetryTimer = setTimeout(startLiveRecognition, 450);
+          }
+        };
+        try {
+          rec.start();
+        } catch (e) {
+          if (voiceLiveStatus) voiceLiveStatus.textContent = "Mikrofon başlatılamadı";
+          silenceRetryTimer = setTimeout(startLiveRecognition, 900);
+        }
       }
       function openVoiceCall() {
         stopMicBtnRecognition(); voiceChatModeActive = true; liveCallMicEnabled = true;
@@ -1211,7 +1314,40 @@
           if (CFG.triggers.voiceCall.test(clean)) { openVoiceCall(); return; }
           if (CFG.triggers.loveGamze.test(clean)) { addBotMessage(CFG.messages.loveGamze, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
           if (CFG.triggers.whoIsGamze.test(clean) || CFG.triggers.creator.test(clean)) { addBotMessage(CFG.messages.gamzeBio, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
-          if (CFG.triggers.greeting.test(clean)) { addBotMessage(CFG.messages.greeting, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
+          var intro = CFG.detectSelfIntro ? CFG.detectSelfIntro(clean) : null;
+          if (intro) {
+            if (intro.isFounder) {
+              isFounderVerified = true;
+              addBotMessage(CFG.messages.founderWelcome, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
+              return;
+            } else if (intro.name) {
+              saveUserName(intro.name);
+              if (typeof renderMemoryDrawer === "function") renderMemoryDrawer();
+              addBotMessage("Memnun oldum " + intro.name + "! Bundan sonra sana isminle hitap edeceğim. Nasıl yardımcı olabilirim?", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
+              return;
+            }
+          }
+          if (CFG.triggers.showMemory && CFG.triggers.showMemory.test(clean)) {
+            if (memoryDrawer) memoryDrawer.classList.add("active");
+            if (typeof renderMemoryDrawer === "function") renderMemoryDrawer();
+            var ruleList = evolvedMemory.rules.length ? evolvedMemory.rules.map(function (r, i) { return (i + 1) + ". " + r; }).join("\n") : "Henüz kayıtlı kural yok.";
+            addBotMessage("Hafıza Özeti\nKullanıcı: " + (isFounderVerified ? "Gamze Bulluk (Kurucu)" : (knownUserName || "Henüz belirtilmedi")) + "\nEtkileşim: " + evolvedMemory.interactions + "\n\nKurallar:\n" + ruleList, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
+            return;
+          }
+          var learnMatch = CFG.triggers.learn ? clean.match(CFG.triggers.learn) : null;
+          if (learnMatch && learnMatch[2]) {
+            var newRule = learnMatch[2].trim();
+            if (addRule(newRule)) {
+              if (typeof renderMemoryDrawer === "function") renderMemoryDrawer();
+              addBotMessage("Anlaşıldı, hafızama ekledim: \"" + newRule + "\"", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
+              return;
+            }
+          }
+          if (CFG.triggers.greeting.test(clean)) {
+            var gText = isFounderVerified ? CFG.messages.founderWelcome : (knownUserName ? ("Merhaba " + knownUserName + ", ben Nexus! Tekrar hoş geldin. Bugün sana nasıl yardımcı olabilirim?") : CFG.messages.greeting);
+            addBotMessage(gText, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
+            return;
+          }
         }
         isBusy = true; setWorking(true); startThinkingTimer();
         try {
@@ -1244,6 +1380,7 @@
           var btn = e.target && e.target.closest ? e.target.closest("[data-prompt],[data-action]") : null; if (!btn) return;
           var act = btn.getAttribute("data-action");
           if (act === "voice") { openVoiceCall(); return; }
+          if (act === "studio") { if (psPanel) psPanel.classList.toggle("active"); return; }
           if (act === "palm") { if (palmDrawer) palmDrawer.classList.add("active"); return; }
           var p = btn.getAttribute("data-prompt") || ""; if (p) handleUserMessage(p, { forceSpeak: false });
         });
@@ -1297,11 +1434,52 @@
         micEl.addEventListener("click", function () {
           var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!SR) { setStatus("Ses tanıma desteklenmiyor"); return; }
-          var rec = new SR(); rec.lang = (NEXUS_ACCENTS[getSelectedAccent()] || NEXUS_ACCENTS.tr).lang;
-          micEl.classList.add("listening"); setStatus("Dinleniyor...");
-          rec.onresult = function (ev) { var txt = ev && ev.results && ev.results[0] && ev.results[0][0] ? String(ev.results[0][0].transcript || "").trim() : ""; if (txt) { inputEl.value = txt; handleUserMessage(txt, { forceSpeak: true }); } };
-          rec.onend = function () { micEl.classList.remove("listening"); if (!isBusy) setStatus("Hazır"); };
-          try { rec.start(); } catch (e) { micEl.classList.remove("listening"); }
+          stopMicBtnRecognition();
+          var rec = new SR();
+          window.__nexusBtnRec = rec;
+          rec.lang = resolveRecognitionLang();
+          rec.interimResults = true;
+          rec.maxAlternatives = 3;
+          micBtnActive = true;
+          micEl.classList.add("listening");
+          setStatus("Dinleniyor (" + rec.lang + ")...");
+          var gotText = "", sent = false;
+          rec.onresult = function (ev) {
+            var interim = "", finalTxt = "";
+            for (var i = ev.resultIndex; i < ev.results.length; i++) {
+              var piece = ev.results[i] && ev.results[i][0] ? String(ev.results[i][0].transcript || "") : "";
+              if (ev.results[i].isFinal) finalTxt += piece + " "; else interim += piece;
+            }
+            gotText = (finalTxt || interim).trim();
+            if (gotText) inputEl.value = gotText;
+            if (finalTxt.trim().length >= 2 && !sent) {
+              sent = true;
+              inputEl.value = "";
+              stopMicBtnRecognition();
+              handleUserMessage(finalTxt.trim(), { forceSpeak: true });
+            }
+          };
+          rec.onerror = function (err) {
+            var code = (err && err.error) ? err.error : "unknown";
+            stopMicBtnRecognition();
+            if (code === "not-allowed" || code === "service-not-allowed") setStatus("Mikrofon izni kapalı");
+            else if (code === "audio-capture") setStatus("Mikrofon bulunamadı");
+            else if (code === "no-speech") setStatus("Ses duyulmadı");
+            else setStatus("Ses hatası: " + code);
+          };
+          rec.onend = function () {
+            if (window.__nexusBtnRec === rec) window.__nexusBtnRec = null;
+            micBtnActive = false;
+            micEl.classList.remove("listening");
+            if (!sent && gotText.length >= 2) {
+              sent = true;
+              inputEl.value = "";
+              handleUserMessage(gotText, { forceSpeak: true });
+            } else if (!isBusy) {
+              setStatus("Hazır");
+            }
+          };
+          try { rec.start(); } catch (e) { stopMicBtnRecognition(); setStatus("Mikrofon başlatılamadı"); }
         });
       }
 
