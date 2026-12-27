@@ -946,50 +946,6 @@
         iframe.style.maxWidth = "100%";
         iframe.style.background = "transparent";
         var docHtml = "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body>" + "<script>window.atOptions={key:'" + cfg.key + "',format:'iframe',height:" + cfg.height + ",width:" + cfg.width + ",params:{}};</" + "script>" + "<script data-cfasync='false' src='" + cfg.scriptSrc + "'></" + "script></body></html>";
-<style id="nexus-left-menu-fix">
-  .bw-rail {
-    position: fixed !important; top: 60px !important; left: 0 !important; right: auto !important; bottom: 0 !important;
-    width: 56px !important; z-index: 9994 !important; display: flex !important; flex-direction: column !important;
-  }
-  #bw-sidebar, .bw-sidebar {
-    position: fixed !important; top: 60px !important; left: 56px !important; right: auto !important; bottom: 0 !important;
-    width: 312px !important; max-width: calc(100vw - 56px) !important; z-index: 9998 !important;
-    background: #0b0b12 !important; border-right: 2px solid #ef4444 !important;
-  }
-  #bw-sidebar.collapsed, .bw-sidebar.collapsed {
-    transform: translateX(-120%) !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important;
-  }
-  #bw-sidebar:not(.collapsed), .bw-sidebar:not(.collapsed) {
-    transform: translateX(0) !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important;
-  }
-  .bw-main { margin-left: 56px !important; width: calc(100% - 56px) !important; }
-  #attach-btn, #mic-btn { display: inline-flex !important; align-items: center !important; justify-content: center !important; color: #fff !important; }
-  #attach-btn svg, #mic-btn svg { width: 16px !important; height: 16px !important; display: block !important; }
-</style>
-<script id="nexus-left-menu-guard">
-(function () {
-  var ATTACH_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
-  var MIC_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>';
-  function applyGuard() {
-    var a = document.getElementById("attach-btn");
-    if (a) a.innerHTML = ATTACH_SVG;
-    var m = document.getElementById("mic-btn");
-    if (m) m.innerHTML = MIC_SVG;
-    var sb = document.getElementById("bw-sidebar");
-    var btn = document.getElementById("bw-left-menu-btn");
-    if (btn && sb) {
-      btn.onclick = function () {
-        var nextOpen = sb.classList.contains("collapsed");
-        sb.classList.toggle("collapsed", !nextOpen);
-        btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
-      };
-    }
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyGuard);
-  else applyGuard();
-  setTimeout(applyGuard, 300);
-})();
-</script>
 </body></html>";
         host.innerHTML = "";
         host.appendChild(iframe);
@@ -1023,6 +979,29 @@ function mountSocialBar(cfg) {
       else setTimeout(initAds, 450);
     })();
   </script>
+<style id="nexus-left-menu-fix">
+  .bw-rail { position: fixed !important; top: 60px !important; left: 0 !important; right: auto !important; bottom: 0 !important; width: 56px !important; z-index: 9994 !important; display: flex !important; flex-direction: column !important; }
+  #bw-sidebar, .bw-sidebar { position: fixed !important; top: 60px !important; left: 56px !important; right: auto !important; bottom: 0 !important; width: 312px !important; max-width: calc(100vw - 56px) !important; z-index: 9998 !important; background: #0b0b12 !important; border-right: 2px solid #ef4444 !important; }
+  #bw-sidebar.collapsed, .bw-sidebar.collapsed { transform: translateX(-120%) !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+  #bw-sidebar:not(.collapsed), .bw-sidebar:not(.collapsed) { transform: translateX(0) !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; }
+  .bw-main { margin-left: 56px !important; width: calc(100% - 56px) !important; }
+  #attach-btn, #mic-btn { display: inline-flex !important; align-items: center !important; justify-content: center !important; color: #fff !important; }
+  #attach-btn svg, #mic-btn svg { width: 16px !important; height: 16px !important; display: block !important; }
+</style>
+<script id="nexus-left-menu-guard">
+(function () {
+  var ATTACH_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
+  var MIC_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>';
+  function applyGuard() {
+    var a = document.getElementById("attach-btn"); if (a) a.innerHTML = ATTACH_SVG;
+    var m = document.getElementById("mic-btn"); if (m) m.innerHTML = MIC_SVG;
+    var sb = document.getElementById("bw-sidebar"); var btn = document.getElementById("bw-left-menu-btn");
+    if (btn && sb) { btn.onclick = function () { var nextOpen = sb.classList.contains("collapsed"); sb.classList.toggle("collapsed", !nextOpen); btn.setAttribute("aria-expanded", nextOpen ? "true" : "false"); }; }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyGuard); else applyGuard();
+  setTimeout(applyGuard, 300);
+})();
+</script>
 
   <!-- Menu Kontrol Scripti -->
   <script>
