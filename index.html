@@ -726,7 +726,7 @@
       <span class="nexus-emblem" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGrad_2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlow_2" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.65)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#ef4444" stroke-width="2.2" opacity="0.85"/></svg></span>
       <div>
         <div>NEXUS</div>
-        <div id="build-label" class="brand-sub">GB • 2026.12-v8.13-voice-fixed</div>
+        <div id="build-label" class="brand-sub">GB • 2026.12-v8.14-clean</div>
       </div>
     </div>
     <div class="header-actions">
@@ -1099,125 +1099,7 @@
           "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body>" +
           "<script>window.atOptions={key:'" + cfg.key + "',format:'iframe',height:" + cfg.height + ",width:" + cfg.width + ",params:{}};</" + "script>" +
           "<script data-cfasync='false' src='" + cfg.scriptSrc + "'></" + "script>" +
-          "
-<script id="nexus-ensure-intro">
-  (function () {
-    function ensureIntro() {
-      var chat = document.getElementById("chat");
-      if (!chat) return;
-      if (!chat.querySelector(".welcome-card")) {
-        var d = document.createElement("div");
-        d.className = "welcome-card";
-        d.innerHTML =
-          '<div class="welcome-card-title"> NEXUS — GB</div>' +
-          '<div>Bir zekâdan çok daha fazlası…<br>Sürekli gelişen, öğrenen ve sınırlarını yeniden tanımlayan dijital bir yol arkadaşı.<br><br>' +
-          'Bilginin gücü, teknolojinin geleceği ve yeniliğin ruhu burada buluşuyor.<br><br>' +
-          'Ben NEXUS.<br>Sorularına yanıt vermek, fikirlerini geliştirmek ve hayallerini gerçeğe dönüştürmek için buradayım.<br><br>' +
-          'Her gün daha ileri, her zaman seninle.</div>' +
-          '<div class="welcome-card-sign"> NEXUS DAİMA YANINDA.<br>— GB</div>';
-        chat.prepend(d);
-      }
-    }
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ensureIntro);
-    else ensureIntro();
-    setTimeout(ensureIntro, 300);
-  })();
-</script>
-
-
-
-<script id="nexus-intro-guard">
-  (function () {
-    function ensureIntro() {
-      var chat = document.getElementById("chat");
-      if (!chat) return;
-      if (!chat.querySelector(".welcome-card")) {
-        var card = document.createElement("div");
-        card.className = "welcome-card";
-        card.innerHTML =
-          '<div class="welcome-card-title"> NEXUS — GB</div>' +
-          '<div>Bir zekâdan çok daha fazlası…<br>Sürekli gelişen, öğrenen ve sınırlarını yeniden tanımlayan dijital bir yol arkadaşı.<br><br>' +
-          'Bilginin gücü, teknolojinin geleceği ve yeniliğin ruhu burada buluşuyor.<br><br>' +
-          'Ben NEXUS.<br>Sorularına yanıt vermek, fikirlerini geliştirmek ve hayallerini gerçeğe dönüştürmek için buradayım.<br><br>' +
-          'Her gün daha ileri, her zaman seninle.</div>' +
-          '<div class="welcome-card-sign"> NEXUS DAİMA YANINDA.<br>— GB</div>';
-        chat.prepend(card);
-      }
-    }
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ensureIntro); else ensureIntro();
-    setTimeout(ensureIntro, 300);
-  })();
-</script>
-
-
-
-<script id="nexus-voice-restore-guard">
-  (function () {
-    function syncVoiceModalOpen(open) {
-      var modal = document.getElementById("voice-call-modal");
-      var card = document.getElementById("voice-modal-card");
-      if (!modal) return;
-      if (open) {
-        modal.classList.add("open");
-        modal.style.display = "flex";
-        modal.setAttribute("aria-hidden", "false");
-        if (card && !card.classList.contains("speaking")) card.classList.add("listening");
-      } else {
-        modal.classList.remove("open");
-        modal.style.display = "none";
-        modal.setAttribute("aria-hidden", "true");
-        if (card) card.classList.remove("speaking");
-      }
-    }
-
-    function wireVoiceButtons() {
-      var openBtn = document.getElementById("open-voice-call-btn");
-      var closeBtn = document.getElementById("close-voice-modal-btn");
-      var endBtn = document.getElementById("end-voice-call-btn");
-      var stopSpeakBtn = document.getElementById("voice-stop-speak-btn");
-
-      if (openBtn && !openBtn.dataset.nxRestored) {
-        openBtn.dataset.nxRestored = "1";
-        openBtn.addEventListener("click", function () {
-          var sb = document.getElementById("bw-sidebar");
-          var rt = document.getElementById("bw-rail-toggle");
-          if (sb) sb.classList.add("collapsed");
-          if (rt) rt.setAttribute("aria-expanded", "false");
-          syncVoiceModalOpen(true);
-          var st = document.getElementById("voice-live-status");
-          if (st && (!st.textContent || st.textContent === "Susturuldu")) st.textContent = "Dinleniyor...";
-        });
-      }
-
-      [closeBtn, endBtn].forEach(function (btn) {
-        if (btn && !btn.dataset.nxCloseRestored) {
-          btn.dataset.nxCloseRestored = "1";
-          btn.addEventListener("click", function () {
-            try { if (typeof window.speechSynthesis !== "undefined") window.speechSynthesis.cancel(); } catch (_) {}
-            syncVoiceModalOpen(false);
-          });
-        }
-      });
-
-      if (stopSpeakBtn && !stopSpeakBtn.dataset.nxStopRestored) {
-        stopSpeakBtn.dataset.nxStopRestored = "1";
-        stopSpeakBtn.addEventListener("click", function () {
-          try { if (typeof window.speechSynthesis !== "undefined") window.speechSynthesis.cancel(); } catch (_) {}
-          var card = document.getElementById("voice-modal-card");
-          if (card) { card.classList.remove("speaking"); card.classList.add("listening"); }
-          var st = document.getElementById("voice-live-status");
-          if (st) st.textContent = "Susturuldu";
-        });
-      }
-    }
-
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireVoiceButtons);
-    else wireVoiceButtons();
-    setTimeout(wireVoiceButtons, 300);
-  })();
-</script>
-
-</body></html>";
+          "</body></html>";
         host.innerHTML = "";
         host.appendChild(iframe);
         try {
@@ -1932,14 +1814,14 @@
           silenceRetryTimer = setTimeout(startLiveRecognition, 900);
         }
       }
-      function openVoiceCall() { window.__nexusStartVoiceSession = function(){ try{ startLiveRecognition(); }catch(_){} };
+      function openVoiceCall() { window.__nexusStartVoiceSession = function(){ try{ startLiveRecognition(); }catch(_){} }; window.openVoiceCall = openVoiceCall;
         stopMicBtnRecognition(); voiceChatModeActive = true; liveCallMicEnabled = true;
         if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Açık";
         if (voiceCallModal) voiceCallModal.classList.add("open");
         setSpeakingState(false);
         startLiveRecognition();
       }
-      function endVoiceCall() { window.__nexusEndVoiceSession = endVoiceCall;
+      function endVoiceCall() { window.__nexusEndVoiceSession = endVoiceCall; window.endVoiceCall = endVoiceCall;
         voiceChatModeActive = false; stopLiveRecognition(); cancelSpeech(true); cancelActiveRequest(); releaseLocks();
         if (voiceCallModal) voiceCallModal.classList.remove("open"); setStatus("Hazır");
       }
