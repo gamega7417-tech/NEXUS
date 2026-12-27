@@ -1,3 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS — GB</title>
+  <link rel="manifest" href="./manifest.json?v=20" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="./sitemap.xml" />
+  <link rel="canonical" href="https://gamega7417-tech.github.io/NEXUS/" />
+  <meta name="theme-color" content="#ef4444" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="stylesheet" href="./style.css?v=23" />
+  <meta name="description" content="NEXUS — Gamze Bulluk tarafından geliştirilen yapay zekâ asistanı. Canlı sesli sohbet, çoklu aksan desteği, yerel/bulut görsel stüdyosu, el falı ve kalıcı hafıza özellikleri." />
+  <meta name="keywords" content="NEXUS, Gamze Bulluk, yapay zekâ asistanı, sesli sohbet, AI studio, görsel düzenleme, el falı, Cloudflare D1, GitHub Pages" />
+  <meta name="author" content="Gamze Bulluk" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="NEXUS — GB Yapay Zekâ Asistanı" />
+  <meta property="og:description" content="Sessiz güç. Keskin zekâ. Canlı sesli sohbet, görsel stüdyosu ve hafıza sistemine sahip NEXUS web uygulaması." />
+  <meta property="og:url" content="https://gamega7417-tech.github.io/NEXUS/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NEXUS — GB" />
+  <meta name="twitter:description" content="Gamze Bulluk tarafından geliştirilen NEXUS yapay zekâ asistanı." />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "NEXUS",
+      "applicationCategory": "AI Assistant",
+      "url": "https://gamega7417-tech.github.io/NEXUS/",
+      "author": {
+        "@type": "Person",
+        "name": "Gamze Bulluk",
+        "url": "https://tr.linkedin.com/in/gamze-bolluk-1a48a6379"
+      }
+    }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+    body { margin: 0; min-height: 100dvh; background: #060608; color: #ffffff; display: flex; flex-direction: column; overflow-x: hidden; }
+    header { min-height: 60px; padding: 8px 16px; background: #0c0c10; border-bottom: 1px solid #262630; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 18px; letter-spacing: 2px; color: #ffffff; }
+    .nexus-emblem { width: 36px; height: 36px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 10px; background: #020203; border: 1.5px solid #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.35); }
     .nexus-emblem.sm { width: 26px; height: 26px; border-radius: 7px; border-width: 1px; box-shadow: none; }
     .nexus-emblem.lg { width: 112px; height: 112px; border-radius: 22px; border-width: 2px; box-shadow: 0 0 28px rgba(239, 68, 68, 0.45); }
     .nexus-emblem svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -624,6 +671,40 @@
   }
 </style>
 
+
+<style id="nexus-left-drawer-only">
+  .bw-shell { flex-direction: row !important; }
+  .bw-rail {
+    position: fixed !important;
+    left: 0 !important;
+    right: auto !important;
+    top: 60px !important;
+    bottom: 0 !important;
+    z-index: 95 !important;
+  }
+  .bw-sidebar {
+    position: fixed !important;
+    left: 54px !important;
+    right: auto !important;
+    top: 60px !important;
+    bottom: 0 !important;
+    z-index: 100 !important;
+    transform: translateX(0) !important;
+    transition: transform 0.2s ease, opacity 0.2s ease, visibility 0.2s ease !important;
+  }
+  .bw-sidebar.collapsed {
+    transform: translateX(-115%) !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  .bw-main {
+    margin-left: 54px !important;
+    margin-right: 0 !important;
+    width: calc(100% - 54px) !important;
+  }
+</style>
+
 </head>
 <body>
   <div class="nexus-circuit-bg" aria-hidden="true"></div>
@@ -645,7 +726,7 @@
       <span class="nexus-emblem" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGrad_2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlow_2" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.65)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#ef4444" stroke-width="2.2" opacity="0.85"/></svg></span>
       <div>
         <div>NEXUS</div>
-        <div id="build-label" class="brand-sub">GB • 2026.12-v8.10-clean</div>
+        <div id="build-label" class="brand-sub">GB • 2026.12-v8.13-voice-fixed</div>
       </div>
     </div>
     <div class="header-actions">
@@ -1069,46 +1150,70 @@
 </script>
 
 
-<script id="nexus-voice-single-entry">
+
+<script id="nexus-voice-restore-guard">
   (function () {
-    function openVoiceModal(ev) {
-      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    function syncVoiceModalOpen(open) {
       var modal = document.getElementById("voice-call-modal");
       var card = document.getElementById("voice-modal-card");
-      var statusEl = document.getElementById("voice-live-status");
-      var hintEl = document.getElementById("voice-live-hint");
-      var sidebar = document.getElementById("bw-sidebar");
-      var railToggle = document.getElementById("bw-rail-toggle");
-      if (sidebar) sidebar.classList.add("collapsed");
-      if (railToggle) railToggle.setAttribute("aria-expanded", "false");
       if (!modal) return;
-      modal.style.display = "flex";
-      modal.classList.add("open");
-      modal.setAttribute("aria-hidden", "false");
-      if (card) { card.classList.remove("speaking"); card.classList.add("listening"); }
-      if (statusEl && (!statusEl.textContent || statusEl.textContent === "Susturuldu")) statusEl.textContent = "Dinleniyor...";
-      if (hintEl && !hintEl.textContent) hintEl.textContent = "Mikrofon hazır. Konuşmaya başlayabilirsin.";
-      try { if (typeof window.__nexusStartVoiceSession === "function") window.__nexusStartVoiceSession(); } catch (_) {}
+      if (open) {
+        modal.classList.add("open");
+        modal.style.display = "flex";
+        modal.setAttribute("aria-hidden", "false");
+        if (card && !card.classList.contains("speaking")) card.classList.add("listening");
+      } else {
+        modal.classList.remove("open");
+        modal.style.display = "none";
+        modal.setAttribute("aria-hidden", "true");
+        if (card) card.classList.remove("speaking");
+      }
     }
-    function closeVoiceModal(ev) {
-      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-      var modal = document.getElementById("voice-call-modal");
-      try { if (typeof window.__nexusEndVoiceSession === "function") window.__nexusEndVoiceSession(); } catch (_) {}
-      if (modal) { modal.classList.remove("open"); modal.style.display = "none"; modal.setAttribute("aria-hidden", "true"); }
-    }
-    function bind() {
-      var topBtn = document.getElementById("open-voice-call-btn");
-      if (topBtn && !topBtn.dataset.nxV) { topBtn.dataset.nxV = "1"; topBtn.addEventListener("click", openVoiceModal, true); }
-      document.querySelectorAll('[data-bw-nav="voice"], [data-action="voice"]').forEach(function (el) {
-        if (!el.dataset.nxV) { el.dataset.nxV = "1"; el.addEventListener("click", openVoiceModal, true); }
+
+    function wireVoiceButtons() {
+      var openBtn = document.getElementById("open-voice-call-btn");
+      var closeBtn = document.getElementById("close-voice-modal-btn");
+      var endBtn = document.getElementById("end-voice-call-btn");
+      var stopSpeakBtn = document.getElementById("voice-stop-speak-btn");
+
+      if (openBtn && !openBtn.dataset.nxRestored) {
+        openBtn.dataset.nxRestored = "1";
+        openBtn.addEventListener("click", function () {
+          var sb = document.getElementById("bw-sidebar");
+          var rt = document.getElementById("bw-rail-toggle");
+          if (sb) sb.classList.add("collapsed");
+          if (rt) rt.setAttribute("aria-expanded", "false");
+          syncVoiceModalOpen(true);
+          var st = document.getElementById("voice-live-status");
+          if (st && (!st.textContent || st.textContent === "Susturuldu")) st.textContent = "Dinleniyor...";
+        });
+      }
+
+      [closeBtn, endBtn].forEach(function (btn) {
+        if (btn && !btn.dataset.nxCloseRestored) {
+          btn.dataset.nxCloseRestored = "1";
+          btn.addEventListener("click", function () {
+            try { if (typeof window.speechSynthesis !== "undefined") window.speechSynthesis.cancel(); } catch (_) {}
+            syncVoiceModalOpen(false);
+          });
+        }
       });
-      ["close-voice-modal-btn", "end-voice-call-btn"].forEach(function (id) {
-        var b = document.getElementById(id);
-        if (b && !b.dataset.nxVC) { b.dataset.nxVC = "1"; b.addEventListener("click", closeVoiceModal, true); }
-      });
+
+      if (stopSpeakBtn && !stopSpeakBtn.dataset.nxStopRestored) {
+        stopSpeakBtn.dataset.nxStopRestored = "1";
+        stopSpeakBtn.addEventListener("click", function () {
+          try { if (typeof window.speechSynthesis !== "undefined") window.speechSynthesis.cancel(); } catch (_) {}
+          var card = document.getElementById("voice-modal-card");
+          if (card) { card.classList.remove("speaking"); card.classList.add("listening"); }
+          var st = document.getElementById("voice-live-status");
+          if (st) st.textContent = "Susturuldu";
+        });
+      }
     }
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind); else bind();
-    setTimeout(bind, 300);
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireVoiceButtons);
+    else wireVoiceButtons();
+    setTimeout(wireVoiceButtons, 300);
   })();
 </script>
 
