@@ -606,7 +606,7 @@
       <span class="nexus-emblem" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGrad_2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlow_2" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.65)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#ef4444" stroke-width="2.2" opacity="0.85"/></svg></span>
       <div>
         <div>NEXUS</div>
-        <div id="build-label" class="brand-sub">GB • 2026.12-v8.21-safe-preserved</div>
+        <div id="build-label" class="brand-sub">GB • 2026.12-v8.22-walker-safe</div>
       </div>
     </div>
     <div class="header-actions">
@@ -1879,8 +1879,15 @@
         isBusy = true; setWorking(true); startThinkingTimer();
         try {
           var nextHistory = chatHistory.concat([{ role: "user", parts: [{ text: clean || "Görüntü Analizi" }] }]).slice(-12);
+          var isTrafficQuery = /(trafik|yol\s*çal[ıi]şmas[ıi]|kaza|radar|polis|rota|navigasyon)/i.test(clean);
+          var isSportsQuery = /(spor|maç|futbol|basketbol|voleybol|fenerbahçe|galatasaray|beşiktaş|trabzonspor|süper\s*lig|şampiyonlar\s*ligi|puan\s*durumu)/i.test(clean);
+          var isNewsQuery = /(haber|gündem|son\s*dakika|ekonomi|dünya\s*haberleri|türkiye\s*haberleri)/i.test(clean);
+          var topicHint = isTrafficQuery ? "traffic" : (isSportsQuery ? "sports_and_general" : (isNewsQuery ? "news_and_general" : "general"));
           var chatData = await callWorker({
             query: clean,
+            topicHint: topicHint,
+            allowWebFallback: true,
+            allowGeneralKnowledge: true,
             history: nextHistory.slice(-3),
             learnedRules: [NEXUS_RESPONSE_STYLE_RULE].concat(evolvedMemory.rules.slice(-8)),
             responseStyle: "detailed_professional_warm",
@@ -1891,8 +1898,17 @@
             mimeType: mainImg ? mainImg.mimeType : "image/png"
           });
           var reply = String(chatData.reply || "").trim();
+          if (!reply) {
+            if (isSportsQuery) {
+              reply = "Spor soruna şu an canlı veri kaynağından doğrudan skor/haber çekilemedi; ancak takım analizi, taktik, kondisyon, kurallar veya lig değerlendirmesi istersen detaylı şekilde yanıtlayabilirim. (Not: Walker tarafında spor/haber dalının boş yanıt döndürmediğinden emin ol.)";
+            } else if (isNewsQuery) {
+              reply = "Güncel haber akışına şu an doğrudan erişilemedi; ancak konunun arka planını, etkilerini ve analizini detaylı olarak aktarabilirim. (Not: Walker tarafında haber dalı fallback kontrolü yapılmalı.)";
+            } else {
+              reply = "Şu an sunucudan boş yanıt döndü; soruyu biraz daha detaylandırarak tekrar sorabilirsin.";
+            }
+          }
           chatHistory = nextHistory.concat([{ role: "model", parts: [{ text: reply }] }]).slice(-12); saveChatHistory();
-          addBotMessage(reply || "Yanıt alınamadı.", { imageDataUrl: chatData.imageDataUrl || "", audioDataUrl: chatData.audioDataUrl || "", ttsChunks: chatData.ttsChunks || null, routeData: chatData.routeData || null, speakText: shouldSpeak, onSpeakDone: onDoneVoice });
+          addBotMessage(reply, { imageDataUrl: chatData.imageDataUrl || "", audioDataUrl: chatData.audioDataUrl || "", ttsChunks: chatData.ttsChunks || null, routeData: chatData.routeData || null, speakText: shouldSpeak, onSpeakDone: onDoneVoice });
           setStatus("Hazır");
         } catch (err) {
           addBotMessage((err && err.message) || "Bağlantı hatası.", { speakText: false, rawText: true, onSpeakDone: onDoneVoice });
@@ -2509,7 +2525,7 @@
     if (act === "traffic") {
       e.stopImmediatePropagation();
       var sbT = document.getElementById("bw-sidebar"); if (sbT) sbN && sbN.classList.add("collapsed"); if (sbT) sbT.classList.add("collapsed");
-      sendPrompt("Adana güncel yol durumu, trafik yoğunluğu ve yol çalışması var mı?");
+      sendPrompt("Adana yol çalışması ve trafik durumu nasıl?");
       return;
     }
     if (act === "news") {
