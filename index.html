@@ -783,14 +783,14 @@
               <option value="Kariyer & Para">Kariyer &amp; Para</option>
               <option value="Sağlık & Enerji">Sağlık &amp; Enerji</option>
             </select>
-            <button id="palm-pick-btn" class="ghost" type="button">El Fotoğrafı Seç</button>
+            <button id="palm-pick-btn" class="ghost" type="button">Fotoğraf Seç</button>
             <button id="palm-use-current-btn" class="ghost" type="button">Ekli Görseli Al</button>
             <button id="palm-run-btn" class="send-btn" type="button">Falı Yorumla</button>
             <input id="palm-file" type="file" accept="image/*" style="display:none;" />
           </div>
           <div class="palm-preview-row">
-            <img id="palm-preview-img" class="palm-preview-img" alt="El önizleme" />
-            <span id="palm-file-label">İsteğe bağlı el içi fotoğrafı ekle veya doğrudan genel/sembolik yorum al.</span>
+            <img id="palm-preview-img" class="palm-preview-img" alt="Fal önizleme" />
+            <span id="palm-file-label">İsteğe bağlı fotoğraf ekle veya doğrudan genel/sembolik yorum al.</span>
           </div>
         </div>
 
@@ -2178,17 +2178,39 @@
           if (isBusy) return;
           var hand = palmHandEl ? palmHandEl.value : "Sol El";
           var focus = palmFocusEl ? palmFocusEl.value : "Genel";
-          var fTypeEl = document.getElementById("fortune-type"); var fType = fTypeEl ? fTypeEl.value : "El Falı"; var promptTxt = fType + " (" + hand + ") için " + focus + " odaklı sembolik yorum yap (eğlence ve rehber amaçlı).";
-          addUserMessage(promptTxt, attachedPalmImg ? [attachedPalmImg.dataUrl] : []);
+          var fTypeEl = document.getElementById("fortune-type");
+          var fType = fTypeEl ? fTypeEl.value : "El Falı";
+          var zodiacEl = document.getElementById("nexus-zodiac-select");
+          var zodiacSign = (zodiacEl && zodiacEl.style.display !== "none") ? zodiacEl.value : "";
+          var typeKeyMap = { "El Falı": "palm", "Kahve Falı": "coffee", "Tarot Falı": "tarot", "Burç Yorumu": "zodiac" };
+          var fortuneKey = typeKeyMap[fType] || "palm";
+          var promptTxt = "";
+          if (fortuneKey === "coffee") {
+            promptTxt = "Kahve Falı (" + focus + " odaklı): Fincan ve tabak sembollerini, telve izlerini ve olası mesajları detaylı yorumla (eğlence ve rehber amaçlı).";
+          } else if (fortuneKey === "tarot") {
+            promptTxt = "Tarot Falı (" + focus + " odaklı): 3 kartlık sembolik açılım yap (Geçmiş, Şimdi, Gelecek) ve rehberlik sun.";
+          } else if (fortuneKey === "zodiac") {
+            promptTxt = "Burç Yorumu (" + (zodiacSign || "Genel") + "): Güncel enerji, aşk, kariyer ve dikkat edilmesi gereken noktaları yorumla.";
+          } else {
+            promptTxt = "El Falı (" + hand + ", " + focus + " odaklı): Avuç içi çizgilerini sembolik olarak yorumla (eğlence ve rehber amaçlı).";
+          }
+          var imgForFortune = (fortuneKey === "palm" || fortuneKey === "coffee") ? attachedPalmImg : null;
+          addUserMessage(promptTxt, imgForFortune ? [imgForFortune.dataUrl] : []);
           isBusy = true; setWorking(true); palmRunBtn.disabled = true; setStatus("Fal yorumlanıyor...");
           try {
             var data = await callWorker({
+              action: "fortune",
+              fortuneType: fType,
+              fortuneKey: fortuneKey,
+              zodiacSign: zodiacSign,
+              hand: fortuneKey === "palm" ? hand : "",
+              focus: focus,
               query: promptTxt,
               history: chatHistory.slice(-2),
               learnedRules: evolvedMemory.rules.slice(-6),
               accent: getSelectedAccent(),
-              imageBase64: attachedPalmImg ? attachedPalmImg.base64 : "",
-              mimeType: attachedPalmImg ? attachedPalmImg.mimeType : "image/jpeg"
+              imageBase64: imgForFortune ? imgForFortune.base64 : "",
+              mimeType: imgForFortune ? imgForFortune.mimeType : "image/jpeg"
             });
             var reply = String(data.reply || "").trim() || (hand + " çizgileri " + focus + " alanında yeni bir denge ve üretkenlik dönemine işaret ediyor.");
             addBotMessage(reply, { speakText: true });
@@ -2473,6 +2495,31 @@
       };
       titleEl.textContent = titleMap[val] || ("NEXUS " + val);
     }
+    var fileLabel = document.getElementById("palm-file-label");
+    var runBtn = document.getElementById("palm-run-btn");
+    if (pickBtn) {
+      pickBtn.textContent = (val === "Kahve Falı") ? "Fincan Fotoğrafı Seç" : "El Fotoğrafı Seç";
+    }
+    if (fileLabel) {
+      if (val === "Kahve Falı") {
+        fileLabel.textContent = "İsteğe bağlı fincan/tabak fotoğrafı ekle veya doğrudan sembolik kahve falı yorumu al.";
+      } else if (val === "Tarot Falı") {
+        fileLabel.textContent = "Fotoğraf gerekmez; doğrudan 3 kartlık tarot açılımı alabilirsin.";
+      } else if (val === "Burç Yorumu") {
+        fileLabel.textContent = "Burcunu seç ve doğrudan detaylı burç yorumu al.";
+      } else {
+        fileLabel.textContent = "İsteğe bağlı el içi fotoğrafı ekle veya doğrudan genel/sembolik yorum al.";
+      }
+    }
+    if (runBtn) {
+      var btnMap = {
+        "El Falı": "El Falını Yorumla",
+        "Kahve Falı": "Kahve Falını Yorumla",
+        "Tarot Falı": "Tarot Açılımı Yap",
+        "Burç Yorumu": "Burç Yorumu Al"
+      };
+      runBtn.textContent = btnMap[val] || "Falı Yorumla";
+    }
   }
 
   var ftEl = document.getElementById("fortune-type");
@@ -2524,7 +2571,7 @@
     }
     if (act === "traffic") {
       e.stopImmediatePropagation();
-      var sbT = document.getElementById("bw-sidebar"); if (sbT) sbN && sbN.classList.add("collapsed"); if (sbT) sbT.classList.add("collapsed");
+      var sbT = document.getElementById("bw-sidebar"); if (sbT) sbT.classList.add("collapsed");
       sendPrompt("Adana yol çalışması ve trafik durumu nasıl?");
       return;
     }
@@ -2606,7 +2653,11 @@
           var parsed = JSON.parse(init.body);
           var ft = document.getElementById("fortune-type");
           var zod = document.getElementById("nexus-zodiac-select");
-          if (ft && ft.value) parsed.fortuneType = ft.value;
+          if (ft && ft.value) {
+            parsed.fortuneType = ft.value;
+            var fkMap = { "El Falı": "palm", "Kahve Falı": "coffee", "Tarot Falı": "tarot", "Burç Yorumu": "zodiac" };
+            parsed.fortuneKey = fkMap[ft.value] || "palm";
+          }
           if (zod && zod.style.display !== "none" && zod.value) parsed.zodiacSign = zod.value;
           if (parsed.fortuneType === "Burç Yorumu" && parsed.zodiacSign && typeof parsed.query === "string") {
             if (parsed.query.indexOf(parsed.zodiacSign) === -1) {
