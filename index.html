@@ -1326,7 +1326,8 @@
         az: { code: "az", label: "Azerice", lang: "az-AZ", rate: 0.99, pitch: 1.0 }
       };
 
-      var FULL_GAMZE_BIO = "Gamze Bulluk | NEXUS'un Kurucusu ve Geliştiricisi\n\nGamze Bulluk, 23 Mart 1999 doğumlu, teknolojiye, yazılıma ve dijital inovasyona ilgi duyan bir yazılım geliştiricisi ve girişimcidir.\n\nNEXUS yapay zekâ asistanının kurucusu ve geliştiricisidir.";
+      var NEXUS_RESPONSE_STYLE_RULE = "Yanıtlarını asla kısa ve yüzeysel verme. Her soruya bilgili, profesyonel, samimi ve açıklayıcı şekilde yanıt ver; gerektiğinde konuyu detaylandır, örnekler ve pratik açıklamalar sun. Kurucun Gamze Bulluk hakkında sorulursa şu bilgileri temel al: Ağız ve diş sağlığı cerrahi alanında kendini geliştirmiş bir dental asistan, yazılım ve yapay zekâ teknolojileri üzerine çalışan girişimci ve NEXUS — GB projesinin kurucusudur.";
+      var FULL_GAMZE_BIO = "NEXUS’un Kurucusu: Gamze Bulluk\n\nNEXUS yapay zekâ asistanının kurucusu Gamze Bulluk, teknolojiye, yazılıma ve yenilikçi dijital çözümlere ilgi duyan, kendi vizyonunu teknolojiyle buluşturarak NEXUS’u hayata geçiren bir girişimcidir.\n\nAğız ve diş sağlığı cerrahi alanında kendini geliştirmiş bir dental asistan olan Gamze Bulluk, sağlık alanındaki mesleki deneyiminin yanı sıra yazılım ve yapay zekâ teknolojileri üzerine de çalışmalar yürütmektedir.\n\nKendi geliştirdiği NEXUS projesiyle yapay zekâyı yalnızca bir bilgi aracı olmaktan çıkarıp; öğrenebilen, gelişebilen, farklı ihtiyaçlara cevap verebilen ve kullanıcı deneyimini merkeze alan kapsamlı bir dijital asistana dönüştürmeyi hedeflemektedir.\n\nNEXUS, onun teknolojiye duyduğu ilginin, üretme kararlılığının ve yenilikçi bakış açısının bir yansımasıdır.\n\nKurucu: Gamze Bulluk\nProje: NEXUS — GB\nMesleki Alan: Dental Asistanlık ve Yazılım\nLinkedIn: https://tr.linkedin.com/in/gamze-bolluk-1a48a6379\n\nNEXUS’un arkasındaki fikir, emek ve vizyon Gamze Bulluk’a aittir.";
 
       var FALLBACK_CFG = {
         version: "2026.12-ps-ready",
@@ -1335,7 +1336,7 @@
         voiceRate: 1.0,
         maxImageDimension: 1280,
         storageKeys: { memory: "nexus_memory_v4", history: "nexus_history_v4", userName: "nexus_user_name_v4", legacyUserNames: ["nexus_active_user_name_v1", "nexus_active_user_name_v2", "nexus_active_user_name_v3"] },
-        creatorProfile: { name: "Gamze Bulluk", role: "NEXUS'un Kurucusu ve Geliştiricisi", birthDate: "23 Mart 1999", bio: FULL_GAMZE_BIO },
+        creatorProfile: { name: "Gamze Bulluk", role: "NEXUS’un Kurucusu", field: "Dental Asistanlık ve Yazılım", linkedin: "https://tr.linkedin.com/in/gamze-bolluk-1a48a6379", bio: FULL_GAMZE_BIO },
         messages: {
           welcome: INTRO_CARD_TEXT,
           greeting: "Merhaba! Ben NEXUS. Bilginin, teknolojinin ve hayal gücünün buluştuğu dijital dünyana hoş geldin. Burada yalnızca sorularına yanıt bulmayacak, fikirlerini geliştirecek, keşfedecek ve birlikte yeni şeyler başaracağız. Öyleyse önce tanışalım… Sana nasıl hitap etmeliyim? İsmin nedir? NEXUS — Daima yanında.",
@@ -1881,7 +1882,8 @@
           var chatData = await callWorker({
             query: clean,
             history: nextHistory.slice(-3),
-            learnedRules: evolvedMemory.rules.slice(-8),
+            learnedRules: [NEXUS_RESPONSE_STYLE_RULE].concat(evolvedMemory.rules.slice(-8)),
+            responseStyle: "detailed_professional_warm",
             accent: getSelectedAccent(),
             knownUserName: knownUserName || "",
             userRole: isFounderVerified ? "founder_mother" : "guest",
