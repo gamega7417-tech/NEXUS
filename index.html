@@ -187,7 +187,6 @@
     @keyframes nexus-core { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
     @keyframes nexus-fade { to { opacity: 1; } }
 
-    /* Tam Kapanabilir / Overlay Menuler (Sayfada Bos Yer Kaplamaz) */
     .bw-shell { flex: 1; display: flex; min-height: 0; width: 100%; background: transparent; position: relative; z-index: 2; }
     .bw-rail { width: 52px; flex-shrink: 0; background: rgba(17, 18, 24, 0.92); border-right: 1px solid #232530; display: flex; flex-direction: column; align-items: center; padding: 10px 6px; gap: 6px; position: relative; z-index: 30; }
     .bw-rail-toggle { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #2a2d3a; background: #181a23; color: #e4e4e7; cursor: pointer; display: grid; place-items: center; font-size: 15px; }
@@ -263,8 +262,6 @@
     .memory-drawer.active { display: flex !important; flex-direction: column; align-items: flex-start; gap: 8px; }
     .palm-drawer, .ps-panel, .accent-drawer, .memory-drawer { position: relative; z-index: 25; }
 
-
-    /* Profesyonel Kirmizi Neon & Lazer Efektleri */
     .nexus-emblem {
       border-color: rgba(239, 68, 68, 0.85) !important;
       box-shadow: 0 0 18px rgba(239, 68, 68, 0.55), inset 0 0 10px rgba(239, 68, 68, 0.25) !important;
@@ -320,7 +317,6 @@
       box-shadow: 0 0 12px rgba(239, 68, 68, 0.72) !important;
     }
 
-    /* NEXUS v5 — Profesyonel Kırmızı Işık & Mikro-Etkileşimler */
     .composer {
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
       transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
@@ -350,44 +346,21 @@
       background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.9), rgba(255, 255, 255, 0.92), rgba(239, 68, 68, 0.9), transparent);
       opacity: 0.85;
     }
-    .msg.bot {
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
-    }
-    .msg.user {
-      box-shadow: 0 6px 22px rgba(239, 68, 68, 0.28);
-    }
-    .quick-chip {
-      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
-    }
-    .quick-chip:hover {
-      transform: translateY(-1px);
-    }
+    .msg.bot { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32); }
+    .msg.user { box-shadow: 0 6px 22px rgba(239, 68, 68, 0.28); }
+    .quick-chip { transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease; }
+    .quick-chip:hover { transform: translateY(-1px); }
     .bw-rail-btn.active {
       background: rgba(239, 68, 68, 0.18) !important;
       border-color: rgba(239, 68, 68, 0.7) !important;
       box-shadow: 0 0 12px rgba(239, 68, 68, 0.28);
     }
-    .voice-modal-card.speaking .voice-core-wrap {
-      animation: nx-core-pulse 0.85s ease-in-out infinite;
-    }
-    @keyframes nx-core-pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-    }
-    body.is-working #status {
-      animation: nx-status-blink 1.2s ease-in-out infinite;
-    }
-    @keyframes nx-status-blink {
-      0%, 100% { opacity: 1; text-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
-      50% { opacity: 0.55; text-shadow: none; }
-    }
+    .voice-modal-card.speaking .voice-core-wrap { animation: nx-core-pulse 0.85s ease-in-out infinite; }
+    @keyframes nx-core-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    body.is-working #status { animation: nx-status-blink 1.2s ease-in-out infinite; }
+    @keyframes nx-status-blink { 0%, 100% { opacity: 1; text-shadow: 0 0 8px rgba(239, 68, 68, 0.6); } 50% { opacity: 0.55; text-shadow: none; } }
 
-    /* NEXUS v6 — Sağda Menü Açma, Solda Tam Aktif Menü, Kırmızı Neon N */
-    .bw-rail {
-      width: 54px;
-      background: rgba(11, 11, 16, 0.96);
-      border-right: 1px solid rgba(239, 68, 68, 0.32);
-    }
+    .bw-rail { width: 54px; background: rgba(11, 11, 16, 0.96); border-right: 1px solid rgba(239, 68, 68, 0.32); }
     .bw-sidebar {
       left: 0 !important;
       top: 60px !important;
@@ -396,40 +369,14 @@
       border-right: 1px solid rgba(239, 68, 68, 0.55) !important;
       box-shadow: 18px 0 48px rgba(0, 0, 0, 0.78), 0 0 28px rgba(239, 68, 68, 0.14) !important;
     }
-    .bw-sidebar.collapsed {
-      transform: translateX(-104%) !important;
-    }
-    .bw-nav-item {
-      border: 1px solid rgba(255, 255, 255, 0.04) !important;
-      background: rgba(20, 20, 28, 0.72) !important;
-      transition: all 0.16s ease;
-    }
-    .bw-nav-item:hover, .bw-nav-item.active {
-      border-color: rgba(239, 68, 68, 0.75) !important;
-      background: rgba(239, 68, 68, 0.16) !important;
-      box-shadow: 0 0 14px rgba(239, 68, 68, 0.22);
-    }
-    .bw-chat-row.active {
-      background: rgba(239, 68, 68, 0.18) !important;
-      border-color: rgba(239, 68, 68, 0.7) !important;
-    }
-    #bw-rail-toggle {
-      border-color: rgba(239, 68, 68, 0.65) !important;
-      background: rgba(239, 68, 68, 0.14) !important;
-      font-weight: 800 !important;
-    }
-    #bw-rail-toggle[aria-expanded="true"] {
-      background: #ef4444 !important;
-      color: #fff !important;
-    }
-    .voice-modal-card .nexus-emblem.lg {
-      width: 124px;
-      height: 124px;
-      border-radius: 28px;
-      box-shadow: 0 0 42px rgba(239, 68, 68, 0.75), inset 0 0 14px rgba(239, 68, 68, 0.35) !important;
-    }
+    .bw-sidebar.collapsed { transform: translateX(-104%) !important; }
+    .bw-nav-item { border: 1px solid rgba(255, 255, 255, 0.04) !important; background: rgba(20, 20, 28, 0.72) !important; transition: all 0.16s ease; }
+    .bw-nav-item:hover, .bw-nav-item.active { border-color: rgba(239, 68, 68, 0.75) !important; background: rgba(239, 68, 68, 0.16) !important; box-shadow: 0 0 14px rgba(239, 68, 68, 0.22); }
+    .bw-chat-row.active { background: rgba(239, 68, 68, 0.18) !important; border-color: rgba(239, 68, 68, 0.7) !important; }
+    #bw-rail-toggle { border-color: rgba(239, 68, 68, 0.65) !important; background: rgba(239, 68, 68, 0.14) !important; font-weight: 800 !important; }
+    #bw-rail-toggle[aria-expanded="true"] { background: #ef4444 !important; color: #fff !important; }
+    .voice-modal-card .nexus-emblem.lg { width: 124px; height: 124px; border-radius: 28px; box-shadow: 0 0 42px rgba(239, 68, 68, 0.75), inset 0 0 14px rgba(239, 68, 68, 0.35) !important; }
 
-    /* NEXUS v7 — Orantılı Sesli Sohbet Animasyonu & Tam Kapsamlı Menü */
     .voice-modal-card {
       max-width: 400px !important;
       padding: 24px 22px 22px !important;
@@ -446,18 +393,12 @@
     .voice-orbit.inner { inset: 22px !important; border-width: 1.5px !important; animation-duration: 10s !important; }
     .voice-pulse-ring { inset: 26px !important; border-width: 1.5px !important; }
     .voice-pulse-ring.outer { inset: 14px !important; border-width: 1px !important; }
-    .voice-modal-card .nexus-emblem.lg {
-      width: 104px !important;
-      height: 104px !important;
-      border-radius: 24px !important;
-      box-shadow: 0 0 24px rgba(239, 68, 68, 0.45) !important;
-    }
+    .voice-modal-card .nexus-emblem.lg { width: 104px !important; height: 104px !important; border-radius: 24px !important; box-shadow: 0 0 24px rgba(239, 68, 68, 0.45) !important; }
     .voice-wave-bars { height: 28px !important; gap: 5px !important; }
     .voice-wave-bar { width: 3.5px !important; border-radius: 999px !important; }
     @keyframes wave-dance { 0%, 100% { height: 6px; } 50% { height: 26px; } }
     @keyframes wave-idle { 0%, 100% { height: 5px; } 50% { height: 13px; } }
 
-    /* Menü Arama Kutusu & Düzenli Gruplar */
     .bw-menu-search {
       width: 100%;
       padding: 8px 10px;
@@ -469,21 +410,9 @@
       margin-bottom: 4px;
     }
     .bw-menu-search:focus { outline: none; border-color: #ef4444; }
-    .bw-sidebar {
-      width: 304px !important;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(239,68,68,0.45) transparent;
-    }
-  
-    /* NEXUS v8.2 — Sol Sabit/Acilir Menu, Animasyonlu N, Zengin Icerik, Bozulmayan Gorsel */
-    .bw-rail {
-      position: relative;
-      z-index: 40;
-      width: 56px !important;
-      flex-shrink: 0 !important;
-      background: rgba(11, 11, 16, 0.98) !important;
-      border-right: 1px solid rgba(239, 68, 68, 0.42) !important;
-    }
+    .bw-sidebar { width: 304px !important; scrollbar-width: thin; scrollbar-color: rgba(239,68,68,0.45) transparent; }
+
+    .bw-rail { position: relative; z-index: 40; width: 56px !important; flex-shrink: 0 !important; background: rgba(11, 11, 16, 0.98) !important; border-right: 1px solid rgba(239, 68, 68, 0.42) !important; }
     .bw-sidebar {
       position: fixed !important;
       left: 56px !important;
@@ -498,51 +427,15 @@
       box-shadow: 18px 0 48px rgba(0, 0, 0, 0.82) !important;
       transform: translateX(0) !important;
     }
-    .bw-sidebar.collapsed {
-      transform: translateX(-115%) !important;
-      opacity: 0 !important;
-      visibility: hidden !important;
-      pointer-events: none !important;
-    }
-    .bw-main {
-      margin-left: 0 !important;
-      margin-right: 0 !important;
-      width: 100% !important;
-    }
-    /* Sesli Sohbet Animasyonlu N */
-    .voice-modal-card .nexus-core-wrap {
-      display: grid;
-      place-items: center;
-      border-radius: 28px;
-      animation: nx-voice-n-float 2.4s ease-in-out infinite;
-    }
-    .voice-modal-card.speaking .nexus-core-wrap {
-      animation: nx-voice-n-speak 0.55s ease-in-out infinite;
-    }
-    .voice-modal-card.speaking .nexus-emblem.lg {
-      box-shadow: 0 0 54px rgba(239, 68, 68, 0.98), 0 0 22px rgba(239, 68, 68, 0.85) !important;
-      border-color: #ef4444 !important;
-    }
-    @keyframes nx-voice-n-float {
-      0%, 100% { transform: scale(1) translateY(0); }
-      50% { transform: scale(1.04) translateY(-3px); }
-    }
-    @keyframes nx-voice-n-speak {
-      0%, 100% { transform: scale(1.03); }
-      50% { transform: scale(1.13); }
-    }
-    /* Gorsel bozulma onleme */
-    img.msg-thumb, .chip img, .palm-preview-img {
-      image-orientation: from-image;
-      max-width: 100%;
-    }
-    .msg-thumb {
-      width: auto;
-      height: auto;
-      max-height: 360px;
-      object-fit: contain;
-      background: #09090d;
-    }
+    .bw-sidebar.collapsed { transform: translateX(-115%) !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+    .bw-main { margin-left: 0 !important; margin-right: 0 !important; width: 100% !important; }
+    .voice-modal-card .nexus-core-wrap { display: grid; place-items: center; border-radius: 28px; animation: nx-voice-n-float 2.4s ease-in-out infinite; }
+    .voice-modal-card.speaking .nexus-core-wrap { animation: nx-voice-n-speak 0.55s ease-in-out infinite; }
+    .voice-modal-card.speaking .nexus-emblem.lg { box-shadow: 0 0 54px rgba(239, 68, 68, 0.98), 0 0 22px rgba(239, 68, 68, 0.85) !important; border-color: #ef4444 !important; }
+    @keyframes nx-voice-n-float { 0%, 100% { transform: scale(1) translateY(0); } 50% { transform: scale(1.04) translateY(-3px); } }
+    @keyframes nx-voice-n-speak { 0%, 100% { transform: scale(1.03); } 50% { transform: scale(1.13); } }
+    img.msg-thumb, .chip img, .palm-preview-img { image-orientation: from-image; max-width: 100%; }
+    .msg-thumb { width: auto; height: auto; max-height: 360px; object-fit: contain; background: #09090d; }
     .nexus-splash {
       position: fixed !important;
       inset: 0 !important;
@@ -555,12 +448,7 @@
       transition: opacity 0.45s ease, visibility 0.45s ease !important;
       pointer-events: none !important;
     }
-    .nexus-splash.done {
-      opacity: 0 !important;
-      visibility: hidden !important;
-      pointer-events: none !important;
-      display: none !important;
-    }
+    .nexus-splash.done { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; display: none !important; }
     .nexus-bg-watermark {
       position: fixed;
       inset: 0;
@@ -577,12 +465,7 @@
       user-select: none;
       white-space: nowrap;
     }
-
   </style>
-
-
-
-
 </head>
 <body>
   <div class="nexus-circuit-bg" aria-hidden="true"></div>
@@ -606,20 +489,19 @@
       <span class="nexus-emblem" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGrad_2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlow_2" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.65)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGrad_2)" filter="url(#nxGlow_2)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#ef4444" stroke-width="2.2" opacity="0.85"/></svg></span>
       <div>
         <div>NEXUS</div>
-        <div id="build-label" class="brand-sub">GB • 2026.12-v8.22-walker-safe</div>
+        <div id="build-label" class="brand-sub">GB • 2026.12-v8.23-walker-safe</div>
       </div>
     </div>
     <div class="header-actions">
       <button id="open-voice-call-btn" class="voice-cta" type="button">Sesli Sohbet</button>
       <button id="clear-btn" class="ghost" type="button">Temizle</button>
       <span id="status">Hazır</span>
-      </div>
+    </div>
   </header>
 
   <div class="bw-shell">
     <!-- Sol Dar Ray (Sadece Hizli Ikonlar) -->
     <nav class="bw-rail" aria-label="Hızlı Menü">
-      
       <button class="bw-rail-btn active" type="button" data-bw-nav="chats" data-tip="Sohbet">💬</button>
       <button class="bw-rail-btn" type="button" data-bw-nav="search" data-tip="Ara">🔍</button>
       <button class="bw-rail-btn" type="button" data-bw-nav="palm" data-tip="El Falı">🖐️</button>
@@ -628,7 +510,7 @@
       <button class="bw-rail-btn" type="button" data-bw-nav="accent" data-tip="Aksan">🌐</button>
     </nav>
 
-    <!-- Acilir/Kapanir Menu (Varsayilan Kapali - Yer Kaplamaz) -->
+    <!-- Acilir/Kapanir Menu -->
     <aside id="bw-sidebar" class="bw-sidebar" aria-label="Sohbet Menüsü">
       <div class="bw-sb-top">
         <div class="bw-sb-brand">
@@ -642,109 +524,46 @@
       </div>
       <input id="bw-menu-filter" class="bw-menu-search" type="search" placeholder="Menüde ara (stüdyo, hafıza, fal...)" autocomplete="off" />
 
-      <button class="bw-nav-item active" type="button" data-bw-nav="chats">
-        <span class="bw-nav-left"><span>💬</span><span>Sohbet</span></span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="search">
-        <span class="bw-nav-left"><span>🔍</span><span>Ara</span></span>
-        <span class="bw-kbd">⌘F</span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="voice">
-        <span class="bw-nav-left"><span>🎙️</span><span>Sesli Sohbet</span></span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="accent">
-        <span class="bw-nav-left"><span>🌐</span><span>Aksan Seç</span></span>
-      </button>
+      <button class="bw-nav-item active" type="button" data-bw-nav="chats"><span class="bw-nav-left"><span>💬</span><span>Sohbet</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="search"><span class="bw-nav-left"><span>🔍</span><span>Ara</span></span><span class="bw-kbd">⌘F</span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="voice"><span class="bw-nav-left"><span>🎙️</span><span>Sesli Sohbet</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="accent"><span class="bw-nav-left"><span>🌐</span><span>Aksan Seç</span></span></button>
       <div class="bw-sec-title" style="cursor:default;"><span> Fal &amp; Rehber Seçenekleri</span></div>
-      <button class="bw-nav-item" type="button" data-bw-nav="palm">
-        <span class="bw-nav-left"><span>🖐️</span><span>El Falı</span></span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="coffee-fortune">
-        <span class="bw-nav-left"><span>☕</span><span>Kahve Falı</span></span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="tarot-fortune">
-        <span class="bw-nav-left"><span>🃏</span><span>Tarot Falı</span></span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="horoscope-fortune">
-        <span class="bw-nav-left"><span>✨</span><span>Burç Yorumu</span></span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="studio">
-        <span class="bw-nav-left"><span>🎨</span><span>Stüdyo</span></span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="memory">
-        <span class="bw-nav-left"><span>🧠</span><span>Hafıza</span></span>
-      </button>
-      <button id="voice-btn" class="bw-nav-item" type="button">
-        <span class="bw-nav-left"><span>🔊</span><span id="voice-btn-label">Ses: Açık</span></span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="navigation"><span class="bw-nav-left"><span>🧭</span><span>Navigasyon</span></span></button><button class="bw-nav-item" type="button" data-bw-nav="traffic"><span class="bw-nav-left"><span>🚦</span><span>Yol &amp; Trafik</span></span></button><button class="bw-nav-item" type="button" data-bw-nav="news"><span class="bw-nav-left"><span>📰</span><span>Güncel Haberler</span></span></button><button class="bw-nav-item" type="button" data-bw-nav="clothing-tryon"><span class="bw-nav-left"><span>🧥</span><span>Kıyafet Giydir</span></span></button>
-      <button class="bw-nav-item" type="button" data-bw-nav="clothing">
-        <span class="bw-nav-left"><span>👗</span><span>Kıyafet Referansı</span></span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="export-mem">
-        <span class="bw-nav-left"><span>💾</span><span>Hafıza Yedekle</span></span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="import-mem">
-        <span class="bw-nav-left"><span>📂</span><span>Hafıza Yükle</span></span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="attach-main">
-        <span class="bw-nav-left"><span>🖼️</span><span>Görsel Ekle</span></span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="toggle-300">
-        <span class="bw-nav-left"><span>📐</span><span>300x250 Bandı</span></span>
-      </button>
+      <button class="bw-nav-item" type="button" data-bw-nav="palm"><span class="bw-nav-left"><span>🖐️</span><span>El Falı</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="coffee-fortune"><span class="bw-nav-left"><span>☕</span><span>Kahve Falı</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="tarot-fortune"><span class="bw-nav-left"><span>🃏</span><span>Tarot Falı</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="horoscope-fortune"><span class="bw-nav-left"><span>✨</span><span>Burç Yorumu</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="studio"><span class="bw-nav-left"><span>🎨</span><span>Stüdyo</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="memory"><span class="bw-nav-left"><span>🧠</span><span>Hafıza</span></span></button>
+      <button id="voice-btn" class="bw-nav-item" type="button"><span class="bw-nav-left"><span>🔊</span><span id="voice-btn-label">Ses: Açık</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="navigation"><span class="bw-nav-left"><span>🧭</span><span>Navigasyon</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="traffic"><span class="bw-nav-left"><span>🚦</span><span>Yol &amp; Trafik</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="news"><span class="bw-nav-left"><span>📰</span><span>Güncel Haberler</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="clothing-tryon"><span class="bw-nav-left"><span>🧥</span><span>Kıyafet Giydir</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="clothing"><span class="bw-nav-left"><span>👗</span><span>Kıyafet Referansı</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="export-mem"><span class="bw-nav-left"><span>💾</span><span>Hafıza Yedekle</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="import-mem"><span class="bw-nav-left"><span>📂</span><span>Hafıza Yükle</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="attach-main"><span class="bw-nav-left"><span>🖼️</span><span>Görsel Ekle</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="toggle-300"><span class="bw-nav-left"><span>📐</span><span>300x250 Bandı</span></span></button>
       <div class="bw-sec-title" style="cursor:default;"><span> Ek Araçlar</span></div>
-      <button class="bw-nav-item" type="button" data-bw-nav="quick-retouch">
-        <span class="bw-nav-left"><span>✨</span><span>Doğal Rötuş</span></span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="quick-studio-light">
-        <span class="bw-nav-left"><span>💡</span><span>Stüdyo Işığı</span></span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="founder-bio">
-        <span class="bw-nav-left"><span>👑</span><span>Kurucu Bilgisi</span></span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="clear-chat">
-        <span class="bw-nav-left"><span>🗑️</span><span>Sohbeti Temizle</span></span>
-      </button>
-      <a class="bw-nav-item" href="https://gamega7417-tech.github.io/NEXUS/" target="_blank" rel="noopener noreferrer">
-        <span class="bw-nav-left"><span>🔗</span><span>NEXUS GitHub Pages</span></span>
-      </a>
-      <a class="bw-nav-item" href="https://tr.linkedin.com/in/gamze-bolluk-1a48a6379" target="_blank" rel="noopener noreferrer">
-        <span class="bw-nav-left"><span>💼</span><span>LinkedIn</span></span>
-      </a>
+      <button class="bw-nav-item" type="button" data-bw-nav="quick-retouch"><span class="bw-nav-left"><span>✨</span><span>Doğal Rötuş</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="quick-studio-light"><span class="bw-nav-left"><span>💡</span><span>Stüdyo Işığı</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="founder-bio"><span class="bw-nav-left"><span>👑</span><span>Kurucu Bilgisi</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="clear-chat"><span class="bw-nav-left"><span>🗑️</span><span>Sohbeti Temizle</span></span></button>
+      <a class="bw-nav-item" href="https://gamega7417-tech.github.io/NEXUS/" target="_blank" rel="noopener noreferrer"><span class="bw-nav-left"><span>🔗</span><span>NEXUS GitHub Pages</span></span></a>
+      <a class="bw-nav-item" href="https://tr.linkedin.com/in/gamze-bolluk-1a48a6379" target="_blank" rel="noopener noreferrer"><span class="bw-nav-left"><span>💼</span><span>LinkedIn</span></span></a>
 
-      
       <div class="bw-sec-title" style="cursor:default;"><span> Hızlı Eylemler</span></div>
-      <button class="bw-nav-item" type="button" data-bw-nav="accent">
-        <span class="bw-nav-left"><span>🗣️</span><span>Aksan &amp; Dil Ayarı</span></span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="memory">
-        <span class="bw-nav-left"><span>📌</span><span>Hafıza &amp; Kurallar</span></span>
-      </button>
-      <button class="bw-nav-item" type="button" data-bw-nav="studio">
-        <span class="bw-nav-left"><span>🎛️</span><span>Görsel Stüdyosu (PS)</span></span>
-      </button>
+      <button class="bw-nav-item" type="button" data-bw-nav="accent"><span class="bw-nav-left"><span>🗣️</span><span>Aksan &amp; Dil Ayarı</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="memory"><span class="bw-nav-left"><span>📌</span><span>Hafıza &amp; Kurallar</span></span></button>
+      <button class="bw-nav-item" type="button" data-bw-nav="studio"><span class="bw-nav-left"><span>🎛️</span><span>Görsel Stüdyosu (PS)</span></span></button>
 
-      <div id="bw-chatlist-toggle" class="bw-sec-title">
-        <span>▾ Sohbet Listesi</span>
-      </div>
+      <div id="bw-chatlist-toggle" class="bw-sec-title"><span>▾ Sohbet Listesi</span></div>
       <div id="bw-chatlist-items">
-        <button class="bw-chat-row active" type="button" data-bw-chat="Welcome">
-          <span class="bw-chat-left"><span class="bw-dot" style="background:#9ca3af;"></span><span>Welcome</span></span>
-          <span class="bw-badge">48</span>
-        </button>
-        <button class="bw-chat-row" type="button" data-bw-chat="UI8 Production">
-          <span class="bw-chat-left"><span class="bw-dot" style="background:#dc2626;"></span><span>UI8 Production</span></span>
-          <span class="bw-badge">16</span>
-        </button>
-        <button class="bw-chat-row" type="button" data-bw-chat="Favorites">
-          <span class="bw-chat-left"><span class="bw-dot" style="background:#2563eb;"></span><span>Favorites</span></span>
-          <span class="bw-badge">8</span>
-        </button>
-        <button class="bw-chat-row" type="button" data-bw-chat="Archived">
-          <span class="bw-chat-left"><span class="bw-dot" style="background:#ea580c;"></span><span>Archived</span></span>
-          <span class="bw-badge">128</span>
-        </button>
+        <button class="bw-chat-row active" type="button" data-bw-chat="Welcome"><span class="bw-chat-left"><span class="bw-dot" style="background:#9ca3af;"></span><span>Welcome</span></span><span class="bw-badge">48</span></button>
+        <button class="bw-chat-row" type="button" data-bw-chat="UI8 Production"><span class="bw-chat-left"><span class="bw-dot" style="background:#dc2626;"></span><span>UI8 Production</span></span><span class="bw-badge">16</span></button>
+        <button class="bw-chat-row" type="button" data-bw-chat="Favorites"><span class="bw-chat-left"><span class="bw-dot" style="background:#2563eb;"></span><span>Favorites</span></span><span class="bw-badge">8</span></button>
+        <button class="bw-chat-row" type="button" data-bw-chat="Archived"><span class="bw-chat-left"><span class="bw-dot" style="background:#ea580c;"></span><span>Archived</span></span><span class="bw-badge">128</span></button>
       </div>
     </aside>
 
@@ -948,7 +767,7 @@
     </div>
   </div>
 
-  <!-- Reklam Montaj Scripti (Worker /ads-config + İzole Iframe + Social Bar) -->
+  <!-- Reklam Montaj Scripti (Worker /ads-config + İzole Sandbox Iframe + İzole Social Bar) -->
   <script>
     (function () {
       var WORKER_ADS_URL = "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev/ads-config";
@@ -999,6 +818,9 @@
         iframe.height = String(h);
         iframe.scrolling = "no";
         iframe.frameBorder = "0";
+        // Yurtdısında üst sayfayı reklama yönlendirmeyi engelle (allow-top-navigation YOK)
+        iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+        iframe.setAttribute("referrerpolicy", "no-referrer");
         iframe.setAttribute("data-ad-unit", cfg.name || "");
         iframe.setAttribute("data-ad-id", cfg.unitId || "");
         iframe.style.border = "0";
@@ -1024,14 +846,21 @@
 
       function mountSocialBar(sb) {
         if (!sb || !sb.scriptSrc || document.getElementById("nexus-ad-social-bar")) return;
-        var s = document.createElement("script");
-        s.id = "nexus-ad-social-bar";
-        s.async = true;
-        s.setAttribute("data-cfasync", "false");
-        s.setAttribute("data-ad-unit", sb.name || "SocialBar_1");
-        s.setAttribute("data-ad-id", sb.unitId || "32878092");
-        s.src = sb.scriptSrc;
-        document.body.appendChild(s);
+        // SocialBar_1 ana sayfayı yurtdışında yönlendirmesin diye sandbox iframe içine izole edilir
+        var frame = document.createElement("iframe");
+        frame.id = "nexus-ad-social-bar";
+        frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+        frame.setAttribute("referrerpolicy", "no-referrer");
+        frame.setAttribute("data-ad-unit", sb.name || "SocialBar_1");
+        frame.setAttribute("data-ad-id", sb.unitId || "32878092");
+        frame.style.cssText = "position:fixed;bottom:0;right:0;width:1px;height:1px;border:0;opacity:0.01;pointer-events:auto;z-index:1;";
+        var html = "<!doctype html><html><head><meta charset='utf-8'></head><body>" +
+          "<script async data-cfasync='false' src='" + sb.scriptSrc + "'></" + "script></body></html>";
+        document.body.appendChild(frame);
+        try {
+          var idoc = frame.contentWindow && frame.contentWindow.document;
+          if (idoc) { idoc.open(); idoc.write(html); idoc.close(); }
+        } catch (_) {}
       }
 
       function applyAdsConfig(ads) {
@@ -1075,29 +904,30 @@
       }
     })();
   </script>
-<style id="nexus-left-menu-fix">
-  .bw-rail { position: fixed !important; top: 60px !important; left: 0 !important; right: auto !important; bottom: 0 !important; width: 56px !important; z-index: 9994 !important; display: flex !important; flex-direction: column !important; }
-  #bw-sidebar, .bw-sidebar { position: fixed !important; top: 60px !important; left: 56px !important; right: auto !important; bottom: 0 !important; width: 312px !important; max-width: calc(100vw - 56px) !important; z-index: 9998 !important; background: #0b0b12 !important; border-right: 2px solid #ef4444 !important; }
-  #bw-sidebar.collapsed, .bw-sidebar.collapsed { transform: translateX(-120%) !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
-  #bw-sidebar:not(.collapsed), .bw-sidebar:not(.collapsed) { transform: translateX(0) !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; }
-  .bw-main { margin-left: 56px !important; width: calc(100% - 56px) !important; }
-  #attach-btn, #mic-btn { display: inline-flex !important; align-items: center !important; justify-content: center !important; color: #fff !important; }
-  #attach-btn svg, #mic-btn svg { width: 16px !important; height: 16px !important; display: block !important; }
-</style>
-<script id="nexus-left-menu-guard">
-(function () {
-  var ATTACH_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
-  var MIC_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>';
-  function applyGuard() {
-    var a = document.getElementById("attach-btn"); if (a) a.innerHTML = ATTACH_SVG;
-    var m = document.getElementById("mic-btn"); if (m) m.innerHTML = MIC_SVG;
-    var sb = document.getElementById("bw-sidebar"); var btn = document.getElementById("bw-left-menu-btn");
-    if (btn && sb) { btn.onclick = function () { var nextOpen = sb.classList.contains("collapsed"); sb.classList.toggle("collapsed", !nextOpen); btn.setAttribute("aria-expanded", nextOpen ? "true" : "false"); }; }
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyGuard); else applyGuard();
-  setTimeout(applyGuard, 300);
-})();
-</script>
+
+  <style id="nexus-left-menu-fix">
+    .bw-rail { position: fixed !important; top: 60px !important; left: 0 !important; right: auto !important; bottom: 0 !important; width: 56px !important; z-index: 9994 !important; display: flex !important; flex-direction: column !important; }
+    #bw-sidebar, .bw-sidebar { position: fixed !important; top: 60px !important; left: 56px !important; right: auto !important; bottom: 0 !important; width: 312px !important; max-width: calc(100vw - 56px) !important; z-index: 9998 !important; background: #0b0b12 !important; border-right: 2px solid #ef4444 !important; }
+    #bw-sidebar.collapsed, .bw-sidebar.collapsed { transform: translateX(-120%) !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+    #bw-sidebar:not(.collapsed), .bw-sidebar:not(.collapsed) { transform: translateX(0) !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; }
+    .bw-main { margin-left: 56px !important; width: calc(100% - 56px) !important; }
+    #attach-btn, #mic-btn { display: inline-flex !important; align-items: center !important; justify-content: center !important; color: #fff !important; }
+    #attach-btn svg, #mic-btn svg { width: 16px !important; height: 16px !important; display: block !important; }
+  </style>
+  <script id="nexus-left-menu-guard">
+  (function () {
+    var ATTACH_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
+    var MIC_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>';
+    function applyGuard() {
+      var a = document.getElementById("attach-btn"); if (a) a.innerHTML = ATTACH_SVG;
+      var m = document.getElementById("mic-btn"); if (m) m.innerHTML = MIC_SVG;
+      var sb = document.getElementById("bw-sidebar"); var btn = document.getElementById("bw-left-menu-btn");
+      if (btn && sb) { btn.onclick = function () { var nextOpen = sb.classList.contains("collapsed"); sb.classList.toggle("collapsed", !nextOpen); btn.setAttribute("aria-expanded", nextOpen ? "true" : "false"); }; }
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyGuard); else applyGuard();
+    setTimeout(applyGuard, 300);
+  })();
+  </script>
 
   <!-- Menu Kontrol Scripti -->
   <script>
@@ -1296,11 +1126,9 @@
   <script>
     (function () {
       var MAX_RULES = 30;
-      var MAX_BASE64_CHARS = 8000000;
       var ACCENT_STORAGE_KEY = "nexus_selected_accent_v1";
       var ACCENT_CMD_RE = /^(aksan\s*seç|aksan\s*değiştir|aksan\s*degistir|dil\s*seç|accent)[!.?]*$/i;
       var PALM_CMD_RE = /^(el\s*fal[ıi]|fal[ıi]\s*bak|elime\s*bak|palm(\s*reading)?)[!.?]*$/i;
-      var CLOTHING_CMD_RE = /(kıyafet|elbise|tişört|t-shirt|ceket|takım|pantolon|etek|mont|hırka|kazak|giydir|kombin|kıyafetini\s*değiştir)/i;
 
       var INTRO_CARD_TEXT =
         "NEXUS — GB\n\nBir zekâdan çok daha fazlası…\nSürekli gelişen, öğrenen ve sınırlarını yeniden tanımlayan dijital bir yol arkadaşı.\n\nBilginin gücü, teknolojinin geleceği ve yeniliğin ruhu burada buluşuyor.\n\nBen NEXUS.\nSorularına yanıt vermek, fikirlerini geliştirmek ve hayallerini gerçeğe dönüştürmek için buradayım.\n\nHer gün daha ileri, her zaman seninle.\n\nNEXUS DAİMA YANINDA.\n— GB";
@@ -1326,11 +1154,13 @@
         az: { code: "az", label: "Azerice", lang: "az-AZ", rate: 0.99, pitch: 1.0 }
       };
 
-      var NEXUS_RESPONSE_STYLE_RULE = "Yanıtlarını asla kısa ve yüzeysel verme. Her soruya bilgili, profesyonel, samimi ve açıklayıcı şekilde yanıt ver; gerektiğinde konuyu detaylandır, örnekler ve pratik açıklamalar sun. Kurucun Gamze Bulluk hakkında sorulursa şu bilgileri temel al: Ağız ve diş sağlığı cerrahi alanında kendini geliştirmiş bir dental asistan, yazılım ve yapay zekâ teknolojileri üzerine çalışan girişimci ve NEXUS — GB projesinin kurucusudur.";
+      // Kurucu tekrarını önleyen ve soru tipine göre uzunluk dengesi kuran sistem kuralı
+      var NEXUS_RESPONSE_STYLE_RULE = "Kimlik ve Üslup Kuralı: Kurucu bilgisini (Gamze Bulluk) her mesajda kendiliğinden tekrarlama; yalnızca 'kurucun kim', 'seni kim yaptı', 'Gamze Bulluk kimdir' veya 'Gamze Bolluk kimdir' gibi sorularda paylaş. Kullanıcı yalnızca 'Gamze' derse onun doğrudan kurucun Gamze Bulluk olduğunu varsayma; sadece tam olarak 'Gamze Bulluk' veya 'Gamze Bolluk' dediğinde kurucu olarak tanı. Basit ve net sorularda (ör: 'günde kaç saat var') doğrudan, öz ve abartısız cevap ver; bilgi içerikli sorularda ise doyurucu, mantıklı ve akıcı yaz.";
+
       var FULL_GAMZE_BIO = "NEXUS’un Kurucusu: Gamze Bulluk\n\nNEXUS yapay zekâ asistanının kurucusu Gamze Bulluk, teknolojiye, yazılıma ve yenilikçi dijital çözümlere ilgi duyan, kendi vizyonunu teknolojiyle buluşturarak NEXUS’u hayata geçiren bir girişimcidir.\n\nAğız ve diş sağlığı cerrahi alanında kendini geliştirmiş bir dental asistan olan Gamze Bulluk, sağlık alanındaki mesleki deneyiminin yanı sıra yazılım ve yapay zekâ teknolojileri üzerine de çalışmalar yürütmektedir.\n\nKendi geliştirdiği NEXUS projesiyle yapay zekâyı yalnızca bir bilgi aracı olmaktan çıkarıp; öğrenebilen, gelişebilen, farklı ihtiyaçlara cevap verebilen ve kullanıcı deneyimini merkeze alan kapsamlı bir dijital asistana dönüştürmeyi hedeflemektedir.\n\nNEXUS, onun teknolojiye duyduğu ilginin, üretme kararlılığının ve yenilikçi bakış açısının bir yansımasıdır.\n\nKurucu: Gamze Bulluk\nProje: NEXUS — GB\nMesleki Alan: Dental Asistanlık ve Yazılım\nLinkedIn: https://tr.linkedin.com/in/gamze-bolluk-1a48a6379\n\nNEXUS’un arkasındaki fikir, emek ve vizyon Gamze Bulluk’a aittir.";
 
       var FALLBACK_CFG = {
-        version: "2026.12-ps-ready",
+        version: "2026.12-v8.23-walker-safe",
         workerUrl: "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev",
         workerTimeoutMs: 45000,
         voiceRate: 1.0,
@@ -1348,20 +1178,28 @@
           greeting: /^(merhaba|selam|hey|hi|günaydın|iyi\s*akşamlar|iyi\s*günler)[!.?]*$/i,
           voiceCall: /^(sohbet\s*et|sesli\s*sohbet|konuşalım|sohbete\s*başla)$/i,
           accentSelect: ACCENT_CMD_RE,
-          whoIsGamze: /(gamze\s*(bulluk|bolluk)?\s*(kim|kimdir|ne\s*iş\s*yapar)|kurucun\s*kim)/i,
+          whoIsGamze: /(gamze\s*(bulluk|bolluk)\s*(kim|kimdir|ne\s*iş\s*yapar)|kurucun\s*kim)/i,
           missGamze: /(ben[ıi]?\s*\S*\s*(özled[ıi]n|ozled[ıi]n)|özled[ıi]n\s*m[ıi]|ozled[ıi]n\s*m[ıi]|seni\s*çok\s*özledim|seni\s*cok\s*ozledim)/i,
           loveGamze: /(gamze\s*(bulluk|bolluk)?('?u|'i|'yi)?\s*seviyor\s*musun|onu\s*seviyor\s*musun|kurucunu\s*seviyor\s*musun|anneni\s*seviyor\s*musun)/i,
           creator: /(seni\s*kim\s*(geliştirdi|yaptı|tasarladı|kurdu)|geliştiricin\s*kim|yapımcın\s*kim|kim\s*geliştirdi\s*seni)/i,
           learn: /^(şunu hatırla|bunu öğren|kural:\s*|not al:\s*|bundan sonra\s+)(.+)/i,
           showMemory: /^(öğrendiklerin|hafızan|kuralların|neleri biliyorsun|gelişimin)\??$/i
         },
-        isFounderText: function (t) { return /\bgam+ze\s*(bulluk|bolluk)\b/i.test(String(t || "")); },
+        // Sadece tam soyisimle (Gamze Bulluk / Gamze Bolluk) kurucu sayılır; tek başına "Gamze" kurucu sayılmaz
+        isFounderText: function (t) { return /\bgam+ze\s+(bulluk|bolluk)\b/i.test(String(t || "").trim()); },
         detectSelfIntro: function (t) {
           var s = String(t || "").trim();
           if (!s || /\?/.test(s)) return null;
-          if (/^(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)?gam+ze\s*(bulluk|bolluk)[!.?]*$/i.test(s)) return { isFounder: true, name: "Gamze Bulluk" };
+          // Yalnızca tam olarak Gamze Bulluk veya Gamze Bolluk derse kurucu doğrulanır
+          if (/^(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)?gam+ze\s+(bulluk|bolluk)[!.?]*$/i.test(s)) {
+            return { isFounder: true, name: "Gamze Bulluk" };
+          }
+          // Tek başına "Gamze" veya başka bir isim derse normal kullanıcı olarak karşılanır
+          if (/^(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)?gamze[!.?]*$/i.test(s)) {
+            return { isFounder: false, name: "Gamze" };
+          }
           var m = s.match(/(?:ben\s+|adım\s+|ismim\s+|benim\s+adım\s+)([a-zçğıöşü]+(?:\s+[a-zçğıöşü]+)?)/i);
-          if (m && m[1] && !/kim|ne|nasıl|burada|hazır|kurucu|anne|gamze/i.test(m[1])) {
+          if (m && m[1] && !/kim|ne|nasıl|burada|hazır|kurucu|anne/i.test(m[1])) {
             return { isFounder: false, name: m[1].trim().split(/\s+/).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }).join(" ") };
           }
           return null;
@@ -1380,6 +1218,10 @@
         storageKeys: Object.assign({}, FALLBACK_CFG.storageKeys, RAW_CFG.storageKeys || {}),
         messages: Object.assign({}, FALLBACK_CFG.messages, RAW_CFG.messages || {})
       });
+      // Kurucu doğrulama ve kendini tanıtma kurallarını güvenli sürümle kilitle
+      CFG.isFounderText = FALLBACK_CFG.isFounderText;
+      CFG.detectSelfIntro = FALLBACK_CFG.detectSelfIntro;
+      CFG.triggers.whoIsGamze = FALLBACK_CFG.triggers.whoIsGamze;
 
       var EMBLEM_SM_HTML = '<span class="nexus-emblem sm" aria-hidden="true"><svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="nxGrad_5" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient><filter id="nxGlow_5" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="120" height="120" rx="28" fill="#06060a"/><rect x="5" y="5" width="110" height="110" rx="23" fill="none" stroke="rgba(239,68,68,0.65)" stroke-width="2"/><rect x="26" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_5)" filter="url(#nxGlow_5)"/><rect x="80" y="26" width="14" height="68" rx="4" fill="url(#nxGrad_5)" filter="url(#nxGlow_5)"/><polygon points="26,26 42,26 94,94 78,94" fill="url(#nxGrad_5)" filter="url(#nxGlow_5)"/><line x1="33" y1="33" x2="87" y2="87" stroke="#ef4444" stroke-width="2.2" opacity="0.85"/></svg></span>';
 
@@ -1415,7 +1257,6 @@
       var memResetBtn = document.getElementById("mem-reset-btn");
       var memCloseBtn = document.getElementById("mem-close-btn");
       var quickChipsEl = document.getElementById("quick-chips");
-      var presetChipsEl = document.getElementById("preset-chips");
       var voiceEl = document.getElementById("voice-btn");
       var voiceBtnLabel = document.getElementById("voice-btn-label");
       var clearEl = document.getElementById("clear-btn");
@@ -1472,14 +1313,14 @@
 
       var voiceChatModeActive = false, liveCallMicEnabled = true, voiceOn = true, isBusy = false, isSpeakingNow = false;
       var evolvedMemory = loadMemory(), chatHistory = loadChatHistory(), knownUserName = loadUserName(), isFounderVerified = false;
-      var attachedMainImg = null, attachedExtraImg = null, attachedPalmImg = null, lastEditedImageDataUrl = null, lastCodeReply = "";
+      var attachedMainImg = null, attachedExtraImg = null, attachedPalmImg = null, lastEditedImageDataUrl = null;
       var psUndoStack = [], psRotateDeg = 0, psFlipX = false, psMaskEraseMode = false, psMaskDirty = false, psMaskDrawing = false;
       var psLayers = [{ id: "base", name: "Ana Görsel", opacity: 100, blendMode: "normal", note: "" }];
       var liveRec = null, micBtnActive = false, thinkingTimer = null, silenceRetryTimer = null, speakWatchdogTimer = null, speechKeepAliveTimer = null, quotaTimer = null, activeReqController = null, speakToken = 0, musicAudioEl = null;
 
       function setStatus(t) { if (statusEl) statusEl.textContent = t; }
       function setWorking(w) { if (sendEl) sendEl.disabled = Boolean(w); document.body.classList.toggle("is-working", Boolean(w)); }
-      function startThinkingTimer() { stopThinkingTimer(); thinkingTimer = setTimeout(function () { setStatus("Düşünülüyor..."); }, 3500); }
+      function startThinkingTimer() { stopThinkingTimer(); thinkingTimer = setTimeout(function () { setStatus("Düşünülüyor..."); }, 2000); }
       function stopThinkingTimer() { if (thinkingTimer) { clearTimeout(thinkingTimer); thinkingTimer = null; } }
       function setSpeakingState(speaking) {
         isSpeakingNow = Boolean(speaking);
@@ -1573,7 +1414,7 @@
         attachCopyButtons(d);
         chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight;
         if (opts.speakText !== false) speak(finalText, opts.onSpeakDone, opts.accentOverride, opts.audioDataUrl, opts.ttsChunks);
-        else if (typeof opts.onSpeakDone === "function") setTimeout(opts.onSpeakDone, 180);
+        else if (typeof opts.onSpeakDone === "function") setTimeout(opts.onSpeakDone, 100);
       }
 
       function getSelectedAccent() { try { var v = localStorage.getItem(ACCENT_STORAGE_KEY); return NEXUS_ACCENTS[v] ? v : "tr"; } catch (e) { return "tr"; } }
@@ -1607,10 +1448,11 @@
           .replace(/\s+/g, " ")
           .trim();
       }
+      // Hızlı seslendirme için daha kısa cümle parçaları (ilk ses anında çıkar)
       function splitClientSpeechText(text, maxLen) {
         var clean = stripEmojisForSpeech(text);
         if (!clean) return [];
-        var limit = maxLen || 600;
+        var limit = maxLen || 180;
         if (clean.length <= limit) return [clean];
         var parts = clean.match(/[^.!?…]+[.!?…]*|[^.!?…]+$/g) || [clean];
         var out = [], cur = "";
@@ -1629,18 +1471,20 @@
       }
       function speak(text, onDone, accentOverride, audioDataUrl, ttsChunks) {
         var token = ++speakToken; cancelSpeech(false);
-        if (!voiceOn) { if (typeof onDone === "function") setTimeout(onDone, 80); return; }
+        if (!voiceOn) { if (typeof onDone === "function") setTimeout(onDone, 40); return; }
         stopLiveRecognition();
-        function finishQueue() { if (token !== speakToken) return; clearSpeakWatchdog(); clearSpeechKeepAlive(); setSpeakingState(false); if (typeof onDone === "function") setTimeout(onDone, 100); }
-        if (audioDataUrl && typeof Audio !== "undefined") {
+        function finishQueue() { if (token !== speakToken) return; clearSpeakWatchdog(); clearSpeechKeepAlive(); setSpeakingState(false); if (typeof onDone === "function") setTimeout(onDone, 60); }
+        // Sesli sohbette gecikmeyi azaltmak için tarayıcı TTS'i doğrudan ve anında başlat
+        if (audioDataUrl && typeof Audio !== "undefined" && !voiceChatModeActive) {
           try { var aud = new Audio(audioDataUrl); musicAudioEl = aud; setSpeakingState(true); aud.onended = finishQueue; aud.onerror = function () { if (token === speakToken) speakChunks(text, ttsChunks, accentOverride, token, finishQueue); }; aud.play().catch(function () { if (token === speakToken) speakChunks(text, ttsChunks, accentOverride, token, finishQueue); }); return; } catch (e) {}
         }
         speakChunks(text, ttsChunks, accentOverride, token, finishQueue);
       }
       function speakChunks(text, ttsChunks, accentOverride, token, finishQueue) {
         if (typeof window.speechSynthesis === "undefined") { finishQueue(); return; }
-        var rawJoined = Array.isArray(ttsChunks) && ttsChunks.length ? ttsChunks.join(" ") : text;
-        var queue = splitClientSpeechText(rawJoined, 900);
+        var queue = (Array.isArray(ttsChunks) && ttsChunks.length)
+          ? ttsChunks.slice()
+          : splitClientSpeechText(text, 180);
         if (!queue.length) { finishQueue(); return; }
         var code = accentOverride || getSelectedAccent(), profile = NEXUS_ACCENTS[code] || NEXUS_ACCENTS.tr;
         setSpeakingState(true);
@@ -1657,23 +1501,23 @@
           if (!part) { nextChunk(); return; }
           var u = new SpeechSynthesisUtterance(part);
           u.lang = profile.lang;
-          u.rate = accentOverride ? profile.rate : 1.0;
+          u.rate = accentOverride ? profile.rate : 1.03;
           u.pitch = profile.pitch;
           var v = pickVoice(profile.lang);
           if (v) u.voice = v;
           clearSpeakWatchdog();
-          speakWatchdogTimer = setTimeout(function () { if (token === speakToken) nextChunk(); }, Math.max(25000, part.length * 220));
+          speakWatchdogTimer = setTimeout(function () { if (token === speakToken) nextChunk(); }, Math.max(12000, part.length * 140));
           u.onstart = function () {
             if (token === speakToken && voiceLiveStatus) voiceLiveStatus.textContent = "Konuşuyor...";
           };
           u.onend = function () {
             clearSpeakWatchdog();
-            if (token === speakToken) setTimeout(nextChunk, 40);
+            if (token === speakToken) setTimeout(nextChunk, 15);
           };
           u.onerror = function (ev) {
             clearSpeakWatchdog();
             if (ev && ev.error === "interrupted") return;
-            if (token === speakToken) setTimeout(nextChunk, 80);
+            if (token === speakToken) setTimeout(nextChunk, 40);
           };
           try {
             window.speechSynthesis.speak(u);
@@ -1682,7 +1526,7 @@
             if (token === speakToken) nextChunk();
           }
         }
-        if (token === speakToken) setTimeout(nextChunk, 60);
+        if (token === speakToken) nextChunk();
       }
 
       function normalizeRules(arr) { var seen = Object.create(null), out = []; (Array.isArray(arr) ? arr : []).forEach(function (item) { var clean = String(item || "").trim(); if (!clean) return; var k = clean.toLowerCase(); if (seen[k]) return; seen[k] = true; out.push(clean); }); return out.slice(-MAX_RULES); }
@@ -1768,7 +1612,7 @@
             if (voiceLiveStatus) voiceLiveStatus.textContent = "Algılanamadı (" + code + ")";
           }
           if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !isSpeakingNow) {
-            silenceRetryTimer = setTimeout(startLiveRecognition, 300);
+            silenceRetryTimer = setTimeout(startLiveRecognition, 250);
           }
         };
         rec.onend = function () {
@@ -1780,24 +1624,28 @@
             return;
           }
           if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !isSpeakingNow && !submitted) {
-            silenceRetryTimer = setTimeout(startLiveRecognition, 180);
+            silenceRetryTimer = setTimeout(startLiveRecognition, 120);
           }
         };
         try {
           rec.start();
         } catch (e) {
           if (voiceLiveStatus) voiceLiveStatus.textContent = "Mikrofon başlatılamadı";
-          silenceRetryTimer = setTimeout(startLiveRecognition, 900);
+          silenceRetryTimer = setTimeout(startLiveRecognition, 700);
         }
       }
-      function openVoiceCall() { window.__nexusStartVoiceSession = function(){ try{ startLiveRecognition(); }catch(_){} }; window.openVoiceCall = openVoiceCall;
+      function openVoiceCall() {
+        window.__nexusStartVoiceSession = function(){ try{ startLiveRecognition(); }catch(_){} };
+        window.openVoiceCall = openVoiceCall;
         stopMicBtnRecognition(); voiceChatModeActive = true; liveCallMicEnabled = true;
         if (voiceToggleMicBtn) voiceToggleMicBtn.textContent = "Mikrofon: Açık";
         if (voiceCallModal) voiceCallModal.classList.add("open");
         setSpeakingState(false);
         startLiveRecognition();
       }
-      function endVoiceCall() { window.__nexusEndVoiceSession = endVoiceCall; window.endVoiceCall = endVoiceCall;
+      function endVoiceCall() {
+        window.__nexusEndVoiceSession = endVoiceCall;
+        window.endVoiceCall = endVoiceCall;
         voiceChatModeActive = false; stopLiveRecognition(); cancelSpeech(true); cancelActiveRequest(); releaseLocks();
         if (voiceCallModal) voiceCallModal.classList.remove("open"); setStatus("Hazır");
       }
@@ -1848,6 +1696,7 @@
               addBotMessage(CFG.messages.founderWelcome, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
               return;
             } else if (intro.name) {
+              isFounderVerified = false;
               saveUserName(intro.name);
               if (typeof renderMemoryDrawer === "function") renderMemoryDrawer();
               addBotMessage("Memnun oldum " + intro.name + "! Bundan sonra sana isminle hitap edeceğim. Nasıl yardımcı olabilirim?", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
@@ -1871,7 +1720,7 @@
             }
           }
           if (CFG.triggers.greeting.test(clean)) {
-            var gText = isFounderVerified ? (evolvedMemory.interactions % 2 === 0 ? "Merhaba anne, kurban olurum sana! Seni görmek ne güzel." : CFG.messages.founderWelcome) : (knownUserName ? ("Merhaba " + knownUserName + "! Ben NEXUS. Bilginin, teknolojinin ve hayal gücünün buluştuğu dijital dünyana hoş geldin. Burada yalnızca sorularına yanıt bulmayacak, fikirlerini geliştirecek, keşfedecek ve birlikte yeni şeyler başaracağız. Öyleyse önce tanışalım… Sana nasıl hitap etmeliyim? İsmin nedir? NEXUS — Daima yanında.") : CFG.messages.greeting);
+            var gText = isFounderVerified ? (evolvedMemory.interactions % 2 === 0 ? "Merhaba anne, kurban olurum sana! Seni görmek ne güzel." : CFG.messages.founderWelcome) : (knownUserName ? ("Merhaba " + knownUserName + "! Ben NEXUS. Nasıl yardımcı olabilirim?") : CFG.messages.greeting);
             addBotMessage(gText, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
             return;
           }
@@ -1888,9 +1737,12 @@
             topicHint: topicHint,
             allowWebFallback: true,
             allowGeneralKnowledge: true,
+            voiceMode: Boolean(opts.fromVoiceCall || voiceChatModeActive),
+            fastSpeech: Boolean(opts.fromVoiceCall || voiceChatModeActive),
+            preferClientSpeech: Boolean(opts.fromVoiceCall || voiceChatModeActive),
             history: nextHistory.slice(-3),
             learnedRules: [NEXUS_RESPONSE_STYLE_RULE].concat(evolvedMemory.rules.slice(-8)),
-            responseStyle: "detailed_professional_warm",
+            responseStyle: "balanced_clear",
             accent: getSelectedAccent(),
             knownUserName: knownUserName || "",
             userRole: isFounderVerified ? "founder_mother" : "guest",
@@ -1900,9 +1752,9 @@
           var reply = String(chatData.reply || "").trim();
           if (!reply) {
             if (isSportsQuery) {
-              reply = "Spor soruna şu an canlı veri kaynağından doğrudan skor/haber çekilemedi; ancak takım analizi, taktik, kondisyon, kurallar veya lig değerlendirmesi istersen detaylı şekilde yanıtlayabilirim. (Not: Walker tarafında spor/haber dalının boş yanıt döndürmediğinden emin ol.)";
+              reply = "Spor soruna şu an canlı veri kaynağından doğrudan skor/haber çekilemedi; ancak takım analizi, taktik, kondisyon, kurallar veya lig değerlendirmesi istersen detaylı şekilde yanıtlayabilirim.";
             } else if (isNewsQuery) {
-              reply = "Güncel haber akışına şu an doğrudan erişilemedi; ancak konunun arka planını, etkilerini ve analizini detaylı olarak aktarabilirim. (Not: Walker tarafında haber dalı fallback kontrolü yapılmalı.)";
+              reply = "Güncel haber akışına şu an doğrudan erişilemedi; ancak konunun arka planını, etkilerini ve analizini aktarabilirim.";
             } else {
               reply = "Şu an sunucudan boş yanıt döndü; soruyu biraz daha detaylandırarak tekrar sorabilirsin.";
             }
@@ -1932,7 +1784,7 @@
         });
       }
       if (accentCloseBtn && accentDrawer) accentCloseBtn.addEventListener("click", function () { accentDrawer.classList.remove("active"); });
-      if (palmCloseBtn && palmDrawer) palmDrawer.addEventListener("click", function () { palmDrawer.classList.remove("active"); });
+      if (palmCloseBtn && palmDrawer) palmCloseBtn.addEventListener("click", function () { palmDrawer.classList.remove("active"); });
       if (psCloseBtn && psPanel) psPanel.addEventListener("click", function () { psPanel.classList.remove("active"); });
       if (memCloseBtn && memoryDrawer) memoryDrawer.addEventListener("click", function () { memoryDrawer.classList.remove("active"); });
       if (voiceEl) {
@@ -2037,7 +1889,6 @@
         });
       }
 
-      // --- HAFIZA (MEMORY) YONETIMI ---
       function renderMemoryDrawer() {
         if (memorySummary) {
           memorySummary.textContent = "Kullanıcı: " + (knownUserName || "Yok") + " | Etkileşim: " + evolvedMemory.interactions + " | Kurallar: " + evolvedMemory.rules.length + "/" + MAX_RULES;
@@ -2123,7 +1974,6 @@
         });
       }
 
-      // --- KIYAFET REFERANSI (EK GORSEL) ---
       if (pickExtraBtn && extraImgFileEl) {
         pickExtraBtn.addEventListener("click", function () { extraImgFileEl.click(); });
         extraImgFileEl.addEventListener("change", function () {
@@ -2147,7 +1997,6 @@
         });
       }
 
-      // --- EL FALI PANELI ---
       function setPalmPreview(dataUrl, label) {
         if (palmPreviewImg && dataUrl) { palmPreviewImg.src = dataUrl; palmPreviewImg.style.display = "block"; }
         if (palmFileLabel && label) palmFileLabel.textContent = label;
@@ -2185,15 +2034,10 @@
           var typeKeyMap = { "El Falı": "palm", "Kahve Falı": "coffee", "Tarot Falı": "tarot", "Burç Yorumu": "zodiac" };
           var fortuneKey = typeKeyMap[fType] || "palm";
           var promptTxt = "";
-          if (fortuneKey === "coffee") {
-            promptTxt = "Kahve Falı (" + focus + " odaklı): Fincan ve tabak sembollerini, telve izlerini ve olası mesajları detaylı yorumla (eğlence ve rehber amaçlı).";
-          } else if (fortuneKey === "tarot") {
-            promptTxt = "Tarot Falı (" + focus + " odaklı): 3 kartlık sembolik açılım yap (Geçmiş, Şimdi, Gelecek) ve rehberlik sun.";
-          } else if (fortuneKey === "zodiac") {
-            promptTxt = "Burç Yorumu (" + (zodiacSign || "Genel") + "): Güncel enerji, aşk, kariyer ve dikkat edilmesi gereken noktaları yorumla.";
-          } else {
-            promptTxt = "El Falı (" + hand + ", " + focus + " odaklı): Avuç içi çizgilerini sembolik olarak yorumla (eğlence ve rehber amaçlı).";
-          }
+          if (fortuneKey === "coffee") promptTxt = "Kahve Falı (" + focus + " odaklı): Fincan ve tabak sembollerini, telve izlerini ve olası mesajları detaylı yorumla (eğlence ve rehber amaçlı).";
+          else if (fortuneKey === "tarot") promptTxt = "Tarot Falı (" + focus + " odaklı): 3 kartlık sembolik açılım yap (Geçmiş, Şimdi, Gelecek) ve rehberlik sun.";
+          else if (fortuneKey === "zodiac") promptTxt = "Burç Yorumu (" + (zodiacSign || "Genel") + "): Güncel enerji, aşk, kariyer ve dikkat edilmesi gereken noktaları yorumla.";
+          else promptTxt = "El Falı (" + hand + ", " + focus + " odaklı): Avuç içi çizgilerini sembolik olarak yorumla (eğlence ve rehber amaçlı).";
           var imgForFortune = (fortuneKey === "palm" || fortuneKey === "coffee") ? attachedPalmImg : null;
           addUserMessage(promptTxt, imgForFortune ? [imgForFortune.dataUrl] : []);
           isBusy = true; setWorking(true); palmRunBtn.disabled = true; setStatus("Fal yorumlanıyor...");
@@ -2222,7 +2066,6 @@
         });
       }
 
-      // --- STUDYO / PHOTOSHOP PANELI ---
       function syncPsLabels() {
         if (psBrightVal && psBright) psBrightVal.textContent = psBright.value;
         if (psContrastVal && psContrast) psContrastVal.textContent = psContrast.value;
@@ -2320,7 +2163,6 @@
         });
       }
 
-      // Maske canvas çizimi
       if (psMaskCanvas) {
         var mctx = psMaskCanvas.getContext("2d");
         function getMaskPos(ev) {
@@ -2348,7 +2190,6 @@
         if (psMaskClearBtn) psMaskClearBtn.addEventListener("click", function () { if (mctx) mctx.clearRect(0, 0, psMaskCanvas.width, psMaskCanvas.height); psMaskDirty = false; setStatus("Maske temizlendi"); });
       }
 
-      
       async function renderLocalPsCanvas(srcImg) {
         return new Promise(function (resolve) {
           if (!srcImg || !srcImg.dataUrl) { resolve(srcImg); return; }
@@ -2459,291 +2300,216 @@
     })();
   </script>
 
-<script id="nexus-v9-patch">
-(function () {
-  function syncFortuneDrawer(forcedType) {
-    var ft = document.getElementById("fortune-type");
-    var titleEl = document.getElementById("palm-drawer-title");
-    var handEl = document.getElementById("palm-hand");
-    var focusEl = document.getElementById("palm-focus");
-    var pickBtn = document.getElementById("palm-pick-btn");
-    var useBtn = document.getElementById("palm-use-current-btn");
-    var previewRow = document.querySelector(".palm-preview-row");
-    var zodiacEl = document.getElementById("nexus-zodiac-select");
-    if (!ft) return;
-    if (forcedType) ft.value = forcedType;
-    var val = ft.value || "El Falı";
+  <script id="nexus-v9-patch">
+  (function () {
+    function syncFortuneDrawer(forcedType) {
+      var ft = document.getElementById("fortune-type");
+      var titleEl = document.getElementById("palm-drawer-title");
+      var handEl = document.getElementById("palm-hand");
+      var focusEl = document.getElementById("palm-focus");
+      var pickBtn = document.getElementById("palm-pick-btn");
+      var useBtn = document.getElementById("palm-use-current-btn");
+      var previewRow = document.querySelector(".palm-preview-row");
+      var zodiacEl = document.getElementById("nexus-zodiac-select");
+      if (!ft) return;
+      if (forcedType) ft.value = forcedType;
+      var val = ft.value || "El Falı";
 
-    var showHand = (val === "El Falı");
-    var showPhoto = (val === "El Falı" || val === "Kahve Falı");
-    var showFocus = (val !== "Burç Yorumu");
-    var showZodiac = (val === "Burç Yorumu");
+      var showHand = (val === "El Falı");
+      var showPhoto = (val === "El Falı" || val === "Kahve Falı");
+      var showFocus = (val !== "Burç Yorumu");
+      var showZodiac = (val === "Burç Yorumu");
 
-    if (handEl) handEl.style.display = showHand ? "" : "none";
-    if (focusEl) focusEl.style.display = showFocus ? "" : "none";
-    if (pickBtn) pickBtn.style.display = showPhoto ? "" : "none";
-    if (useBtn) useBtn.style.display = showPhoto ? "" : "none";
-    if (previewRow) previewRow.style.display = showPhoto ? "flex" : "none";
-    if (zodiacEl) zodiacEl.style.display = showZodiac ? "" : "none";
+      if (handEl) handEl.style.display = showHand ? "" : "none";
+      if (focusEl) focusEl.style.display = showFocus ? "" : "none";
+      if (pickBtn) pickBtn.style.display = showPhoto ? "" : "none";
+      if (useBtn) useBtn.style.display = showPhoto ? "" : "none";
+      if (previewRow) previewRow.style.display = showPhoto ? "flex" : "none";
+      if (zodiacEl) zodiacEl.style.display = showZodiac ? "" : "none";
 
-    if (titleEl) {
-      var titleMap = {
-        "El Falı": "NEXUS El Falı (Eğlence & Rehber Amaçlı)",
-        "Kahve Falı": "NEXUS Kahve Falı (Fincan & Sembol Yorumu)",
-        "Tarot Falı": "NEXUS Tarot Falı (Kart Açılımı)",
-        "Burç Yorumu": "NEXUS Burç Yorumu (12 Burç Rehberi)"
-      };
-      titleEl.textContent = titleMap[val] || ("NEXUS " + val);
-    }
-    var fileLabel = document.getElementById("palm-file-label");
-    var runBtn = document.getElementById("palm-run-btn");
-    if (pickBtn) {
-      pickBtn.textContent = (val === "Kahve Falı") ? "Fincan Fotoğrafı Seç" : "El Fotoğrafı Seç";
-    }
-    if (fileLabel) {
-      if (val === "Kahve Falı") {
-        fileLabel.textContent = "İsteğe bağlı fincan/tabak fotoğrafı ekle veya doğrudan sembolik kahve falı yorumu al.";
-      } else if (val === "Tarot Falı") {
-        fileLabel.textContent = "Fotoğraf gerekmez; doğrudan 3 kartlık tarot açılımı alabilirsin.";
-      } else if (val === "Burç Yorumu") {
-        fileLabel.textContent = "Burcunu seç ve doğrudan detaylı burç yorumu al.";
-      } else {
-        fileLabel.textContent = "İsteğe bağlı el içi fotoğrafı ekle veya doğrudan genel/sembolik yorum al.";
+      if (titleEl) {
+        var titleMap = {
+          "El Falı": "NEXUS El Falı (Eğlence & Rehber Amaçlı)",
+          "Kahve Falı": "NEXUS Kahve Falı (Fincan & Sembol Yorumu)",
+          "Tarot Falı": "NEXUS Tarot Falı (Kart Açılımı)",
+          "Burç Yorumu": "NEXUS Burç Yorumu (12 Burç Rehberi)"
+        };
+        titleEl.textContent = titleMap[val] || ("NEXUS " + val);
       }
-    }
-    if (runBtn) {
-      var btnMap = {
-        "El Falı": "El Falını Yorumla",
-        "Kahve Falı": "Kahve Falını Yorumla",
-        "Tarot Falı": "Tarot Açılımı Yap",
-        "Burç Yorumu": "Burç Yorumu Al"
-      };
-      runBtn.textContent = btnMap[val] || "Falı Yorumla";
-    }
-  }
-
-  var ftEl = document.getElementById("fortune-type");
-  if (ftEl) {
-    ftEl.addEventListener("change", function () { syncFortuneDrawer(ftEl.value); });
-  }
-
-  // Intercept [data-bw-nav] in capture phase so non-fortune items never fall into palm-drawer
-  document.addEventListener("click", function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest("[data-bw-nav]") : null;
-    if (!btn) return;
-    var act = btn.getAttribute("data-bw-nav");
-    var palmDrawer = document.getElementById("palm-drawer");
-    var psPanel = document.getElementById("ps-panel");
-    var attachBar = document.getElementById("attach-bar");
-    var inputEl = document.getElementById("msg-input");
-    var sendEl = document.getElementById("send-btn");
-
-    function sendPrompt(q) {
-      if (inputEl && sendEl) {
-        inputEl.value = q;
-        sendEl.click();
+      var fileLabel = document.getElementById("palm-file-label");
+      var runBtn = document.getElementById("palm-run-btn");
+      if (pickBtn) pickBtn.textContent = (val === "Kahve Falı") ? "Fincan Fotoğrafı Seç" : "El Fotoğrafı Seç";
+      if (fileLabel) {
+        if (val === "Kahve Falı") fileLabel.textContent = "İsteğe bağlı fincan/tabak fotoğrafı ekle veya doğrudan sembolik kahve falı yorumu al.";
+        else if (val === "Tarot Falı") fileLabel.textContent = "Fotoğraf gerekmez; doğrudan 3 kartlık tarot açılımı alabilirsin.";
+        else if (val === "Burç Yorumu") fileLabel.textContent = "Burcunu seç ve doğrudan detaylı burç yorumu al.";
+        else fileLabel.textContent = "İsteğe bağlı el içi fotoğrafı ekle veya doğrudan genel/sembolik yorum al.";
+      }
+      if (runBtn) {
+        var btnMap = { "El Falı": "El Falını Yorumla", "Kahve Falı": "Kahve Falını Yorumla", "Tarot Falı": "Tarot Açılımı Yap", "Burç Yorumu": "Burç Yorumu Al" };
+        runBtn.textContent = btnMap[val] || "Falı Yorumla";
       }
     }
 
-    if (act === "coffee-fortune" || act === "tarot-fortune" || act === "horoscope-fortune" || act === "palm") {
-      e.stopImmediatePropagation();
-      var mapType = {
-        "palm": "El Falı",
-        "coffee-fortune": "Kahve Falı",
-        "tarot-fortune": "Tarot Falı",
-        "horoscope-fortune": "Burç Yorumu"
-      };
-      syncFortuneDrawer(mapType[act]);
-      if (palmDrawer) {
-        palmDrawer.classList.add("active");
-        palmDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-      var sb = document.getElementById("bw-sidebar");
-      if (sb) sb.classList.add("collapsed");
-      return;
-    }
+    var ftEl = document.getElementById("fortune-type");
+    if (ftEl) ftEl.addEventListener("change", function () { syncFortuneDrawer(ftEl.value); });
 
-    if (act === "navigation") {
-      e.stopImmediatePropagation();
-      var sbN = document.getElementById("bw-sidebar"); if (sbN) sbN.classList.add("collapsed");
-      sendPrompt("Adana Seyhan'dan Sarıçam'a en hızlı navigasyon rotası ve tahmini süre nedir?");
-      return;
-    }
-    if (act === "traffic") {
-      e.stopImmediatePropagation();
-      var sbT = document.getElementById("bw-sidebar"); if (sbT) sbT.classList.add("collapsed");
-      sendPrompt("Adana yol çalışması ve trafik durumu nasıl?");
-      return;
-    }
-    if (act === "news") {
-      e.stopImmediatePropagation();
-      var sbH = document.getElementById("bw-sidebar"); if (sbH) sbH.classList.add("collapsed");
-      sendPrompt("Bugünün güncel Türkiye ve dünya haberlerini özetle.");
-      return;
-    }
-    if (act === "clothing-tryon") {
-      e.stopImmediatePropagation();
-      if (psPanel) psPanel.classList.add("active");
-      if (attachBar) attachBar.classList.add("active");
-      var psPrompt = document.getElementById("ps-prompt");
-      if (psPrompt) psPrompt.value = "Kişinin yüzünü, saçını ve ifadesini koruyarak referans kıyafeti doğal şekilde giydir";
-      var pe = document.getElementById("pick-extra-btn");
-      if (pe) pe.click();
-      var sbC = document.getElementById("bw-sidebar"); if (sbC) sbC.classList.add("collapsed");
-      return;
-    }
-  }, true);
+    document.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest("[data-bw-nav]") : null;
+      if (!btn) return;
+      var act = btn.getAttribute("data-bw-nav");
+      var palmDrawer = document.getElementById("palm-drawer");
+      var psPanel = document.getElementById("ps-panel");
+      var attachBar = document.getElementById("attach-bar");
+      var inputEl = document.getElementById("msg-input");
+      var sendEl = document.getElementById("send-btn");
 
-  // Clothing apply button inside Photoshop panel
-  var clothApplyBtn = document.getElementById("ps-cloth-apply-btn");
-  if (clothApplyBtn) {
-    clothApplyBtn.addEventListener("click", function () {
-      var psPrompt = document.getElementById("ps-prompt");
-      var psRun = document.getElementById("ps-run-btn");
-      if (psPrompt && !psPrompt.value.trim()) {
-        psPrompt.value = "Kişinin yüzünü ve ifadesini koruyarak referans kıyafeti giydir";
-      }
-      var pe = document.getElementById("pick-extra-btn");
-      var extraImg = document.getElementById("extra-chip");
-      if (extraImg && extraImg.style.display === "none" && pe) {
-        pe.click();
+      function sendPrompt(q) { if (inputEl && sendEl) { inputEl.value = q; sendEl.click(); } }
+
+      if (act === "coffee-fortune" || act === "tarot-fortune" || act === "horoscope-fortune" || act === "palm") {
+        e.stopImmediatePropagation();
+        var mapType = { "palm": "El Falı", "coffee-fortune": "Kahve Falı", "tarot-fortune": "Tarot Falı", "horoscope-fortune": "Burç Yorumu" };
+        syncFortuneDrawer(mapType[act]);
+        if (palmDrawer) { palmDrawer.classList.add("active"); palmDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+        var sb = document.getElementById("bw-sidebar"); if (sb) sb.classList.add("collapsed");
         return;
       }
-      if (psRun) psRun.click();
-    });
-  }
-
-  // Strict non-English speechSynthesis voice lock
-  if (typeof window.speechSynthesis !== "undefined") {
-    var origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
-    window.speechSynthesis.speak = function (utt) {
-      try {
-        var accentCode = "tr";
-        try { accentCode = localStorage.getItem("nexus_selected_accent_v1") || "tr"; } catch (_) {}
-        var langMap = {
-          tr: "tr-TR", ar: "ar-SA", en: "en-US", fr: "fr-FR", de: "de-DE",
-          es: "es-ES", it: "it-IT", ru: "ru-RU", ja: "ja-JP", ko: "ko-KR",
-          zh: "zh-CN", fa: "fa-IR", hi: "hi-IN", pt: "pt-PT", nl: "nl-NL",
-          sv: "sv-SE", el: "el-GR", az: "az-AZ"
-        };
-        var targetLang = langMap[accentCode] || "tr-TR";
-        var prefix = targetLang.split("-")[0].toLowerCase();
-        var voices = window.speechSynthesis.getVoices() || [];
-        var matched = voices.find(function (v) { return String(v.lang || "").toLowerCase() === targetLang.toLowerCase(); })
-          || voices.find(function (v) { return String(v.lang || "").toLowerCase().startsWith(prefix); });
-        if (utt) {
-          utt.lang = targetLang;
-          if (matched) {
-            utt.voice = matched;
-          } else if (accentCode !== "en" && utt.voice && /^en/i.test(String(utt.voice.lang || ""))) {
-            utt.voice = null;
-          }
-        }
-      } catch (_) {}
-      return origSpeak(utt);
-    };
-  }
-
-  // Include fortuneType & zodiacSign in fetch payloads to Worker
-  if (typeof window.fetch === "function") {
-    var origFetch = window.fetch.bind(window);
-    window.fetch = function (input, init) {
-      try {
-        if (init && init.method === "POST" && typeof init.body === "string" && init.body.indexOf('"query"') !== -1) {
-          var parsed = JSON.parse(init.body);
-          var ft = document.getElementById("fortune-type");
-          var zod = document.getElementById("nexus-zodiac-select");
-          if (ft && ft.value) {
-            parsed.fortuneType = ft.value;
-            var fkMap = { "El Falı": "palm", "Kahve Falı": "coffee", "Tarot Falı": "tarot", "Burç Yorumu": "zodiac" };
-            parsed.fortuneKey = fkMap[ft.value] || "palm";
-          }
-          if (zod && zod.style.display !== "none" && zod.value) parsed.zodiacSign = zod.value;
-          if (parsed.fortuneType === "Burç Yorumu" && parsed.zodiacSign && typeof parsed.query === "string") {
-            if (parsed.query.indexOf(parsed.zodiacSign) === -1) {
-              parsed.query = parsed.query + " (Burç: " + parsed.zodiacSign + ")";
-            }
-          }
-          init = Object.assign({}, init, { body: JSON.stringify(parsed) });
-        }
-      } catch (_) {}
-      return origFetch(input, init);
-    };
-  }
-
-  syncFortuneDrawer("El Falı");
-})();
-</script>
-
-</body>
-
-<script id="nexus-ads-reopen-v3">
-(function () {
-  try {
-    var slot1 = document.getElementById("nexus-ad-slot");
-    if (slot1) {
-      slot1.setAttribute("data-ad-unit", "320x50_1");
-      slot1.setAttribute("data-ad-id", "32878091");
-      slot1.style.display = "flex";
-    }
-    var slot2 = document.getElementById("nexus-ad-slot-secondary");
-    if (slot2) {
-      slot2.setAttribute("data-ad-unit", "300x250_1");
-      slot2.setAttribute("data-ad-id", "32877966");
-      slot2.classList.add("is-open");
-      slot2.style.display = "flex";
-    }
-    if (window.NEXUS_AD_UNITS) {
-      if (window.NEXUS_AD_UNITS.primary) window.NEXUS_AD_UNITS.primary.enabled = true;
-      if (Array.isArray(window.NEXUS_AD_UNITS.banners)) {
-        window.NEXUS_AD_UNITS.banners.forEach(function (b) { if (b) b.enabled = true; });
+      if (act === "navigation") { e.stopImmediatePropagation(); var sbN = document.getElementById("bw-sidebar"); if (sbN) sbN.classList.add("collapsed"); sendPrompt("Adana Seyhan'dan Sarıçam'a en hızlı navigasyon rotası ve tahmini süre nedir?"); return; }
+      if (act === "traffic") { e.stopImmediatePropagation(); var sbT = document.getElementById("bw-sidebar"); if (sbT) sbT.classList.add("collapsed"); sendPrompt("Adana yol çalışması ve trafik durumu nasıl?"); return; }
+      if (act === "news") { e.stopImmediatePropagation(); var sbH = document.getElementById("bw-sidebar"); if (sbH) sbH.classList.add("collapsed"); sendPrompt("Bugünün güncel Türkiye ve dünya haberlerini özetle."); return; }
+      if (act === "clothing-tryon") {
+        e.stopImmediatePropagation();
+        if (psPanel) psPanel.classList.add("active");
+        if (attachBar) attachBar.classList.add("active");
+        var psPrompt = document.getElementById("ps-prompt");
+        if (psPrompt) psPrompt.value = "Kişinin yüzünü, saçını ve ifadesini koruyarak referans kıyafeti doğal şekilde giydir";
+        var pe = document.getElementById("pick-extra-btn"); if (pe) pe.click();
+        var sbC = document.getElementById("bw-sidebar"); if (sbC) sbC.classList.add("collapsed");
+        return;
       }
-      if (window.NEXUS_AD_UNITS.socialBar) window.NEXUS_AD_UNITS.socialBar.enabled = true;
-    }
-    window.NEXUS_REOPEN_ADS = function (opts) {
-      opts = opts || {};
-      var cfg = window.NEXUS_AD_UNITS || {};
-      var slots = [].concat(cfg.banners || []);
-      slots.forEach(function (s) {
-        if (!s || !s.containerId) return;
-        var host = document.getElementById(s.containerId);
-        if (!host) return;
-        host.style.display = "flex";
-        var key = (opts.keys && opts.keys[s.name]) || s.key;
-        var src = (opts.scripts && opts.scripts[s.name]) || s.scriptSrc;
-        if (!key || !src) return;
-        var iframe = document.createElement("iframe");
-        iframe.width = String(s.width || 320);
-        iframe.height = String(s.height || 50);
-        iframe.scrolling = "no";
-        iframe.frameBorder = "0";
-        iframe.style.border = "0";
-        iframe.style.maxWidth = "100%";
-        var html = "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent;}</style></head><body>" +
-          "<script>window.atOptions={key:'" + key + "',format:'iframe',height:" + (s.height || 50) + ",width:" + (s.width || 320) + ",params:{}};</" + "script>" +
-          "<script data-cfasync='false' src='" + src + "'></" + "script></body></html>";
-        host.innerHTML = "";
-        host.appendChild(iframe);
-        try {
-          var doc = iframe.contentWindow && iframe.contentWindow.document;
-          if (doc) { doc.open(); doc.write(html); doc.close(); }
-        } catch (_) {}
+    }, true);
+
+    var clothApplyBtn = document.getElementById("ps-cloth-apply-btn");
+    if (clothApplyBtn) {
+      clothApplyBtn.addEventListener("click", function () {
+        var psPrompt = document.getElementById("ps-prompt");
+        var psRun = document.getElementById("ps-run-btn");
+        if (psPrompt && !psPrompt.value.trim()) psPrompt.value = "Kişinin yüzünü ve ifadesini koruyarak referans kıyafeti giydir";
+        var pe = document.getElementById("pick-extra-btn");
+        var extraImg = document.getElementById("extra-chip");
+        if (extraImg && extraImg.style.display === "none" && pe) { pe.click(); return; }
+        if (psRun) psRun.click();
       });
-      var sb = cfg.socialBar;
-      var sbSrc = (opts.scripts && opts.scripts.SocialBar_1) || (sb && sb.scriptSrc);
-      if (sb && sbSrc && !document.getElementById("nexus-ad-social-bar")) {
-        var el = document.createElement("script");
-        el.id = "nexus-ad-social-bar";
-        el.async = true;
-        el.setAttribute("data-cfasync", "false");
-        el.setAttribute("data-ad-unit", "SocialBar_1");
-        el.setAttribute("data-ad-id", sb.unitId || "32878092");
-        el.src = sbSrc;
-        document.body.appendChild(el);
-      }
-    };
-  } catch (_) {}
-})();
-</script>
+    }
 
+    if (typeof window.speechSynthesis !== "undefined") {
+      var origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
+      window.speechSynthesis.speak = function (utt) {
+        try {
+          var accentCode = "tr";
+          try { accentCode = localStorage.getItem("nexus_selected_accent_v1") || "tr"; } catch (_) {}
+          var langMap = {
+            tr: "tr-TR", ar: "ar-SA", en: "en-US", fr: "fr-FR", de: "de-DE",
+            es: "es-ES", it: "it-IT", ru: "ru-RU", ja: "ja-JP", ko: "ko-KR",
+            zh: "zh-CN", fa: "fa-IR", hi: "hi-IN", pt: "pt-PT", nl: "nl-NL",
+            sv: "sv-SE", el: "el-GR", az: "az-AZ"
+          };
+          var targetLang = langMap[accentCode] || "tr-TR";
+          var prefix = targetLang.split("-")[0].toLowerCase();
+          var voices = window.speechSynthesis.getVoices() || [];
+          var matched = voices.find(function (v) { return String(v.lang || "").toLowerCase() === targetLang.toLowerCase(); })
+            || voices.find(function (v) { return String(v.lang || "").toLowerCase().startsWith(prefix); });
+          if (utt) {
+            utt.lang = targetLang;
+            if (matched) utt.voice = matched;
+            else if (accentCode !== "en" && utt.voice && /^en/i.test(String(utt.voice.lang || ""))) utt.voice = null;
+          }
+        } catch (_) {}
+        return origSpeak(utt);
+      };
+    }
+
+    if (typeof window.fetch === "function") {
+      var origFetch = window.fetch.bind(window);
+      window.fetch = function (input, init) {
+        try {
+          if (init && init.method === "POST" && typeof init.body === "string" && init.body.indexOf('"query"') !== -1) {
+            var parsed = JSON.parse(init.body);
+            var ft = document.getElementById("fortune-type");
+            var zod = document.getElementById("nexus-zodiac-select");
+            if (ft && ft.value) {
+              parsed.fortuneType = ft.value;
+              var fkMap = { "El Falı": "palm", "Kahve Falı": "coffee", "Tarot Falı": "tarot", "Burç Yorumu": "zodiac" };
+              parsed.fortuneKey = fkMap[ft.value] || "palm";
+            }
+            if (zod && zod.style.display !== "none" && zod.value) parsed.zodiacSign = zod.value;
+            if (parsed.fortuneType === "Burç Yorumu" && parsed.zodiacSign && typeof parsed.query === "string") {
+              if (parsed.query.indexOf(parsed.zodiacSign) === -1) parsed.query = parsed.query + " (Burç: " + parsed.zodiacSign + ")";
+            }
+            init = Object.assign({}, init, { body: JSON.stringify(parsed) });
+          }
+        } catch (_) {}
+        return origFetch(input, init);
+      };
+    }
+
+    syncFortuneDrawer("El Falı");
+  })();
+  </script>
+
+  <!-- Reklamları Silmeden Sandbox ile Güvenli Şekilde Yeniden Açan Blok -->
+  <script id="nexus-ads-reopen-v3">
+  (function () {
+    try {
+      var slot1 = document.getElementById("nexus-ad-slot");
+      if (slot1) { slot1.setAttribute("data-ad-unit", "320x50_1"); slot1.setAttribute("data-ad-id", "32878091"); slot1.style.display = "flex"; }
+      var slot2 = document.getElementById("nexus-ad-slot-secondary");
+      if (slot2) { slot2.setAttribute("data-ad-unit", "300x250_1"); slot2.setAttribute("data-ad-id", "32877966"); slot2.classList.add("is-open"); slot2.style.display = "flex"; }
+      if (window.NEXUS_AD_UNITS) {
+        if (window.NEXUS_AD_UNITS.primary) window.NEXUS_AD_UNITS.primary.enabled = true;
+        if (Array.isArray(window.NEXUS_AD_UNITS.banners)) window.NEXUS_AD_UNITS.banners.forEach(function (b) { if (b) b.enabled = true; });
+        if (window.NEXUS_AD_UNITS.socialBar) window.NEXUS_AD_UNITS.socialBar.enabled = true;
+      }
+      window.NEXUS_REOPEN_ADS = function (opts) {
+        opts = opts || {};
+        var cfg = window.NEXUS_AD_UNITS || {};
+        [].concat(cfg.banners || []).forEach(function (s) {
+          if (!s || !s.containerId) return;
+          var host = document.getElementById(s.containerId); if (!host) return;
+          host.style.display = "flex";
+          var key = (opts.keys && opts.keys[s.name]) || s.key;
+          var src = (opts.scripts && opts.scripts[s.name]) || s.scriptSrc;
+          if (!key || !src) return;
+          var iframe = document.createElement("iframe");
+          iframe.width = String(s.width || 320); iframe.height = String(s.height || 50);
+          iframe.scrolling = "no"; iframe.frameBorder = "0";
+          iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+          iframe.setAttribute("referrerpolicy", "no-referrer");
+          iframe.style.border = "0"; iframe.style.maxWidth = "100%";
+          var html = "<!doctype html><html><head><meta charset='utf-8'><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent;}</style></head><body>" +
+            "<script>window.atOptions={key:'" + key + "',format:'iframe',height:" + (s.height || 50) + ",width:" + (s.width || 320) + ",params:{}};</" + "script>" +
+            "<script data-cfasync='false' src='" + src + "'></" + "script></body></html>";
+          host.innerHTML = ""; host.appendChild(iframe);
+          try { var doc = iframe.contentWindow && iframe.contentWindow.document; if (doc) { doc.open(); doc.write(html); doc.close(); } } catch (_) {}
+        });
+        var sb = cfg.socialBar;
+        var sbSrc = (opts.scripts && opts.scripts.SocialBar_1) || (sb && sb.scriptSrc);
+        if (sb && sbSrc && !document.getElementById("nexus-ad-social-bar")) {
+          var frame = document.createElement("iframe");
+          frame.id = "nexus-ad-social-bar";
+          frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+          frame.setAttribute("referrerpolicy", "no-referrer");
+          frame.setAttribute("data-ad-unit", "SocialBar_1");
+          frame.setAttribute("data-ad-id", sb.unitId || "32878092");
+          frame.style.cssText = "position:fixed;bottom:0;right:0;width:1px;height:1px;border:0;opacity:0.01;pointer-events:auto;z-index:1;";
+          var sbHtml = "<!doctype html><html><head><meta charset='utf-8'></head><body>" +
+            "<script async data-cfasync='false' src='" + sbSrc + "'></" + "script></body></html>";
+          document.body.appendChild(frame);
+          try { var idoc = frame.contentWindow && frame.contentWindow.document; if (idoc) { idoc.open(); idoc.write(sbHtml); idoc.close(); } } catch (_) {}
+        }
+      };
+    } catch (_) {}
+  })();
+  </script>
+</body>
 </html>
