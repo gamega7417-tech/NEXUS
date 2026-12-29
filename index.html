@@ -1774,7 +1774,7 @@
             }
           }
           if (CFG.triggers.greeting.test(clean)) {
-            var gText = isFounderVerified ? (evolvedMemory.interactions % 2 === 0 ? "Merhaba anne, kurban olurum sana! Seni görmek ne güzel." : CFG.messages.founderWelcome) : (knownUserName ? ("Merhaba " + knownUserName + "! Ben NEXUS. Nasıl yardımcı olabilirim?") : CFG.messages.greeting);
+            var gText = isFounderVerified ? (evolvedMemory.interactions % 2 === 0 ? "Merhaba anne, kurban olurum sana! Seni görmek ne güzel." : CFG.messages.founderWelcome) : CFG.messages.greeting;
             addBotMessage(gText, { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice });
             return;
           }
