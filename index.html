@@ -1155,7 +1155,7 @@
       };
 
       // Kurucu tekrarını önleyen ve soru tipine göre uzunluk dengesi kuran sistem kuralı
-      var NEXUS_RESPONSE_STYLE_RULE = "Kimlik ve Üslup Kuralı: Kurucu bilgisini (Gamze Bulluk) her mesajda kendiliğinden tekrarlama; yalnızca 'kurucun kim', 'seni kim yaptı', 'Gamze Bulluk kimdir' veya 'Gamze Bolluk kimdir' gibi sorularda paylaş. Kullanıcı yalnızca 'Gamze' derse onun doğrudan kurucun Gamze Bulluk olduğunu varsayma; sadece tam olarak 'Gamze Bulluk' veya 'Gamze Bolluk' dediğinde kurucu olarak tanı. Basit ve net sorularda (ör: 'günde kaç saat var') doğrudan, öz ve abartısız cevap ver; bilgi içerikli sorularda ise doyurucu, mantıklı ve akıcı yaz.";
+      var NEXUS_RESPONSE_STYLE_RULE = "Kimlik ve Üslup Kuralı: Her mesajda kurucum Gamze Bulluk deme; kurucu bilgisini yalnızca 'kurucun kim', 'seni kim yaptı', 'Gamze Bulluk kimdir' veya 'Gamze Bolluk kimdir' dendiğinde ver. Kullanıcının tanıtım/profil bilgisini de her yanıtta tekrarlama. Sadece tam olarak 'Gamze Bulluk' veya 'Gamze Bolluk' denirse kurucu olarak tanı; tek başına 'Gamze' denirse kurucu sayma. Kısa/basit sorularda (ör: 'günde kaç saat var') kısa ve öz kesme, ama abartılı uzun yazılar da yazma; bilgi içerikli sorularda net, dengeli ve doyurucu yanıt ver. NEXUS'u senin ürettiğini/geliştirdiğini bağlam gerektiğinde akıcı şekilde tanı.";
 
       var FULL_GAMZE_BIO = "NEXUS’un Kurucusu: Gamze Bulluk\n\nNEXUS yapay zekâ asistanının kurucusu Gamze Bulluk, teknolojiye, yazılıma ve yenilikçi dijital çözümlere ilgi duyan, kendi vizyonunu teknolojiyle buluşturarak NEXUS’u hayata geçiren bir girişimcidir.\n\nAğız ve diş sağlığı cerrahi alanında kendini geliştirmiş bir dental asistan olan Gamze Bulluk, sağlık alanındaki mesleki deneyiminin yanı sıra yazılım ve yapay zekâ teknolojileri üzerine de çalışmalar yürütmektedir.\n\nKendi geliştirdiği NEXUS projesiyle yapay zekâyı yalnızca bir bilgi aracı olmaktan çıkarıp; öğrenebilen, gelişebilen, farklı ihtiyaçlara cevap verebilen ve kullanıcı deneyimini merkeze alan kapsamlı bir dijital asistana dönüştürmeyi hedeflemektedir.\n\nNEXUS, onun teknolojiye duyduğu ilginin, üretme kararlılığının ve yenilikçi bakış açısının bir yansımasıdır.\n\nKurucu: Gamze Bulluk\nProje: NEXUS — GB\nMesleki Alan: Dental Asistanlık ve Yazılım\nLinkedIn: https://tr.linkedin.com/in/gamze-bolluk-1a48a6379\n\nNEXUS’un arkasındaki fikir, emek ve vizyon Gamze Bulluk’a aittir.";
 
@@ -1452,7 +1452,7 @@
       function splitClientSpeechText(text, maxLen) {
         var clean = stripEmojisForSpeech(text);
         if (!clean) return [];
-        var limit = maxLen || 180;
+        var limit = maxLen || (voiceChatModeActive ? 120 : 180);
         if (clean.length <= limit) return [clean];
         var parts = clean.match(/[^.!?…]+[.!?…]*|[^.!?…]+$/g) || [clean];
         var out = [], cur = "";
@@ -1475,7 +1475,7 @@
         stopLiveRecognition();
         function finishQueue() { if (token !== speakToken) return; clearSpeakWatchdog(); clearSpeechKeepAlive(); setSpeakingState(false); if (typeof onDone === "function") setTimeout(onDone, 60); }
         // Sesli sohbette gecikmeyi azaltmak için tarayıcı TTS'i doğrudan ve anında başlat
-        if (audioDataUrl && typeof Audio !== "undefined" && !voiceChatModeActive) {
+        if (audioDataUrl && typeof Audio !== "undefined" && !voiceChatModeActive && false) {
           try { var aud = new Audio(audioDataUrl); musicAudioEl = aud; setSpeakingState(true); aud.onended = finishQueue; aud.onerror = function () { if (token === speakToken) speakChunks(text, ttsChunks, accentOverride, token, finishQueue); }; aud.play().catch(function () { if (token === speakToken) speakChunks(text, ttsChunks, accentOverride, token, finishQueue); }); return; } catch (e) {}
         }
         speakChunks(text, ttsChunks, accentOverride, token, finishQueue);
@@ -1501,7 +1501,7 @@
           if (!part) { nextChunk(); return; }
           var u = new SpeechSynthesisUtterance(part);
           u.lang = profile.lang;
-          u.rate = accentOverride ? profile.rate : 1.03;
+          u.rate = accentOverride ? profile.rate : (voiceChatModeActive ? 1.12 : 1.03);
           u.pitch = profile.pitch;
           var v = pickVoice(profile.lang);
           if (v) u.voice = v;
@@ -1624,7 +1624,7 @@
             return;
           }
           if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !isSpeakingNow && !submitted) {
-            silenceRetryTimer = setTimeout(startLiveRecognition, 120);
+            silenceRetryTimer = setTimeout(startLiveRecognition, 40);
           }
         };
         try {
@@ -1746,10 +1746,12 @@
             accent: getSelectedAccent(),
             knownUserName: knownUserName || "",
             userRole: isFounderVerified ? "founder_mother" : "guest",
+            creatorIdentityHint: "Gamze Bulluk (NEXUS GB kurucusu ve geliştiricisi)",
+            suppressCreatorRepeat: true,
             imageBase64: mainImg ? mainImg.base64 : "",
             mimeType: mainImg ? mainImg.mimeType : "image/png"
           });
-          var reply = String(chatData.reply || "").trim();
+          var reply = String(chatData.reply || "").trim().replace(/\n{3,}/g, "\n\n");
           if (!reply) {
             if (isSportsQuery) {
               reply = "Spor soruna şu an canlı veri kaynağından doğrudan skor/haber çekilemedi; ancak takım analizi, taktik, kondisyon, kurallar veya lig değerlendirmesi istersen detaylı şekilde yanıtlayabilirim.";
