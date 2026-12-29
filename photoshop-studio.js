@@ -174,27 +174,48 @@
     }
   }
 
+  function normalizeEditType(editType, instruction, extraBase64, maskBase64) {
+    var raw = String(editType || "").toLowerCase().trim();
+    if (raw === "clothing" || raw === "cloth" || raw === "tryon") return "clothing";
+    if (raw === "background" || raw === "bg") return "background";
+    if (raw === "studio" || raw === "photoshop-edit" || raw === "masked-studio") return "studio";
+    var text = String(instruction || "").toLowerCase();
+    if (extraBase64 || /(kıyafet|elbise|ceket|tişört|kombin|giydir)/.test(text)) return "clothing";
+    if (/(arka\s*plan|arkaplan|fon|manzara|sahne)/.test(text)) return "background";
+    return "studio";
+  }
+
   function buildWorkerEditPayload(mainImg, extraImg, instruction, opts) {
     var norm = normalizeOpts(opts);
     var extras = readStudioExtras();
+    var o = opts && typeof opts === "object" ? opts : {};
+    var mainBase64 = mainImg ? extractBase64(mainImg.base64 || mainImg.dataUrl || "") : "";
+    var mainMime = (mainImg && mainImg.mimeType) || "image/jpeg";
     var extraBase64 = extraImg ? extractBase64(extraImg.base64 || extraImg.dataUrl || "") : "";
     var extraMime = extraImg ? (extraImg.mimeType || "image/png") : "";
+    var maskBase64 = extractBase64(o.maskBase64 || "") || extras.maskBase64;
+    var maskMimeType = o.maskMimeType || extras.maskMimeType || (maskBase64 ? "image/png" : "");
+    var layers = Array.isArray(o.layers) ? o.layers : extras.layers;
+    var cleanInstruction = String(
+      instruction ||
+      "Doğal yüz rötuşu, hafif makyaj, saç/sakal veya istenen kıyafet/stil düzenlemesi yap."
+    ).trim();
+    var editType = normalizeEditType(o.editType || o.mode, cleanInstruction, extraBase64, maskBase64);
 
     return {
       action: "photoshop-edit",
-      mode: extras.maskBase64 ? "masked-studio" : "single-subject",
+      editType: editType,
+      mode: editType,
       modelHint: "gemini-3.1-flash-image",
-      instruction: String(
-        instruction ||
-        "Doğal yüz rötuşu, hafif makyaj, saç/sakal veya istenen kıyafet/stil düzenlemesi yap."
-      ).trim(),
-      imageBase64: mainImg ? extractBase64(mainImg.base64 || mainImg.dataUrl || "") : "",
-      mimeType: (mainImg && mainImg.mimeType) || "image/jpeg",
+      instruction: cleanInstruction,
+      query: String(o.query || cleanInstruction).trim(),
+      imageBase64: mainBase64,
+      mimeType: mainMime,
       extraImageBase64: extraBase64,
       extraMimeType: extraBase64 ? extraMime : "",
-      maskBase64: extras.maskBase64,
-      maskMimeType: extras.maskMimeType,
-      layers: extras.layers,
+      maskBase64: maskBase64,
+      maskMimeType: maskBase64 ? maskMimeType : "",
+      layers: layers,
       localAdjustments: norm
     };
   }
