@@ -834,29 +834,7 @@
           "<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;}</style></head><body>" +
           "<script>window.atOptions={key:'" + cfg.key + "',format:'iframe',height:" + h + ",width:" + w + ",params:{}};</" + "script>" +
           "<script data-cfasync='false' src='" + cfg.scriptSrc + "'></" + "script>" +
-          "<!-- NEXUS_WALKER_PHOTOSHOP_COMPAT -->
-<script id="nexus-walker-photoshop-compat">
-  (function () {
-    if (!window.NEXUS_LOCAL_PHOTOSHOP) return;
-    window.NEXUS_STUDIO_EXT = window.NEXUS_STUDIO_EXT || {
-      getPayloadExtras: function () {
-        var maskCanvas = document.getElementById("ps-mask-canvas");
-        var maskData = "";
-        try {
-          if (maskCanvas && maskCanvas.dataset && maskCanvas.dataset.dirty === "1") {
-            maskData = maskCanvas.toDataURL("image/png");
-          }
-        } catch (_) {}
-        return {
-          layers: [],
-          maskBase64: maskData,
-          maskMimeType: maskData ? "image/png" : ""
-        };
-      }
-    };
-  })();
-</script>
-</body></html>";
+          "</body></html>";
 
         host.innerHTML = "";
         host.appendChild(iframe);
@@ -2533,5 +2511,79 @@
     } catch (_) {}
   })();
   </script>
+
+  <script id="nexus-studio-ext-bridge">
+    (function () {
+      window.NEXUS_STUDIO_EXT = {
+        getPayloadExtras: function () {
+          var maskCanvas = document.getElementById("ps-mask-canvas");
+          var maskBase64 = "";
+          var maskMimeType = "";
+          try {
+            if (maskCanvas && maskCanvas.dataset && maskCanvas.dataset.dirty === "1") {
+              maskBase64 = maskCanvas.toDataURL("image/png");
+              maskMimeType = "image/png";
+            }
+          } catch (_) {}
+          var layers = [];
+          try {
+            var infoEl = document.getElementById("ps-layer-info");
+            layers.push({
+              id: "active-ui-layer",
+              label: infoEl ? String(infoEl.textContent || "").trim() : "Ana Görsel"
+            });
+          } catch (_) {}
+          return {
+            layers: layers,
+            maskBase64: maskBase64,
+            maskMimeType: maskMimeType
+          };
+        }
+      };
+    })();
+  </script>
+  <script src="./photoshop-studio.js?v=202612-ps5"></script>
+  <script id="nexus-mask-dirty-hook">
+    (function () {
+      var c = document.getElementById("ps-mask-canvas");
+      var clearBtn = document.getElementById("ps-mask-clear");
+      if (c) {
+        var mark = function () { c.dataset.dirty = "1"; };
+        c.addEventListener("pointerdown", mark);
+        c.addEventListener("mousedown", mark);
+        c.addEventListener("touchstart", mark, { passive: true });
+      }
+      if (clearBtn && c) {
+        clearBtn.addEventListener("click", function () { c.dataset.dirty = "0"; });
+      }
+    })();
+  </script>
+  <script id="nexus-local-ps-enhanced">
+    (function () {
+      window.NEXUS_PS_ENHANCED = {
+        buildPayload: function (mainImg, extraImg, instruction, opts) {
+          var o = opts || {};
+          if (window.NEXUS_LOCAL_PHOTOSHOP && typeof window.NEXUS_LOCAL_PHOTOSHOP.buildWorkerEditPayload === "function") {
+            return window.NEXUS_LOCAL_PHOTOSHOP.buildWorkerEditPayload(mainImg, extraImg, instruction, o);
+          }
+          return {
+            action: "photoshop-edit",
+            editType: o.editType || "studio",
+            mode: o.mode || "studio",
+            instruction: instruction || "",
+            query: instruction || "",
+            imageBase64: mainImg ? (mainImg.base64 || "") : "",
+            mimeType: (mainImg && mainImg.mimeType) || "image/jpeg",
+            extraImageBase64: extraImg ? (extraImg.base64 || "") : "",
+            maskBase64: o.maskBase64 || "",
+            maskMimeType: o.maskMimeType || "",
+            layers: o.layers || [],
+            localAdjustments: o.localAdjustments || {}
+          };
+        }
+      };
+    })();
+  </script>
+
 </body>
 </html>
