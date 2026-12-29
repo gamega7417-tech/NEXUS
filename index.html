@@ -534,13 +534,13 @@
       <button class="bw-nav-item" type="button" data-bw-nav="tarot-fortune"><span class="bw-nav-left"><span>🃏</span><span>Tarot Falı</span></span></button>
       <button class="bw-nav-item" type="button" data-bw-nav="horoscope-fortune"><span class="bw-nav-left"><span>✨</span><span>Burç Yorumu</span></span></button>
       <button class="bw-nav-item" type="button" data-bw-nav="studio"><span class="bw-nav-left"><span>🎨</span><span>Stüdyo</span></span></button>
+      <button id="nx-note-open" class="bw-nav-item" type="button"><span class="bw-nav-left"><span>🎵</span><span>Nota Dinle</span></span></button>
       <button class="bw-nav-item" type="button" data-bw-nav="memory"><span class="bw-nav-left"><span>🧠</span><span>Hafıza</span></span></button>
       <button id="voice-btn" class="bw-nav-item" type="button"><span class="bw-nav-left"><span>🔊</span><span id="voice-btn-label">Ses: Açık</span></span></button>
       <button class="bw-nav-item" type="button" data-bw-nav="navigation"><span class="bw-nav-left"><span>🧭</span><span>Navigasyon</span></span></button>
       <button class="bw-nav-item" type="button" data-bw-nav="traffic"><span class="bw-nav-left"><span>🚦</span><span>Yol &amp; Trafik</span></span></button>
       <button class="bw-nav-item" type="button" data-bw-nav="news"><span class="bw-nav-left"><span>📰</span><span>Güncel Haberler</span></span></button>
       <button class="bw-nav-item" type="button" data-bw-nav="clothing-tryon"><span class="bw-nav-left"><span>🧥</span><span>Kıyafet Giydir (Premium)</span></span></button>
-      <button class="bw-nav-item" type="button" data-bw-nav="clothing"><span class="bw-nav-left"><span>👗</span><span>Kıyafet Referansı</span></span></button>
       <button class="bw-nav-item" type="button" data-bw-nav="export-mem"><span class="bw-nav-left"><span>💾</span><span>Hafıza Yedekle</span></span></button>
       <button class="bw-nav-item" type="button" data-bw-nav="import-mem"><span class="bw-nav-left"><span>📂</span><span>Hafıza Yükle</span></span></button>
       <button class="bw-nav-item" type="button" data-bw-nav="attach-main"><span class="bw-nav-left"><span>🖼️</span><span>Görsel Ekle</span></span></button>
@@ -669,7 +669,6 @@
         <div id="ps-panel" class="ps-panel" aria-label="Görsel Düzenleme">
           <div class="ps-toolbar">
             <button id="ps-bg-mode" class="ghost" type="button">Arka Plan Değiştir</button>
-            <button id="ps-cloth-mode" class="ghost" type="button">Kıyafet Değiştir</button>
             <button id="ps-cloth-apply-btn" class="ghost" type="button">Kıyafet Giydir</button>
             <button id="ps-from-main" class="ghost" type="button">Son Görseli Al</button>
             <button id="ps-undo" class="ghost" type="button">Geri Al</button>
@@ -1447,6 +1446,11 @@
           var yLink = document.createElement("a"); yLink.href = opts.routeData.yandexUrl; yLink.target = "_blank"; yLink.rel = "noopener"; yLink.className = "nexus-link"; yLink.textContent = "Yandex Haritalar";
           rBar.appendChild(gLink); rBar.appendChild(yLink); d.appendChild(rBar);
         }
+        if (opts.linkUrl) {
+          var lBar = document.createElement("div"); lBar.className = "msg-history-bar";
+          var lA = document.createElement("a"); lA.href = opts.linkUrl; lA.target = "_blank"; lA.rel = "noopener"; lA.className = "nexus-link"; lA.textContent = opts.linkText || opts.linkUrl;
+          lBar.appendChild(lA); d.appendChild(lBar);
+        }
         if (opts.diagText) { var diag = document.createElement("div"); diag.className = "msg-diag"; diag.textContent = opts.diagText; d.appendChild(diag); }
         attachCopyButtons(d);
         chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight;
@@ -1712,6 +1716,18 @@
         var shouldSpeak = Boolean(opts.forceSpeak || !opts.fromVoiceCall || voiceChatModeActive);
         var onDoneVoice = function () { if (voiceChatModeActive && liveCallMicEnabled && !isBusy && !isSpeakingNow) startLiveRecognition(); };
         if (!mainImg) {
+          var named = clean.match(/^(.+?)\s+şark[ıiI]s[ıiI]n[ıiI]\s*(söyle|aç|çal)/i);
+          if (named || /şark[ıiI]\s*(söyle|aç|çal)/i.test(clean)) {
+            // Varsayılan: Sar Beni. "Başka şarkı" veya şarkı adı söylenirse o aranır.
+            var songName = "Berke Yolcu Sar Beni";
+            if (named && !/başka/i.test(named[1])) songName = named[1].replace(/^(bana|nexus)\s+/i, "");
+            else if (/başka/i.test(clean)) songName = "Berke Yolcu şarkıları";
+            var songUrl = "https://www.youtube.com/results?search_query=" + encodeURIComponent(songName);
+            if (voiceChatModeActive) endVoiceCall();
+            addBotMessage("YouTube'da açıyorum: " + songName + ". Açılmazsa aşağıdaki bağlantıya dokun.", { speakText: false, rawText: true, linkUrl: songUrl, linkText: "YouTube'da dinle" });
+            try { window.open(songUrl, "_blank", "noopener"); } catch (e) {}
+            return;
+          }
           if (PALM_CMD_RE.test(clean)) { if (palmDrawer) palmDrawer.classList.add("active"); addBotMessage("El falı panelini açtım.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
           if (ACCENT_CMD_RE.test(clean)) { openAccentDrawer(); addBotMessage("Aksan listesini açtım.", { speakText: shouldSpeak, rawText: true, onSpeakDone: onDoneVoice }); return; }
           if (CFG.triggers.voiceCall.test(clean)) { openVoiceCall(); return; }
@@ -2611,6 +2627,89 @@
         }
       };
     })();
+  </script>
+
+  <div id="nx-note-panel" role="dialog" aria-label="Nota Dinle" style="display:none;position:fixed;left:64px;right:8px;bottom:90px;max-width:520px;margin:0 auto;z-index:9999;background:#121218;border:1px solid #ef4444;border-radius:14px;padding:14px;color:#fff;">
+    <strong>Nota Dinle</strong>
+    <div id="nx-note-now" style="font-size:44px;font-weight:900;text-align:center;color:#ef4444;">–</div>
+    <div id="nx-note-list" style="min-height:24px;max-height:120px;overflow-y:auto;font-size:15px;line-height:1.6;"></div>
+    <div id="nx-note-info" style="font-size:12px;color:#9ca3af;margin:6px 0;">Tek ses çal ya da mırıldan.</div>
+    <button id="nx-note-clear" class="ghost" type="button">Temizle</button>
+    <button id="nx-note-close" class="ghost" type="button">Kapat</button>
+  </div>
+  <script id="nexus-note-listener">
+  (function () {
+    var NAMES = ["Do","Do#","Re","Re#","Mi","Fa","Fa#","Sol","Sol#","La","La#","Si"];
+    var el = function (id) { return document.getElementById(id); };
+    var ctx = null, stream = null, timer = null, session = 0, last = "", count = 0, quiet = 0, notes = [];
+
+    // Otokorelasyonla temel frekansı bulur (yaklaşık 70-1500 Hz)
+    function detect(buf, rate) {
+      var n = buf.length, i, lag, rms = 0;
+      for (i = 0; i < n; i++) rms += buf[i] * buf[i];
+      if (Math.sqrt(rms / n) < 0.015) return 0;
+      var min = Math.floor(rate / 1500), max = Math.ceil(rate / 70), size = n - max, c = [], best = 0;
+      for (lag = min - 1; lag <= max; lag++) {
+        var sum = 0, a = 0, b = 0;
+        for (i = 0; i < size; i++) { sum += buf[i] * buf[i + lag]; a += buf[i] * buf[i]; b += buf[i + lag] * buf[i + lag]; }
+        c[lag] = sum / (Math.sqrt(a * b) || 1);
+        if (lag >= min && c[lag] > best) best = c[lag];
+      }
+      if (best < 0.85) return 0;
+      for (lag = min; lag < max; lag++) {
+        if (c[lag] >= best * 0.95 && c[lag] >= c[lag - 1] && c[lag] >= c[lag + 1]) {
+          var d = c[lag - 1] - 2 * c[lag] + c[lag + 1];
+          return rate / (lag + (d ? 0.5 * (c[lag - 1] - c[lag + 1]) / d : 0));
+        }
+      }
+      return 0;
+    }
+    function noteName(f) {
+      var midi = Math.round(69 + 12 * Math.log(f / 440) / Math.LN2);
+      return NAMES[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+    }
+    function stop() {
+      session++;
+      if (timer) { clearInterval(timer); timer = null; }
+      if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+      if (ctx) { ctx.close(); ctx = null; }
+    }
+    async function start() {
+      stop();
+      var mine = session;
+      el("nx-note-panel").style.display = "block";
+      var sb = el("bw-sidebar"); if (sb) sb.classList.add("collapsed");
+      try {
+        var s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+        if (mine !== session) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+        stream = s;
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        await ctx.resume();
+        var an = ctx.createAnalyser(); an.fftSize = 2048;
+        ctx.createMediaStreamSource(stream).connect(an);
+        var buf = new Float32Array(an.fftSize);
+        el("nx-note-info").textContent = "Dinliyorum. Tek ses çal ya da mırıldan.";
+        timer = setInterval(function () {
+          an.getFloatTimeDomainData(buf);
+          var f = detect(buf, ctx.sampleRate);
+          if (!f) { if (++quiet > 3) { last = ""; count = 0; el("nx-note-now").textContent = "–"; } return; }
+          quiet = 0;
+          var name = noteName(f);
+          if (name === last) count++; else { last = name; count = 1; }
+          if (count === 3) {
+            el("nx-note-now").textContent = name;
+            notes.push(name);
+            el("nx-note-list").textContent = notes.join("  ");
+          }
+        }, 70);
+      } catch (e) {
+        el("nx-note-info").textContent = "Mikrofon açılamadı. Tarayıcıdan mikrofon izni ver.";
+      }
+    }
+    el("nx-note-open").addEventListener("click", start);
+    el("nx-note-clear").addEventListener("click", function () { notes = []; last = ""; count = 0; el("nx-note-list").textContent = ""; el("nx-note-now").textContent = "–"; });
+    el("nx-note-close").addEventListener("click", function () { stop(); el("nx-note-panel").style.display = "none"; });
+  })();
   </script>
 
 </body>
