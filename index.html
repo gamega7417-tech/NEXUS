@@ -1519,9 +1519,10 @@
       }
       function speakChunks(text, ttsChunks, accentOverride, token, finishQueue) {
         if (typeof window.speechSynthesis === "undefined") { finishQueue(); return; }
+        var _acc = accentOverride || getSelectedAccent();
         var queue = (Array.isArray(ttsChunks) && ttsChunks.length)
           ? ttsChunks.slice()
-          : splitClientSpeechText(text, 180);
+          : splitClientSpeechText(text, (_acc === "ar" || _acc === "fa") ? 450 : 180);
         if (!queue.length) { finishQueue(); return; }
         var code = accentOverride || getSelectedAccent(), profile = NEXUS_ACCENTS[code] || NEXUS_ACCENTS.tr;
         setSpeakingState(true);
@@ -1538,7 +1539,7 @@
           if (!part) { nextChunk(); return; }
           var u = new SpeechSynthesisUtterance(part);
           u.lang = profile.lang;
-          u.rate = accentOverride ? profile.rate : (voiceChatModeActive ? 1.12 : 1.03);
+          u.rate = voiceChatModeActive ? 1.12 : profile.rate;
           u.pitch = profile.pitch;
           var v = pickVoice(profile.lang);
           if (v) u.voice = v;
@@ -1549,12 +1550,12 @@
           };
           u.onend = function () {
             clearSpeakWatchdog();
-            if (token === speakToken) setTimeout(nextChunk, 15);
+            if (token === speakToken) nextChunk();
           };
           u.onerror = function (ev) {
             clearSpeakWatchdog();
             if (ev && ev.error === "interrupted") return;
-            if (token === speakToken) setTimeout(nextChunk, 40);
+            if (token === speakToken) nextChunk();
           };
           try {
             window.speechSynthesis.speak(u);
@@ -3304,7 +3305,7 @@
       if (init && init.method === "POST" && typeof init.body === "string") {
         var body = JSON.parse(init.body), name = DIL[body.accent];
         if (name && body.query !== undefined) {
-          body.contextNote = "Kullanıcı " + name + " dilini seçti. Yanıtın tamamını yalnızca " + name + " yaz. Türkçe yazma talimatı bu konuşmada geçerli değil.";
+          body.contextNote = "Yanıtın tamamını yalnızca " + name + " yaz.";
           init = Object.assign({}, init, { body: JSON.stringify(body) });
         }
       }
