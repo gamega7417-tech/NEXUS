@@ -1523,7 +1523,7 @@
           ? ttsChunks.slice()
           : splitClientSpeechText(text, 180);
         if (!queue.length) { finishQueue(); return; }
-        var code = accentOverride || getSelectedAccent(), profile = NEXUS_ACCENTS[code] || NEXUS_ACCENTS.tr;
+        var code = accentOverride || (/[\u06CC\u06A9\u067E\u06AF\u0686\u0698]/.test(text) ? "fa" : (/[\u0600-\u06FF]/.test(text) ? "ar" : getSelectedAccent())), profile = NEXUS_ACCENTS[code] || NEXUS_ACCENTS.tr;
         setSpeakingState(true);
         clearSpeechKeepAlive();
         speechKeepAliveTimer = setInterval(function () {
@@ -2766,11 +2766,16 @@
             zh: "zh-CN", fa: "fa-IR", hi: "hi-IN", pt: "pt-PT", nl: "nl-NL",
             sv: "sv-SE", el: "el-GR", az: "az-AZ"
           };
-          var targetLang = langMap[accentCode] || "tr-TR";
+          var curLang = (utt && utt.lang) ? String(utt.lang) : "";
+          var targetLang = (/^(ar|fa)/i.test(curLang) && (accentCode === "tr" || !accentCode)) ? curLang : (langMap[accentCode] || "tr-TR");
           var prefix = targetLang.split("-")[0].toLowerCase();
           var voices = window.speechSynthesis.getVoices() || [];
-          var matched = voices.find(function (v) { return String(v.lang || "").toLowerCase() === targetLang.toLowerCase(); })
-            || voices.find(function (v) { return String(v.lang || "").toLowerCase().startsWith(prefix); });
+          var altList = prefix === "ar" ? ["ar-sa", "ar-eg", "ar-ae", "ar"] : (prefix === "fa" ? ["fa-ir", "fa"] : [targetLang.toLowerCase()]);
+          var matched = null;
+          for (var ai = 0; ai < altList.length && !matched; ai++) {
+            matched = voices.find(function (v) { return String(v.lang || "").toLowerCase() === altList[ai]; });
+          }
+          if (!matched) matched = voices.find(function (v) { return String(v.lang || "").toLowerCase().startsWith(prefix); });
           if (utt) {
             utt.lang = targetLang;
             if (matched) utt.voice = matched;
@@ -3113,22 +3118,51 @@
       return list.sort(function (a, b) { return score(b) - score(a); })[0] || null;
     };
     var isTurkish = function (t, lang) {
-      if (/^az/i.test(lang)) return false; // Azericede de ğ, ı, ş var
+      if (/^(az|ar|fa)/i.test(lang)) return false;
+      if (/[\u0600-\u06FF]/.test(t)) return false;
       return /[ğışİ]|(^|\s)(merhaba|değil|için|çok|güzel|bugün|günaydın|nasıl|olarak|görüşürüz|tamam|evet)(?=\s|[.,!?]|$)/i.test(t)
         || (/^(en|$)/i.test(lang) && /[çöü]/i.test(t));
     };
+    var AR_LANGS = ["ar-SA", "ar-EG", "ar-AE", "ar-JO", "ar-LB", "ar"];
+    var FA_LANGS = ["fa-IR", "fa"];
+    function bestMulti(lang) {
+      var l = norm(lang);
+      var candidates = /^ar/i.test(l) ? AR_LANGS : (/^fa/i.test(l) ? FA_LANGS : [lang]);
+      for (var i = 0; i < candidates.length; i++) {
+        var found = best(candidates[i]);
+        if (found) return found;
+      }
+      return null;
+    }
     var nativeSpeak = window.SpeechSynthesis.prototype.speak;
     synth.speak = function (u) {
       if (!voices.length) loadVoices();
-      if (isTurkish(u.text, u.lang || "")) { u.lang = "tr-TR"; u.rate = 1; u.pitch = 1; }
-      var v = best(u.lang);
+      var rawText = String((u && u.text) || "");
+      var hasPersianGlyph = /[\u06CC\u06A9\u067E\u06AF\u0686\u0698]/.test(rawText);
+      var hasArabicScript = /[\u0600-\u06FF]/.test(rawText);
+      if (hasPersianGlyph && !/^fa/i.test(u.lang || "")) {
+        u.lang = "fa-IR";
+      } else if (hasArabicScript && !/^(ar|fa)/i.test(u.lang || "")) {
+        u.lang = "ar-SA";
+      } else if (isTurkish(rawText, u.lang || "")) {
+        u.lang = "tr-TR"; u.rate = 1; u.pitch = 1;
+      }
+      var v = bestMulti(u.lang);
       if (v) u.voice = v;
       else if (voices.length && /^tr/i.test(u.lang) && !warned) {
         warned = true;
         var hint = document.getElementById("voice-live-hint");
         if (hint) hint.textContent = "Cihazda Türkçe ses yok. Ayarlar > Metin okuma bölümünden Türkçe ses verisini yükle.";
       }
-      if (/^(ar|fa)/i.test(u.lang) || (!v && voices.length && !/^tr/i.test(u.lang))) { cloudSpeak(u); return; }
+      if (/^(ar|fa)/i.test(u.lang)) {
+        if (v) {
+          try { nativeSpeak.call(synth, u); } catch (e) { cloudSpeak(u); }
+          return;
+        }
+        cloudSpeak(u);
+        return;
+      }
+      if (!v && voices.length && !/^tr/i.test(u.lang)) { cloudSpeak(u); return; }
       nativeSpeak.call(synth, u);
     };
 
@@ -3141,7 +3175,7 @@
       nativeCancel.call(synth);
     };
     var unlock = function () {
-      try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
+      try { ac = ac || window.__nxAudioCtx || new (window.AudioContext || window.webkitAudioContext)(); window.__nxAudioCtx = ac; ac.resume(); } catch (e) {}
     };
     document.addEventListener("click", unlock, true);
     function cloudSpeak(u) {
@@ -3153,6 +3187,15 @@
         .then(function (d) {
           var data = d && d.audioDataUrl;
           if (!data) throw new Error((d && d.ttsError) || "ses yok");
+          if (/^data:audio\/(mpeg|mp3|ogg|wav|webm)/i.test(data)) {
+            return new Promise(function (resolve, reject) {
+              if (mine !== job) { reject(new Error("iptal")); return; }
+              var aud = new Audio(data);
+              aud.onended = function () { if (mine === job && u.onend) u.onend(); resolve(null); };
+              aud.onerror = function () { reject(new Error("audio oynatılamadı")); };
+              aud.play().then(function () { if (u.onstart) u.onstart(); }).catch(reject);
+            });
+          }
           var head = data.slice(0, data.indexOf(","));
           var bin = atob(data.slice(data.indexOf(",") + 1));
           var bytes = new Uint8Array(bin.length);
@@ -3165,7 +3208,7 @@
           return buf;
         })
         .then(function (buf) {
-          if (mine !== job) return;
+          if (!buf || mine !== job) return;
           src = ac.createBufferSource();
           src.buffer = buf; src.connect(ac.destination);
           src.onended = function () { if (mine === job && u.onend) u.onend(); };
@@ -3184,7 +3227,7 @@
   }
 
   /* ---------- 2) Arama sesleri ---------- */
-  var ac = null;
+  var ac = window.__nxAudioCtx || null;
   function tone(freqs, gap, vol) {
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
