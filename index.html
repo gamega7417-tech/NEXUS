@@ -1486,7 +1486,7 @@
       }
       // Hızlı seslendirme için daha kısa cümle parçaları (ilk ses anında çıkar)
       function splitClientSpeechText(text, maxLen) {
-        var clean = stripEmojisForSpeech(text);
+        var clean = stripEmojisForSpeech(text).replace(/^(türkçe olarak|arapça olarak|farsça olarak|ingilizce olarak|işte yanıt|cevap)[:\s-]*/i, "").trim();
         if (!clean) return [];
         var limit = maxLen || (voiceChatModeActive ? 120 : 180);
         if (clean.length <= limit) return [clean];
@@ -1940,7 +1940,23 @@
             stopMicBtnRecognition();
             if (code === "not-allowed" || code === "service-not-allowed") setStatus("Mikrofon izni kapalı");
             else if (code === "audio-capture") setStatus("Mikrofon bulunamadı");
-            else if (code === "no-speech") setStatus("Ses duyulmadı");
+            else if (code === "no-speech") {
+              var langs = ["tr-TR", "ar-SA", "fa-IR", "en-US", "de-DE", "fr-FR", "es-ES", "ru-RU"];
+              var nextLang = langs[(langs.indexOf(rec.lang) + 1) % langs.length];
+              if (!window.__nxMicRetry) {
+                window.__nxMicRetry = true;
+                setStatus("Diğer diller deneniyor (" + nextLang + ")...");
+                var r2 = new SR();
+                r2.lang = nextLang;
+                r2.interimResults = false;
+                r2.onresult = rec.onresult;
+                r2.onerror = function () { window.__nxMicRetry = false; setStatus("Ses duyulmadı"); };
+                r2.onend = function () { window.__nxMicRetry = false; };
+                try { r2.start(); } catch (_) { window.__nxMicRetry = false; setStatus("Ses duyulmadı"); }
+                return;
+              }
+              setStatus("Ses duyulmadı");
+            }
             else setStatus("Ses hatası: " + code);
           };
           rec.onend = function () {
