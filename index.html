@@ -3112,8 +3112,57 @@
         var hint = document.getElementById("voice-live-hint");
         if (hint) hint.textContent = "Cihazda Türkçe ses yok. Ayarlar > Metin okuma bölümünden Türkçe ses verisini yükle.";
       }
+      if (!v && (/^(ar|fa)/i.test(u.lang) || (voices.length && !/^tr/i.test(u.lang)))) { cloudSpeak(u); return; }
       nativeSpeak.call(synth, u);
     };
+
+    // Cihazda o dilin sesi yoksa Worker'daki yapay zekâ seslendirmesini kullan
+    var src = null, job = 0;
+    var nativeCancel = window.SpeechSynthesis.prototype.cancel;
+    synth.cancel = function () {
+      job++;
+      if (src) { try { src.stop(); } catch (e) {} src = null; }
+      nativeCancel.call(synth);
+    };
+    var unlock = function () {
+      try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
+    };
+    document.addEventListener("click", unlock, true);
+    function cloudSpeak(u) {
+      var mine = ++job;
+      var url = (window.NEXUS_CONFIG && window.NEXUS_CONFIG.workerUrl) || "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
+      unlock();
+      fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "tts", text: u.text, accent: u.lang.slice(0, 2) }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          var data = d && d.audioDataUrl;
+          if (!data) throw new Error("ses yok");
+          var head = data.slice(0, data.indexOf(","));
+          var bin = atob(data.slice(data.indexOf(",") + 1));
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          if (!/l16|pcm/i.test(head)) return ac.decodeAudioData(bytes.buffer);
+          var rate = Number((head.match(/rate=(\d+)/i) || [])[1]) || 24000;
+          var view = new DataView(bytes.buffer), n = bytes.length >> 1;
+          var buf = ac.createBuffer(1, n, rate), out = buf.getChannelData(0);
+          for (var j = 0; j < n; j++) out[j] = view.getInt16(j * 2, true) / 32768;
+          return buf;
+        })
+        .then(function (buf) {
+          if (mine !== job) return;
+          src = ac.createBufferSource();
+          src.buffer = buf; src.connect(ac.destination);
+          src.onended = function () { if (mine === job && u.onend) u.onend(); };
+          src.start();
+          if (u.onstart) u.onstart();
+        })
+        .catch(function () {
+          if (mine !== job) return;
+          var hint = document.getElementById("voice-live-hint");
+          if (hint) hint.textContent = "Bu dilin sesi alınamadı. Cihaza ses verisini yükle ya da birazdan tekrar dene.";
+          if (u.onerror) u.onerror({ error: "synthesis-failed" });
+        });
+    }
   }
 
   /* ---------- 2) Arama sesleri ---------- */
