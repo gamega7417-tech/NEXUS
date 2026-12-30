@@ -3373,5 +3373,101 @@
 })();
 </script>
 
+
+<script id="nexus-tts-ar-fa-fix">
+(function () {
+  if (window.__NEXUS_TTS_AR_FA_FIXED__) return;
+  window.__NEXUS_TTS_AR_FA_FIXED__ = true;
+
+  const ss = window.speechSynthesis;
+  if (!ss || typeof window.SpeechSynthesisUtterance !== "function") return;
+
+  const ARABIC_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+
+  function sanitizeForTr(text) {
+    let s = String(text || "");
+    s = s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "");
+    const map = {
+      "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9",
+      "۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"
+    };
+    s = s.replace(/[٠-٩۰-۹]/g, ch => map[ch] || ch);
+    if (ARABIC_RE.test(s)) {
+      s = s.replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+/g, " ");
+    }
+    return s.replace(/\s+/g, " ").trim();
+  }
+
+  function pickVoice(langPref) {
+    const voices = ss.getVoices ? ss.getVoices() : [];
+    if (!voices.length) return null;
+    const pref = String(langPref || "tr-TR").toLowerCase();
+    const isArOrFa = pref.startsWith("ar") || pref.startsWith("fa");
+    const target = isArOrFa ? "tr" : pref.split("-")[0];
+
+    return (
+      voices.find(v => (v.lang || "").toLowerCase() === "tr-tr") ||
+      voices.find(v => (v.lang || "").toLowerCase().startsWith(target)) ||
+      voices.find(v => /turkish|türkçe|yelda|cem|emel/i.test(v.name || "")) ||
+      voices[0]
+    );
+  }
+
+  const nativeSpeak = ss.speak.bind(ss);
+  let queue = Promise.resolve();
+
+  function enqueueUtterance(utterance) {
+    const clean = sanitizeForTr(utterance.text);
+    if (!clean) return;
+
+    const chosenVoice = pickVoice(utterance.lang);
+    utterance.text = clean;
+    utterance.lang = (chosenVoice && chosenVoice.lang) || "tr-TR";
+    if (chosenVoice) utterance.voice = chosenVoice;
+
+    queue = queue.then(() => new Promise(resolve => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve();
+      };
+
+      const prevEnd = utterance.onend;
+      const prevErr = utterance.onerror;
+
+      utterance.onend = function (e) {
+        if (typeof prevEnd === "function") prevEnd.call(this, e);
+        finish();
+      };
+      utterance.onerror = function (e) {
+        if (typeof prevErr === "function") prevErr.call(this, e);
+        finish();
+      };
+
+      const timer = setTimeout(finish, Math.max(4000, clean.length * 140));
+
+      try {
+        if (ss.paused) ss.resume();
+        nativeSpeak(utterance);
+      } catch (_) {
+        finish();
+      }
+    }));
+  }
+
+  ss.speak = function (utterance) {
+    if (!utterance) return;
+    enqueueUtterance(utterance);
+  };
+
+  if (typeof ss.addEventListener === "function") {
+    ss.addEventListener("voiceschanged", () => {
+      pickVoice("tr-TR");
+    });
+  }
+})();
+</script>
 </body>
 </html>
