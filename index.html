@@ -3096,13 +3096,14 @@
       };
       return list.sort(function (a, b) { return score(b) - score(a); })[0] || null;
     };
-    var isTurkish = function (t) {
-      return /[ğışİ]|(^|\s)(bir|ve|için|merhaba|değil|evet|tamam|aksan|nasıl)(\s|[.,!?]|$)/i.test(t);
+    var isTurkish = function (t, lang) {
+      return /[ğışİ]|(^|\s)(bir|ve|bu|ne|ben|sen|çok|için|var|yok|iyi|güzel|bugün|günaydın|merhaba|selam|değil|evet|tamam|hazır|nasıl)(?=\s|[.,!?]|$)/i.test(t)
+        || (/^(en|$)/i.test(lang) && /[çöü]/i.test(t));
     };
     var nativeSpeak = window.SpeechSynthesis.prototype.speak;
     synth.speak = function (u) {
       if (!voices.length) loadVoices();
-      if (isTurkish(u.text)) { u.lang = "tr-TR"; u.rate = 1; u.pitch = 1; }
+      if (isTurkish(u.text, u.lang || "")) { u.lang = "tr-TR"; u.rate = 1; u.pitch = 1; }
       var v = best(u.lang);
       if (v) u.voice = v;
       else if (voices.length && /^tr/i.test(u.lang) && !warned) {
