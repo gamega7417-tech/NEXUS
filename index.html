@@ -3112,7 +3112,7 @@
         var hint = document.getElementById("voice-live-hint");
         if (hint) hint.textContent = "Cihazda Türkçe ses yok. Ayarlar > Metin okuma bölümünden Türkçe ses verisini yükle.";
       }
-      if (!v && (/^(ar|fa)/i.test(u.lang) || (voices.length && !/^tr/i.test(u.lang)))) { cloudSpeak(u); return; }
+      if (/^(ar|fa)/i.test(u.lang) || (!v && voices.length && !/^tr/i.test(u.lang))) { cloudSpeak(u); return; }
       nativeSpeak.call(synth, u);
     };
 
@@ -3136,7 +3136,7 @@
         .then(function (r) { return r.json(); })
         .then(function (d) {
           var data = d && d.audioDataUrl;
-          if (!data) throw new Error("ses yok");
+          if (!data) throw new Error((d && d.ttsError) || "ses yok");
           var head = data.slice(0, data.indexOf(","));
           var bin = atob(data.slice(data.indexOf(",") + 1));
           var bytes = new Uint8Array(bin.length);
@@ -3156,10 +3156,12 @@
           src.start();
           if (u.onstart) u.onstart();
         })
-        .catch(function () {
+        .catch(function (err) {
           if (mine !== job) return;
+          var local = best(u.lang);
+          if (local) { u.voice = local; nativeSpeak.call(synth, u); return; }
           var hint = document.getElementById("voice-live-hint");
-          if (hint) hint.textContent = "Bu dilin sesi alınamadı. Cihaza ses verisini yükle ya da birazdan tekrar dene.";
+          if (hint) hint.textContent = "Ses alınamadı: " + String(err && err.message).slice(0, 140);
           if (u.onerror) u.onerror({ error: "synthesis-failed" });
         });
     }
