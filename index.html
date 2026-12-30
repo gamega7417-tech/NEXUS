@@ -3073,5 +3073,177 @@
   })();
   </script>
 
+<script id="nexus-ozel">
+(function () {
+  "use strict";
+  var card = document.getElementById("voice-modal-card");
+  var modal = document.getElementById("voice-call-modal");
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- 1) Aksan: Türkçe metni her zaman Türkçe sesle oku ---------- */
+  var synth = window.speechSynthesis;
+  if (synth) {
+    var voices = [], warned = false;
+    var loadVoices = function () { voices = synth.getVoices() || []; };
+    loadVoices();
+    if (synth.addEventListener) synth.addEventListener("voiceschanged", loadVoices);
+    var norm = function (l) { return String(l || "").replace("_", "-").toLowerCase(); };
+    var best = function (lang) {
+      var p = norm(lang).split("-")[0];
+      var list = voices.filter(function (v) { return norm(v.lang).split("-")[0] === p; });
+      var score = function (v) {
+        return (/natural|neural|online/i.test(v.name) ? 4 : 0) + (/google|yelda|emel|ahmet/i.test(v.name) ? 2 : 0) + (norm(v.lang) === norm(lang) ? 1 : 0);
+      };
+      return list.sort(function (a, b) { return score(b) - score(a); })[0] || null;
+    };
+    var isTurkish = function (t) {
+      return /[ğışİ]|(^|\s)(bir|ve|için|merhaba|değil|evet|tamam|aksan|nasıl)(\s|[.,!?]|$)/i.test(t);
+    };
+    var nativeSpeak = window.SpeechSynthesis.prototype.speak;
+    synth.speak = function (u) {
+      if (!voices.length) loadVoices();
+      if (isTurkish(u.text)) { u.lang = "tr-TR"; u.rate = 1; u.pitch = 1; }
+      var v = best(u.lang);
+      if (v) u.voice = v;
+      else if (voices.length && /^tr/i.test(u.lang) && !warned) {
+        warned = true;
+        var hint = document.getElementById("voice-live-hint");
+        if (hint) hint.textContent = "Cihazda Türkçe ses yok. Ayarlar > Metin okuma bölümünden Türkçe ses verisini yükle.";
+      }
+      nativeSpeak.call(synth, u);
+    };
+  }
+
+  /* ---------- 2) Arama sesleri ---------- */
+  var ac = null;
+  function tone(freqs, gap, vol) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      ac.resume();
+      freqs.forEach(function (f, i) {
+        var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * gap;
+        o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+        o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.25);
+      });
+    } catch (e) {}
+  }
+  if (modal && card) {
+    var wasOpen = false, wasSpeaking = false;
+    new MutationObserver(function () {
+      var open = modal.classList.contains("open"), sp = card.classList.contains("speaking");
+      if (open !== wasOpen) { tone(open ? [523, 659, 988] : [659, 440], 0.11, 0.12); if (open) draw(); }
+      else if (open && sp !== wasSpeaking) tone(sp ? [740] : [587, 880], 0.09, 0.05);
+      wasOpen = open; wasSpeaking = sp;
+    }).observe(document.getElementById("voice-call-modal"), { subtree: true, attributes: true, attributeFilter: ["class"] });
+  }
+
+  /* ---------- 3) Çocuksu yüz yerine yapay zekâ küresi ---------- */
+  var orb = null, ox = null, pts = [], level = 0, raf = 0;
+  var core = modal && modal.querySelector(".voice-core-wrap");
+  if (core) {
+    core.innerHTML = '<canvas width="352" height="352" style="width:176px;height:176px;display:block" aria-label="NEXUS konuşma animasyonu"></canvas>';
+    orb = core.firstChild; ox = orb.getContext("2d");
+    core.style.animation = "none";
+    modal.querySelectorAll(".voice-aura,.voice-orbit,.voice-pulse-ring").forEach(function (e) { e.style.display = "none"; });
+    for (var i = 0; i < 420; i++) {
+      var y = 1 - (i / 419) * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996;
+      pts.push([Math.cos(a) * r, y, Math.sin(a) * r]);
+    }
+  }
+  function draw() {
+    cancelAnimationFrame(raf);
+    if (!ox) return;
+    (function frame(ms) {
+      if (!modal.classList.contains("open")) return;
+      var t = (ms || 0) / 1000, sp = card.classList.contains("speaking");
+      level += ((sp ? 1 : 0.18) - level) * 0.06;
+      ox.clearRect(0, 0, 352, 352);
+      var cos = Math.cos(t * 0.5), sin = Math.sin(t * 0.5);
+      pts.forEach(function (p) {
+        var wave = calm ? 1 : 1 + level * 0.22 * Math.sin(p[1] * 7 + t * 6) * Math.sin(p[0] * 5 + t * 4);
+        var x = (p[0] * cos - p[2] * sin) * wave, z = (p[0] * sin + p[2] * cos) * wave;
+        var depth = (z + 1.3) / 2.6;
+        ox.fillStyle = "rgba(255," + Math.round(60 + 160 * depth * level) + "," + Math.round(70 + 130 * depth * level) + "," + (0.2 + depth * 0.8) + ")";
+        ox.beginPath();
+        ox.arc(176 + x * 132, 176 + p[1] * wave * 132, 1 + depth * 2.4, 0, 6.2832);
+        ox.fill();
+      });
+      raf = requestAnimationFrame(frame);
+    })();
+  }
+
+  /* ---------- 4) Özel gün animasyonları ---------- */
+  var DAYS = {
+    yilbasi: { icons: ["❄", "❄", "❄", "❄"], text: "Mutlu yıllar", santa: true },
+    sevgililer: { icons: ["❤️", "💕"], text: "Sevgililer Günün kutlu olsun" },
+    kadinlar: { icons: ["🌹", "🌷"], text: "Kadınlar Günün kutlu olsun" },
+    ramazan: { icons: ["🍬", "🍭"], text: "İyi bayramlar" },
+    kurban: { icons: ["🐑", "✨", "✨"], text: "Kurban Bayramın mübarek olsun" }
+  };
+  // Dini bayramlar her yıl kayar: 2028 ve sonrası için Diyanet takviminden satır ekle.
+  var BAYRAM = [
+    ["ramazan", "2027-03-09", "2027-03-11"],
+    ["kurban", "2027-05-16", "2027-05-19"]
+  ];
+  function today() {
+    var forced = new URLSearchParams(location.search).get("efekt"); // deneme: ?efekt=kurban
+    if (DAYS[forced]) return forced;
+    var d = new Date();
+    var md = ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    var full = d.getFullYear() + "-" + md;
+    for (var i = 0; i < BAYRAM.length; i++) if (full >= BAYRAM[i][1] && full <= BAYRAM[i][2]) return BAYRAM[i][0];
+    if (md >= "12-25" || md <= "01-02") return "yilbasi";
+    if (md === "02-14") return "sevgililer";
+    if (md === "03-08") return "kadinlar";
+    return "";
+  }
+  function celebrate(key) {
+    var day = DAYS[key]; if (!day || calm || document.getElementById("nx-fx")) return;
+    var c = document.createElement("canvas"); c.id = "nx-fx";
+    c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9000";
+    document.body.appendChild(c);
+    var x = c.getContext("2d"), W = c.width = innerWidth, H = c.height = innerHeight, start = null, DUR = 12000;
+    var drops = Array.from({ length: Math.min(60, W / 14 | 0) }, function (_, i) {
+      return { x: Math.random() * W, y: -Math.random() * H, s: 14 + Math.random() * 16, v: 1 + Math.random() * 1.8, p: Math.random() * 6, i: day.icons[i % day.icons.length] };
+    });
+    requestAnimationFrame(function frame(ms) {
+      start = start || ms;
+      var t = ms - start;
+      if (t > DUR) { c.remove(); return; }
+      x.clearRect(0, 0, W, H);
+      x.globalAlpha = Math.min(1, (DUR - t) / 2000);
+      x.textAlign = "center"; x.fillStyle = "#fff";
+      drops.forEach(function (d) {
+        d.y += d.v; if (d.y > H + 30) d.y = -30;
+        x.font = d.s + "px serif";
+        x.fillText(d.i, d.x + Math.sin(t / 700 + d.p) * 18, d.y);
+      });
+      if (day.santa) {
+        var sx = -160 + (t / 8000) * (W + 320), sy = 215 + Math.sin(t / 400) * 14;
+        x.font = "44px serif";
+        x.fillText("🦌🦌🛷🎅", W - sx, sy); // emojiler sola bakar, sağdan sola uçar
+      }
+      x.font = "700 18px system-ui";
+      x.fillText(day.text, W / 2, 160);
+      requestAnimationFrame(frame);
+    });
+  }
+  var key = today();
+  if (key) {
+    setTimeout(function () { celebrate(key); }, 1800);
+    var meta = document.querySelector(".footer-meta");
+    if (meta) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "ad-toggle-btn"; b.textContent = "Kutlamayı tekrar göster";
+      b.onclick = function () { celebrate(key); };
+      meta.appendChild(b);
+    }
+  }
+})();
+</script>
+
 </body>
 </html>
