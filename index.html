@@ -1464,7 +1464,7 @@
           var item = NEXUS_ACCENTS[k], b = document.createElement("button");
           b.type = "button"; b.className = "accent-opt" + (item.code === active ? " active" : "");
           b.textContent = item.label + " (" + item.lang + ")";
-          b.addEventListener("click", function () { saveSelectedAccent(item.code); setStatus("Aksan: " + item.label); addBotMessage("Aksan " + item.label + " (" + item.lang + ") olarak ayarlandı.", { speakText: true, rawText: true, accentOverride: item.code }); });
+          b.addEventListener("click", function () { saveSelectedAccent(item.code); setStatus("Aksan: " + item.label); addBotMessage(({ tr: "Aksan Türkçe olarak ayarlandı.", ar: "مرحباً، سأتحدث معك بالعربية.", en: "Hello, I will speak English with you.", fr: "Bonjour, je vais vous parler en français.", de: "Hallo, ich spreche jetzt Deutsch mit dir.", es: "Hola, ahora hablaré contigo en español.", it: "Ciao, ora parlerò con te in italiano.", ru: "Привет, теперь я буду говорить по-русски.", ja: "こんにちは、これから日本語で話します。", ko: "안녕하세요, 이제 한국어로 말할게요.", zh: "你好，现在我会用中文和你交谈。", fa: "سلام، از این پس فارسی صحبت می‌کنم.", hi: "नमस्ते, अब मैं हिन्दी में बात करूँगा।", pt: "Olá, agora vou falar consigo em português.", nl: "Hallo, ik spreek nu Nederlands met je.", sv: "Hej, nu pratar jag svenska med dig.", el: "Γεια σας, τώρα θα μιλάω ελληνικά.", az: "Salam, indi sizinlə Azərbaycan dilində danışacağam." })[item.code], { speakText: true, rawText: true, accentOverride: item.code }); });
           accentGrid.appendChild(b);
         });
       }
@@ -3097,7 +3097,8 @@
       return list.sort(function (a, b) { return score(b) - score(a); })[0] || null;
     };
     var isTurkish = function (t, lang) {
-      return /[ğışİ]|(^|\s)(bir|ve|bu|ne|ben|sen|çok|için|var|yok|iyi|güzel|bugün|günaydın|merhaba|selam|değil|evet|tamam|hazır|nasıl)(?=\s|[.,!?]|$)/i.test(t)
+      if (/^az/i.test(lang)) return false; // Azericede de ğ, ı, ş var
+      return /[ğışİ]|(^|\s)(merhaba|değil|için|çok|güzel|bugün|günaydın|nasıl|olarak|görüşürüz|tamam|evet)(?=\s|[.,!?]|$)/i.test(t)
         || (/^(en|$)/i.test(lang) && /[çöü]/i.test(t));
     };
     var nativeSpeak = window.SpeechSynthesis.prototype.speak;
@@ -3243,6 +3244,22 @@
       meta.appendChild(b);
     }
   }
+
+  /* ---------- 5) Seçilen dil: yanıt da o dilde yazılsın ---------- */
+  var DIL = { ar: "Arapça", en: "İngilizce", fr: "Fransızca", de: "Almanca", es: "İspanyolca", it: "İtalyanca", ru: "Rusça", ja: "Japonca", ko: "Korece", zh: "Çince", fa: "Farsça", hi: "Hintçe", pt: "Portekizce", nl: "Felemenkçe", sv: "İsveççe", el: "Yunanca", az: "Azerice" };
+  var prevFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    try {
+      if (init && init.method === "POST" && typeof init.body === "string") {
+        var body = JSON.parse(init.body), name = DIL[body.accent];
+        if (name && body.query !== undefined) {
+          body.contextNote = "Kullanıcı " + name + " dilini seçti. Yanıtın tamamını yalnızca " + name + " yaz. Türkçe yazma talimatı bu konuşmada geçerli değil.";
+          init = Object.assign({}, init, { body: JSON.stringify(body) });
+        }
+      }
+    } catch (e) {}
+    return prevFetch(input, init);
+  };
 })();
 </script>
 
