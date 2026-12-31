@@ -534,6 +534,7 @@
       <button class="bw-nav-item" type="button" data-bw-nav="tarot-fortune"><span class="bw-nav-left"><span>🃏</span><span>Tarot Falı</span></span></button>
       <button class="bw-nav-item" type="button" data-bw-nav="horoscope-fortune"><span class="bw-nav-left"><span>✨</span><span>Burç Yorumu</span></span></button>
       <button class="bw-nav-item" type="button" data-bw-nav="studio"><span class="bw-nav-left"><span>🎨</span><span>Stüdyo</span></span></button>
+      <button id="nxg-open" class="bw-nav-item" type="button"><span class="bw-nav-left"><span>🎮</span><span>Oyunlar</span></span></button>
       <button id="nx-note-open" class="bw-nav-item" type="button"><span class="bw-nav-left"><span>🎵</span><span>Nota Dinle</span></span></button>
       <button class="bw-nav-item" type="button" data-bw-nav="memory"><span class="bw-nav-left"><span>🧠</span><span>Hafıza</span></span></button>
       <button id="voice-btn" class="bw-nav-item" type="button"><span class="bw-nav-left"><span>🔊</span><span id="voice-btn-label">Ses: Açık</span></span></button>
@@ -1138,7 +1139,7 @@
       // Kurucu tekrarını önleyen ve soru tipine göre uzunluk dengesi kuran sistem kuralı
       var NEXUS_RESPONSE_STYLE_RULE = "Kimlik ve Üslup Kuralı: Her mesajda kurucum Gamze Bulluk deme; kurucu bilgisini yalnızca 'kurucun kim', 'seni kim yaptı', 'Gamze Bulluk kimdir' veya 'Gamze Bolluk kimdir' dendiğinde ver. Kullanıcının tanıtım/profil bilgisini de her yanıtta tekrarlama. Sadece tam olarak 'Gamze Bulluk' veya 'Gamze Bolluk' denirse kurucu olarak tanı; tek başına 'Gamze' denirse kurucu sayma. Kısa/basit sorularda (ör: 'günde kaç saat var') kısa ve öz kesme, ama abartılı uzun yazılar da yazma; bilgi içerikli sorularda net, dengeli ve doyurucu yanıt ver. NEXUS'u senin ürettiğini/geliştirdiğini bağlam gerektiğinde akıcı şekilde tanı.";
 
-      var FULL_GAMZE_BIO = "NEXUS’un Kurucusu: Gamze Bulluk\n\nNEXUS yapay zekâ asistanının kurucusu Gamze Bulluk, teknolojiye, yazılıma ve yenilikçi dijital çözümlere ilgi duyan, kendi vizyonunu teknolojiyle buluşturarak NEXUS’u hayata geçiren bir girişimcidir.\n\nAğız ve diş sağlığı cerrahi alanında kendini geliştirmiş bir dental asistan olan Gamze Bulluk, sağlık alanındaki mesleki deneyiminin yanı sıra yazılım ve yapay zekâ teknolojileri üzerine de çalışmalar yürütmektedir.\n\nKendi geliştirdiği NEXUS projesiyle yapay zekâyı yalnızca bir bilgi aracı olmaktan çıkarıp; öğrenebilen, gelişebilen, farklı ihtiyaçlara cevap verebilen ve kullanıcı deneyimini merkeze alan kapsamlı bir dijital asistana dönüştürmeyi hedeflemektedir.\n\nNEXUS, onun teknolojiye duyduğu ilginin, üretme kararlılığının ve yenilikçi bakış açısının bir yansımasıdır.\n\nKurucu: Gamze Bulluk\nProje: NEXUS — GB\nMesleki Alan: Dental Asistanlık ve Yazılım\nLinkedIn: https://tr.linkedin.com/in/gamze-bolluk-1a48a6379\n\nNEXUS’un arkasındaki fikir, emek ve vizyon Gamze Bulluk’a aittir.";
+      var FULL_GAMZE_BIO = "NEXUS’un Kurucusu: Gamze Bulluk\n\nNEXUS yapay zekâ asistanının kurucusu Gamze Bulluk, teknolojiye, yazılıma ve yenilikçi dijital çözümlere ilgi duyan, kendi vizyonunu teknolojiyle buluşturarak NEXUS’u hayata geçiren bir girişimcidir.\n\nAğız ve diş sağlığı cerrahi alanında kendini geliştirmiş bir dental asistan olan Gamze Bulluk, sağlık alanındaki mesleki deneyiminin yanı sıra yazılım ve yapay zekâ teknolojileri üzerine de çalışmalar yürütmektedir.\n\nKendi geliştirdiği NEXUS projesiyle yapay zekâyı yalnızca bir bilgi aracı olmaktan çıkarıp; öğrenebilen, gelişebilen, farklı ihtiyaçlara cevap verebilen ve kullanıcı deneyimini merkeze alan kapsamlı bir dijital asistana dönüştürmeyi hedeflemektedir.\n\nNEXUS, onun teknolojiye duyduğu ilginin, üretme kararlılığının ve yenilikçi bakış açısının bir yansımasıdır.\n\nKurucu: Gamze Bulluk\nProje: NEXUS — GB\nMesleki Alan: Dental Asistanlık ve Yazılım\nLinkedIn: https://tr.linkedin.com/in/gamze-bolluk-1a48a6379\n\nNEXUS’un arkasındaki fikir, emek ve vizyon Gamze Bulluk’a aittir.\n\n---\n\nFounder of NEXUS: Gamze Bulluk\n\nGamze Bulluk, founder of the NEXUS AI assistant, is an entrepreneur with an interest in technology, software and innovative digital solutions, who brought NEXUS to life by combining her own vision with technology.\n\nA dental assistant who has developed her skills in oral and dental surgery, she works on software and artificial intelligence alongside her professional experience in healthcare.\n\nWith NEXUS, she aims to turn AI from a mere source of information into a comprehensive digital assistant that can learn, grow, meet different needs and put the user experience first.\n\nNEXUS reflects her interest in technology, her determination to create and her innovative outlook.\n\nFounder: Gamze Bulluk\nProject: NEXUS — GB\nProfession: Dental Assistance and Software\nLinkedIn: https://tr.linkedin.com/in/gamze-bolluk-1a48a6379\n\nThe idea, work and vision behind NEXUS belong to Gamze Bulluk.";
 
       var FALLBACK_CFG = {
         version: "2026.12-v8.23-walker-safe",
@@ -3373,6 +3374,210 @@
 })();
 </script>
 
+
+<div id="nx-games" role="dialog" aria-label="Oyunlar" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(6,6,8,.97);color:#fff;overflow:auto;padding:16px;text-align:center;">
+  <div style="max-width:360px;margin:0 auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;"><strong>NEXUS Oyunlar</strong><button id="nxg-close" class="ghost" type="button">Kapat</button></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0;">
+      <button class="quick-chip" type="button" data-game="memory">Hafıza Kartları</button>
+      <button class="quick-chip" type="button" data-game="snake">Yılan</button>
+      <button class="quick-chip" type="button" data-game="xox">XOX</button>
+      <button class="quick-chip" type="button" data-game="quiz">Bilgi Yarışması</button>
+    </div>
+    <div id="nxg-info" style="color:#ef4444;font-weight:800;min-height:24px;margin-bottom:8px;"></div>
+    <div id="nxg-area"></div>
+  </div>
+</div>
+<script id="nexus-games">
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var panel = $("nx-games"), area = $("nxg-area"), info = $("nxg-info");
+  var timer = null, keyFn = null;
+  function stop() { token++; clearInterval(timer); clearTimeout(timer); timer = null; keyFn = null; area.innerHTML = ""; }
+  function button(text, css, fn) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = text;
+    b.style.cssText = "border:1px solid #ef4444;border-radius:12px;background:#171720;color:#fff;cursor:pointer;" + css;
+    b.addEventListener("click", fn); return b;
+  }
+  function grid(cols) { var g = document.createElement("div"); g.style.cssText = "display:grid;gap:8px;grid-template-columns:repeat(" + cols + ",1fr);"; area.appendChild(g); return g; }
+  function again(fn) { area.appendChild(button("Yeniden Oyna", "margin-top:12px;padding:8px 18px;", fn)); }
+
+  function memory() {
+    stop();
+    var icons = ["⭐", "🌙", "🔥", "💎", "🌹", "🎵", "🚀", "❤️"], deck = icons.concat(icons);
+    for (var i = deck.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+    var open = [], found = 0, moves = 0, g = grid(4);
+    info.textContent = "Eşleri bul";
+    deck.forEach(function (icon) {
+      var card = button("?", "height:70px;font-size:28px;", function () {
+        if (open.length === 2 || card.textContent !== "?") return;
+        card.textContent = icon; open.push(card);
+        if (open.length < 2) return;
+        moves++;
+        if (open[0].textContent === open[1].textContent) {
+          open = []; found += 2; info.textContent = found === deck.length ? "Tebrikler! " + moves + " hamle" : "Hamle: " + moves;
+        } else {
+          info.textContent = "Hamle: " + moves;
+          timer = setTimeout(function () { open.forEach(function (c) { c.textContent = "?"; }); open = []; }, 700);
+        }
+      });
+      g.appendChild(card);
+    });
+    again(memory);
+  }
+
+  function snake() {
+    stop();
+    var N = 16, S = 20, c = document.createElement("canvas");
+    c.width = c.height = N * S;
+    c.style.cssText = "width:100%;max-width:320px;border:1px solid #ef4444;border-radius:10px;background:#0c0c10;touch-action:none;";
+    area.appendChild(c);
+    var x = c.getContext("2d"), body = [[8, 8], [7, 8], [6, 8]], dir = [1, 0], next = dir, score = 0, food = place();
+    function place() {
+      var p;
+      do { p = [Math.floor(Math.random() * N), Math.floor(Math.random() * N)]; }
+      while (body.some(function (b) { return b[0] === p[0] && b[1] === p[1]; }));
+      return p;
+    }
+    function turn(dx, dy) { if (dx !== -dir[0] || dy !== -dir[1]) next = [dx, dy]; }
+    function draw() {
+      x.clearRect(0, 0, c.width, c.height);
+      x.fillStyle = "#fff"; x.fillRect(food[0] * S + 4, food[1] * S + 4, S - 8, S - 8);
+      x.fillStyle = "#ef4444"; body.forEach(function (b) { x.fillRect(b[0] * S + 1, b[1] * S + 1, S - 2, S - 2); });
+    }
+    function step() {
+      dir = next;
+      var h = [body[0][0] + dir[0], body[0][1] + dir[1]];
+      var eat = h[0] === food[0] && h[1] === food[1];
+      var hit = h[0] < 0 || h[1] < 0 || h[0] >= N || h[1] >= N || body.slice(0, eat ? body.length : -1).some(function (b) { return b[0] === h[0] && b[1] === h[1]; });
+      if (hit) { clearInterval(timer); info.textContent = "Oyun bitti! Puan: " + score; return; }
+      body.unshift(h);
+      if (eat) { score++; info.textContent = "Puan: " + score; food = place(); } else body.pop();
+      draw();
+    }
+    var pad = grid(3); pad.style.marginTop = "10px";
+    [null, ["▲", 0, -1], null, ["◀", -1, 0], ["▼", 0, 1], ["▶", 1, 0]].forEach(function (k) {
+      pad.appendChild(k ? button(k[0], "height:48px;font-size:18px;", function () { turn(k[1], k[2]); }) : document.createElement("span"));
+    });
+    keyFn = function (e) {
+      var m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+      if (m) { e.preventDefault(); turn(m[0], m[1]); }
+    };
+    var sx = 0, sy = 0;
+    c.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    c.addEventListener("touchend", function (e) {
+      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+      if (Math.abs(dx) > Math.abs(dy)) turn(dx > 0 ? 1 : -1, 0); else turn(0, dy > 0 ? 1 : -1);
+    });
+    info.textContent = "Puan: 0"; draw(); timer = setInterval(step, 180);
+    again(snake);
+  }
+
+  function xox() {
+    stop();
+    var b = ["", "", "", "", "", "", "", "", ""], over = false, waiting = false, g = grid(3);
+    var L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    function wins(p) { return L.some(function (l) { return l.every(function (i) { return b[i] === p; }); }); }
+    function put(i, p) {
+      b[i] = p; cells[i].textContent = p;
+      if (wins(p)) { over = true; info.textContent = p === "X" ? "Kazandın!" : "Nexus kazandı!"; }
+      else if (b.every(Boolean)) { over = true; info.textContent = "Berabere!"; }
+    }
+    function free() { return b.map(function (v, i) { return v ? -1 : i; }).filter(function (i) { return i >= 0; }); }
+    function finisher(p) { return free().filter(function (i) { b[i] = p; var w = wins(p); b[i] = ""; return w; })[0]; }
+    function nexus() {
+      var f = free(), m = finisher("O");
+      if (m === undefined) m = finisher("X");
+      if (m === undefined) m = b[4] ? f[Math.floor(Math.random() * f.length)] : 4;
+      put(m, "O"); waiting = false;
+      if (!over) info.textContent = "Sıra sende (X)";
+    }
+    var cells = b.map(function (_, i) {
+      var cell = button("", "height:90px;font-size:40px;font-weight:900;", function () {
+        if (over || waiting || b[i]) return;
+        put(i, "X");
+        if (!over) { waiting = true; info.textContent = "Nexus düşünüyor..."; timer = setTimeout(nexus, 450); }
+      });
+      g.appendChild(cell); return cell;
+    });
+    info.textContent = "Sıra sende (X)";
+    again(xox);
+  }
+
+  var token = 0;
+  var BANK = [
+    ["Türkiye'nin başkenti neresidir?", "Ankara", "İstanbul", "İzmir", "Bursa"],
+    ["Güneş Sistemi'nin en büyük gezegeni hangisidir?", "Jüpiter", "Satürn", "Dünya", "Neptün"],
+    ["Suyun kimyasal formülü nedir?", "H2O", "CO2", "O2", "NaCl"],
+    ["İstiklal Marşı'nın şairi kimdir?", "Mehmet Akif Ersoy", "Namık Kemal", "Yahya Kemal", "Ziya Gökalp"],
+    ["Cumhuriyet hangi yıl ilan edildi?", "1923", "1920", "1919", "1938"],
+    ["Yirmilik dişlerle birlikte yetişkinde kaç diş bulunur?", "32", "28", "30", "36"],
+    ["İnsan vücudundaki en sert doku hangisidir?", "Diş minesi", "Kemik", "Tırnak", "Kıkırdak"],
+    ["Bir günde kaç dakika vardır?", "1440", "1240", "3600", "960"],
+    ["Dünyanın en büyük okyanusu hangisidir?", "Büyük Okyanus", "Atlas Okyanusu", "Hint Okyanusu", "Arktik Okyanusu"],
+    ["Mona Lisa tablosunu kim yaptı?", "Leonardo da Vinci", "Michelangelo", "Picasso", "Van Gogh"],
+    ["Kızıl Gezegen olarak bilinen hangisidir?", "Mars", "Venüs", "Merkür", "Uranüs"],
+    ["İnsan kalbinde kaç odacık vardır?", "4", "2", "3", "5"],
+    ["Altının kimyasal simgesi nedir?", "Au", "Ag", "Al", "At"],
+    ["Japonya'nın başkenti neresidir?", "Tokyo", "Kyoto", "Osaka", "Seul"],
+    ["Bir futbol takımı sahaya kaç oyuncuyla çıkar?", "11", "10", "9", "12"]
+  ];
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function localQuiz() { return shuffle(BANK).slice(0, 10).map(function (r) { return { q: r[0], a: r[1], o: r.slice(1) }; }); }
+  // Worker'dan yeni sorular ister; olmazsa hazır sorulara döner
+  function fetchQuiz() {
+    var url = (window.NEXUS_CONFIG && window.NEXUS_CONFIG.workerUrl) || "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
+    var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 25000);
+    return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: "10 adet Türkçe genel kültür sorusu üret. Yalnızca JSON dizisi döndür, başka hiçbir şey yazma. Biçim: [{\"q\":\"soru\",\"o\":[\"a\",\"b\",\"c\",\"d\"],\"a\":\"doğru şıkkın aynısı\"}]. Yalnızca kesin bilgiler sor. Tur: " + Math.floor(Math.random() * 100000) }), signal: ctl.signal })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var text = String((d && d.ok && d.reply) || "");
+        var list = JSON.parse(text.slice(text.indexOf("["), text.lastIndexOf("]") + 1)).slice(0, 10);
+        list = list.filter(function (x) { return x && x.q && Array.isArray(x.o) && x.o.length === 4 && x.o.indexOf(x.a) !== -1; });
+        return list.length >= 5 ? list : localQuiz();
+      })
+      .catch(localQuiz)
+      .then(function (list) { clearTimeout(t); return list; });
+  }
+  function quiz() {
+    stop();
+    var mine = token;
+    info.textContent = "Sorular hazırlanıyor...";
+    fetchQuiz().then(function (list) {
+      if (mine !== token) return;
+      var n = 0, score = 0;
+      function show() {
+        area.innerHTML = "";
+        if (n === list.length) { info.textContent = "Bitti! Puan: " + score + " / " + list.length; again(quiz); return; }
+        var item = list[n], done = false;
+        info.textContent = "Soru " + (n + 1) + " / " + list.length + " • Puan: " + score;
+        var q = document.createElement("p"); q.textContent = item.q; q.style.cssText = "font-size:17px;font-weight:700;"; area.appendChild(q);
+        var buttons = shuffle(item.o).map(function (text) {
+          var b = button(text, "display:block;width:100%;margin:8px 0;padding:12px;font-size:15px;", function () {
+            if (done) return;
+            done = true;
+            if (text === item.a) score++;
+            buttons.forEach(function (x) { if (x.textContent === item.a) x.style.background = "#15803d"; else if (x === b) x.style.background = "#ef4444"; });
+            timer = setTimeout(function () { n++; show(); }, 1100);
+          });
+          area.appendChild(b); return b;
+        });
+      }
+      show();
+    });
+  }
+
+  var games = { memory: memory, snake: snake, xox: xox, quiz: quiz };
+  panel.querySelectorAll("[data-game]").forEach(function (btn) { btn.addEventListener("click", function () { games[btn.getAttribute("data-game")](); }); });
+  window.addEventListener("keydown", function (e) { if (keyFn) keyFn(e); });
+  $("nxg-close").addEventListener("click", function () { stop(); panel.style.display = "none"; });
+  $("nxg-open").addEventListener("click", function () {
+    var sb = $("bw-sidebar"); if (sb) sb.classList.add("collapsed");
+    panel.style.display = "block"; memory();
+  });
+})();
+</script>
 
 </body>
 </html>
