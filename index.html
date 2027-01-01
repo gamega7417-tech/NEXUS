@@ -3579,5 +3579,342 @@
 })();
 </script>
 
+
+<!-- ===== NEXUS EK: Video Editörü, Danışman, Kişilik Testleri (bağımsız blok) ===== -->
+<style id="nexus-ek-style">
+  .nxe-panel { display:none; position:fixed; inset:0; z-index:10001; background:#07070a; color:#fff; overflow:auto; padding:14px; }
+  .nxe-panel.open { display:block; }
+  .nxe-box { max-width:560px; margin:0 auto; display:flex; flex-direction:column; gap:10px; font-size:13.5px; line-height:1.5; }
+  .nxe-box input, .nxe-box select, .nxe-box textarea { width:100%; padding:8px 10px; border-radius:10px; border:1px solid #2e2e3a; background:#121218; color:#fff; font-size:13.5px; }
+  .nxe-box input[type=checkbox] { width:auto; margin-right:6px; }
+  .nxe-box label { display:block; }
+  .nxe-head, .nxe-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .nxe-head { justify-content:space-between; }
+  .nxe-row > label { flex:1; min-width:110px; }
+  .nxe-box button { padding:8px 12px; border-radius:10px; border:1px solid #ef4444; background:#171720; color:#fff; cursor:pointer; font-weight:700; }
+  .nxe-box button.on { background:#ef4444; }
+  .nxe-box button:disabled { opacity:.5; }
+  .nxe-note { color:#a1a1aa; font-size:12px; }
+  .nxe-msg { padding:10px 12px; border-radius:12px; background:#121218; border:1px solid #262630; white-space:pre-wrap; word-break:break-word; }
+  .nxe-msg.me { background:#7f1d1d; }
+  #nxv-canvas { width:100%; max-height:46vh; object-fit:contain; background:#000; border-radius:10px; }
+</style>
+
+<div id="nxv" class="nxe-panel" role="dialog" aria-label="Video Düzenle"><div class="nxe-box">
+  <div class="nxe-head"><strong>Video Düzenle</strong><button type="button" data-nxe-close>Kapat</button></div>
+  <div class="nxe-row"><button type="button" id="nxv-add">+ Video ekle</button><button type="button" id="nxv-music">Müzik ekle</button><button type="button" id="nxv-music-del">Müziği kaldır</button></div>
+  <input id="nxv-file" type="file" accept="video/*" multiple style="display:none" />
+  <input id="nxv-audio" type="file" accept="audio/*" style="display:none" />
+  <div id="nxv-list"></div>
+  <canvas id="nxv-canvas" width="640" height="360"></canvas>
+  <div class="nxe-row">
+    <label>Hız<select id="nxv-speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>
+    <label>Döndür<select id="nxv-rot"><option value="0">Yok</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+    <label>Filtre<select id="nxv-filter"><option value="none">Yok</option><option value="grayscale(1)">Siyah-beyaz</option><option value="sepia(0.8)">Sepya</option><option value="brightness(1.15)">Parlak</option><option value="contrast(1.25) saturate(1.2)">Canlı</option></select></label>
+  </div>
+  <input id="nxv-text" type="text" maxlength="80" placeholder="Videonun altına yazı (isteğe bağlı)" />
+  <label><input id="nxv-mute" type="checkbox" />Videonun kendi sesini kapat</label>
+  <div class="nxe-row"><button type="button" id="nxv-preview">Önizle</button><button type="button" id="nxv-export">Videoyu oluştur</button><button type="button" id="nxv-stop">Durdur</button></div>
+  <div id="nxv-status" class="nxe-note">Videolar cihazından dışarı gönderilmez. Oluşturma süresi videonun süresi kadardır; ekranı açık tut.</div>
+  <a id="nxv-link" class="nexus-link" style="display:none">Videoyu indir</a>
+</div></div>
+
+<div id="nxd" class="nxe-panel" role="dialog" aria-label="Danışman"><div class="nxe-box">
+  <div class="nxe-head"><strong>NEXUS Danışman</strong><button type="button" data-nxe-close>Kapat</button></div>
+  <div class="nxe-note">Genel bilgilendirme ve destek içindir; doktor, avukat veya psikoloğun yerini tutmaz. Acil durumda 112'yi ara. Yazdıkların yanıt için Google'ın yapay zekâ servisine gönderilir; ad, kimlik numarası gibi bilgiler yazma. <a class="nexus-link" href="./gizlilik.html" target="_blank" rel="noopener">Gizlilik</a></div>
+  <label><input id="nxd-adult" type="checkbox" />18 yaşından büyüğüm</label>
+  <div class="nxe-row" id="nxd-tabs">
+    <button type="button" data-topic="saglik" class="on">Sağlık &amp; Anatomi</button>
+    <button type="button" data-topic="hukuk">Hukuk</button>
+    <button type="button" data-topic="psikoloji">Psikoloji</button>
+    <button type="button" data-topic="diyet">Diyet &amp; Egzersiz</button>
+  </div>
+  <div id="nxd-profile" style="display:none">
+    <div class="nxe-row">
+      <label>Yaş<input id="nxd-age" type="number" min="1" max="110" /></label>
+      <label>Boy (cm)<input id="nxd-height" type="number" min="100" max="230" /></label>
+      <label>Kilo (kg)<input id="nxd-weight" type="number" min="30" max="300" /></label>
+    </div>
+    <div class="nxe-row">
+      <label>Hedef<select id="nxd-goal"><option value="koru">Formu korumak</option><option value="ver">Kilo vermek</option><option value="al">Kilo / kas almak</option></select></label>
+      <label>Hareket<select id="nxd-activity"><option>Az hareketli</option><option>Orta</option><option>Çok hareketli</option></select></label>
+    </div>
+    <label><input id="nxd-risk" type="checkbox" />Hamilelik, emzirme, kronik hastalık, düzenli ilaç veya yeme bozukluğu geçmişim var</label>
+    <button type="button" id="nxd-list">Listemi hazırla</button>
+  </div>
+  <div id="nxd-log" style="display:flex;flex-direction:column;gap:8px"></div>
+  <textarea id="nxd-input" rows="3" maxlength="2000" placeholder="Sorunu yaz..."></textarea>
+  <button type="button" id="nxd-send">Gönder</button>
+</div></div>
+
+<div id="nxt" class="nxe-panel" role="dialog" aria-label="Kişilik Testleri"><div class="nxe-box">
+  <div class="nxe-head"><strong>Kişilik Testleri</strong><button type="button" data-nxe-close>Kapat</button></div>
+  <div class="nxe-note">Eğlence ve kendini tanıma amaçlıdır; psikolojik tanı değildir. Cevapların kaydedilmez.</div>
+  <div class="nxe-row" id="nxt-menu"></div>
+  <div id="nxt-area"></div>
+</div></div>
+
+<script id="nexus-ek">
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+  function btn(text, fn) { var b = el("button", text); b.type = "button"; b.addEventListener("click", fn); return b; }
+
+  /* ---------- Menü düğmeleri ---------- */
+  var closers = {};
+  function openPanel(id) { var sb = $("bw-sidebar"); if (sb) sb.classList.add("collapsed"); $(id).classList.add("open"); }
+  var anchor = $("nx-note-open");
+  [["nxv", "🎬", "Video Düzenle"], ["nxd", "🩺", "Danışman"], ["nxt", "🧩", "Kişilik Testleri"]].forEach(function (m) {
+    var b = el("button", "", "bw-nav-item"); b.type = "button";
+    var left = el("span", "", "bw-nav-left"); left.appendChild(el("span", m[1])); left.appendChild(el("span", m[2])); b.appendChild(left);
+    b.addEventListener("click", function () { openPanel(m[0]); });
+    if (anchor) { anchor.parentNode.insertBefore(b, anchor.nextSibling); anchor = b; }
+    $(m[0]).querySelector("[data-nxe-close]").addEventListener("click", function () { $(m[0]).classList.remove("open"); if (closers[m[0]]) closers[m[0]](); });
+  });
+
+  /* ---------- Video editörü (tamamen cihazda) ---------- */
+  var canvas = $("nxv-canvas"), cx = canvas.getContext("2d");
+  var clips = [], music = null, musicUrl = "", run = 0, busy = false, actx = null, outUrl = "";
+  var status = function (t) { $("nxv-status").textContent = t; };
+  function audioCtx() { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); return actx; }
+  function renderList() {
+    var box = $("nxv-list"); box.innerHTML = "";
+    clips.forEach(function (c, i) {
+      var row = el("div", "", "nxe-row");
+      row.appendChild(el("span", (i + 1) + ". " + c.name + " (" + c.duration.toFixed(1) + " sn)"));
+      [["start", "Başla (sn)"], ["end", "Bitir (sn)"]].forEach(function (f) {
+        var lab = el("label", f[1]), inp = el("input");
+        inp.type = "number"; inp.min = 0; inp.max = c.duration.toFixed(1); inp.step = 0.1; inp.value = c[f[0]].toFixed(1);
+        inp.addEventListener("change", function () { c[f[0]] = Math.min(c.duration, Math.max(0, Number(inp.value) || 0)); inp.value = c[f[0]].toFixed(1); });
+        lab.appendChild(inp); row.appendChild(lab);
+      });
+      row.appendChild(btn("↑", function () { if (i && !busy) { clips.splice(i - 1, 0, clips.splice(i, 1)[0]); renderList(); } }));
+      row.appendChild(btn("Sil", function () { if (!busy) { URL.revokeObjectURL(c.video.src); clips.splice(i, 1); renderList(); } }));
+      box.appendChild(row);
+    });
+  }
+  $("nxv-add").addEventListener("click", function () { $("nxv-file").click(); });
+  $("nxv-file").addEventListener("change", function () {
+    var files = Array.prototype.slice.call(this.files || []); this.value = "";
+    files.reduce(function (p, f) {
+      return p.then(function () {
+        return new Promise(function (done) {
+          var v = document.createElement("video");
+          v.preload = "auto"; v.playsInline = true; v.src = URL.createObjectURL(f);
+          function add() {
+            var d = v.duration;
+            clips.push({ name: f.name, video: v, duration: d, start: 0, end: d, node: null });
+            renderList(); v.currentTime = Math.min(0.1, d); done();
+          }
+          v.onloadedmetadata = function () {
+            if (isFinite(v.duration)) return add();
+            // Bazı kayıtlarda süre baştan bilinmez: sona atlayınca hesaplanır
+            v.ondurationchange = function () { if (isFinite(v.duration)) { v.ondurationchange = null; add(); } };
+            v.currentTime = 1e101;
+          };
+          v.onerror = function () { status(f.name + " bu tarayıcıda açılamadı."); done(); };
+        });
+      });
+    }, Promise.resolve());
+  });
+  $("nxv-music").addEventListener("click", function () { $("nxv-audio").click(); });
+  $("nxv-audio").addEventListener("change", function () {
+    var f = this.files && this.files[0]; this.value = ""; if (!f) return;
+    if (musicUrl) URL.revokeObjectURL(musicUrl);
+    musicUrl = URL.createObjectURL(f); music = new Audio(musicUrl); music.loop = true; music.node = null; status("Müzik: " + f.name);
+  });
+  $("nxv-music-del").addEventListener("click", function () { if (busy) return; if (music) music.pause(); music = null; status("Müzik kaldırıldı."); });
+
+  function sizeCanvas() {
+    var v = clips[0].video, rot = Number($("nxv-rot").value), w = v.videoWidth || 640, h = v.videoHeight || 360;
+    if (rot % 180) { var t = w; w = h; h = t; }
+    var k = Math.min(1, 1280 / Math.max(w, h));
+    canvas.width = Math.round(w * k / 2) * 2; canvas.height = Math.round(h * k / 2) * 2;
+  }
+  function drawFrame(v) {
+    var rot = Number($("nxv-rot").value), W = canvas.width, H = canvas.height;
+    var bw = rot % 180 ? H : W, bh = rot % 180 ? W : H;
+    var k = Math.min(bw / v.videoWidth, bh / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k;
+    cx.fillStyle = "#000"; cx.fillRect(0, 0, W, H);
+    cx.save(); cx.translate(W / 2, H / 2); cx.rotate(rot * Math.PI / 180);
+    cx.filter = $("nxv-filter").value; cx.drawImage(v, -w / 2, -h / 2, w, h); cx.restore();
+    var text = $("nxv-text").value.trim();
+    if (text) {
+      var size = Math.max(16, Math.round(H * 0.06));
+      cx.font = "bold " + size + "px system-ui"; cx.textAlign = "center"; cx.lineWidth = size / 6;
+      cx.strokeStyle = "#000"; cx.fillStyle = "#fff";
+      cx.strokeText(text, W / 2, H - size, W * 0.92); cx.fillText(text, W / 2, H - size, W * 0.92);
+    }
+  }
+  function seek(v, t) {
+    return new Promise(function (done) {
+      if (Math.abs(v.currentTime - t) < 0.01 && v.readyState >= 2) return done();
+      v.addEventListener("seeked", function () { done(); }, { once: true });
+      v.currentTime = t;
+    });
+  }
+  function playClip(c, mine) {
+    var v = c.video, speed = Number($("nxv-speed").value);
+    return seek(v, c.start).then(function () {
+      if (mine !== run) return;
+      v.playbackRate = speed;
+      return v.play().then(function () {
+        return new Promise(function (done) {
+          var timer = setInterval(function () {
+            if (mine !== run || v.ended || v.currentTime >= c.end) { clearInterval(timer); v.pause(); done(); return; }
+            drawFrame(v);
+          }, 33);
+        });
+      });
+    });
+  }
+  function stopVideo() {
+    run++;
+    clips.forEach(function (c) { c.video.pause(); });
+    if (music) music.pause();
+  }
+  closers.nxv = stopVideo;
+  $("nxv-stop").addEventListener("click", function () { stopVideo(); status("Durduruldu."); });
+
+  async function process(record) {
+    if (busy) return;
+    if (!clips.length) { status("Önce video ekle."); return; }
+    if (clips.some(function (c) { return c.end - c.start < 0.1; })) { status("Bitiş, başlangıçtan büyük olmalı."); return; }
+    if (record && (!window.MediaRecorder || !canvas.captureStream)) { status("Bu tarayıcı video kaydını desteklemiyor."); return; }
+    busy = true; $("nxv-export").disabled = $("nxv-preview").disabled = true; $("nxv-link").style.display = "none";
+    stopVideo(); var mine = run, rec = null, parts = [];
+    try {
+      var ac = audioCtx(), dest = ac.createMediaStreamDestination(), mute = $("nxv-mute").checked;
+      var connect = function (media, obj) {
+        if (!obj.node) obj.node = ac.createMediaElementSource(media);
+        obj.node.disconnect();
+        obj.node.connect(dest);
+        if (!record) obj.node.connect(ac.destination);
+      };
+      clips.forEach(function (c) { connect(c.video, c); if (mute) c.node.disconnect(); });
+      if (music) { connect(music, music); music.currentTime = 0; }
+      sizeCanvas();
+      await seek(clips[0].video, clips[0].start); drawFrame(clips[0].video);
+      if (record) {
+        var tracks = canvas.captureStream(30).getVideoTracks().concat(dest.stream.getAudioTracks());
+        var type = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
+        rec = new MediaRecorder(new MediaStream(tracks), type ? { mimeType: type, videoBitsPerSecond: 5000000 } : {});
+        rec.ondataavailable = function (e) { if (e.data.size) parts.push(e.data); };
+        rec.start(500); rec.pause();
+      }
+      if (music) await music.play();
+      for (var i = 0; i < clips.length && mine === run; i++) {
+        status((record ? "Oluşturuluyor" : "Önizleme") + ": " + (i + 1) + "/" + clips.length);
+        await seek(clips[i].video, clips[i].start);
+        if (rec) rec.resume();
+        await playClip(clips[i], mine);
+        if (rec) rec.pause();
+      }
+      if (rec) {
+        await new Promise(function (done) { rec.onstop = done; rec.stop(); });
+        if (mine === run) {
+          var blob = new Blob(parts, { type: rec.mimeType });
+          if (outUrl) URL.revokeObjectURL(outUrl);
+          outUrl = URL.createObjectURL(blob);
+          var a = $("nxv-link"); a.href = outUrl; a.download = /mp4/.test(blob.type) ? "nexus-video.mp4" : "nexus-video.webm"; a.style.display = "inline";
+          status("Video hazır.");
+        }
+      } else if (mine === run) status("Önizleme bitti.");
+    } catch (e) { status("Video işlenemedi: " + e.message); }
+    finally {
+      if (music) music.pause();
+      busy = false; $("nxv-export").disabled = $("nxv-preview").disabled = false;
+    }
+  }
+  $("nxv-preview").addEventListener("click", function () { process(false); });
+  $("nxv-export").addEventListener("click", function () { process(true); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden && busy) { stopVideo(); status("Ekran kapandığı için durduruldu."); } });
+
+  /* ---------- Danışman ---------- */
+  var topic = "saglik", logs = { saglik: [], hukuk: [], psikoloji: [], diyet: [] }, waiting = false;
+  function render() {
+    var box = $("nxd-log"); box.innerHTML = "";
+    logs[topic].forEach(function (m) { box.appendChild(el("div", m.text, "nxe-msg" + (m.role === "user" ? " me" : ""))); });
+    $("nxd-profile").style.display = topic === "diyet" ? "block" : "none";
+  }
+  $("nxd-tabs").querySelectorAll("button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      topic = b.getAttribute("data-topic");
+      $("nxd-tabs").querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      render();
+    });
+  });
+  function profile() {
+    return { age: Number($("nxd-age").value), height: Number($("nxd-height").value), weight: Number($("nxd-weight").value),
+      goal: $("nxd-goal").value, activity: $("nxd-activity").value, risk: $("nxd-risk").checked };
+  }
+  async function send(text, wantList) {
+    if (waiting || !text) return;
+    var t = topic, log = logs[t];
+    if (!$("nxd-adult").checked) { log.push({ role: "model", text: "Danışman yalnızca 18 yaş ve üzeri içindir. Devam etmek için yukarıdaki kutuyu işaretle. Zor bir durumdaysan güvendiğin bir yetişkine söyle, acilse 112'yi ara.", local: true }); render(); return; }
+    var history = log.filter(function (m) { return !m.local; }).slice(-8).map(function (m) { return { role: m.role, text: m.text }; });
+    var mine = { role: "user", text: text }; log.push(mine);
+    waiting = true; $("nxd-send").disabled = $("nxd-list").disabled = true; render();
+    var wait = el("div", "Yanıt hazırlanıyor...", "nxe-msg"); $("nxd-log").appendChild(wait);
+    try {
+      var url = (window.NEXUS_CONFIG && window.NEXUS_CONFIG.workerUrl) || "https://soft-frog-f051nexus-proxy.gamega7417.workers.dev";
+      var accent = "tr"; try { accent = localStorage.getItem("nexus_selected_accent_v1") || "tr"; } catch (e) {}
+      var res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "advisor", topic: t, message: text, history: history, adult: true, wantList: Boolean(wantList), profile: t === "diyet" ? profile() : null, accent: accent }) });
+      var d = await res.json().catch(function () { return null; });
+      if (!res.ok || !d || !d.ok) throw new Error((d && d.error) || "Bağlantı hatası (" + res.status + ")");
+      log.push({ role: "model", text: d.reply });
+    } catch (e) {
+      mine.local = true; log.push({ role: "model", text: (e && e.message) || "Bağlantı hatası.", local: true });
+    } finally { waiting = false; $("nxd-send").disabled = $("nxd-list").disabled = false; render(); }
+  }
+  $("nxd-send").addEventListener("click", function () { if (waiting) return; var i = $("nxd-input"), t = i.value.trim(); i.value = ""; send(t, false); });
+  $("nxd-list").addEventListener("click", function () {
+    var p = profile();
+    if (!p.age || !p.height || !p.weight) { logs.diyet.push({ role: "model", text: "Önce yaş, boy ve kilonu yaz.", local: true }); render(); return; }
+    send("Bana bir haftalık beslenme ve egzersiz listesi hazırla.", true);
+  });
+
+  /* ---------- Kişilik testleri ---------- */
+  var TESTS = [
+    { name: "Sosyal Enerji", results: ["İçe dönük yanın ağır basıyor: sakin ortamlarda ve az kişiyle enerji topluyorsun.", "Dengelisin: hem kalabalıktan hem yalnız kalmaktan keyif alıyorsun.", "Dışa dönük yanın ağır basıyor: insanlarla birlikteyken canlanıyorsun."],
+      q: [["Boş bir akşamda ne yaparsın?", "Evde kendimle kalırım", "Bir iki arkadaşla buluşurum", "Kalabalık bir yere giderim"],
+          ["Yeni bir ortamda...", "Önce izlerim", "Biri konuşursa katılırım", "Sohbeti ben başlatırım"],
+          ["Yoğun bir günden sonra sana ne iyi gelir?", "Sessizlik", "Kısa bir sohbet", "Dışarı çıkmak"],
+          ["Telefonun çalınca...", "Mesaj yazmayı tercih ederim", "Kim olduğuna bakarım", "Hemen açarım"],
+          ["Grup çalışmasında...", "Kendi kısmımı yalnız yaparım", "Gerektiğinde konuşurum", "Herkesi bir araya getiririm"]] },
+    { name: "Karar Tarzı", results: ["Sezgilerine güveniyorsun: hızlı ve içinden geldiği gibi karar veriyorsun.", "Mantık ve sezgiyi birlikte kullanıyorsun.", "Planlı ve analizcisin: karar vermeden önce araştırıyorsun."],
+      q: [["Alışverişte...", "Beğendiğimi alırım", "Biraz karşılaştırırım", "Yorumları tek tek okurum"],
+          ["Tatil planın...", "Yolda belli olur", "Ana hatları hazırdır", "Gün gün yazılıdır"],
+          ["Zor bir seçimde...", "İçimdeki sesi dinlerim", "Birine danışırım", "Artı eksi listesi yaparım"],
+          ["Yeni bir cihaz alınca...", "Kurcalayarak öğrenirim", "Gerekince kılavuza bakarım", "Önce kılavuzu okurum"],
+          ["Sürpriz bir teklif gelince...", "Hemen evet derim", "Biraz düşünürüm", "Ayrıntıları isterim"]] },
+    { name: "Zorlukla Baş Etme", results: ["Önce kendine alan açıyorsun. Güvendiğin biriyle paylaşmak da iyi gelebilir.", "Duruma göre hem paylaşıyor hem çözüm arıyorsun.", "Hemen çözüme yöneliyorsun. Arada dinlenmeyi de unutma."],
+      q: [["Bir sorun çıkınca ilk tepkin?", "Biraz uzaklaşırım", "Birine anlatırım", "Çözüm aramaya başlarım"],
+          ["Planın bozulunca...", "Canım sıkılır, beklerim", "Biraz söylenir sonra bakarım", "Yeni plan yaparım"],
+          ["İşler biriktiğinde...", "Ertelerim", "En kolayından başlarım", "Sıraya koyarım"],
+          ["Eleştiri alınca...", "İçime atarım", "Duruma göre konuşurum", "Neyi düzelteceğimi sorarım"],
+          ["Kötü bir günün sonunda...", "Uyumak isterim", "Arkadaşımı ararım", "Yarını planlarım"]] }
+  ];
+  function startTest(t) {
+    var area = $("nxt-area"), n = 0, score = 0;
+    (function show() {
+      area.innerHTML = "";
+      if (n === t.q.length) {
+        var level = score <= 3 ? 0 : (score <= 6 ? 1 : 2);
+        area.appendChild(el("div", t.name + ": " + t.results[level], "nxe-msg"));
+        area.appendChild(btn("Tekrar çöz", function () { startTest(t); }));
+        return;
+      }
+      var q = t.q[n];
+      area.appendChild(el("p", (n + 1) + "/" + t.q.length + "  " + q[0]));
+      q.slice(1).forEach(function (a, i) { var b = btn(a, function () { score += i; n++; show(); }); b.style.cssText = "display:block;width:100%;margin:6px 0;"; area.appendChild(b); });
+    })();
+  }
+  TESTS.forEach(function (t) { $("nxt-menu").appendChild(btn(t.name, function () { startTest(t); })); });
+})();
+</script>
+
 </body>
 </html>
